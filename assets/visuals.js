@@ -36,7 +36,7 @@ const chips=o=>{let y=6,b='';
 const cmp=o=>{const n=o.cols.length,gap=10,cw=(W-16-(n-1)*gap)/n,ch=Math.floor(cw/6.4);let b='',H=0;
  o.cols.forEach((c,k)=>{const x=8+k*(cw+gap);let y=6;b+=T(x+cw/2,y+12,c.h,{s:13,a:'middle',b:1});y+=22;
   c.s.forEach((s,i)=>{const tl=wrap(s[0],ch-3),sub=wrap(s[1]||'',ch),has=!!s[1],h=12+tl.length*14+(has?sub.length*13:0)+6;
-   b+=R(x,y,cw,h,'s'+((k+i)%5+1),8)+tl.map((l,j)=>T(x+cw/2,y+16+j*14,l,{s:11.5,a:'middle',b:1})).join('')+(has?sub.map((l,j)=>T(x+cw/2,y+16+tl.length*14+j*13-1,l,{s:10.5,a:'middle',m:1})).join(''):'');y+=h;
+   b+=R(x,y,cw,h,'s'+((k+i)%5+1),8)+tl.map((l,j)=>T(x+cw/2,(has?y+16:y+h/2+4-(tl.length-1)*7)+j*14,l,{s:11.5,a:'middle',b:1})).join('')+(has?sub.map((l,j)=>T(x+cw/2,y+16+tl.length*14+j*13-1,l,{s:10.5,a:'middle',m:1})).join(''):'');y+=h;
    if(i<c.s.length-1){b+=T(x+cw/2,y+12,'↓',{s:13,a:'middle',m:1});y+=16}});H=Math.max(H,y)});
  return fig(o.cap,W,H+8,b)};
 
@@ -99,6 +99,13 @@ d5:[
 d6:[
  {main:1,t:'lanes',cap:'One core, two doors',rows:[[['Core logic','playground_core.py + prices.json']],[['CLI door','python playground.py'],['API door','FastAPI: POST /estimate']],[['Tests','pytest + TestClient'],['README + push + pin','what · demo · run']]]},
  {at:'The API in 20 lines',t:'flow',cap:'Life of one request',s:[['Client','POST /estimate {text, model}'],['Pydantic','validates the body'],['Lookup','prices.json[model] (404 if missing)'],['estimate_cost','tokens × price'],['Response','JSON with tokens and costs']]}
+],
+d7:[
+ {main:1,t:'flow',cap:'How a confident wrong answer appears',s:[['Question','rare fact or obscure source'],['Predict likely words','pattern of a good answer'],['No fact check','nothing verifies the claim'],['Fluent, confident answer','tone is just style'],['Looks right, may be wrong','nobody warned you']]},
+ {at:'3 ·',t:'cmp',cap:'Ungrounded vs grounded answers',cols:[{h:'Ungrounded',s:[['Question',''],['Model memory only','recalls patterns'],['Answer','may be invented']]},{h:'Grounded (RAG)',s:[['Question',''],['Retrieve sources','your documents'],['Model reads them','answers only from text'],['Answer + citation','you can check']]}]},
+ {at:'5 ·',t:'chips',cap:'Six places LLMs slip',rows:[{l:'Give each one a test case',i:[['Facts'],['Citations'],['Maths'],['Stale news'],['Long input'],['Instructions']]}]},
+ {at:'8 ·',t:'flow',cap:'The failure test set loop',s:[['Collect tricky prompts','6 categories, 10+ cases'],['Write pass rules','must and must-not words'],['Run the model','same settings every time'],['Score and log','pass rate by category'],['Change one thing','prompt, model or retrieval']],loop:'re-run the set and compare'},
+ {at:'8 ·',t:'bars',cap:'What a report looks like (illustrative pass rate)',rows:[['Facts',70],['Citations',35],['Maths',55],['Stale',30],['Format',85]],foot:'The weakest category tells you what to fix first.'}
 ]
 };
 
