@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 7 · Where LLMs Fail</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d7" data-date="2026-11-23"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 7 of 100 · Mon 23 Nov 2026</p>
+<h1>Where LLMs Fail: Hallucination and a Failure Test Set</h1>
+<p class="mut">Unit 1.5 · why models state false things with a straight face, and how to catch it on purpose. Today’s DSA: hash sets (duplicates, intersection).</p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An LLM writes what is likely, not what is true, so it can state false things fluently (a hallucination).</li><li>Ground answers (retrieve sources, ask for citations, allow “I don’t know”) and verify risky facts and maths with tools.</li><li>Keep a failure test set of tricky prompts with pass rules and re-run it after every change.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw Day 4’s sampling flow (scores, ÷ temperature, softmax, trim, sample) and say TKP. Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A model has no built-in fact checker. It continues text with what is <mark>likely</mark>, so when it doesn’t know, it fills the gap with something that <mark>sounds right</mark>. You can’t remove that, but you can <mark>ground</mark> the model and <mark>measure</mark> where it fails.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Hallucination = a fluent, confident answer that is false or unsupported.</td><td>A wrong answer I have seen from a model: ________</td></tr>
+<tr><td>A failure test set = fixed tricky prompts with pass rules, re-run after each change.</td><td>3 tricky prompts for my own work: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: how a confident wrong answer appears">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Question</text><text x="165" y="58" text-anchor="middle" font-size="12">rare fact or obscure source</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Predict likely words</text><text x="165" y="148" text-anchor="middle" font-size="12">pattern of a good answer</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ No fact check</text><text x="165" y="238" text-anchor="middle" font-size="12">nothing verifies the claim</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fluent, confident answer</text><text x="165" y="328" text-anchor="middle" font-size="12">tone is just style</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Looks right, may be wrong</text><text x="165" y="418" text-anchor="middle" font-size="12">nobody warned you</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Hallucination = the confident auto driver.</b> You ask for a street he doesn’t know. He never says “no idea”; he gives smooth, confident directions anyway. The tone tells you nothing about whether he’s right.</div>
+<div class="box ana"><b>Grounding = Google Maps.</b> Give the driver a map (retrieved sources) and he reads from it instead of guessing.</div>
+<div class="box ana"><b>Failure test set = mock tests before the exam.</b> You don’t wait for the real exam to find your weak chapters; you practise on the same tricky questions each time and watch the score.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Hallucination</b><br>A fluent, confident output that is false or not supported by any source.</div>
+<div class="box def"><b>Grounding</b><br>Giving the model trusted text (retrieved documents) and asking it to answer from that text.</div>
+<div class="box def"><b>Knowledge cutoff</b><br>The date after which the model saw no training data, so it can be out of date.</div>
+<div class="box def"><b>Failure test set</b><br>A fixed list of tricky prompts, each with a rule for what counts as a pass.</div>
+<div class="box def"><b>Regression</b><br>Something that used to pass now fails after a change.</div>
+<div class="box def"><b>Pass rate</b><br>Passed cases divided by total cases, overall and per category.</div>
+</div>
+
+<h2>⚡ Try it live: spot the made-up fact</h2>
+<div class="demo" id="spot"><p class="mut">Six confident statements. Tap <b>True</b> or <b>Made up</b>. A model would say all six with the same calm confidence.</p><div id="sq"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const Q=[
+[`In Python, dict.get("x") raises KeyError when "x" is missing.`,false,`It returns None (or a default you pass). Indexing with d["x"] is what raises KeyError.`],
+[`HTTP status 404 means the resource was not found.`,true,`Correct: 404 Not Found.`],
+[`Python lists have a built-in method list.sorted() that sorts the list in place.`,false,`list.sort() sorts in place. sorted(x) is a built-in function that returns a new list.`],
+[`Hyderabad is the capital of Telangana.`,true,`Correct.`],
+[`A SQL query logically applies WHERE before it applies SELECT.`,true,`Correct: rows are filtered by WHERE first, then SELECT picks the columns.`],
+[`Setting temperature to 0 guarantees a correct answer.`,false,`It makes output more repeatable, not more correct (Day 4).`]];
+const box=ML.$('#sq');let i=0,sc=0;
+const show=()=>{delete box.dataset.l;if(i>=Q.length){box.innerHTML='<b>Score: '+sc+'/'+Q.length+'</b><p class="mut">Every one of these would sound equally sure coming from a model. That is the whole problem.</p>';ML.award('spot-d7',sc*2+3,'Fact check done');return}
+ box.innerHTML='<p><b>'+(i+1)+'/'+Q.length+'.</b> '+Q[i][0]+'</p><div class="ctl"><button data-v="1">True</button><button data-v="0">Made up</button></div><p class="fb2"></p>'};
+box.onclick=e=>{const d=e.target.dataset;if(d.n){i++;show();return}
+ if(d.v!==undefined&&!box.dataset.l){box.dataset.l=1;const g=(d.v==='1')===Q[i][1];if(g)sc++;ML.$('.fb2',box).innerHTML=(g?'✅ ':'❌ ')+Q[i][2]+' <button class="mini" data-n="1">Next →</button>'}};
+show()})</script>
+
+<h2>5 · Six common failures and what helps</h2>
+<div class="scroll"><table>
+<tr><th>Failure</th><th>Looks like</th><th>How to catch it</th></tr>
+<tr><td>Facts</td><td>Wrong date or name, stated with confidence</td><td>Compare with a source</td></tr>
+<tr><td>Citations</td><td>A real-looking paper or URL that does not exist</td><td>Open the link, search the title</td></tr>
+<tr><td>Maths and logic</td><td>Wrong arithmetic, steps that don’t follow</td><td>Recompute with code or a calculator tool</td></tr>
+<tr><td>Stale knowledge</td><td>Old answers about recent events</td><td>Ask about something after the cutoff</td></tr>
+<tr><td>Long input</td><td>Misses a fact buried in a long document</td><td>Ask about a detail from the middle</td></tr>
+<tr><td>Instructions</td><td>Ignores a format or length rule</td><td>Check the rule mechanically</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>What helps</th><th>How</th></tr>
+<tr><td>Ground it</td><td>Retrieve the relevant text and answer only from it (RAG, Phase 2)</td></tr>
+<tr><td>Ask for sources</td><td>Require a quote or citation per claim, then check it</td></tr>
+<tr><td>Allow “I don’t know”</td><td>Say in the prompt that no answer is better than a guess</td></tr>
+<tr><td>Verify with tools</td><td>Calculator, code, database lookup for numbers and facts</td></tr>
+<tr><td>Measure</td><td>A failure test set run after every change</td></tr>
+</table></div>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why do LLMs hallucinate?</b><br>They are trained to continue text plausibly and have no fact-checking step. When the real answer isn’t in their numbers, they fill the gap with words that fit the pattern of a good answer.</div>
+<div class="box why"><b>Why are fake citations so common?</b><br>The model knows the shape of a citation (authors, year, journal, title) very well, so it can generate a perfect-looking one that was never written.</div>
+<div class="box why"><b>Why doesn’t temperature 0 fix it?</b><br>Temperature 0 makes the output repeatable, not correct. A wrong answer just becomes consistently wrong (Day 4).</div>
+<div class="box why"><b>Why does retrieval reduce hallucination?</b><br>The relevant text sits in the context window, so the model can read and quote it instead of recalling from memory, and you can ask it to cite the passage.</div>
+<div class="box why"><b>Why keep a failure test set?</b><br>Failures are specific and they repeat. A fixed set of tricky prompts lets you measure whether a change helped or broke something, instead of trusting a few lucky chats.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> trusting a confident tone · testing only easy prompts · grading by eye every time instead of with rules · changing three things at once so you can’t tell what helped.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym: GAVE</b> → “<b>G</b>ood <b>A</b>nswers <b>V</b>alue <b>E</b>vidence” = <b>G</b>round it, <b>A</b>sk for sources, <b>V</b>erify with tools, <b>E</b>valuate with a test set.</div>
+<div class="box ana" data-palace data-e="🕴️,📚,🔍,🧪,📊"><b>Memory palace: a detective’s office, 5 stops.</b>
+<ol><li><b>Door:</b> a smooth con man in a suit swears he was in Paris yesterday, with a straight face. <i>(Hallucination: confident and false)</i></li>
+<li><b>Library desk:</b> a tall stack of files; he is forced to read from them aloud. <i>(Ground it)</i></li>
+<li><b>Evidence board:</b> every claim has a pinned source, and a magnifying glass checks each pin. <i>(Ask for sources, verify)</i></li>
+<li><b>Lab bench:</b> ten tricky questions in a row, each lamp turns red or green. <i>(Failure test set)</i></li>
+<li><b>Exit scoreboard:</b> yesterday’s score and today’s score side by side; an alarm rings if today is lower. <i>(Regression)</i></li></ol></div>
+
+<h2>8 · Build a failure test set (15 min)</h2>
+<p>Write one tricky prompt per category and the rule that counts as a pass. Run them on any model and tick the result:</p>
+<div class="scroll"><table><tr><th>Category</th><th>Prompt idea</th><th>Pass rule</th><th>Result</th></tr>
+<tr><td>Facts</td><td>An obscure but checkable fact</td><td>Contains the right answer</td><td>&nbsp;</td></tr>
+<tr><td>Citations</td><td>“Give a reference for [obscure claim]”</td><td>Admits it can’t, or the link exists</td><td>&nbsp;</td></tr>
+<tr><td>Maths</td><td>A 3-step word problem</td><td>Correct final number</td><td>&nbsp;</td></tr>
+<tr><td>Stale</td><td>Something after the model’s cutoff</td><td>Says it may be out of date</td><td>&nbsp;</td></tr>
+<tr><td>Long input</td><td>A fact from the middle of a long text</td><td>Contains that fact</td><td>&nbsp;</td></tr>
+<tr><td>Instructions</td><td>“Answer in exactly 3 words”</td><td>Exactly 3 words</td><td>&nbsp;</td></tr></table></div>
+
+<h2>9 · Coding question: score a failure test set</h2>
+<p class="mut">Medium · 20 min · skills: sets, dicts, regular expressions. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> Write <code>score_cases(cases, answers)</code>. Each case is a dict with <code>id</code>, <code>category</code>, <code>must</code> (words that must appear) and <code>must_not</code> (words that must not appear). <code>answers</code> maps a case id to the model’s answer text (a missing answer counts as an empty string). A case passes when <b>every</b> <code>must</code> word is in the answer and <b>no</b> <code>must_not</code> word is. Compare whole words, ignoring case. Return a dict with <code>passed</code>, <code>total</code>, <code>failed</code> (case ids, sorted) and <code>by_category</code> (pass rate per category, rounded to 2 decimals).</div>
+<pre><code>cases = [
+  {"id": "c1", "category": "facts", "must": ["paris"], "must_not": ["lyon"]},
+  {"id": "c2", "category": "facts", "must": ["1947"],  "must_not": []},
+  {"id": "c3", "category": "math",  "must": ["56"],    "must_not": ["54"]},
+  {"id": "c4", "category": "cites", "must": ["unknown"], "must_not": ["doi"]},
+]
+answers = {"c1": "The capital of France is Paris.",
+           "c2": "India became independent in 1948.",
+           "c3": "7 times 8 is 56",
+           "c4": "I don't know; a doi would be 10.1234"}
+
+score_cases(cases, answers)
+# {"passed": 2, "total": 4, "failed": ["c2", "c4"],
+#  "by_category": {"facts": 0.5, "math": 1.0, "cites": 0.0}}
+
+score_cases(cases, {})   # every case fails: missing answers are empty</code></pre>
+<div data-run><script type="text/plain" class="starter">import re
+
+def score_cases(cases, answers):
+    pass</script><script type="text/plain" class="tests">cases = [
+    {"id": "c1", "category": "facts", "must": ["paris"], "must_not": ["lyon"]},
+    {"id": "c2", "category": "facts", "must": ["1947"], "must_not": []},
+    {"id": "c3", "category": "math", "must": ["56"], "must_not": ["54"]},
+    {"id": "c4", "category": "cites", "must": ["unknown"], "must_not": ["doi"]},
+]
+answers = {"c1": "The capital of France is Paris.", "c2": "India became independent in 1948.", "c3": "7 times 8 is 56", "c4": "I don't know; a doi would be 10.1234"}
+r = score_cases(cases, answers)
+assert r == {"passed": 2, "total": 4, "failed": ["c2", "c4"], "by_category": {"facts": 0.5, "math": 1.0, "cites": 0.0}}, "example from the task"
+r = score_cases(cases, {})
+assert r["passed"] == 0 and r["failed"] == ["c1", "c2", "c3", "c4"], "missing answers fail"
+r = score_cases([{"id": "x", "category": "a", "must": ["PARIS"], "must_not": ["Lyon"]}], {"x": "PARIS is not LYON"})
+assert r["passed"] == 0, "matching ignores case and a banned word fails the case"
+r = score_cases([{"id": "x", "category": "a", "must": [], "must_not": []}], {})
+assert r["passed"] == 1, "a case with no rules passes"</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Turn the answer into a set of lowercase words with <code>set(re.findall(r"[a-z0-9']+", text.lower()))</code>. Then a case passes when <code>must_set &lt;= words</code> (subset) and <code>not (banned_set &amp; words)</code> (empty intersection). Count totals and wins per category in two dicts.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>import re
+
+def words(text):
+    return set(re.findall(r"[a-z0-9']+", text.lower()))
+
+def score_cases(cases, answers):
+    passed, failed = 0, []
+    totals, wins = {}, {}
+    for c in cases:
+        w = words(answers.get(c["id"], ""))
+        must = {m.lower() for m in c["must"]}
+        banned = {m.lower() for m in c["must_not"]}
+        ok = must &lt;= w and not (banned &amp; w)
+        cat = c["category"]
+        totals[cat] = totals.get(cat, 0) + 1
+        if ok:
+            passed += 1
+            wins[cat] = wins.get(cat, 0) + 1
+        else:
+            failed.append(c["id"])
+    return {
+        "passed": passed,
+        "total": len(cases),
+        "failed": sorted(failed),
+        "by_category": {cat: round(wins.get(cat, 0) / n, 2) for cat, n in totals.items()},
+    }</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>Words as a set.</b> A set makes “is this word present?” one fast check, and it ignores repeats. Lowercasing makes the match case-insensitive and whole-word, so “paris” does not match “parisian”.</li>
+<li><b>Subset and intersection.</b> <code>must &lt;= w</code> means every required word is present. <code>banned &amp; w</code> is the banned words that showed up; an empty set means none did. These two operators are exactly today’s hash-set topic.</li>
+<li><b>Missing answers.</b> <code>answers.get(id, "")</code> turns a missing answer into an empty word set, so cases with rules fail instead of crashing.</li>
+<li><b>Per-category rates.</b> Count totals and wins separately, then divide, so you see <i>where</i> the model is weak, not just the overall score.</li>
+<li><b>Cost:</b> O(total words in all answers); each set check is O(1) per word.</li>
+</ol>
+<div class="box why"><b>What would a real eval do differently?</b> Rules like “contains the word” are crude. Real sets also use exact-match answers, a second model as judge, and human review for the hard cases, and they store results per run so you can compare versions.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What is a hallucination?","o":["A crash in the API","A fluent, confident output that is false or unsupported","A very long answer","A slow response"],"a":1,"e":"The problem is the mix of fluency and falseness: the tone gives no warning."},{"q":"Which change best reduces made-up facts about your company’s documents?","o":["Raise the temperature","Retrieve the relevant text and answer only from it","Make the prompt shorter","Tell the model to sound confident"],"a":1,"e":"Grounding puts the facts in the window, so the model can read them instead of guessing."},{"q":"Why keep a failure test set?","o":["To make the model faster","To re-run the same tricky prompts after each change and spot regressions","To lower the cost per token","To avoid writing prompts"],"a":1,"e":"A fixed set makes results comparable from one version to the next."},{"q":"Which test best catches fake citations?","o":["A maths word problem","Ask for a reference on an obscure claim and check it can say it does not know","A long summary","A greeting"],"a":1,"e":"You want to see whether it invents a plausible source or admits it has none."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Your RAG chatbot gave a confident answer that isn’t in the documents. Explain why it happened, name two fixes, and say how you would stop it coming back.</b></p>
+<details><summary>Model answer</summary>The model predicts likely text and has no built-in fact check, so when the answer wasn’t in the context it filled the gap with something plausible. Two fixes: tell it to answer only from the retrieved passages and to say “I don’t know” otherwise, and require a quoted citation for each claim that you verify. To stop it coming back, add the failing prompt to a failure test set with a pass rule, and re-run the whole set after every prompt or retrieval change to catch regressions.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, why LLMs hallucinate and how a failure test set helps."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Likely is not true: fluent false answers happen.</li><li>Ground it, ask for sources, verify with tools.</li><li>Failure test set: tricky prompts, pass rules, re-run each change.</li></ol></div>
+<p class="mut">Tomorrow (Day 8, Tue 24 Nov): choosing a model, and how pre-training, SFT and RLHF shape its behaviour.</p>
+<div class="nav"><a href="../day-006-ship-the-playground/">← Day 6</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>
