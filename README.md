@@ -16,6 +16,7 @@ assets/style.css, app.js, days.js  shared look and interactive components
   day-005-project-llm-playground/   Saturdays: weekly recap + project
   day-006-ship-the-playground/      Sundays: finish and ship the project
   day-007-where-llms-fail/
+  day-008-choosing-a-model/
   review/                           daily spaced-repetition cards (Leitner boxes)
   recap-month-1/                    month-end recap page (quiz + flip cards; link added at month end)
 ```

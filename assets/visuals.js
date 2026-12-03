@@ -106,6 +106,13 @@ d7:[
  {at:'5 ·',t:'chips',cap:'Six places LLMs slip',rows:[{l:'Give each one a test case',i:[['Facts'],['Citations'],['Maths'],['Stale news'],['Long input'],['Instructions']]}]},
  {at:'8 ·',t:'flow',cap:'The failure test set loop',s:[['Collect tricky prompts','6 categories, 10+ cases'],['Write pass rules','must and must-not words'],['Run the model','same settings every time'],['Score and log','pass rate by category'],['Change one thing','prompt, model or retrieval']],loop:'re-run the set and compare'},
  {at:'8 ·',t:'bars',cap:'What a report looks like (illustrative pass rate)',rows:[['Facts',70],['Citations',35],['Maths',55],['Stale',30],['Format',85]],foot:'The weakest category tells you what to fix first.'}
+],
+d8:[
+ {main:1,t:'flow',cap:'From raw text to a chat assistant',s:[['Pre-training','read huge text, predict the next token'],['Base model','knows a lot, only continues text'],['SFT','learn from prompt + good answer pairs'],['RLHF','learn which answers humans prefer'],['Chat assistant','follows instructions, hedges, refuses']]},
+ {at:'3 ·',t:'lanes',cap:'Where a model can run',rows:[[['Closed API','provider runs it'],['Managed platform','in your cloud account'],['Open weights','you run it']],[['More convenience and less control  →  more control and more work']]]},
+ {at:'4 ·',t:'chips',cap:'What each stage learns from',rows:[{l:'Pre-training reads',i:[['web pages'],['books'],['code'],['articles']]},{l:'SFT studies',i:[['prompt → good answer'],['thousands of pairs']]},{l:'RLHF compares',i:[['answer A beats B'],['humans rank answers']]}]},
+ {at:'5 ·',t:'flow',cap:'How to choose a model',s:[['Define the task','inputs, outputs, must-haves'],['Shortlist','leaderboards + your limits'],['Test on your examples','10 to 30 real cases'],['Compare','quality · speed · cost'],['Decide and pin','exact version, re-test on change']],loop:'re-run your examples when the model changes'},
+ {at:'5 ·',t:'bars',cap:'Same 20 examples, three models (illustrative quality)',rows:[['Model A',90],['Model B',75],['Model C',55]],foot:'Quality is one column. Add speed and cost before you decide.'}
 ]
 };
 

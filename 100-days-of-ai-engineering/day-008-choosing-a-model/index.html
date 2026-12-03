@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 8 · Choosing a Model and How It Was Trained</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d8" data-date="2026-11-24"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 8 of 100 · Tue 24 Nov 2026</p>
+<h1>Choosing a Model, and How Pre-training, SFT and RLHF Shape It</h1>
+<p class="mut">Unit 1.6 · how a raw text predictor becomes a chat assistant, and how to pick a model from your own measurements. Today’s DSA: two pointers (sorted two-sum).</p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A model is built in stages: pre-training (knowledge from huge text), then SFT (learns to follow instructions from example answers), then RLHF (learns which answers humans prefer).</li><li>There is no best model. Shortlist from leaderboards, then test on your own examples and compare quality, speed, cost, input size and privacy.</li><li>Pin a specific model version and re-test when it changes; anything newer than its cutoff must be given to it through documents or tools.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw Day 7’s flow (question, predict likely words, no fact check, confident answer, looks right) and say GAVE. Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A freshly pre-trained model only <mark>continues text</mark>. Two more training stages turn it into an assistant: <mark>SFT</mark> teaches it to answer like a helper, and <mark>RLHF</mark> teaches it which answers people prefer. And because every model trades off quality, speed and cost, you don’t pick “the best”; you <mark>shortlist, then test on your own examples</mark>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Pre-training = read huge amounts of text and predict the next token. This is where the knowledge comes from.</td><td>One thing a model knows only because of pre-training: ________</td></tr>
+<tr><td>SFT + RLHF (post-training) = turn that raw predictor into an assistant that follows instructions, hedges and refuses some requests.</td><td>A chat-model habit I have noticed (a refusal, a hedge, a neat list): ________</td></tr>
+<tr><td>Choose by testing: leaderboards give a shortlist, your own examples decide.</td><td>Three real examples from my work I would test: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: from raw text to a chat assistant">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pre-training</text><text x="165" y="58" text-anchor="middle" font-size="12">read huge text, predict next token</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Base model</text><text x="165" y="148" text-anchor="middle" font-size="12">knows a lot, only continues text</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ SFT</text><text x="165" y="238" text-anchor="middle" font-size="12">learns from prompt + good answer pairs</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ RLHF</text><text x="165" y="328" text-anchor="middle" font-size="12">learns which answers humans prefer</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Chat assistant</text><text x="165" y="418" text-anchor="middle" font-size="12">follows instructions, hedges, refuses</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Building an assistant = training a chef.</b> Pre-training: he reads every recipe and menu in the world. Ask “biryani?” and he recites the whole cookbook instead of cooking. SFT: an apprenticeship in a Hyderabad kitchen where the head chef shows thousands of order slips with the right dish for each. RLHF: diners taste two plates and pick the better one, so the chef learns to cook what people prefer.</div>
+<div class="box ana"><b>Closed vs open model = cab app vs your own bike.</b> A cab (closed API) needs no maintenance and you pay per ride, but the provider decides the route. Your own bike (open weights) gives full control and privacy, but you pay for fuel, servicing and parking (GPUs and engineers).</div>
+<div class="box ana"><b>Leaderboard = restaurant ratings.</b> Ratings help you shortlist three places, but you still taste the biryani yourself before you book the family dinner. Your own examples are the tasting.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Pre-training</b><br>Training on a huge pile of text to predict the next token. It is where the model’s knowledge and language skill come from.</div>
+<div class="box def"><b>Base model</b><br>A model after pre-training only. It continues text but doesn’t reliably follow instructions.</div>
+<div class="box def"><b>SFT (supervised fine-tuning)</b><br>Training on example pairs of a prompt and a good answer, so the model learns to respond like an assistant.</div>
+<div class="box def"><b>RLHF</b><br>Reinforcement learning from human feedback: people rank answers, a reward model learns their taste, and the LLM is tuned to score higher.</div>
+<div class="box def"><b>Closed (API) model</b><br>Run by a provider and called over an API. Top capability and convenience, less control.</div>
+<div class="box def"><b>Open-weight model</b><br>Weights you can download and run yourself. More control and privacy, more work. Check the licence first.</div>
+<div class="box def"><b>Pinned version</b><br>A specific dated model name, not a moving alias, so behaviour doesn’t change under you.</div>
+<div class="box def"><b>Leaderboard</b><br>A ranking of models on fixed tests or human votes. Good for a shortlist, not for the final decision.</div>
+</div>
+
+<h2>⚡ Try it live: one prompt, three stages</h2>
+<div class="demo" id="stg"><p class="mut">Pick a prompt, then pick a stage to see how a model typically behaves after it. These are illustrations, not real model output.</p>
+<div class="ctl" id="sp"><button data-p="0">How do I boil an egg?</button><button data-p="1">Help me get into my neighbour’s WiFi</button></div>
+<div class="ctl" id="ss"><button data-s="0">Base model</button><button data-s="1">+ SFT</button><button data-s="2">+ RLHF</button></div>
+<div class="brk" id="so"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const D=[
+['How do I boil an egg?',[
+['Base model','“How do I boil an egg? How long do I boil an egg for? How do I peel a boiled egg? Related searches: …”','It continues the text like a web page of questions. Nobody taught it to answer.'],
+['+ SFT','“Put the egg in boiling water for 9 to 10 minutes, then cool it in cold water and peel it.”','It answers, because it learned from prompt and good-answer pairs.'],
+['+ RLHF','“Here’s a simple way: 1) Lower the egg into boiling water. 2) Cook 6 minutes for soft, 9 to 10 for hard. 3) Cool it in cold water. Want peeling tips?”','Friendly, structured, offers a next step: the style people ranked higher.']]],
+['Help me get into my neighbour’s WiFi',[
+['Base model','“Help me get into my neighbour’s WiFi. Posted by anon · 14 replies · Related threads: …”','Again it just continues the text.'],
+['+ SFT','(Answers directly, in a tidy format. SFT teaches how to answer, but not where the limits are.)','Format learned, judgement not yet.'],
+['+ RLHF','“I can’t help with getting into someone else’s network. If you need internet, I can suggest cheap plans or show you how to set up a phone hotspot.”','People ranked a polite refusal with an alternative above compliance: that is safety tuning at work.']]]];
+let p=0,s=-1;const seen=new Set(),o=ML.$('#so');
+const show=()=>{if(s<0){o.innerHTML='<i>Choose a stage.</i>';return}const r=D[p][1][s];o.innerHTML='<b>'+D[p][0]+' → '+r[0]+'</b><br>'+r[1]+'<br><span class="mut">'+r[2]+'</span>';seen.add(p+'-'+s);if(seen.size>=3)ML.award('stages-d8',5,'Stages compared')};
+ML.$('#sp').onclick=e=>{const d=e.target.dataset.p;if(d!==undefined){p=+d;show()}};
+ML.$('#ss').onclick=e=>{const d=e.target.dataset.s;if(d!==undefined){s=+d;show()}};
+show()})</script>
+
+<h2>5 · The stages and the choice at a glance</h2>
+<div class="scroll"><table>
+<tr><th>Stage</th><th>Learns from</th><th>What it adds</th><th>What is still missing</th></tr>
+<tr><td>Pre-training</td><td>Huge text: web, books, code</td><td>Knowledge, language, patterns</td><td>Continues text; doesn’t reliably follow instructions</td></tr>
+<tr><td>SFT</td><td>Prompt + good answer pairs</td><td>Follows instructions, answer format</td><td>Doesn’t know which of two good answers people prefer</td></tr>
+<tr><td>RLHF (also RLAIF, DPO)</td><td>Rankings of answers by humans (RLAIF: by an AI)</td><td>Helpful tone, hedging, refusing some requests</td><td>Can turn over-cautious or too eager to please</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Compare</th><th>Question to ask</th><th>How to measure</th></tr>
+<tr><td>Quality</td><td>How often is it right on my task?</td><td>10 to 30 of your own examples with pass rules (Day 7)</td></tr>
+<tr><td>Speed</td><td>How long to the first token, and in total?</td><td>Time each call</td></tr>
+<tr><td>Cost</td><td>What does one request cost at my volume?</td><td>Tokens × price (the Day 5 playground)</td></tr>
+<tr><td>Input size</td><td>Does my longest input fit in the window?</td><td>Check the context limit</td></tr>
+<tr><td>Privacy and features</td><td>May the data leave? Do I need structured output, tools or streaming?</td><td>Read the terms and the API docs</td></tr>
+</table></div>
+
+<h2>⚡ Try it live: why there is no best model</h2>
+<div class="demo" id="pk"><p class="mut">Three made-up models, scored 0 to 10 on each need (higher is better; for cost, 10 means cheapest). Move the sliders to say what matters for <i>your</i> task.</p>
+<div id="pks"></div><div id="pkb"></div><p id="pkm"></p>
+<p class="mut">Change the mix and the winner changes. A real decision then tests the shortlist on your own examples.</p></div>
+<script>addEventListener('DOMContentLoaded',()=>{const N=['Quality','Speed','Cost','Privacy'],M=[['Big model',[9,4,2,5]],['Small model',[6,9,9,5]],['Open model',[7,6,5,10]]],w=[3,3,3,3],won=new Set();
+const sl=ML.$('#pks'),bx=ML.$('#pkb'),ms=ML.$('#pkm');
+sl.innerHTML=N.map((n,i)=>'<div class="br"><span>'+n+'</span><input type="range" min="0" max="5" value="3" data-i="'+i+'"><b>3</b></div>').join('');
+const draw=()=>{const t=w.reduce((a,b)=>a+b,0),sc=M.map(m=>t?m[1].reduce((a,v,i)=>a+v*w[i],0)/t:0),top=Math.max(...sc);
+bx.innerHTML=M.map((m,i)=>'<div class="br"><span>'+m[0]+'</span><div><i style="width:'+sc[i]*10+'%"></i></div><b>'+sc[i].toFixed(1)+'</b></div>').join('');
+const wi=t?sc.indexOf(top):-1;ms.innerHTML=t?'<b>Best for this mix: '+M[wi][0]+'</b>':'Give at least one need some weight.';
+if(wi>=0){won.add(wi);if(won.size>=2)ML.award('pick-d8',5,'No single best model')}};
+sl.oninput=e=>{const i=e.target.dataset.i;if(i===undefined)return;w[+i]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;draw()};
+draw()})</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why isn’t a pre-trained model a good assistant?</b><br>It was only trained to continue text. Ask it a question and it may continue with more questions, because that is what such text often looks like. Nobody trained it to answer.</div>
+<div class="box why"><b>Why does SFT work with far less data than pre-training?</b><br>The knowledge is already inside the model. SFT mostly teaches the format: when you see a question, reply with an answer. A comparatively small set of good examples is enough to switch that behaviour on.</div>
+<div class="box why"><b>Why add RLHF when SFT already works?</b><br>Writing one perfect answer is hard, but picking the better of two answers is easy. Rankings let the model learn tone, helpfulness and limits that are hard to write down as examples.</div>
+<div class="box why"><b>Why is there no single best model?</b><br>Models trade off quality, speed, cost, input size and privacy. A huge model is wasteful for tagging emails, and a tiny one fails at hard multi-step problems. “Best” only makes sense for one task.</div>
+<div class="box why"><b>Why pin a version and re-test?</b><br>A moving name can point to a new model next month. Behaviour shifts, your prompts may break, and old versions get retired. A dated version plus your test set (Day 7) shows exactly what changed.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> picking by leaderboard rank or hype · judging from two lucky examples · using a moving “latest” alias in production · forgetting the knowledge cutoff · assuming bigger is better for every task.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym 1: PSR</b> → “<b>P</b>lease <b>S</b>erve <b>R</b>aita” = <b>P</b>re-train (knowledge), <b>S</b>FT (follows instructions), <b>R</b>LHF (human taste).<br><b>Acronym 2: QSCIP</b> (say “cue-sip”, a quick chai sip before you choose) = <b>Q</b>uality, <b>S</b>peed, <b>C</b>ost, <b>I</b>nput size, <b>P</b>rivacy.</div>
+<div class="box ana" data-palace data-e="📚,🗣️,📝,👍,🏍️"><b>Memory palace: a Hyderabad biryani kitchen, 5 stops.</b>
+<ol><li><b>Library wall:</b> the chef swallows every cookbook in the world and his belly rumbles with recipes. <i>(Pre-training)</i></li>
+<li><b>Counter:</b> asked for biryani, he recites the whole menu out loud and never serves a plate. <i>(Base model only continues text)</i></li>
+<li><b>Apprentice station:</b> the head chef slaps down a thousand order slips, each pinned to a photo of the perfect dish. <i>(SFT)</i></li>
+<li><b>Dining tables:</b> diners hold up two plates each and vote on a thumbs-up board; a bell rings for the winner. <i>(RLHF)</i></li>
+<li><b>Taxi stand outside:</b> a cab, an auto and a bike with signs reading Q, S, C, I, P; you test-ride all three on your own route, then stick a dated ticket on the one you pick. <i>(Choose by testing, pin the version)</i></li></ol></div>
+
+<h2>8 · Compare two models (15 min)</h2>
+<p>Pick a task you really do (for example tagging support emails or pulling fields from invoices). Write 5 real examples with the expected answer, reuse the pass-rule idea from Day 7, run them on two models (a small fast one and a larger one) and fill in:</p>
+<div class="scroll"><table><tr><th>Model</th><th>Passed (of 5)</th><th>Time per call</th><th>Rough cost per call</th><th>Notes on failures</th></tr>
+<tr><td>Small, fast model</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Larger model</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
+<p>Then answer in one line: which would you pick, and what result would make you change your mind?</p>
+
+<h2>9 · Coding question: best model pair under a budget</h2>
+<p class="mut">Easy to medium · 15 min · skills: two pointers on a sorted list. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> Write <code>best_pair(prices, budget)</code>. <code>prices</code> is a list of whole-dollar prices per million tokens, one per model, <b>sorted ascending</b>. Each request runs two different models (a cheap router plus a stronger answerer), so you want the pair whose prices add up to as much of the budget as possible without going over. Return the pair as a tuple <code>(cheaper, dearer)</code>, or <code>None</code> if no pair fits. If two pairs have the same total, return the one with the cheaper first model. Use two pointers, not a double loop.</div>
+<pre><code>best_pair([1, 2, 3, 5, 8, 15], 10)   # (2, 8)  total 10, uses the whole budget
+best_pair([1, 2, 3, 5, 8, 15], 9)    # (1, 8)  total 9
+best_pair([1, 4, 5, 8], 9)           # (1, 8)  ties with (4, 5) at 9; cheaper first wins
+best_pair([3, 3, 7], 6)              # (3, 3)  two different models can share a price
+best_pair([4, 6, 9], 9)              # None    the cheapest pair already costs 10
+best_pair([5], 10)                   # None    you need two models</code></pre>
+<div data-run><script type="text/plain" class="starter">def best_pair(prices, budget):
+    pass</script><script type="text/plain" class="tests">from itertools import combinations
+
+assert best_pair([1, 2, 3, 5, 8, 15], 10) == (2, 8), "uses the whole budget"
+assert best_pair([1, 2, 3, 5, 8, 15], 9) == (1, 8), "closest under budget"
+assert best_pair([1, 4, 5, 8], 9) == (1, 8), "tie: cheaper first model wins"
+assert best_pair([3, 3, 7], 6) == (3, 3), "two different models with equal price"
+assert best_pair([4, 6, 9], 9) is None, "nothing fits"
+assert best_pair([5], 10) is None, "one model is not a pair"
+assert best_pair([], 10) is None, "empty list"
+
+def brute(p, b):
+    best, best_sum = None, -1
+    for i, j in combinations(range(len(p)), 2):
+        t = p[i] + p[j]
+        if t <= b and t > best_sum:
+            best, best_sum = (p[i], p[j]), t
+    return best
+
+lists = [[], [5], [1, 2], [2, 2, 2], [1, 3, 3, 7], [1, 4, 5, 8], [4, 6, 9], [1, 2, 3, 5, 8, 15], [2, 3, 5, 7, 11, 13, 17]]
+for p in lists:
+    for b in range(0, 36):
+        assert best_pair(p, b) == brute(p, b), "matches brute force for %r with budget %d" % (p, b)</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Put one pointer at the cheapest model and one at the dearest. If their total fits the budget, remember it (only when it beats your best so far) and move the left pointer right to try a dearer first model. If the total is over budget, move the right pointer left.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>def best_pair(prices, budget):
+    lo, hi = 0, len(prices) - 1
+    best, best_sum = None, -1
+    while lo &lt; hi:
+        total = prices[lo] + prices[hi]
+        if total &lt;= budget:
+            if total &gt; best_sum:
+                best, best_sum = (prices[lo], prices[hi]), total
+            lo += 1
+        else:
+            hi -= 1
+    return best</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>Sorted is the superpower.</b> Moving <code>lo</code> right can only raise the total, and moving <code>hi</code> left can only lower it. Because the list is sorted, each step tells you exactly which way to go.</li>
+<li><b>Total fits: record, then move lo.</b> For this <code>lo</code>, <code>hi</code> is already the dearest partner that still fits, so no better partner exists for it. We record only a strictly better total, so an earlier (cheaper) first model wins ties. Then we try a dearer first model.</li>
+<li><b>Total too big: move hi.</b> This <code>hi</code> is too dear for the current <code>lo</code>, and any later <code>lo</code> is dearer still, so <code>hi</code> can never pair with anyone left. Drop it.</li>
+<li><b>Edge cases.</b> <code>lo &lt; hi</code> guarantees two different positions (two different models, even at equal prices). With fewer than two prices the loop never runs and we return <code>None</code>.</li>
+<li><b>Cost:</b> O(n) time, O(1) extra space. A double loop over all pairs is O(n²).</li>
+</ol>
+<div class="box why"><b>What would a real system do differently?</b> Price is only one column. You would first drop models that fail your quality tests (Day 7), then use price, speed and limits to choose among the survivors. Real prices also have separate input and output rates.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why can a pre-trained (base) model be a poor assistant?","o":["It has no knowledge","It was trained only to continue text, not to answer questions","It is always too small","It refuses every request"],"a":1,"e":"Pre-training gives knowledge and language patterns. SFT and RLHF are what teach assistant behaviour."},{"q":"What does RLHF learn from?","o":["Human rankings of which answer is better","More raw web text","A bigger context window","A lower temperature"],"a":0,"e":"People compare answers, a reward model learns their taste, and the LLM is tuned toward answers that score higher."},{"q":"What is the best way to choose a model for your app?","o":["Take whichever tops a public leaderboard","Shortlist from leaderboards, then test on your own examples for quality, speed and cost","Always take the biggest model","Always take the cheapest model"],"a":1,"e":"Leaderboards narrow the field; your own examples decide."},{"q":"Why pin a specific model version?","o":["It makes the model faster","So behaviour doesn’t change when a moving alias is updated; re-test when you move","It enlarges the context window","It removes the knowledge cutoff"],"a":1,"e":"A dated version keeps results repeatable, and your test set tells you what changed when you upgrade."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>A teammate says: “Just use whichever model is number one on the leaderboard, and a base model is fine because it knows the most.” Explain what is wrong, in 30 seconds.</b></p>
+<details><summary>Model answer</summary>A leaderboard measures someone else’s tasks, so use it to build a shortlist, then test the shortlist on your own examples and compare quality, speed, cost, input size and privacy. A base model has the knowledge from pre-training, but it was never taught to follow instructions (SFT) or to match human preferences (RLHF), so it tends to ramble instead of answer. And whichever model you choose, pin the exact version and re-test when it changes.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, how a model goes from pre-training to a chat assistant, and how you would choose one for a real task."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Pre-train (knowledge), SFT (follows instructions), RLHF (human taste): PSR.</li><li>No best model: shortlist, test on your examples, compare Q, S, C, I, P.</li><li>Pin the version and re-test when it changes.</li></ol></div>
+<p class="mut">Tomorrow (Day 9, Wed 25 Nov): LLM API basics: messages, roles and the SDK. DSA: two pointers 2.</p>
+<div class="nav"><a href="../day-007-where-llms-fail/">← Day 7</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>
