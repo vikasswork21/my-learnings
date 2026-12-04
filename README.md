@@ -6,13 +6,6 @@ Visual study notes, hosted with GitHub Pages: https://vikasswork21.github.io/my-
 
 The course behind these notes: [100 Days of AI Engineering by CampusX](https://ai-engineer-roadmap-2026.vercel.app/100-days/)
 
-- [1 LLM Fundamentals](https://ai-engineer-roadmap-2026.vercel.app/100-days/llm-fundamentals/)
-- [2 Building with LLM APIs](https://ai-engineer-roadmap-2026.vercel.app/100-days/building-with-llm-apis/)
-- [3 Prompt Engineering](https://ai-engineer-roadmap-2026.vercel.app/100-days/prompt-engineering/)
-- [4 RAG](https://ai-engineer-roadmap-2026.vercel.app/100-days/rag/)
-- [5 Agents](https://ai-engineer-roadmap-2026.vercel.app/100-days/agents/)
-- [6 Shipping to Production](https://ai-engineer-roadmap-2026.vercel.app/100-days/shipping-to-production/)
-
 ## Structure
 
 ```
