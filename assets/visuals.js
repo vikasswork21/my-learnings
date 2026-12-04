@@ -113,6 +113,13 @@ d8:[
  {at:'4 ·',t:'chips',cap:'What each stage learns from',rows:[{l:'Pre-training reads',i:[['web pages'],['books'],['code'],['articles']]},{l:'SFT studies',i:[['prompt → good answer'],['thousands of pairs']]},{l:'RLHF compares',i:[['answer A beats B'],['humans rank answers']]}]},
  {at:'5 ·',t:'flow',cap:'How to choose a model',s:[['Define the task','inputs, outputs, must-haves'],['Shortlist','leaderboards + your limits'],['Test on your examples','10 to 30 real cases'],['Compare','quality · speed · cost'],['Decide and pin','exact version, re-test on change']],loop:'re-run your examples when the model changes'},
  {at:'5 ·',t:'bars',cap:'Same 20 examples, three models (illustrative quality)',rows:[['Model A',90],['Model B',75],['Model C',55]],foot:'Quality is one column. Add speed and cost before you decide.'}
+],
+d9:[
+ {main:1,t:'flow',cap:'One API call, start to finish',s:[['Build the messages','system + history + new user message'],['Send the call','key + model name + settings'],['Model reads the list','no memory from earlier calls'],['Read the response','text + token usage + stop reason'],['Append the reply','ready for the next turn']],loop:'next turn: resend everything'},
+ {at:'3 ·',t:'lanes',cap:'Who writes which message',rows:[[['System','rules, written by you'],['User','the person’s words'],['Assistant','the model’s earlier replies']],[['All sent as one list, in full, on every call']]]},
+ {at:'4 ·',t:'bars',cap:'Why long chats get pricier: input tokens per turn (illustrative)',rows:[['Turn 1',300],['Turn 2',650],['Turn 3',1000],['Turn 4',1350],['Turn 5',1700]],max:1700,unit:' tok',foot:'The history is resent and billed on every call, so the input keeps growing.'},
+ {at:'5 ·',t:'cmp',cap:'The same question, two ways to send it',cols:[{h:'Last message only',s:[['Messages sent','system + “What is my name?”'],['Model sees one question','no earlier turns'],['Reply','“I don’t know your name”']]},{h:'Full history',s:[['Messages sent','system + every earlier turn'],['Model sees the whole chat','“My name is Vikas” is in it'],['Reply','“Your name is Vikas”']]}]},
+ {at:'5 ·',t:'seg',cap:'Where one call’s money goes (illustrative: $0.0012 in total)',s:[['input: 85 tokens at $3 per million','$0.0003',0.255,'c2'],['output: 62 tokens at $15 per million','$0.0009',0.93,'c3']]}
 ]
 };
 

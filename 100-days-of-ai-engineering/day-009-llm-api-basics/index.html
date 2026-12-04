@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 9 · LLM API Basics: Messages, Roles and the SDK</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d9" data-date="2026-11-25"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 9 of 100 · Wed 25 Nov 2026</p>
+<h1>LLM API Basics: Messages, Roles and the SDK</h1>
+<p class="mut">Unit 2.1 · how an app really talks to a model: a list of messages in, a reply plus usage out, and why the model “remembers” only what you send. Today’s DSA: two pointers 2 (remove duplicates, container).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/building-with-llm-apis/">Module 2 · Building with LLM APIs</a> · <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">all modules</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A conversation is a list of messages with roles (system, user, assistant). The model keeps nothing between calls, so your app resends the whole list every time.</li><li>Read the whole response: the text, the token usage and why it stopped. They tell you what the call cost and whether the answer was cut off.</li><li>Keep API keys on the server in environment variables, never in browser code or git, and use prompt templates for reusable prompts.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw Day 8’s pipeline (pre-training, base model, SFT, RLHF, chat assistant) and recite the five things to compare when choosing a model (Q, S, C, I, P). Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Calling an LLM API means sending a <mark>list of messages</mark> and getting a message back. The list holds the rules (<mark>system</mark>), what the person said (<mark>user</mark>) and what the model said earlier (<mark>assistant</mark>). Because the model keeps no state between calls, its “memory” is just <mark>your app resending the list</mark>. And the reply carries more than text: <mark>token usage</mark> and a <mark>stop reason</mark>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Messages have roles: system (rules), user (the person), assistant (the model’s earlier replies).</td><td>The system message I would give a support bot for my own project: ________</td></tr>
+<tr><td>No memory between calls: the app resends the history each time, and that history is billed as input tokens.</td><td>What happens to cost after 20 turns of a chat, and why: ________</td></tr>
+<tr><td>Read the text, the stop reason and the token usage. Keep the key on the server.</td><td>One thing I will log for every call in my own code: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: one API call, from messages to a stored reply">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Build the messages</text><text x="165" y="58" text-anchor="middle" font-size="12">system + history + new user message</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send the call</text><text x="165" y="148" text-anchor="middle" font-size="12">key + model name + settings</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Model reads the list</text><text x="165" y="238" text-anchor="middle" font-size="12">no memory from earlier calls</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Read the response</text><text x="165" y="328" text-anchor="middle" font-size="12">text + token usage + stop reason</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Append the reply</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for the next turn</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>The model = a support desk where a new agent picks up every call.</b> The agent has no memory of yesterday. All they know is the ticket history sheet you hand over (the messages) and the policy card pinned at the desk (the system message). Hand over a shorter sheet and they know less.</div>
+<div class="box ana"><b>A prompt template = a form letter.</b> Write the wedding invitation once with blanks for the name and date, then fill the blanks for each guest instead of typing every letter from scratch.</div>
+<div class="box ana"><b>The response = a courier slip.</b> The parcel is the text. The slip also shows the bill (token usage) and whether it arrived complete or was cut short (stop reason). Reading only the parcel misses half the information.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Message and role</b><br>One item in the conversation: a role (system, user or assistant) plus its content. A conversation is a list of these.</div>
+<div class="box def"><b>System prompt</b><br>The standing instructions for the whole conversation: who the assistant is and how it should behave.</div>
+<div class="box def"><b>SDK</b><br>A library that wraps the provider’s web API so you call a function instead of writing raw HTTP requests.</div>
+<div class="box def"><b>LangChain chat model</b><br>One common interface over many providers, so you can switch models by changing one line.</div>
+<div class="box def"><b>Prompt template</b><br>A prompt written once with placeholders, filled in for each request.</div>
+<div class="box def"><b>Token usage</b><br>How many input tokens you sent and output tokens you got back. This is what you are billed for.</div>
+<div class="box def"><b>Stop reason</b><br>Why generation ended: the model finished, it hit the maximum output length, or it wants to call a tool.</div>
+<div class="box def"><b>API key</b><br>A secret that identifies and bills your account. Treat it like a password.</div>
+</div>
+
+<h2>⚡ Try it live: the model has no memory</h2>
+<div class="demo" id="nm"><p class="mut">A three-turn chat. Press <b>Send next turn</b> and watch what is actually sent. Then switch how much history you send and run turn 3 again. (Scripted replies, for illustration.)</p>
+<div class="ctl" id="nmc"><button data-a="m1">Send full history</button><button data-a="m0">Send only the last message</button></div>
+<div class="ctl" id="nmn"><button data-a="n">Send next turn ▶</button><button data-a="r">Reset</button></div>
+<div class="brk" id="nmo"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const SYS='You are a helpful assistant.',U=['My name is Vikas.','I work on FastAPI.','What is my name and what do I work on?'],A=['Nice to meet you, Vikas!','FastAPI is a great choice. What are you building?'],F='Your name is Vikas and you work on FastAPI.',L='I don’t know your name or what you work on. You haven’t told me yet.';
+let n=0,full=true;const seen=new Set(),o=ML.$('#nmo'),tk=s=>Math.ceil(s.length/4);
+const build=()=>{if(!full)return[['system',SYS],['user',U[n-1]]];const m=[['system',SYS]];for(let i=0;i<n;i++){m.push(['user',U[i]]);if(i<n-1)m.push(['assistant',A[i]])}return m};
+const render=()=>{const mode=full?'Sending the full history':'Sending only the last message';if(n===0){o.innerHTML='<b>'+mode+'</b><br><i>Press “Send next turn”.</i>';return}
+const m=build(),tot=m.reduce((a,x)=>a+tk(x[0]+x[1]),0),ans=n<3?A[n-1]:(full?F:L);
+o.innerHTML='<b>Turn '+n+' · '+mode+'</b><br>'+m.map(x=>'<div><b>'+x[0]+':</b> '+x[1]+'</div>').join('')+'<span class="mut">≈ '+tot+' input tokens sent</span><br><b>Model replies:</b> '+ans;
+if(n===3){seen.add(full?'full':'last');if(seen.size>=2)ML.award('memory-d9',5,'No memory shown')}};
+ML.$('#nmc').onclick=e=>{const a=e.target.dataset.a;if(!a)return;full=a==='m1';render()};
+ML.$('#nmn').onclick=e=>{const a=e.target.dataset.a;if(a==='n'){if(n<3)n++;render()}if(a==='r'){n=0;render()}};
+render()})</script>
+
+<h2>5 · Messages, responses and the shape of the code</h2>
+<div class="scroll"><table>
+<tr><th>Role</th><th>Written by</th><th>Used for</th><th>Example</th></tr>
+<tr><td>system</td><td>You, the developer</td><td>Standing rules and persona</td><td>“You are a concise tutor. Answer in two sentences.”</td></tr>
+<tr><td>user</td><td>The person (or your app on their behalf)</td><td>The request or question</td><td>“What is a token?”</td></tr>
+<tr><td>assistant</td><td>The model, earlier in the chat</td><td>Its previous replies, sent back as history</td><td>“A token is a small chunk of text.”</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Read this</th><th>What it tells you</th><th>Why you care</th></tr>
+<tr><td>Text</td><td>The model’s reply</td><td>What the user sees</td></tr>
+<tr><td>Stop reason</td><td>Finished, hit the length limit, or wants a tool</td><td>A cut-off answer looks fine until it ends mid-sentence</td></tr>
+<tr><td>Input and output tokens</td><td>What the call used</td><td>Cost, and how close you are to the window (Day 2)</td></tr>
+</table></div>
+<p class="mut">The shape of the code. Exact names differ by library and version, but the idea is the same everywhere:</p>
+<pre><code>messages = [
+    {"role": "system", "content": "You are a concise tutor."},
+    {"role": "user", "content": "What is a token?"},
+]
+reply = model.invoke(messages)                  # call 1
+messages.append({"role": "assistant", "content": reply.content})
+messages.append({"role": "user", "content": "Give an example."})
+reply = model.invoke(messages)                  # call 2: resend EVERYTHING
+# usage and stop reason live on the reply object; field names depend on the provider</code></pre>
+
+<h2>⚡ Try it live: read the whole response</h2>
+<div class="demo" id="rr"><p class="mut">The same question with a different <b>max output tokens</b> limit. Illustrative numbers: your messages are about 85 tokens; made-up prices of $3 per million input tokens and $15 per million output tokens; one word is about 1.3 tokens.</p>
+<div class="br"><span>max output</span><input type="range" min="10" max="80" step="5" value="30" id="rs"><b id="rv">30</b></div>
+<div class="brk" id="ro"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const ANS='A token is a small chunk of text, often a word or part of a word. Models read and write tokens, not letters. Providers bill you per token, so shorter prompts and answers cost less. You can count tokens before sending a request to estimate the cost.'.split(' '),IN=85,seen=new Set(),s=ML.$('#rs'),v=ML.$('#rv'),o=ML.$('#ro');
+const draw=()=>{const max=+s.value,full=Math.ceil(ANS.length*1.3),cut=max<full,out=cut?max:full,nw=cut?Math.floor(max/1.3):ANS.length,txt=ANS.slice(0,nw).join(' ')+(cut?' …':''),cost=(IN*3+out*15)/1e6;v.textContent=max;
+o.innerHTML='<b>Text:</b> '+txt+'<br><b>Stop reason:</b> '+(cut?'length (cut off!)':'stop (finished)')+'<br><b>Usage:</b> '+IN+' in, '+out+' out<br><b>Cost:</b> ≈ $'+cost.toFixed(6);
+seen.add(cut?'cut':'stop');if(seen.size>=2)ML.award('resp-d9',5,'Response read')};
+s.oninput=draw;draw()})</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why do you resend the whole conversation on every call?</b><br>The model keeps no state between calls. Each call is a fresh prediction from the text you give it (Day 1). The “memory” is your app’s list of messages.</div>
+<div class="box why"><b>Why do long chats get slower and more expensive?</b><br>The history grows every turn, and all of it is sent and billed as input tokens on each call (Day 2). It also uses up the context window.</div>
+<div class="box why"><b>Why separate system, user and assistant roles?</b><br>Models are tuned on conversations in this format (SFT, Day 8), so they treat system text as standing rules and user text as requests. It also keeps your rules apart from the user’s words, though it is not a security wall (prompt injection comes later in the track).</div>
+<div class="box why"><b>Why read the stop reason and usage, not just the text?</b><br>A reply cut off at the length limit can look fine until it ends mid-sentence. The stop reason says whether it finished, and the usage tells you what the call cost.</div>
+<div class="box why"><b>Why use a prompt template instead of building strings by hand?</b><br>You write the prompt once, test it once and fix it in one place. Placeholders keep the user’s data in clear slots instead of scattered through string concatenation.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> API key in browser code or in git · assuming the model remembers earlier calls · printing only the text and ignoring the stop reason · letting the history grow forever · copy-pasting prompt strings across files · treating the system message as a security boundary.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym 1: SUA</b> → “<b>S</b>ome <b>U</b>sers <b>A</b>sk” = <b>S</b>ystem (rules), <b>U</b>ser (request), <b>A</b>ssistant (earlier reply).<br><b>Acronym 2: TST</b> → “<b>T</b>ea, <b>S</b>ugar, <b>T</b>oast” = <b>T</b>ext, <b>S</b>top reason, <b>T</b>okens: the three things to read in every response.</div>
+<div class="box ana" data-palace data-e="📌,🙈,📄,✉️,🧾"><b>Memory palace: a HITEC City call centre, 5 stops.</b>
+<ol><li><b>Reception desk:</b> a big policy card is pinned above it. <i>(System message)</i></li>
+<li><b>Agent’s desk:</b> a new agent sits down, and a memory-wiping mist sprays over the headset after every call. <i>(No memory between calls)</i></li>
+<li><b>Printer:</b> the whole ticket history is printed on a long scroll and slid across the desk every single call. <i>(Resend the history)</i></li>
+<li><b>Form-letter stamp:</b> a stamp with blanks for name and date. <i>(Prompt template)</i></li>
+<li><b>Exit:</b> a receipt printer prints the text, a “stopped because…” line and token counts, while the keys stay locked in the manager’s safe, never at the front desk. <i>(Read the response, keep keys secret)</i></li></ol></div>
+
+<h2>8 · Three-turn chat on a real model (15 min)</h2>
+<p>Use any chat model, through LangChain or your provider’s SDK. Keep the key in an environment variable. Make a template such as <i>“You are a {role}. Answer in {style}.”</i> Then run a three-turn chat: turn 1 “My name is …”, turn 2 “I am learning …”, turn 3 “What is my name and what am I learning?” Run turn 3 twice: once with the full history and once with only the last message. Finally, set a very low output limit and run it again. Fill in:</p>
+<div class="scroll"><table><tr><th>Run</th><th>Messages sent</th><th>Answer correct?</th><th>Input tokens</th><th>Output tokens</th><th>Stop reason</th></tr>
+<tr><td>Full history</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Last message only</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Very low output limit</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
+<p>Then answer in one line: why did the second run forget, and what would you log in production?</p>
+
+<h2>9 · Coding question: clean a chat history in place</h2>
+<p class="mut">Easy · 15 min · skills: two pointers (read and write) on a list. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> A user double-clicks Send, so your app appends the same message twice. The model would see it twice and you would pay for it twice. Write <code>dedupe_history(msgs)</code>. <code>msgs</code> is a list of <code>(role, text)</code> tuples. Remove <b>consecutive</b> duplicates (same role and same text, back to back) <b>in place</b>, keeping the first of each run, and return the new length <code>k</code>. The first <code>k</code> items of <code>msgs</code> must be the cleaned history. Do not build a second list. A repeat that is not back to back must stay, because the user may really say “Hi” again later.</div>
+<pre><code>h = [("system", "Be brief"), ("user", "Hi"), ("user", "Hi"),
+     ("assistant", "Hello!"), ("user", "Hi"), ("user", "Hi"), ("user", "Hi")]
+k = dedupe_history(h)       # 4
+h[:k]   # [("system","Be brief"), ("user","Hi"), ("assistant","Hello!"), ("user","Hi")]
+
+dedupe_history([("user", "ok"), ("assistant", "ok")])   # 2  same text, different role: both stay
+dedupe_history([("user", "a"), ("user", "a"), ("user", "a")])   # 1
+dedupe_history([])                                      # 0</code></pre>
+<div data-run><script type="text/plain" class="starter">def dedupe_history(msgs):
+    pass</script><script type="text/plain" class="tests">from itertools import groupby, product
+
+h = [("system", "Be brief"), ("user", "Hi"), ("user", "Hi"), ("assistant", "Hello!"), ("user", "Hi"), ("user", "Hi"), ("user", "Hi")]
+k = dedupe_history(h)
+assert k == 4, "four messages should remain"
+assert h[:k] == [("system", "Be brief"), ("user", "Hi"), ("assistant", "Hello!"), ("user", "Hi")], "cleaned history, repeats that are not back to back stay"
+assert dedupe_history([("user", "ok"), ("assistant", "ok")]) == 2, "same text but different role is not a duplicate"
+x = [("user", "a"), ("user", "a"), ("user", "a")]
+assert dedupe_history(x) == 1 and x[0] == ("user", "a"), "one run collapses to one"
+assert dedupe_history([]) == 0, "empty history"
+assert dedupe_history([("user", "solo")]) == 1, "single message"
+
+for n in range(0, 8):
+    for combo in product("ab", repeat=n):
+        lst = list(combo)
+        want = [key for key, _ in groupby(lst)]
+        work = list(lst)
+        got = dedupe_history(work)
+        assert isinstance(got, int), "return the new length, not a list"
+        assert got == len(want) and work[:got] == want, "matches groupby for %r" % (lst,)</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Keep a write pointer for the next free slot and a read pointer that scans forward. The first message is always kept, so write starts at 1. Copy msgs[read] to msgs[write] only when it differs from the last kept message, msgs[write - 1].</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>def dedupe_history(msgs):
+    if not msgs:
+        return 0
+    write = 1
+    for read in range(1, len(msgs)):
+        if msgs[read] != msgs[write - 1]:
+            msgs[write] = msgs[read]
+            write += 1
+    return write</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>Two pointers, same direction.</b> <code>read</code> looks at every message. <code>write</code> marks where the next kept message goes. Everything before <code>write</code> is the cleaned history.</li>
+<li><b>Compare with the last kept message.</b> <code>msgs[write - 1]</code> is the newest message in the cleaned part. If the new one is the same, skip it. If it differs, copy it forward and move <code>write</code>.</li>
+<li><b>Why not a set?</b> A set would also drop a later “Hi” that the user really sent after the assistant replied. Order and repeats that are not back to back matter in a conversation.</li>
+<li><b>Edge cases.</b> An empty list returns 0. A single message returns 1 because the first message is always kept (<code>write</code> starts at 1).</li>
+<li><b>Cost:</b> O(n) time and O(1) extra space, because we reuse the same list. Building a second list would be O(n) space.</li>
+</ol>
+<div class="box why"><b>Stretch (the other half of today’s DSA slot): container with most water.</b> Put one pointer at each end, compute the area, then move the pointer at the <i>shorter</i> line inward, because only a taller line can beat the current area. Track the best area. O(n) time.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must your app resend the conversation history on every call?","o":["Because the API deletes your key after each call","The model keeps no state between calls, so it only knows what you send","To make the answers shorter","Because the system prompt expires"],"a":1,"e":"Each call is a fresh prediction from the messages you send. The apparent memory is your app’s list."},{"q":"Which role holds the standing rules for the assistant?","o":["system","user","assistant","response"],"a":0,"e":"The system message sets who the assistant is and how it should behave for the whole conversation."},{"q":"A reply ends mid-sentence. What should you check first?","o":["The stop reason","The API key","The knowledge cutoff","The system prompt length"],"a":0,"e":"A stop reason of length means the answer hit the maximum output limit and was cut off."},{"q":"Where should an API key live?","o":["In front-end JavaScript so the app can call the API","In an environment variable or secret store on the server","In the README of a public repo","Inside the system prompt"],"a":1,"e":"Anything that runs in a browser or sits in git can be read by others. Keep keys on the server."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>A teammate’s chatbot forgets the user’s name by turn 3, and the bill grows with every turn. Explain both in 30 seconds.</b></p>
+<details><summary>Model answer</summary>The model keeps no memory between calls, so it only knows what is in the messages you send. If the bot forgets the name, the app is probably sending only the latest message and not the history. The fix is to keep a list of system, user and assistant messages and resend it every turn. The bill grows because that whole history is sent and billed as input tokens on every call, so each turn costs more than the last. To control it you trim or summarise old turns, and you read the token usage on each response to watch the cost.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, what is in one API call to a chat model, why the model seems to remember a conversation, and what you check in the response."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Messages with roles, SUA. No memory between calls, so resend the history every time.</li><li>Read the response: TST (text, stop reason, tokens).</li><li>Keys stay on the server, and prompts come from templates.</li></ol></div>
+<p class="mut">Tomorrow (Day 10, Thu 26 Nov): structured output with Pydantic. DSA: sliding window (fixed), max sum of k.</p>
+<div class="nav"><a href="../day-008-choosing-a-model/">← Day 8</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

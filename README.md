@@ -2,6 +2,17 @@
 
 Visual study notes, hosted with GitHub Pages: https://vikasswork21.github.io/my-learnings/
 
+## Roadmap we follow
+
+The course behind these notes: [100 Days of AI Engineering by CampusX](https://ai-engineer-roadmap-2026.vercel.app/100-days/)
+
+- [1 LLM Fundamentals](https://ai-engineer-roadmap-2026.vercel.app/100-days/llm-fundamentals/)
+- [2 Building with LLM APIs](https://ai-engineer-roadmap-2026.vercel.app/100-days/building-with-llm-apis/)
+- [3 Prompt Engineering](https://ai-engineer-roadmap-2026.vercel.app/100-days/prompt-engineering/)
+- [4 RAG](https://ai-engineer-roadmap-2026.vercel.app/100-days/rag/)
+- [5 Agents](https://ai-engineer-roadmap-2026.vercel.app/100-days/agents/)
+- [6 Shipping to Production](https://ai-engineer-roadmap-2026.vercel.app/100-days/shipping-to-production/)
+
 ## Structure
 
 ```
@@ -17,6 +28,7 @@ assets/style.css, app.js, days.js  shared look and interactive components
   day-006-ship-the-playground/      Sundays: finish and ship the project
   day-007-where-llms-fail/
   day-008-choosing-a-model/
+  day-009-llm-api-basics/
   review/                           daily spaced-repetition cards (Leitner boxes)
   recap-month-1/                    month-end recap page (quiz + flip cards; link added at month end)
 ```
