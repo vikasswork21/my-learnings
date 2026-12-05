@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 10 · Structured Output with Pydantic</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d10" data-date="2026-11-26"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 10 of 100 · Thu 26 Nov 2026</p>
+<h1>Structured Output with Pydantic</h1>
+<p class="mut">Unit 2.4 · how to get data from a model that your code can rely on: define the shape, validate every answer, and decide what to do when it fails. Today’s DSA: sliding window (fixed), max sum of k.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Don’t just ask for JSON. Describe the shape as a schema (a Pydantic model) and use structured-output support, so the model has to return that shape.</li><li>Validate every answer before it reaches the rest of your app. Valid is not the same as correct: a perfectly formatted answer can still hold a wrong value.</li><li>Generate, check, decide: when validation fails, retry with the error, ask the model to fix it, or reject with a clear error. Cap the number of tries.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw Day 9’s API call flow (build messages, send, model reads the list, read the response, append the reply) and recite SUA and TST. Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Your code needs <mark>data</mark>, not a paragraph. So you describe the data you want as a <mark>schema</mark> (fields, types, required, allowed values) and ask the model to fill it in. Then you <mark>validate</mark> what comes back, because a model can still miss a field or break a rule. And since a correctly shaped answer can still be wrong, you also decide what to do with <mark>valid but wrong</mark> and with <mark>failed</mark> answers.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>A schema describes the fields, their types, which are required and which values are allowed.</td><td>A schema for something in my own work (3 fields): ________</td></tr>
+<tr><td>Validate before use. The shape can be right while the value is wrong.</td><td>One example where a valid value would still be wrong: ________</td></tr>
+<tr><td>Generate, check, decide: retry with the error, ask the model to fix it, or reject.</td><td>How many tries I would allow, and why: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: from schema to a decision">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Define the schema</text><text x="165" y="58" text-anchor="middle" font-size="12">fields, types, required, allowed values</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Ask for that shape</text><text x="165" y="148" text-anchor="middle" font-size="12">structured-output call</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Parse the reply</text><text x="165" y="238" text-anchor="middle" font-size="12">text becomes your Pydantic object</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Validate</text><text x="165" y="328" text-anchor="middle" font-size="12">type, range, allowed values</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Decide</text><text x="165" y="418" text-anchor="middle" font-size="12">use it, retry with the error, or reject</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>A schema = a form with boxes.</b> “Tell us about yourself” in free text gives you essays. A form with a name box, a date box in dd/mm/yyyy and an amount box gives the clerk something to process automatically. The schema is the form; the model fills it in.</div>
+<div class="box ana"><b>Valid is not correct = a neat cheque.</b> The bank’s machine checks that the cheque is filled in properly: date, account, amount in words and figures. It cannot tell whether you meant to write 840 instead of 480. A clean format check and a truth check are two different jobs.</div>
+<div class="box ana"><b>Generate, check, decide = a drive-through order.</b> If your order isn’t on the menu, the cashier asks you to repeat it once or twice (retry with the error). If it still isn’t on the menu, they say “sorry, we don’t have that” (reject), instead of asking forever.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Schema</b><br>A description of the data you expect: the fields, their types, which are required and which values are allowed.</div>
+<div class="box def"><b>Pydantic model</b><br>A Python class that is your schema. It parses data into typed fields and raises a clear error when the data breaks the rules.</div>
+<div class="box def"><b>Structured output</b><br>A model call where you pass a schema and get back data in that shape, instead of free text.</div>
+<div class="box def"><b>Parsing</b><br>Turning the model’s text into an object your code can use, such as a Pydantic instance.</div>
+<div class="box def"><b>Validation</b><br>Checking the parsed data against the rules: types, ranges, required fields and allowed values.</div>
+<div class="box def"><b>Allowed values (enum)</b><br>A fixed list a field must come from, such as food, travel, shopping or other. In Python this is often a Literal.</div>
+<div class="box def"><b>Retry and repair</b><br>After a failed validation, send the error back to the model and ask it to try again, with a cap on attempts.</div>
+<div class="box def"><b>Valid but wrong</b><br>An answer that passes every rule but holds an incorrect value, such as a well-formed amount that is the wrong number.</div>
+</div>
+
+<h2>⚡ Try it live: valid is not the same as correct</h2>
+<div class="demo" id="vd"><p class="mut"><b>Receipt:</b> “Paid ₹480 at Paradise Biryani on 12 Nov 2026 for lunch.” <br>Schema: <code>merchant</code> text, <code>paid_on</code> a date like 2026-11-12, <code>amount</code> a number above 0, <code>category</code> one of food, travel, shopping, other. Pick one of five model replies and see how it fares.</p>
+<div class="ctl" id="vb"><button data-r="A">Reply A</button><button data-r="B">Reply B</button><button data-r="C">Reply C</button><button data-r="D">Reply D</button><button data-r="E">Reply E</button></div>
+<div class="brk" id="vo"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const T={merchant:'Paradise Biryani',paid_on:'2026-11-12',amount:480,category:'food'},CAT=['food','travel','shopping','other'];
+const mk=o=>Object.assign({},T,o),R={A:mk({}),B:mk({paid_on:'12 Nov 2026'}),C:mk({amount:'480 rupees'}),D:mk({amount:840}),E:mk({category:'lunch'})};
+const chk=r=>[['merchant',typeof r.merchant==='string'&&r.merchant.trim().length>0,'must be non-empty text'],['paid_on',typeof r.paid_on==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.paid_on)&&!isNaN(Date.parse(r.paid_on)),'expected a date like 2026-11-12'],['amount',typeof r.amount==='number'&&r.amount>0,'expected a number above 0'],['category',CAT.includes(r.category),'must be one of '+CAT.join(', ')]];
+const seen=new Set(),o=ML.$('#vo');
+ML.$('#vb').onclick=e=>{const k=e.target.dataset.r;if(!k)return;const r=R[k],c=chk(r),ok=c.every(x=>x[1]);
+let h='<b>Reply '+k+':</b> <code>'+JSON.stringify(r)+'</code><br><b>Schema check</b><br>'+c.map(x=>'<div>'+(x[1]?'✓ ':'✗ ')+x[0]+(x[1]?'':': '+x[2])+'</div>').join('');
+if(!ok)h+='<b>Verdict: invalid.</b> Retry with the error, ask the model to fix it, or reject.';
+else{const bad=Object.keys(T).filter(f=>r[f]!==T[f]);h+='<b>Check against the receipt</b><br>'+(bad.length?bad.map(f=>'<div>✗ '+f+' is '+r[f]+' but the receipt says '+T[f]+'</div>').join('')+'<b>Verdict: valid but wrong.</b> The schema cannot catch this.':'<div>✓ every field matches</div><b>Verdict: valid and correct.</b>')}
+o.innerHTML=h;seen.add(k);if(seen.size>=5)ML.award('valid-d10',5,'Valid vs correct')}})</script>
+
+<h2>5 · The shape, the schema and the code</h2>
+<div class="scroll"><table>
+<tr><th>Approach</th><th>What you get</th><th>Risk</th></tr>
+<tr><td>Ask politely for JSON in the prompt</td><td>Usually JSON, sometimes with extra words</td><td>Missing fields, wrong names, text around the JSON</td></tr>
+<tr><td>JSON mode (where offered)</td><td>Valid JSON</td><td>Valid JSON is not guaranteed to match your fields</td></tr>
+<tr><td>Structured output with a schema</td><td>Data parsed into your schema</td><td>Still validate: values can be missing, out of range or wrong</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Schema piece</th><th>Example</th><th>Why it helps</th></tr>
+<tr><td>Field and type</td><td><code>amount: float</code></td><td>Your code knows a number is coming</td></tr>
+<tr><td>Required or optional</td><td><code>merchant</code> required, <code>notes</code> optional</td><td>A missing required field becomes an error, not a silent gap</td></tr>
+<tr><td>Constraint</td><td><code>Field(gt=0)</code></td><td>Rejects zero or negative amounts</td></tr>
+<tr><td>Allowed values</td><td><code>Literal["food", "travel", "shopping", "other"]</code></td><td>Stops invented categories like “lunch”</td></tr>
+<tr><td>Nested list</td><td><code>items: list[Item]</code></td><td>Line items with their own fields</td></tr>
+</table></div>
+<p class="mut">The shape of the code. Exact method names and error types depend on the library and its version, but the idea is the same everywhere:</p>
+<pre><code>from datetime import date
+from typing import Literal
+from pydantic import BaseModel, Field, ValidationError
+
+class Receipt(BaseModel):
+    merchant: str
+    paid_on: date
+    amount: float = Field(gt=0)
+    category: Literal["food", "travel", "shopping", "other"]
+
+structured = model.with_structured_output(Receipt)   # the schema is part of the call
+try:
+    receipt = structured.invoke("Paid ₹480 at Paradise Biryani on 12 Nov 2026 for lunch")
+except ValidationError as err:
+    ...   # retry with the error, ask the model to fix it, or reject</code></pre>
+
+<h2>⚡ Try it live: generate, check, decide</h2>
+<div class="demo" id="gd"><p class="mut">Pick how the model behaves and how many attempts you allow. Then see what your app does. (Scripted, for illustration.)</p>
+<div class="ctl" id="gs"><button data-s="2">Model fixes it on try 2</button><button data-s="3">Model fixes it on try 3</button><button data-s="99">Model never fixes it</button></div>
+<div class="ctl" id="gm"><button data-m="1">Max 1 try</button><button data-m="2">Max 2 tries</button><button data-m="3">Max 3 tries</button></div>
+<div class="brk" id="go"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const ERR=['paid_on: expected a date like 2026-11-12','amount: expected a number, got “480 rupees”','category: must be one of food, travel, shopping, other'];
+let sc=2,mx=2;const seen=new Set(),o=ML.$('#go');
+const run=()=>{let h='',ok=false;for(let a=1;a<=mx;a++){if(a>=sc){h+='<div>Attempt '+a+': ✓ valid → <b>accepted</b></div>';ok=true;break}
+h+='<div>Attempt '+a+': ✗ '+ERR[(a-1)%3]+(a<mx?' → error sent back to the model, retry':' → out of attempts')+'</div>'}
+if(!ok)h+='<b>Rejected</b> with a clear error: show the user a message, or put it in a queue for a person.';
+h+='<br><span class="mut">Calls made: '+(ok?Math.min(sc,mx):mx)+' (every retry costs tokens)</span>';o.innerHTML=h;seen.add(ok?'ok':'no');if(seen.size>=2)ML.award('gcd-d10',5,'Generate, check, decide')};
+ML.$('#gs').onclick=e=>{const s=e.target.dataset.s;if(!s)return;sc=+s;run()};
+ML.$('#gm').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mx=+m;run()};
+run()})</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why not just ask for JSON in the prompt?</b><br>The model predicts likely text. It may add a friendly sentence, drop a field or rename one. That works most of the time, and “most of the time” still crashes production. Structured output makes the shape part of the call instead of a polite request.</div>
+<div class="box why"><b>Why describe fields, required and allowed values?</b><br>It gives your code a contract: it knows the types and limits before the data arrives. The model also reads your field names and descriptions as instructions, so clear names help it fill them in correctly.</div>
+<div class="box why"><b>Why validate if the model was told the shape?</b><br>Models can still skip a field, break a limit or use the wrong type, and guarantees differ between providers. Validation is your last guard before the data reaches your database or other code.</div>
+<div class="box why"><b>Why is valid not the same as correct?</b><br>Validation checks the shape, not the truth. 840 is a perfectly valid amount even when the receipt says 480. To catch this you compare with the source, check that line items add up to the total, spot-check samples and run an eval set (Day 7).</div>
+<div class="box why"><b>Why cap retries instead of trying until it works?</b><br>Some failures are fixed by sending the error back, such as a date format. Others never are, such as a receipt with no date at all. Each retry costs tokens and time, so allow a couple of tries and then reject clearly.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> trusting output because it looks well formatted · parsing with string slicing or regex · no cap on retries · treating a validation error as a crash · making every field optional so everything passes · not logging the failures.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym 1: SGCD</b> → “<b>S</b>ome <b>G</b>ood <b>C</b>hai <b>D</b>aily” = <b>S</b>chema, <b>G</b>enerate, <b>C</b>heck, <b>D</b>ecide.<br><b>Acronym 2: TRA</b> → “<b>T</b>ea, <b>R</b>usk, <b>A</b>lmonds” = what a validator checks: <b>T</b>ype, <b>R</b>ange, <b>A</b>llowed values.</div>
+<div class="box ana" data-palace data-e="📝,🗣️,✅,🤨,🔁"><b>Memory palace: an Irani café near Charminar, 5 stops.</b>
+<ol><li><b>Door:</b> a printed order form with neat boxes hangs on the glass. <i>(Schema)</i></li>
+<li><b>Counter:</b> the waiter fills the form from a customer’s rambling order. <i>(Generate)</i></li>
+<li><b>Pass-through window:</b> a checker with a ruler and a stamp tests every box: type, range, allowed item. <i>(Validate)</i></li>
+<li><b>Corner table:</b> a neatly written order for “chicken biryani” arrives, but the customer wanted veg and shakes their head. <i>(Valid but wrong)</i></li>
+<li><b>Exit:</b> a bounced order comes back twice with a sticky note, then a sign says “sorry, not on the menu”. <i>(Retry, then reject)</i></li></ol></div>
+
+<h2>8 · Ten messy receipts (15 min)</h2>
+<p>Write 10 short, messy receipt texts: mix date styles (12/11/26, 12 Nov, yesterday), currency symbols, a missing date, a typo in the merchant name and one with two amounts. Define a <code>Receipt</code> schema with name, date, amount and category. Run all 10 through a structured-output call, then count how many come back valid and how many are valid but wrong. Fill in:</p>
+<div class="scroll"><table><tr><th>Receipt</th><th>Valid?</th><th>Correct?</th><th>What went wrong</th></tr>
+<tr><td>1</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>…</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Totals</td><td>valid: __ / 10</td><td>correct: __ / 10</td><td>valid but wrong: __</td></tr></table></div>
+<p>Then answer in one line: which failures would a retry fix, and which need a reject or a person?</p>
+
+<h2>9 · Coding question: the worst burst of retries</h2>
+<p class="mut">Easy · 15 min · skills: sliding window (fixed size). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> Your extraction job logs how many retries each request needed, in order: <code>retries[i]</code> is the number of retries for request <code>i</code> (0 means it passed first time). Write <code>worst_window(retries, k)</code> that returns the largest total number of retries over any <b>k consecutive</b> requests, so you can spot the worst burst of failures. If <code>k</code> is less than 1 or larger than the list, return <code>None</code>. Use a sliding window, not a fresh sum for every window.</div>
+<pre><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)
+worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)
+worst_window([5], 1)                         # 5
+worst_window([2, 3], 3)                      # None  (k is larger than the list)
+worst_window([1, 2], 0)                      # None  (k must be at least 1)</code></pre>
+<div data-run><script type="text/plain" class="starter">def worst_window(retries, k):
+    pass</script><script type="text/plain" class="tests">from itertools import product
+
+assert worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3) == 4, "example"
+assert worst_window([1, 1, 1], 3) == 3, "k equals the length"
+assert worst_window([5], 1) == 5, "single item"
+assert worst_window([2, 3], 3) is None, "k larger than the list"
+assert worst_window([1, 2], 0) is None, "k below 1"
+assert worst_window([], 1) is None, "empty list"
+assert worst_window([0, 0, 0, 0], 2) == 0, "all zeros"
+
+def brute(r, k):
+    if k < 1 or k > len(r):
+        return None
+    return max(sum(r[i:i + k]) for i in range(len(r) - k + 1))
+
+for n in range(0, 7):
+    for combo in product(range(3), repeat=n):
+        r = list(combo)
+        for k in range(-1, 9):
+            assert worst_window(r, k) == brute(r, k), "matches brute force for %r with k=%d" % (r, k)</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Add up the first k items once. Then slide the window one step at a time: add the item that enters on the right and subtract the item that leaves on the left. Keep the largest total you have seen.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>def worst_window(retries, k):
+    if k &lt; 1 or k &gt; len(retries):
+        return None
+    window = sum(retries[:k])
+    best = window
+    for i in range(k, len(retries)):
+        window += retries[i] - retries[i - k]
+        best = max(best, window)
+    return best</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>The slow way.</b> Summing k items for every window costs O(n × k).</li>
+<li><b>The slide.</b> Moving the window one step to the right changes just two items: <code>retries[i]</code> enters and <code>retries[i - k]</code> leaves. Update the running total with those two and you never re-add the middle.</li>
+<li><b>Start.</b> Compute the first window once, <code>sum(retries[:k])</code>, and treat it as the best so far.</li>
+<li><b>Edge cases.</b> A k below 1, or larger than the list, has no window, so return <code>None</code>. When k equals the length there is exactly one window and the loop body never runs.</li>
+<li><b>Cost:</b> O(n) time and O(1) extra space.</li>
+</ol>
+<div class="box why"><b>Where you will use this.</b> Rate limits and budgets are often “tokens or errors in the last k requests”. A running window total answers that without rescanning. Tomorrow’s variable-size window (longest unique substring) changes the size as it goes.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why use structured-output support instead of asking for JSON in the prompt?","o":["It makes the model smarter","The shape is part of the call, so your code gets data in the schema you defined","It removes the need for any validation","It is always cheaper"],"a":1,"e":"Asking politely can fail. A schema makes the shape part of the request, and you still validate the result."},{"q":"A reply passes every rule, but the amount is the wrong number. What does that show?","o":["The schema is broken","Valid does not mean correct","Pydantic failed to run","The model can never be used"],"a":1,"e":"Validation checks the shape, not the truth. Check against the source, add consistency checks and run evals."},{"q":"A reply fails validation because of the date format. What is a sensible next step?","o":["Send the error back and retry, with a cap on attempts","Retry forever until it works","Ignore the error and use it anyway","Crash the app"],"a":0,"e":"Feeding the error back often fixes format problems. Cap the tries, then reject clearly."},{"q":"Which choice limits a category field to a fixed list of values?","o":["A fixed list of allowed values (an enum or Literal)","A plain string","An optional string","A list of numbers"],"a":0,"e":"An enum or Literal makes the validator reject invented values like lunch."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Your extraction feature passes validation on every receipt, but finance keeps finding wrong amounts. Explain how that can happen and what you would add, in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Validation only checks the shape: the type, the range and the allowed values. A number like 840 passes even when the receipt says 480, so the data can be valid but wrong. To catch it I would compare against the source, check that the line items add up to the total, spot-check a sample by hand and run an eval set of receipts with known answers. For answers that fail validation I would retry with the error a couple of times, then reject with a clear error and log it.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, how you get reliable structured data from a model, why a valid answer can still be wrong, and what you do when validation fails."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Schema first, then structured output: the shape is part of the call (SGCD).</li><li>Validate type, range and allowed values (TRA), and remember valid is not correct.</li><li>Generate, check, decide: retry with the error, with a cap, then reject clearly.</li></ol></div>
+<p class="mut">Tomorrow (Day 11, Fri 27 Nov): tool and function calling by hand. DSA: sliding window (variable), longest unique substring.</p>
+<div class="nav"><a href="../day-009-llm-api-basics/">← Day 9</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

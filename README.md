@@ -22,6 +22,7 @@ assets/style.css, app.js, days.js  shared look and interactive components
   day-007-where-llms-fail/
   day-008-choosing-a-model/
   day-009-llm-api-basics/
+  day-010-structured-output/
   review/                           daily spaced-repetition cards (Leitner boxes)
   recap-month-1/                    month-end recap page (quiz + flip cards; link added at month end)
 ```

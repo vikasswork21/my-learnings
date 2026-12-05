@@ -120,6 +120,12 @@ d9:[
  {at:'4 ·',t:'bars',cap:'Why long chats get pricier: input tokens per turn (illustrative)',rows:[['Turn 1',300],['Turn 2',650],['Turn 3',1000],['Turn 4',1350],['Turn 5',1700]],max:1700,unit:' tok',foot:'The history is resent and billed on every call, so the input keeps growing.'},
  {at:'5 ·',t:'cmp',cap:'The same question, two ways to send it',cols:[{h:'Last message only',s:[['Messages sent','system + “What is my name?”'],['Model sees one question','no earlier turns'],['Reply','“I don’t know your name”']]},{h:'Full history',s:[['Messages sent','system + every earlier turn'],['Model sees the whole chat','“My name is Vikas” is in it'],['Reply','“Your name is Vikas”']]}]},
  {at:'5 ·',t:'seg',cap:'Where one call’s money goes (illustrative: $0.0012 in total)',s:[['input: 85 tokens at $3 per million','$0.0003',0.255,'c2'],['output: 62 tokens at $15 per million','$0.0009',0.93,'c3']]}
+],
+d10:[
+ {main:1,t:'flow',cap:'From schema to a decision',s:[['Define the schema','fields, types, required, allowed values'],['Ask for that shape','structured-output call'],['Parse the reply','text becomes your Pydantic object'],['Validate','type, range, allowed values'],['Decide','use it, retry with the error, or reject']],loop:'failed? send the error back (cap the tries)'},
+ {at:'3 ·',t:'cmp',cap:'Asking politely vs asking with a schema',cols:[{h:'JSON in the prompt',s:[['Prompt','“please reply in JSON”'],['Reply','maybe extra words or a missing field'],['Your code','crashes some of the time']]},{h:'Structured output',s:[['Schema','amount > 0, category from a list'],['Reply','parsed into the schema'],['Your code','typed data, or a clear error']]}]},
+ {at:'4 ·',t:'chips',cap:'What a schema pins down',rows:[{l:'Fields',i:[['merchant: text'],['paid_on: date'],['amount: number > 0']]},{l:'Allowed values',i:[['food'],['travel'],['shopping'],['other']]},{l:'Nesting',i:[['items: a list'],['each: name + price']]}]},
+ {at:'5 ·',t:'seg',cap:'Ten receipts through a schema (illustrative)',s:[['valid and correct','6',6,'c3'],['valid but wrong','2',2,'c4'],['failed validation','2',2,'c5']]}
 ]
 };
 
