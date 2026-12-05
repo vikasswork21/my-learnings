@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 11 · Tool Calling by Hand</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d11" data-date="2026-11-27"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 11 of 100 · Fri 27 Nov 2026</p>
+<h1>Tool Calling by Hand</h1>
+<p class="mut">Unit 2.5 · how a model uses tools: it asks, your code acts, and you send the result back. Today’s DSA: sliding window (variable), longest unique substring.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>The model asks, your code acts. The model picks a tool and fills in its inputs; your app is the one that actually runs it.</li><li>The loop: user message, model asks for a tool, your code runs it, the result goes back with the matching ID, then the model writes the final answer.</li><li>Tools are doorways into your system. Write clear names and descriptions (they are instructions), validate every input, and send a useful error back instead of crashing.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw Day 10’s flow (define the schema, ask for that shape, parse, validate, decide) and recite SGCD and TRA. Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A model only produces text, so it cannot check the weather or convert money itself. With <mark>tool calling</mark> you describe your functions to the model. When a question needs one, the model <mark>asks for it</mark> by name with the inputs filled in. <mark>Your code runs it</mark> and sends the result back, tagged with the request’s <mark>ID</mark>. Then the model uses the result to write its answer.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>The model chooses the tool and the inputs. Your code runs the tool.</td><td>Why that split matters for safety: ________</td></tr>
+<tr><td>Every tool request has an ID, and every result goes back with that same ID.</td><td>A question that would trigger two tool calls at once: ________</td></tr>
+<tr><td>Tool names and descriptions are instructions to the model.</td><td>A tool from my own work, with a name and a one-line description: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: the tool-calling loop">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User asks</text><text x="165" y="58" text-anchor="middle" font-size="12">the model also sees your tool list</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Model asks for a tool</text><text x="165" y="148" text-anchor="middle" font-size="12">name + inputs + an ID</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Your code runs it</text><text x="165" y="238" text-anchor="middle" font-size="12">validate the inputs first</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Send the result back</text><text x="165" y="328" text-anchor="middle" font-size="12">with the same ID</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Model gives the answer</text><text x="165" y="418" text-anchor="middle" font-size="12">written from the tool result</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>The model = a manager who can only write numbered sticky notes.</b> The manager cannot open the safe or phone the bank. They write “Note 7: get today’s USD to INR rate” and the clerk (your code) does it, then brings the answer back with note 7 attached. The note number is the tool call ID.</div>
+<div class="box ana"><b>Tool descriptions = the signs on each clerk’s door.</b> “Exchange rates: use for money in another currency” sends the right requests to the right door. A sign that says “Helps with things” makes the manager guess, and two doors with similar signs get mixed up.</div>
+<div class="box ana"><b>Validating inputs = a receptionist checking the visitor form.</b> Even if the manager signed the request, the receptionist checks it before anyone enters the server room. Never open the door just because the request arrived.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Tool</b><br>A function you describe to the model: a name, a description of when to use it, and typed inputs.</div>
+<div class="box def"><b>Tool call</b><br>The model’s request to use a tool: the tool name, the input values and an ID. It is only a request; nothing has run yet.</div>
+<div class="box def"><b>Tool result</b><br>What your code got from running the tool, sent back to the model as a message.</div>
+<div class="box def"><b>Tool call ID</b><br>A label on each request. Send each result back with the matching ID so the model knows which answer is which.</div>
+<div class="box def"><b>Tool description</b><br>The text the model reads to decide whether and how to use a tool. It works like a prompt.</div>
+<div class="box def"><b>The tool loop</b><br>Ask, run, return, final answer. It repeats if the model needs another tool.</div>
+<div class="box def"><b>Tool error</b><br>A failure message sent back as the tool result, so the model can fix its inputs or explain the problem.</div>
+<div class="box def"><b>Input validation</b><br>Checking the model’s inputs before running anything, especially tools that change or delete data.</div>
+</div>
+
+<h2>⚡ Try it live: walk through the loop</h2>
+<div class="demo" id="tl"><p class="mut">Question: “Is it raining in Hyderabad, and what is 50 USD in INR?” Two tools exist: <code>get_weather(city)</code> and <code>convert_currency(amount, from_cur, to_cur)</code>. Press <b>Next step</b>. At the result step, choose whether the IDs match. (Scripted, with made-up numbers.)</p>
+<div class="ctl" id="tlc"><button data-a="n">Next step ▶</button><button data-a="r">Reset</button><button data-a="g">Send results with the right IDs</button><button data-a="b">Send results with swapped IDs</button></div>
+<div class="brk" id="tlo"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const o=ML.$('#tlo');let n=0,good=true;const seen=new Set();
+const S=()=>[
+['You','user: “Is it raining in Hyderabad, and what is 50 USD in INR?”'],
+['Model asks','assistant wants two tools: <code>call_1 get_weather(city="Hyderabad")</code> and <code>call_2 convert_currency(amount=50, from_cur="USD", to_cur="INR")</code>'],
+['Your code runs them','validate the inputs, then run both. Weather returns {"condition": "light rain", "temp_c": 24}. Currency returns {"result": 4250, "rate": 85}.'],
+['Results go back',good?'tool (id call_1): light rain, 24 °C<br>tool (id call_2): 4250 INR':'tool (id call_1): 4250 INR<br>tool (id call_2): light rain, 24 °C'],
+['Model answers',good?'“Yes, there is light rain in Hyderabad at 24 °C, and 50 USD is about 4,250 INR.”':'“50 USD is about 24 INR, and Hyderabad has 4250 degrees of light rain.” <span class="mut">The IDs did not match the requests, so the model attached the wrong answers.</span>']];
+const draw=()=>{const s=S();if(n===0){o.innerHTML='<i>Press “Next step”.</i>';return}
+o.innerHTML=s.slice(0,n).map((x,i)=>'<div><b>'+(i+1)+'. '+x[0]+':</b> '+x[1]+'</div>').join('')+(n===5?'<b>'+(good?'IDs matched: correct answer.':'IDs swapped: wrong answer.')+'</b>':'');
+if(n===5){seen.add(good?'g':'b');if(seen.size>=2)ML.award('loop-d11',5,'Tool loop walked')}};
+ML.$('#tlc').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='n'&&n<5)n++;if(a==='r')n=0;if(a==='g')good=true;if(a==='b')good=false;draw()};
+draw()})</script>
+
+<h2>5 · Who does what, and how to design a tool</h2>
+<div class="scroll"><table>
+<tr><th>Step</th><th>Who</th><th>What happens</th></tr>
+<tr><td>1 · Describe tools</td><td>You</td><td>Name, description and typed inputs go to the model with the question</td></tr>
+<tr><td>2 · Ask</td><td>Model</td><td>Picks a tool (or none) and fills the inputs; each request gets an ID</td></tr>
+<tr><td>3 · Run</td><td>Your code</td><td>Validates the inputs, runs the function, catches errors</td></tr>
+<tr><td>4 · Return</td><td>Your code</td><td>Sends each result (or error) back with its ID</td></tr>
+<tr><td>5 · Answer</td><td>Model</td><td>Writes the final answer from the results, or asks for another tool</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Do</th><th>Don’t</th></tr>
+<tr><td>Precise names such as <code>convert_currency</code></td><td>Vague names such as <code>do_stuff</code> or <code>helper</code></td></tr>
+<tr><td>Few inputs with clear types</td><td>One big free-text input that hides what is needed</td></tr>
+<tr><td>Say when to use the tool and when not to</td><td>Overlapping tools whose descriptions sound alike</td></tr>
+<tr><td>Validate inputs before anything that changes data</td><td>Run whatever the model wrote</td></tr>
+<tr><td>Return a clear error message on failure</td><td>Crash, or return nothing</td></tr>
+</table></div>
+<p class="mut">The shape of the code in LangChain. Exact names depend on the version; the idea is the same everywhere:</p>
+<pre><code>from langchain_core.tools import tool
+from langchain_core.messages import ToolMessage
+
+@tool
+def convert_currency(amount: float, from_cur: str, to_cur: str) -&gt; float:
+    """Convert an amount between two currencies, for example USD to INR.
+    Use only when the user asks about money in another currency."""
+    ...
+
+tools = {"convert_currency": convert_currency, "get_weather": get_weather}
+model_with_tools = model.bind_tools(list(tools.values()))
+
+messages = [{"role": "user", "content": "Is it raining in Hyderabad, and what is 50 USD in INR?"}]
+ai = model_with_tools.invoke(messages)               # the model ASKS
+messages.append(ai)
+for call in ai.tool_calls:                           # each call has a name, args and an id
+    result = tools[call["name"]].invoke(call["args"])    # YOUR code runs it
+    messages.append(ToolMessage(str(result), tool_call_id=call["id"]))
+final = model_with_tools.invoke(messages)            # the model ANSWERS</code></pre>
+
+<h2>⚡ Try it live: will the model pick the right tool?</h2>
+<div class="demo" id="tp"><p class="mut">Choose how the two tools are described, then pick a question and see what the model does. (Scripted, for illustration.)</p>
+<div class="ctl" id="tpm"><button data-m="c">Clear descriptions</button><button data-m="v">Vague descriptions</button></div>
+<div class="ctl" id="tpq"><button data-q="0">Do I need an umbrella in Hyderabad today?</button><button data-q="1">How many rupees is 50 dollars?</button><button data-q="2">Weather in Hyderabad and 50 USD in INR?</button><button data-q="3">Tell me a joke.</button></div>
+<div class="brk" id="tpo"></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const o=ML.$('#tpo');let m='c';const seen=new Set();
+const D={c:'get_weather: “Current weather for a city. Use for rain, temperature or forecasts.”<br>convert_currency: “Convert an amount between two currencies. Use only for money in another currency.”',v:'tool_a: “Gets info.”<br>tool_b: “Gets other info.”'};
+const Q=[
+['Do I need an umbrella in Hyderabad today?',['✓ calls <code>get_weather(city="Hyderabad")</code>','✗ guesses <code>tool_b</code>: nothing in “Gets other info” says when to use it, so this may be the wrong tool']],
+['How many rupees is 50 dollars?',['✓ calls <code>convert_currency(amount=50, from_cur="USD", to_cur="INR")</code>','✓ happens to guess the right tool, by luck, and may fill the inputs badly']],
+['Weather in Hyderabad and 50 USD in INR?',['✓ calls both tools in one turn, with two different IDs','✗ calls only one tool, so half of the question goes unanswered']],
+['Tell me a joke.',['✓ calls no tool and just answers','✓ calls no tool and just answers']]];
+const draw=()=>{const q=+(o.dataset.q||-1);let h='<b>The model sees:</b><br>'+D[m]+'<br>';if(q>=0){h+='<br><b>Question:</b> '+Q[q][0]+'<br><b>Model:</b> '+Q[q][1][m==='c'?0:1];seen.add(m)}else h+='<br><i>Pick a question.</i>';o.innerHTML=h;if(seen.size>=2)ML.award('pick-d11',5,'Descriptions matter')};
+ML.$('#tpm').onclick=e=>{const a=e.target.dataset.m;if(!a)return;m=a;draw()};
+ML.$('#tpq').onclick=e=>{const a=e.target.dataset.q;if(a===undefined)return;o.dataset.q=a;draw()};
+draw()})</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why can’t the model just run the tool?</b><br>It only produces text. It can write “call get_weather for Hyderabad” but has no hands. Your app does the running, which keeps security, cost and error handling in your hands.</div>
+<div class="box why"><b>Why does a tool question use two model calls?</b><br>The first call decides to ask for a tool. The second call writes the answer after it sees the result. That means more tokens and more time (Day 2), and the results are part of the history you resend (Day 9).</div>
+<div class="box why"><b>Why does every tool request have an ID?</b><br>One turn can bring several requests, or the same tool twice. The ID tells the model which result answers which request.</div>
+<div class="box why"><b>Why are tool descriptions instructions?</b><br>The model reads the name, description and input names to decide whether and how to call a tool. Vague or overlapping tools lead to wrong picks, so write them as carefully as a prompt.</div>
+<div class="box why"><b>Why never trust tool inputs, and why return errors?</b><br>The inputs are generated text, so they can be missing, wrong or pushed around by what is in the conversation. Validate them (Day 10) before anything that changes or deletes data. If a tool fails, send the error back so the model can fix its inputs or explain, instead of crashing.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> running whatever the model asks without checking · sending results back without the matching ID · crashing on a failed tool instead of returning an error · vague or overlapping tool names · tools with big free-text inputs · giving a tool more power than needed (delete when read would do) · a tool loop with no cap on rounds.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym 1: ARRF</b> → “<b>A</b>lways <b>R</b>equest <b>R</b>ice <b>F</b>irst” = <b>A</b>sk (model asks), <b>R</b>un (your code runs it), <b>R</b>eturn (result with the ID), <b>F</b>inal (model answers).<br><b>Acronym 2: NDI</b> → “<b>N</b>aan, <b>D</b>al, <b>I</b>dli” = what a tool needs: <b>N</b>ame, <b>D</b>escription, typed <b>I</b>nputs.</div>
+<div class="box ana" data-palace data-e="🙋,📝,🏃,📌,📢"><b>Memory palace: Secunderabad railway station, 5 stops.</b>
+<ol><li><b>Enquiry window:</b> a passenger asks “is my train late?” <i>(User asks)</i></li>
+<li><b>Clerk’s desk:</b> the clerk cannot leave the desk, so they write a numbered slip: “Slip 7: check train 12723”. <i>(Model asks, with an ID)</i></li>
+<li><b>Control-room door:</b> a runner takes the slip, and a guard checks the form before opening the door. <i>(Your code validates and runs)</i></li>
+<li><b>Notice board:</b> the answer comes back pinned to slip 7, with other slips pinned to their own answers. <i>(Result with the matching ID)</i></li>
+<li><b>Loudspeaker:</b> the clerk reads the answer out to the passenger, and a sign says “system down, try platform 2” when a tool fails. <i>(Final answer, errors sent back)</i></li></ol></div>
+
+<h2>8 · Weather and currency tools (15 min)</h2>
+<p>Give a model two tools: a weather tool and a currency tool (fake data is fine). Ask three questions and record what it chose each time. For the third, ask for a city that does not exist, and make your tool return a clear error message instead of crashing. Fill in:</p>
+<div class="scroll"><table><tr><th>Question</th><th>Tools I expected</th><th>Tools it called</th><th>Inputs correct?</th><th>Final answer correct?</th></tr>
+<tr><td>Needs both tools</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>Needs neither (a joke)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>City that does not exist</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
+<p>Then answer in one line: what did the model do with the error message, and which tool description would you reword?</p>
+
+<h2>9 · Coding question: longest run without a repeated tool</h2>
+<p class="mut">Medium · 20 min · skills: sliding window (variable size) with a dictionary. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> A model keeps calling tools and you log the tool names in order. Write <code>longest_unique_run(calls)</code> that returns the length of the longest stretch of <b>consecutive</b> calls in which no tool name appears twice. A very short run can mean the model is looping on the same tool, so you want to measure this. An empty list returns 0. Use one pass with a window that grows and shrinks, not a check of every stretch.</div>
+<pre><code>longest_unique_run(["weather", "currency", "weather", "search", "currency"])   # 3  (currency, weather, search)
+longest_unique_run(["a", "b", "c", "a", "b"])        # 3
+longest_unique_run(["search", "search", "search"])   # 1  (looping on one tool)
+longest_unique_run(["a", "b", "c", "b", "a"])        # 3  (c, b, a)
+longest_unique_run([])                               # 0</code></pre>
+<div data-run><script type="text/plain" class="starter">def longest_unique_run(calls):
+    pass</script><script type="text/plain" class="tests">from itertools import product
+
+assert longest_unique_run(["weather", "currency", "weather", "search", "currency"]) == 3, "example"
+assert longest_unique_run(["a", "b", "c", "a", "b"]) == 3, "wraps around"
+assert longest_unique_run(["search", "search", "search"]) == 1, "all the same"
+assert longest_unique_run(["a", "b", "c", "b", "a"]) == 3, "old repeat is outside the window"
+assert longest_unique_run([]) == 0, "empty"
+assert longest_unique_run(["x"]) == 1, "single"
+assert longest_unique_run(["a", "b", "c", "d"]) == 4, "all different"
+
+def brute(c):
+    best = 0
+    for i in range(len(c)):
+        for j in range(i, len(c)):
+            part = c[i:j + 1]
+            if len(set(part)) == len(part):
+                best = max(best, len(part))
+    return best
+
+for n in range(0, 8):
+    for combo in product("abc", repeat=n):
+        c = list(combo)
+        assert longest_unique_run(c) == brute(c), "matches brute force for %r" % (c,)</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Keep a window from start to i with no repeats. Remember the last index where each name appeared. When the current name was last seen inside the window, move start to just after that index. Update the best length at every step.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>def longest_unique_run(calls):
+    last_seen = {}
+    start = 0
+    best = 0
+    for i, name in enumerate(calls):
+        if name in last_seen and last_seen[name] &gt;= start:
+            start = last_seen[name] + 1
+        last_seen[name] = i
+        best = max(best, i - start + 1)
+    return best</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>A window that changes size.</b> The window is <code>calls[start..i]</code> and it never holds a repeat. Moving <code>i</code> right grows it. Moving <code>start</code> right shrinks it when a repeat appears.</li>
+<li><b>Remember the last index.</b> <code>last_seen</code> stores where each name appeared last, so on a repeat we jump <code>start</code> straight past it instead of stepping one at a time.</li>
+<li><b>The trap: old repeats.</b> The check <code>last_seen[name] &gt;= start</code> ignores a repeat that is already outside the window. In <code>a, b, c, b, a</code>, when the last <code>a</code> arrives its earlier copy is at index 0, but <code>start</code> is already 2. Without the check, <code>start</code> would jump backwards and count a repeat.</li>
+<li><b>Edge cases.</b> An empty list never enters the loop and returns 0. A list where every call is the same returns 1.</li>
+<li><b>Cost:</b> O(n) time because each index is visited once, and O(k) extra space for k distinct names.</li>
+</ol>
+<div class="box why"><b>Where you will use this.</b> Spotting an agent that is stuck repeating the same tool is a real guard in agent loops (later in the track). The same window idea finds duplicates, rate-limit bursts and longest-streak problems.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"In the basic tool-calling loop, who actually runs the tool?","o":["The model itself","Your application code","The tokenizer","The user"],"a":1,"e":"The model only produces a request with a name, inputs and an ID. Your code runs the tool and sends the result back."},{"q":"Why does each tool request carry an ID?","o":["To bill the call","So each result is matched to the request it answers","To choose the model","To encrypt the inputs"],"a":1,"e":"One turn can contain several requests, or the same tool twice. The ID keeps the results matched to the right requests."},{"q":"A tool fails because the city was not found. What is the best response?","o":["Send a clear error back to the model as the tool result","Crash the app","Retry the same call forever","Hide the failure and make up an answer"],"a":0,"e":"A useful error lets the model fix its inputs or explain the problem to the user."},{"q":"Why must you validate a model’s tool inputs?","o":["Because tools are slow","Because the inputs are generated text and can be missing, wrong or unsafe","Because validation makes the model faster","Because the inputs are always correct"],"a":1,"e":"Check inputs before anything that changes or deletes data. The model’s request is not the same as permission."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>A teammate says: “The model called our delete_order tool, so the model deleted the order.” Explain what really happened, what could go wrong, and what guards you would add, in 30 seconds.</b></p>
+<details><summary>Model answer</summary>The model only wrote a request: a tool name, inputs and an ID. Our code decided to run it, so our code deleted the order. What could go wrong is that the inputs are generated text, so the order ID could be wrong, missing or influenced by something in the conversation. I would validate the inputs, check that the user is allowed to delete that order, give the tool the least power it needs (or ask for a confirmation step before deleting), cap the number of tool rounds, and return a clear error to the model when a check fails.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, how a model uses a tool: who decides, who runs it, what the ID is for, and what you do when something goes wrong."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>The model asks, your code acts: ARRF (ask, run, return, final).</li><li>Every request has an ID and every result goes back with it. A tool needs a name, description and typed inputs (NDI).</li><li>Validate inputs, send errors back, and cap the rounds.</li></ol></div>
+<p class="mut">Tomorrow (Day 12, Sat 28 Nov): Project 1 begins, a structured extraction API (text to JSON with Pydantic), which uses Days 10 and 11.</p>
+<div class="nav"><a href="../day-010-structured-output/">← Day 10</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

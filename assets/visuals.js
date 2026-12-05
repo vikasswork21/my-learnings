@@ -126,6 +126,13 @@ d10:[
  {at:'3 ·',t:'cmp',cap:'Asking politely vs asking with a schema',cols:[{h:'JSON in the prompt',s:[['Prompt','“please reply in JSON”'],['Reply','maybe extra words or a missing field'],['Your code','crashes some of the time']]},{h:'Structured output',s:[['Schema','amount > 0, category from a list'],['Reply','parsed into the schema'],['Your code','typed data, or a clear error']]}]},
  {at:'4 ·',t:'chips',cap:'What a schema pins down',rows:[{l:'Fields',i:[['merchant: text'],['paid_on: date'],['amount: number > 0']]},{l:'Allowed values',i:[['food'],['travel'],['shopping'],['other']]},{l:'Nesting',i:[['items: a list'],['each: name + price']]}]},
  {at:'5 ·',t:'seg',cap:'Ten receipts through a schema (illustrative)',s:[['valid and correct','6',6,'c3'],['valid but wrong','2',2,'c4'],['failed validation','2',2,'c5']]}
+],
+d11:[
+ {main:1,t:'flow',cap:'The tool-calling loop',s:[['User asks','the model also sees your tool list'],['Model asks for a tool','name + inputs + an ID'],['Your code runs it','validate the inputs first'],['Send the result back','with the same ID'],['Model gives the answer','written from the tool result']],loop:'another tool needed? repeat steps 2 to 4'},
+ {at:'3 ·',t:'lanes',cap:'Who does what',rows:[[['Model','picks the tool and fills the inputs']],[['Your code','validates, runs the tool, returns the result']],[['Model','reads the result and writes the answer']]]},
+ {at:'4 ·',t:'chips',cap:'What travels in each direction',rows:[{l:'Model’s request',i:[['tool name'],['inputs'],['call id']]},{l:'Your reply',i:[['same call id'],['result or error']]},{l:'Tool definition',i:[['name'],['description'],['typed inputs']]}]},
+ {at:'5 ·',t:'cmp',cap:'Two ways to design the same tool',cols:[{h:'Clear design',s:[['Name','convert_currency'],['Inputs','amount, from, to'],['Description','says when to use it']]},{h:'Vague design',s:[['Name','do_stuff'],['Inputs','one big text field'],['Description','“helps with things”']]}]},
+ {at:'5 ·',t:'seg',cap:'One tool question, where the time goes (illustrative: 2.5 s)',s:[['model call 1: decide and ask','0.8 s',0.8,'c1'],['your tool runs','0.3 s',0.3,'c3'],['model call 2: write the answer','1.4 s',1.4,'c4']]}
 ]
 };
 
