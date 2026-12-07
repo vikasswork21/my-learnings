@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 12 · Week 2 Recap and Structured Extraction</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d12" data-date="2026-11-28"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 12 of 100 · Sat 28 Nov 2026 · Project day</p>
+<h1>Week 2 Recap + Project 1: Structured Extraction</h1>
+<p class="mut">Part A: recap Days 7–11 (about 40 min). Part B: start your second portfolio project, a receipt extractor that turns messy text into checked JSON (about 2 hours). It continues next weekend with the API and README.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Project 1 is a text-to-JSON extractor someone can run in 2 minutes: a schema, validation, a retry loop, tests and a README.</li><li>Pass the model in as a function, so tests can use a fake one with scripted replies and prove the failure paths.</li><li>Measure, don’t assume: run 10 messy receipts and count how many are valid, and how many are valid but wrong.</li></ol></div>
+
+<h2>Part A · Week 2 recap</h2>
+<p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 7–11 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
+<div data-recap data-from="2026-11-23" data-to="2026-11-27" data-n="8"></div>
+
+<h2>Part B · Project 1: Structured Extraction</h2>
+<div class="box key"><b>Goal.</b> A small tool that takes a messy receipt text such as “paid 480 rs at paradise biryani, 12/11” and returns clean, checked data: merchant, date, amount and category. It uses Day 10 (schemas and validation), Day 9 (API calls) and Day 7 (testing for failures), and it is the second repo on your portfolio.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: messy text in, ask for the schema, validate, retry with the error, return data or a clear error">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Messy text in</text><text x="165" y="58" text-anchor="middle" font-size="12">a receipt, in any style</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Ask for the schema</text><text x="165" y="148" text-anchor="middle" font-size="12">structured-output call</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Validate</text><text x="165" y="238" text-anchor="middle" font-size="12">type, range, allowed values</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Retry with the error</text><text x="165" y="328" text-anchor="middle" font-size="12">only if invalid, max 2 tries</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return the result</text><text x="165" y="418" text-anchor="middle" font-size="12">clean data, or a clear error</text>
+</svg>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create a public GitHub repo <code>receipt-extractor</code> with a README skeleton (15 min)</li>
+<li>Write the <code>Receipt</code> schema as a Pydantic model: merchant, paid_on, amount, category as a Literal (20 min)</li>
+<li>Write <code>extract(text, ask, max_tries=2)</code>, the generate, check, decide loop. <code>ask</code> is any function that returns a dict (25 min)</li>
+<li>Write pytest tests with a fake <code>ask</code> that returns scripted replies: good, bad then good, never good (25 min)</li>
+<li>Write a real <code>ask</code> with your chat model and structured output. Keep the key in an environment variable (20 min)</li>
+<li>Write 10 messy receipts with expected answers in <code>examples/receipts.json</code>, run them, and count valid and valid-but-wrong (25 min)</li>
+<li>Commit often; push at the end of the session (10 min)</li>
+</ul>
+
+<h3>Repo layout</h3>
+<pre><code>receipt-extractor/
+├── README.md             what it does, demo, results, how to run
+├── schema.py             Receipt model and the allowed categories
+├── extractor.py          validate() and extract() with the retry loop
+├── model.py              the real ask(): chat model + structured output
+├── examples/receipts.json  10 messy texts with expected answers
+└── tests/test_extractor.py  fake-model tests (no API key needed)</code></pre>
+<p class="mut">The shape of a real <code>ask</code>. Exact names depend on your library and version:</p>
+<pre><code>structured_model = model.with_structured_output(Receipt)
+
+def ask(text, errors):
+    prompt = "Extract the receipt fields from: " + text
+    if errors:
+        prompt += "\nYour last answer had these problems, please fix them: " + "; ".join(errors)
+    return structured_model.invoke(prompt).model_dump()   # a plain dict</code></pre>
+
+<h3>Definitions</h3>
+<div class="grid">
+<div class="box def"><b>Extraction</b><br>Turning free text into structured data with fixed fields.</div>
+<div class="box def"><b>Test double (fake model)</b><br>A stand-in function that returns scripted replies, so tests are fast, free and repeatable.</div>
+<div class="box def"><b>Eval set</b><br>A small collection of inputs with known correct answers, used to measure how well the system really does.</div>
+<div class="box def"><b>Retry cap</b><br>The maximum number of attempts before you stop and return a clear error.</div>
+</div>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why pass the model in as a function instead of calling it inside extract?</b><br>Tests can then hand in a fake model with scripted replies: no key, no cost, no waiting, and the same result every time. Swapping providers later means changing one function (Day 9).</div>
+<div class="box why"><b>Why test with a fake model that gives bad replies on purpose?</b><br>The failure paths, which are invalid, retry and give up, are the code that matters. Real models rarely fail on demand, so scripted failures are how you prove the loop works.</div>
+<div class="box why"><b>Why build an eval set of 10 messy receipts?</b><br>Passing validation is not enough, because valid is not the same as correct (Day 10). Known answers let you count how many are truly right and re-run the set after every change (the Day 7 test-set idea).</div>
+<div class="box why"><b>Why cap retries and return a clear error?</b><br>Each retry costs tokens and time, and some inputs cannot be fixed, such as a receipt with no date. A clean failure carrying the validation errors is something an API can return to its caller later.</div>
+<div class="box why"><b>Why keep the API key in an environment variable?</b><br>The repo is public, and anything committed to git can be read by anyone (Day 9). The code reads the key at run time and the repo never contains it.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> testing only with a real model · committing an API key · retrying forever · treating “valid” as “correct” and never measuring · hard-coding the model name in many places · skipping the README until “later”.</div>
+
+<h3>README checklist</h3>
+<div class="scroll"><table>
+<tr><th>Section</th><th>One line to write</th></tr>
+<tr><td>What</td><td>“Turns messy receipt text into validated JSON.”</td></tr>
+<tr><td>Demo</td><td>A pasted terminal run with one messy input and its clean output</td></tr>
+<tr><td>Run it</td><td>3 commands: clone, install, run (and how to set the key)</td></tr>
+<tr><td>Design choices</td><td>Why the model is passed in, why a retry cap, why fake-model tests</td></tr>
+<tr><td>Results</td><td>“8 of 10 valid, 7 of 10 correct” from your eval set</td></tr>
+<tr><td>Next steps</td><td>A FastAPI endpoint, an error response, more fields (next weekend)</td></tr>
+</table></div>
+
+<h2>Memory hooks</h2>
+<div class="box key"><b>Project steps: STEP</b> → “<b>S</b>amosa <b>T</b>astes <b>E</b>xtra <b>P</b>erfect” = <b>S</b>chema, <b>T</b>ests with a fake model (and the loop), <b>E</b>xtract with a real model, <b>P</b>rove it (eval set and README).</div>
+<div class="box ana" data-palace data-e="📬,📝,🎭,🔑,📊"><b>Memory palace: a post office near Koti, 5 stops.</b>
+<ol><li><b>Sorting table:</b> a pile of crumpled, messy receipts spills over the edge. <i>(Messy input)</i></li>
+<li><b>Form stamp:</b> a big stamp with four neat boxes: merchant, date, amount, category. <i>(Schema)</i></li>
+<li><b>Practice corner:</b> a mannequin clerk answers from a script card: good, bad, bad then good. <i>(Fake model and the retry loop)</i></li>
+<li><b>Real clerk’s window:</b> a real clerk behind the glass, with the key locked in a drawer. <i>(Real model, key in an environment variable)</i></li>
+<li><b>Scoreboard:</b> a board reads “valid 8, correct 7” next to a thick book titled README. <i>(Eval set and README)</i></li></ol></div>
+
+<h2>Coding question: the extract loop</h2>
+<p class="mut">Medium · 25 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
+<pre><code>good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
+bad  = dict(good, paid_on="12 Nov 2026")
+
+def scripted(replies):              # a fake model: returns the replies one by one
+    it = iter(replies)
+    return lambda text, errors: next(it)
+
+extract("...", scripted([good]))                  # {"ok": True, "data": good, "tries": 1}
+extract("...", scripted([bad, good]))             # {"ok": True, "data": good, "tries": 2}
+extract("...", scripted([bad, bad]))              # {"ok": False, "errors": ["paid_on: expected a real date like 2026-11-12"], "tries": 2}
+extract("...", scripted([bad, good]), max_tries=1)   # {"ok": False, "errors": [...], "tries": 1}</code></pre>
+<div data-run><script type="text/plain" class="starter">import re
+from datetime import date
+
+CATEGORIES = {"food", "travel", "shopping", "other"}
+
+def validate(data):
+    if not isinstance(data, dict):
+        return ["reply must be an object"]
+    errors = []
+    merchant = data.get("merchant")
+    if not isinstance(merchant, str) or not merchant.strip():
+        errors.append("merchant: must be non-empty text")
+    paid_on = data.get("paid_on")
+    ok_date = False
+    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
+        try:
+            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
+            ok_date = True
+        except ValueError:
+            pass
+    if not ok_date:
+        errors.append("paid_on: expected a real date like 2026-11-12")
+    amount = data.get("amount")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
+        errors.append("amount: expected a number above 0")
+    category = data.get("category")
+    if not isinstance(category, str) or category not in CATEGORIES:
+        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
+    return errors
+
+def extract(text, ask, max_tries=2):
+    pass</script><script type="text/plain" class="tests">good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
+bad_date = dict(good, paid_on="12 Nov 2026")
+bad_amount = dict(good, amount="480 rupees")
+
+def scripted(replies):
+    calls = []
+    it = iter(replies)
+    def ask(text, errors):
+        calls.append((text, list(errors)))
+        return next(it)
+    ask.calls = calls
+    return ask
+
+assert validate(good) == [], "the good reply is valid"
+assert validate(dict(good, paid_on="2026-02-30")) != [], "not a real date"
+assert validate(dict(good, paid_on="2026-1-5")) != [], "date must be zero padded"
+assert validate(dict(good, amount=True)) != [], "a bool is not an amount"
+assert validate(dict(good, category="lunch")) != [], "not an allowed category"
+assert validate("not a dict") == ["reply must be an object"], "reply must be an object"
+
+ask = scripted([good])
+r = extract("receipt text", ask)
+assert r == {"ok": True, "data": good, "tries": 1}, "valid on the first try"
+assert len(ask.calls) == 1 and ask.calls[0] == ("receipt text", []), "first call gets the text and no errors"
+
+ask = scripted([bad_date, good])
+r = extract("x", ask)
+assert r["ok"] is True and r["tries"] == 2 and r["data"] == good, "fixed on the second try"
+assert ask.calls[1][1] == validate(bad_date), "the second call sees the previous errors"
+
+ask = scripted([bad_date, bad_amount])
+r = extract("x", ask)
+assert r == {"ok": False, "errors": validate(bad_amount), "tries": 2}, "gives up after the cap with the last errors"
+assert len(ask.calls) == 2, "never calls the model more than max_tries times"
+
+ask = scripted([bad_date, good])
+r = extract("x", ask, max_tries=1)
+assert r == {"ok": False, "errors": validate(bad_date), "tries": 1} and len(ask.calls) == 1, "max_tries=1 means one call"
+
+ask = scripted([bad_date, bad_amount, good])
+r = extract("x", ask, max_tries=3)
+assert r["ok"] is True and r["tries"] == 3, "fixed on the third try"
+
+ask = scripted(["just some text", good])
+r = extract("x", ask)
+assert r["ok"] is True and r["tries"] == 2, "a reply that is not an object counts as invalid"
+
+try:
+    extract("x", scripted([good]), max_tries=0)
+    raised = False
+except ValueError:
+    raised = True
+assert raised, "max_tries below 1 raises ValueError"</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Check max_tries first. Keep a variable errors that starts as an empty list. In a loop over the attempt numbers, call ask(text, errors), then set errors = validate(reply). If errors is empty, return the success dict right away. If the loop ends, return the failure dict with the last errors.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>import re
+from datetime import date
+
+CATEGORIES = {"food", "travel", "shopping", "other"}
+
+def validate(data):
+    if not isinstance(data, dict):
+        return ["reply must be an object"]
+    errors = []
+    merchant = data.get("merchant")
+    if not isinstance(merchant, str) or not merchant.strip():
+        errors.append("merchant: must be non-empty text")
+    paid_on = data.get("paid_on")
+    ok_date = False
+    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
+        try:
+            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
+            ok_date = True
+        except ValueError:
+            pass
+    if not ok_date:
+        errors.append("paid_on: expected a real date like 2026-11-12")
+    amount = data.get("amount")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount &lt;= 0:
+        errors.append("amount: expected a number above 0")
+    category = data.get("category")
+    if not isinstance(category, str) or category not in CATEGORIES:
+        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
+    return errors
+
+def extract(text, ask, max_tries=2):
+    if max_tries &lt; 1:
+        raise ValueError("max_tries must be at least 1")
+    errors = []
+    for attempt in range(1, max_tries + 1):
+        reply = ask(text, errors)
+        errors = validate(reply)
+        if not errors:
+            return {"ok": True, "data": reply, "tries": attempt}
+    return {"ok": False, "errors": errors, "tries": max_tries}</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>The model is a parameter.</b> <code>extract</code> never imports a provider. The test passes a scripted function and the real app passes the model, so the same loop serves both.</li>
+<li><b>Generate, check, decide.</b> Each pass asks, validates, and either returns the data or goes round again. This is exactly the Day 10 loop.</li>
+<li><b>Feed the errors back.</b> <code>errors</code> from the last validation goes into the next <code>ask</code>, so the real model can see what to fix. The first call gets an empty list.</li>
+<li><b>Two return shapes.</b> Success returns the data and how many tries it took. Failure returns the last errors and the cap, so a caller can show a clear message instead of crashing.</li>
+<li><b>Edge cases.</b> A reply that is not a dict is just invalid, because <code>validate</code> reports it. A <code>max_tries</code> below 1 raises <code>ValueError</code> instead of silently doing nothing.</li>
+<li><b>Cost:</b> at most <code>max_tries</code> model calls, and each <code>validate</code> does a fixed amount of work. The model calls are the real cost (tokens and time), which is why the cap matters.</li>
+</ol>
+<div class="box why"><b>Next weekend:</b> the FastAPI endpoint calls <code>extract</code> and turns <code>ok: False</code> into a clear error response, so this function will not change.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why pass the model call into extract as a function?","o":["It makes the model faster","Tests can swap in a fake model with scripted replies","It removes the need for validation","It lowers the token price"],"a":1,"e":"A fake model makes tests free, fast and repeatable, and it proves the retry and give-up paths."},{"q":"When every try fails validation, what should extract do?","o":["Return a clear failure with the last validation errors","Return the last reply anyway","Retry forever","Crash with no message"],"a":0,"e":"A clean failure with the errors lets the caller show a message or queue the item for a person."},{"q":"Why must the API key stay out of the repo?","o":["Keys make the code slower","Anything committed to a public repo can be read by anyone","GitHub rejects keys","Tests need the key"],"a":1,"e":"Read the key from an environment variable at run time, so the repo never contains it."},{"q":"What does an eval set of messy receipts show that validation alone cannot?","o":["Whether the schema is valid Python","Whether answers that pass validation are also correct","How fast the CPU is","Which model is cheapest"],"a":1,"e":"Valid is not the same as correct, so you need known answers to count the valid-but-wrong cases."}]'></div>
+
+<h2>Outcome check (say it aloud)</h2>
+<p><b>Explain your project in 30 seconds to an interviewer: what it does, one design choice, and one thing you would add next.</b></p>
+<details><summary>Model answer</summary>It turns messy receipt text into validated JSON with a merchant, a date, an amount and a category. I pass the model in as a function, so my tests use a fake model with scripted good and bad replies and prove the retry loop and the give-up path without an API key. I also measured it on 10 messy receipts and counted valid against truly correct. Next I would wrap it in a FastAPI endpoint that returns a clear error when extraction fails.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, your week 2 in 2 minutes: from choosing a model and calling an API to structured output, tools, and what you started building today."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>A text-to-JSON extractor: schema, validation, retry loop, tests and a README someone can run in 2 minutes.</li><li>Pass the model in as a function so a fake one can test the failure paths (STEP).</li><li>Measure valid against correct on 10 messy receipts.</li></ol></div>
+<p class="mut">Tomorrow (Day 13, Sun 29 Nov): the Month 1 recap (quiz and flip cards for Days 1 to 12) and a weekend review. Project 1 continues next weekend with the FastAPI endpoint, tests and README.</p>
+<div class="nav"><a href="../day-011-tool-calling-by-hand/">← Day 11</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

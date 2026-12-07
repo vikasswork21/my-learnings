@@ -133,6 +133,12 @@ d11:[
  {at:'4 ·',t:'chips',cap:'What travels in each direction',rows:[{l:'Model’s request',i:[['tool name'],['inputs'],['call id']]},{l:'Your reply',i:[['same call id'],['result or error']]},{l:'Tool definition',i:[['name'],['description'],['typed inputs']]}]},
  {at:'5 ·',t:'cmp',cap:'Two ways to design the same tool',cols:[{h:'Clear design',s:[['Name','convert_currency'],['Inputs','amount, from, to'],['Description','says when to use it']]},{h:'Vague design',s:[['Name','do_stuff'],['Inputs','one big text field'],['Description','“helps with things”']]}]},
  {at:'5 ·',t:'seg',cap:'One tool question, where the time goes (illustrative: 2.5 s)',s:[['model call 1: decide and ask','0.8 s',0.8,'c1'],['your tool runs','0.3 s',0.3,'c3'],['model call 2: write the answer','1.4 s',1.4,'c4']]}
+],
+d12:[
+ {main:1,t:'flow',cap:'Receipt in, checked data out',s:[['Messy text in','a receipt, in any style'],['Ask for the schema','structured-output call'],['Validate','type, range, allowed values'],['Retry with the error','only if invalid, max 2 tries'],['Return the result','clean data, or a clear error']],loop:'valid? stop. invalid? send the error back'},
+ {at:'Part A',top:1,t:'flow',cap:'Your week 2 in one line',s:[['Day 7','where LLMs fail, and how to test it'],['Day 8','choosing a model: pre-training, SFT, RLHF'],['Day 9','API calls: messages, roles, usage'],['Day 10','structured output and validation'],['Day 11','tools: the model asks, your code acts']]},
+ {at:'Build steps',t:'seg',cap:'Where the session goes (about 2 hours 20)',s:[['setup, README and commits','25 min',25,'c1'],['schema and the extract loop','45 min',45,'c2'],['fake-model tests','25 min',25,'c3'],['real model and the eval set','45 min',45,'c4']]},
+ {at:'Repo layout',t:'cmp',cap:'Two kinds of ask',cols:[{h:'Fake model (tests)',s:[['Scripted replies','good, bad, bad then good'],['Free and instant','no key needed'],['Proves the loop','retry and give-up paths']]},{h:'Real model (run)',s:[['Real replies','messy and surprising'],['Costs tokens and time','needs a key'],['Shows real accuracy','measured on 10 receipts']]}]}
 ]
 };
 
