@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 13 · Measure and Ship v0.1</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d13" data-date="2026-11-29"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 13 of 100 · Sun 29 Nov 2026 · Project day</p>
+<h1>Project 1 Day 2: Measure and Ship v0.1</h1>
+<p class="mut">Run the receipt extractor on your 10 messy receipts, fix the biggest failure, add a CLI and ship v0.1. Then take the Month 1 recap and a short weekend review. The FastAPI endpoint comes next weekend.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Measure before you polish: run all 10 receipts, count correct, valid but wrong and failed, and fix the biggest group first.</li><li>Change one thing, re-run, compare with the baseline. The numbers tell you whether it helped.</li><li>Ship v0.1 now: a CLI, passing tests, a README with real results, a tag and a pinned repo. The API comes next weekend.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Do your due cards first: <a href="../review/"><b>🃏 open the review</b></a>. Then redraw yesterday’s flow (messy text, ask for the schema, validate, retry, return) and say STEP without looking.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Yesterday you built the loop and tested it with a fake model. Today you point it at <mark>real messy receipts</mark> and <mark>measure</mark>: how many came back correct, how many were valid but wrong, how many failed. You group the failures, <mark>change one thing</mark>, and re-run. Then you wrap it in a CLI, write the real numbers into the README and <mark>ship v0.1</mark>.</div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: run the eval set, score each receipt, group the failures, change one thing, re-run and compare">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run the eval set</text><text x="165" y="58" text-anchor="middle" font-size="12">10 messy receipts, real model</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Score each one</text><text x="165" y="148" text-anchor="middle" font-size="12">correct, valid but wrong, or failed</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Group the failures</text><text x="165" y="238" text-anchor="middle" font-size="12">dates, amounts, categories, other</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Change one thing</text><text x="165" y="328" text-anchor="middle" font-size="12">prompt, schema note or a pre-clean step</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Re-run and compare</text><text x="165" y="418" text-anchor="middle" font-size="12">better than the baseline? ship it</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>An eval report = a cricket scorecard.</b> Total runs alone don’t say how you keep getting out. The dismissal column (caught, bowled, LBW) shows the pattern to practise. Group your failures by type the same way and fix the biggest group first.</div>
+<div class="box ana"><b>Changing one thing at a time = tuning an old radio.</b> Turn one knob, listen, then turn the next. If you twist three knobs at once, you cannot tell which one cleared the noise.</div>
+</div>
+
+<h2>4 · Build steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Run your 10 receipts through the real <code>ask</code> and save every reply (15 min)</li>
+<li>Score each receipt as correct, valid but wrong, or failed, and note the failure type (20 min)</li>
+<li>Fix the biggest failure group by changing ONE thing, then re-run and compare (30 min)</li>
+<li>Add a CLI: <code>python extract.py "paid 480 rs at paradise biryani 12/11"</code> prints JSON or a clear error (20 min)</li>
+<li>Put the real numbers and one messy-in, clean-out demo in the README (20 min)</li>
+<li>Tag <code>v0.1</code>, push, and pin the repo on your GitHub profile (10 min)</li>
+<li>Take the Month 1 recap below (30 min)</li>
+</ul>
+
+<h3>The eval loop in 15 lines</h3>
+<pre><code>def run_eval(cases, ask):
+    rows = []
+    for case in cases:                      # case = {"text": ..., "expected": {...}}
+        result = extract(case["text"], ask)
+        if not result["ok"]:
+            rows.append((case["text"], "failed", result["errors"]))
+        elif result["data"] != case["expected"]:
+            rows.append((case["text"], "valid but wrong", result["data"]))
+        else:
+            rows.append((case["text"], "correct", None))
+    return rows</code></pre>
+<div class="scroll"><table>
+<tr><th>Receipt</th><th>Result</th><th>Failure type</th><th>Fix idea</th></tr>
+<tr><td>“480 rs paradise 12/11”</td><td>valid but wrong</td><td>date read as month/day</td><td>Tell the model dates are day/month in India</td></tr>
+<tr><td>“Metro card ₹35.50”</td><td>correct</td><td>none</td><td>none</td></tr>
+<tr><td>“lunch 2 people 1,250”</td><td>failed</td><td>amount has a comma</td><td>Pre-clean separators before asking</td></tr>
+</table></div>
+
+<h3>Results block for the README</h3>
+<pre><code>## Results (10 messy receipts)
+| Run | What changed                              | Valid | Correct |
+|-----|-------------------------------------------|-------|---------|
+| 1   | baseline                                  | 8/10  | 5/10    |
+| 2   | prompt says dates are day/month in India  | 9/10  | 7/10    |</code></pre>
+
+<h2>5 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Eval report</b><br>The scored results of an eval run: how many were correct, valid but wrong and failed, plus the failure types.</div>
+<div class="box def"><b>Baseline</b><br>Your first measured result. Every later change is compared with it.</div>
+<div class="box def"><b>One-change rule</b><br>Change one thing per run, so you know what caused any difference.</div>
+<div class="box def"><b>Release tag</b><br>A named point in git history, such as <code>v0.1</code>, marking a version people can run.</div>
+</div>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why measure before you improve anything?</b><br>A gut feeling often picks the wrong fix. Counts show where the failures really are, for example that most of them are dates, so you fix the thing that matters.</div>
+<div class="box why"><b>Why change only one thing per run?</b><br>If you change two things and the score moves, you cannot tell which change helped or hurt. One change per run keeps the cause clear.</div>
+<div class="box why"><b>Why keep a baseline?</b><br>“Better” needs a number to beat. The baseline is that number, and keeping it in the README shows your progress to a reviewer.</div>
+<div class="box why"><b>Why count valid but wrong separately from failed?</b><br>A failed receipt is loud: the system tells you. A valid but wrong one is silent and reaches users with a confident wrong value (Day 10), so it is the riskier group.</div>
+<div class="box why"><b>Why ship v0.1 instead of waiting until it is perfect?</b><br>A measured, documented and runnable v0.1 can be reviewed and built on next weekend. A perfect version that stays on your laptop proves nothing.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> changing several things at once · tuning the prompt to the 10 examples and claiming it works everywhere (keep 2 or 3 receipts aside to test on) · hiding failures from the README · pushing without a tag or a pin.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Steps: MCRS</b> → “<b>M</b>asala <b>C</b>hai <b>R</b>eally <b>S</b>oothes” = <b>M</b>easure, <b>C</b>hange one thing, <b>R</b>e-run and compare, <b>S</b>hip.</div>
+<div class="box ana" data-palace data-e="📊,🗂️,🔧,🔁,🏆"><b>Memory palace: Uppal cricket stadium, 5 stops.</b>
+<ol><li><b>Scoreboard:</b> ten receipts light up, each with a tick, a question mark or a cross. <i>(Measure)</i></li>
+<li><b>Analyst’s desk:</b> dismissals sorted into piles: dates, amounts, categories. <i>(Group the failures)</i></li>
+<li><b>Practice nets:</b> a coach adjusts just one thing on the bowling machine. <i>(Change one thing)</i></li>
+<li><b>Replay screen:</b> before and after side by side, with the score ticking up. <i>(Re-run and compare)</i></li>
+<li><b>Trophy table:</b> a flag marked v0.1 stands on the trophy and a pin holds it to the board. <i>(Ship and pin)</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<div class="box key"><b>🔁 Month 1 recap (30 min).</b> A mixed quiz and flip cards built from every note you wrote this month: <a href="../recap-month-1/"><b>open the Month 1 recap</b></a>. Do it before the review below.</div>
+<div data-teach data-prompt="Write 3 lines: what I learned this week, what was hardest, and one thing I will do differently next week."></div>
+<div class="scroll"><table>
+<tr><th>Next week</th><th>Topic</th></tr>
+<tr><td>Mon 30 Nov</td><td>Streaming, async, retries and 429 rate limits</td></tr>
+<tr><td>Tue 1 Dec</td><td>Prompt templates: the 4 pillars and delimiters</td></tr>
+<tr><td>Wed 2 Dec</td><td>Zero-shot, few-shot and chain-of-thought</td></tr>
+<tr><td>Thu 3 Dec</td><td>Prompt injection and basic guardrails</td></tr>
+<tr><td>Fri 4 Dec</td><td>LLM gateway notes, caching and cost tracking</td></tr>
+</table></div>
+
+<h2>9 · Coding question: score an eval run</h2>
+<p class="mut">Medium · 20 min · this is the report behind your README numbers. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> Yesterday’s <code>validate</code> and <code>extract</code> are given. Write <code>run_eval(cases, ask, max_tries=2)</code>. Each case is a dict with <code>"text"</code> and <code>"expected"</code>. Run <code>extract</code> on every case and return a dict with <code>correct</code>, <code>valid_but_wrong</code>, <code>failed</code>, <code>total</code> and <code>pass_rate</code>. A case is <b>failed</b> if extraction did not succeed, <b>valid but wrong</b> if it succeeded but the data differs from <code>expected</code>, and <b>correct</b> otherwise. <code>pass_rate</code> is <code>correct / total</code> rounded to 2 decimals, or <code>0.0</code> when there are no cases.</div>
+<pre><code>cases = [{"text": "t1", "expected": good1}, {"text": "t2", "expected": good2},
+         {"text": "t3", "expected": good1}, {"text": "t4", "expected": good2}]
+# the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2
+run_eval(cases, ask)
+# {"correct": 2, "valid_but_wrong": 1, "failed": 1, "total": 4, "pass_rate": 0.5}
+run_eval(cases, ask, max_tries=1)      # t4 can no longer be fixed on a second try
+# {"correct": 1, "valid_but_wrong": 1, "failed": 2, "total": 4, "pass_rate": 0.25}
+run_eval([], ask)                      # {"correct": 0, "valid_but_wrong": 0, "failed": 0, "total": 0, "pass_rate": 0.0}</code></pre>
+<div data-run><script type="text/plain" class="starter">import re
+from datetime import date
+
+CATEGORIES = {"food", "travel", "shopping", "other"}
+
+def validate(data):
+    if not isinstance(data, dict):
+        return ["reply must be an object"]
+    errors = []
+    merchant = data.get("merchant")
+    if not isinstance(merchant, str) or not merchant.strip():
+        errors.append("merchant: must be non-empty text")
+    paid_on = data.get("paid_on")
+    ok_date = False
+    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
+        try:
+            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
+            ok_date = True
+        except ValueError:
+            pass
+    if not ok_date:
+        errors.append("paid_on: expected a real date like 2026-11-12")
+    amount = data.get("amount")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
+        errors.append("amount: expected a number above 0")
+    category = data.get("category")
+    if not isinstance(category, str) or category not in CATEGORIES:
+        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
+    return errors
+
+def extract(text, ask, max_tries=2):
+    if max_tries < 1:
+        raise ValueError("max_tries must be at least 1")
+    errors = []
+    for attempt in range(1, max_tries + 1):
+        reply = ask(text, errors)
+        errors = validate(reply)
+        if not errors:
+            return {"ok": True, "data": reply, "tries": attempt}
+    return {"ok": False, "errors": errors, "tries": max_tries}
+
+def run_eval(cases, ask, max_tries=2):
+    pass</script><script type="text/plain" class="tests">good1 = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
+good2 = {"merchant": "Metro", "paid_on": "2026-11-20", "amount": 35.5, "category": "travel"}
+bad = dict(good1, paid_on="12 Nov 2026")
+
+def table_ask(table):
+    used = {}
+    def ask(text, errors):
+        used[text] = used.get(text, 0) + 1
+        return table[text][used[text] - 1]
+    ask.used = used
+    return ask
+
+cases = [{"text": "t1", "expected": good1}, {"text": "t2", "expected": good2},
+         {"text": "t3", "expected": good1}, {"text": "t4", "expected": good2}]
+table = {"t1": [good1], "t2": [dict(good2, amount=355)], "t3": [bad, bad], "t4": [bad, good2]}
+
+ask = table_ask(table)
+assert run_eval(cases, ask) == {"correct": 2, "valid_but_wrong": 1, "failed": 1, "total": 4, "pass_rate": 0.5}, "default max_tries is 2"
+assert ask.used == {"t1": 1, "t2": 1, "t3": 2, "t4": 2}, "each case calls the model only as often as needed, at most max_tries"
+
+ask = table_ask(table)
+assert run_eval(cases, ask, max_tries=1) == {"correct": 1, "valid_but_wrong": 1, "failed": 2, "total": 4, "pass_rate": 0.25}, "max_tries is passed to extract"
+
+assert run_eval([], table_ask({})) == {"correct": 0, "valid_but_wrong": 0, "failed": 0, "total": 0, "pass_rate": 0.0}, "empty eval set"
+
+ask = table_ask({"a": [good1], "b": [good2]})
+r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good2}], ask)
+assert r["pass_rate"] == 1.0 and r["correct"] == 2, "all correct"
+
+ask = table_ask({"a": [dict(good1, amount=1)], "b": [dict(good2, category="other")], "c": [dict(good1, merchant="X")]})
+r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good2}, {"text": "c", "expected": good1}], ask)
+assert r["valid_but_wrong"] == 3 and r["correct"] == 0 and r["pass_rate"] == 0.0, "valid but wrong is not correct"
+
+ask = table_ask({"a": [good1], "b": [bad, bad], "c": [good1]})
+r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good1}, {"text": "c", "expected": good1}], ask)
+assert r["pass_rate"] == 0.67, "2 of 3 rounds to 0.67"</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Start a counts dict with the three outcomes at zero. For each case call extract(case["text"], ask, max_tries). Check failed first, because the data only exists when extraction succeeded. Then compare result["data"] with case["expected"]. After the loop add total, and compute pass_rate only when total is not zero.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>import re
+from datetime import date
+
+CATEGORIES = {"food", "travel", "shopping", "other"}
+
+def validate(data):
+    if not isinstance(data, dict):
+        return ["reply must be an object"]
+    errors = []
+    merchant = data.get("merchant")
+    if not isinstance(merchant, str) or not merchant.strip():
+        errors.append("merchant: must be non-empty text")
+    paid_on = data.get("paid_on")
+    ok_date = False
+    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
+        try:
+            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
+            ok_date = True
+        except ValueError:
+            pass
+    if not ok_date:
+        errors.append("paid_on: expected a real date like 2026-11-12")
+    amount = data.get("amount")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount &lt;= 0:
+        errors.append("amount: expected a number above 0")
+    category = data.get("category")
+    if not isinstance(category, str) or category not in CATEGORIES:
+        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
+    return errors
+
+def extract(text, ask, max_tries=2):
+    if max_tries &lt; 1:
+        raise ValueError("max_tries must be at least 1")
+    errors = []
+    for attempt in range(1, max_tries + 1):
+        reply = ask(text, errors)
+        errors = validate(reply)
+        if not errors:
+            return {"ok": True, "data": reply, "tries": attempt}
+    return {"ok": False, "errors": errors, "tries": max_tries}
+
+def run_eval(cases, ask, max_tries=2):
+    counts = {"correct": 0, "valid_but_wrong": 0, "failed": 0}
+    for case in cases:
+        result = extract(case["text"], ask, max_tries)
+        if not result["ok"]:
+            counts["failed"] += 1
+        elif result["data"] != case["expected"]:
+            counts["valid_but_wrong"] += 1
+        else:
+            counts["correct"] += 1
+    total = len(cases)
+    counts["total"] = total
+    counts["pass_rate"] = round(counts["correct"] / total, 2) if total else 0.0
+    return counts</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>It reuses yesterday’s function.</b> <code>run_eval</code> adds no model logic. It calls <code>extract</code> once per case and classifies what came back.</li>
+<li><b>Three outcomes, checked in order.</b> First “did extraction succeed?”, because <code>result["data"]</code> does not exist on a failure. Then “does the data match what we expected?”. Everything left is correct.</li>
+<li><b>Valid but wrong gets its own count.</b> This is the group validation cannot see (Day 10), and the one a reviewer will ask about.</li>
+<li><b>Pass the cap through.</b> <code>max_tries</code> goes to <code>extract</code>, so you can compare one try against two and see how much retries are worth.</li>
+<li><b>Edge cases.</b> An empty list gives zeros and <code>0.0</code>, because dividing by zero is avoided. Two of three correct gives <code>0.67</code> after rounding.</li>
+<li><b>Cost:</b> one pass over the cases, so the work is proportional to the number of cases. The real cost is model calls: up to <code>cases × max_tries</code> calls per eval run, which is why a small, well-chosen eval set is worth keeping.</li>
+</ol>
+<div class="box why"><b>Where this goes:</b> the dict it returns is the “7 of 10 correct” line in your README, and next weekend’s API can expose the same numbers.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"You have just run the 10 receipts. What do you do first?","o":["Rewrite the whole prompt","Group the failures by type and fix the biggest group first","Switch to a bigger model straight away","Delete the cases that fail"],"a":1,"e":"The counts show where the problems are. Fix the biggest group first, like reading the dismissal column of a scorecard."},{"q":"Why change only one thing per run?","o":["It is faster","So you can tell which change helped or hurt","Git requires it","The model needs rest between runs"],"a":1,"e":"With two changes at once you cannot tell which one moved the score."},{"q":"A reply passes validation but differs from the expected answer. How do you count it?","o":["Correct","Valid but wrong","Failed validation","Ignored"],"a":1,"e":"It is a silent error: the shape was fine and the value was wrong, so it needs its own count."},{"q":"Why ship v0.1 before it is perfect?","o":["Bugs do not matter","A measured, documented, runnable version can be reviewed and built on next weekend","GitHub counts commits","Tests are optional"],"a":1,"e":"A working, measured v0.1 shows you can finish. Perfection that stays private proves nothing."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Your extractor gets 7 of 10 receipts correct. What do you do next, and how do you know it worked? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>I would score the three misses, group them by failure type, and fix the biggest group by changing one thing, for example telling the model that dates are day/month. Then I would re-run the same 10 receipts and compare with the 7 of 10 baseline, and check that a held-out receipt also improved so I am not just tuning to the examples. If it went up, I would record both runs in the README and tag v0.1.</details>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Measure first: correct, valid but wrong, failed. Fix the biggest group.</li><li>One change per run, compared with a baseline (MCRS).</li><li>Finished means a CLI, tests, real numbers in the README, a tag and a pin.</li></ol></div>
+<p class="mut">Tomorrow (Day 14, Mon 30 Nov): streaming, async, retries and 429 rate limits. DSA: stack, valid parentheses. Your cards also come up in the 🃏 review on the home page.</p>
+<div class="nav"><a href="../day-012-project-structured-extraction/">← Day 12</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

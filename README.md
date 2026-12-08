@@ -25,8 +25,9 @@ assets/style.css, app.js, days.js  shared look and interactive components
   day-010-structured-output/
   day-011-tool-calling-by-hand/
   day-012-project-structured-extraction/
+  day-013-measure-and-ship-v01/
   review/                           daily spaced-repetition cards (Leitner boxes)
-  recap-month-1/                    month-end recap page (quiz + flip cards; link added at month end)
+  recap-month-1/                    month-end recap page (quiz + flip cards from every note that month)
 ```
 
 Each note: diagram, definitions, "why?" flip cards, analogy, memory palace, a coding question you can run in the browser, a quiz and a spaced-revision tracker.

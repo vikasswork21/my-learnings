@@ -139,6 +139,12 @@ d12:[
  {at:'Part A',top:1,t:'flow',cap:'Your week 2 in one line',s:[['Day 7','where LLMs fail, and how to test it'],['Day 8','choosing a model: pre-training, SFT, RLHF'],['Day 9','API calls: messages, roles, usage'],['Day 10','structured output and validation'],['Day 11','tools: the model asks, your code acts']]},
  {at:'Build steps',t:'seg',cap:'Where the session goes (about 2 hours 20)',s:[['setup, README and commits','25 min',25,'c1'],['schema and the extract loop','45 min',45,'c2'],['fake-model tests','25 min',25,'c3'],['real model and the eval set','45 min',45,'c4']]},
  {at:'Repo layout',t:'cmp',cap:'Two kinds of ask',cols:[{h:'Fake model (tests)',s:[['Scripted replies','good, bad, bad then good'],['Free and instant','no key needed'],['Proves the loop','retry and give-up paths']]},{h:'Real model (run)',s:[['Real replies','messy and surprising'],['Costs tokens and time','needs a key'],['Shows real accuracy','measured on 10 receipts']]}]}
+],
+d13:[
+ {main:1,t:'flow',cap:'The measure and improve loop',s:[['Run the eval set','10 messy receipts, real model'],['Score each one','correct, valid but wrong, or failed'],['Group the failures','dates, amounts, categories, other'],['Change one thing','prompt, schema note or a pre-clean step'],['Re-run and compare','better than the baseline? ship it']],loop:'not better? undo it and try one other change'},
+ {at:'4 ·',t:'seg',cap:'Where the session goes (about 2 hours 25)',s:[['run and score the receipts','35 min',35,'c1'],['fix one thing and re-run','30 min',30,'c2'],['CLI','20 min',20,'c3'],['README, tag and pin','30 min',30,'c4'],['Month 1 recap','30 min',30,'c5']]},
+ {at:'The eval loop',t:'bars',cap:'Failures by type in one run (illustrative)',rows:[['Dates',4],['Amounts',2],['Category',1],['Other',1]],max:4,unit:' failed',foot:'Fix the tallest bar first.'},
+ {at:'5 ·',t:'cmp',cap:'One change, measured',cols:[{h:'Run 1 (baseline)',s:[['Valid','8 of 10'],['Correct','5 of 10'],['Biggest failure','dates read as month/day']]},{h:'Run 2 (one change)',s:[['Valid','9 of 10'],['Correct','7 of 10'],['Biggest failure','amounts with commas']]}]}
 ]
 };
 
