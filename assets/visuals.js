@@ -145,6 +145,13 @@ d13:[
  {at:'4 ·',t:'seg',cap:'Where the session goes (about 2 hours 25)',s:[['run and score the receipts','35 min',35,'c1'],['fix one thing and re-run','30 min',30,'c2'],['CLI','20 min',20,'c3'],['README, tag and pin','30 min',30,'c4'],['Month 1 recap','30 min',30,'c5']]},
  {at:'The eval loop',t:'bars',cap:'Failures by type in one run (illustrative)',rows:[['Dates',4],['Amounts',2],['Category',1],['Other',1]],max:4,unit:' failed',foot:'Fix the tallest bar first.'},
  {at:'5 ·',t:'cmp',cap:'One change, measured',cols:[{h:'Run 1 (baseline)',s:[['Valid','8 of 10'],['Correct','5 of 10'],['Biggest failure','dates read as month/day']]},{h:'Run 2 (one change)',s:[['Valid','9 of 10'],['Correct','7 of 10'],['Biggest failure','amounts with commas']]}]}
+],
+d14:[
+ {main:1,t:'flow',cap:'Life of a request that can fail',s:[['Send with a timeout','never wait forever'],['Stream the answer','show pieces, keep them all'],['If it fails, classify it','temporary or permanent?'],['Wait, then retry','longer each time, capped'],['Succeed or say so clearly','a message, not a stack trace']],loop:'temporary error: wait and retry (max 3)'},
+ {at:'3 ·',t:'lanes',cap:'Which errors deserve a retry',rows:[[['Temporary: retry','429 · 500 · 503 · timeout'],['Permanent: fail fast','401 bad key · 400 bad request']],[['Answer failed validation: retry with the error (Day 10)']]]},
+ {at:'4 ·',t:'cmp',cap:'Same total time, different feel',cols:[{h:'No streaming',s:[['User asks',''],['Blank screen','about 10 s of waiting'],['Whole answer appears','all at once']]},{h:'Streaming',s:[['User asks',''],['First words appear','after about 1 s'],['Words keep arriving','done at the same 10 s']]}]},
+ {at:'5 ·',t:'bars',cap:'Backoff: each wait is longer (illustrative)',rows:[['Retry 1',1],['Retry 2',2],['Retry 3',4],['Retry 4',8]],max:8,unit:' s',foot:'Add a small random jitter to every wait. Most apps stop after 3 or 4 retries.'},
+ {at:'5 ·',t:'bars',cap:'Time for 200 requests, relative (illustrative)',rows:[['1 at once',100],['5 at once',22],['20 at once',8]],foot:'20 at once may be faster, but it invites 429s. Cap the number in flight.'}
 ]
 };
 

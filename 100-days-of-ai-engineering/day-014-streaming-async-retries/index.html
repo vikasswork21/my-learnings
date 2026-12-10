@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 14 · Streaming, Async, Retries and 429s</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d14" data-date="2026-11-30"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 14 of 100 · Mon 30 Nov 2026</p>
+<h1>Streaming, Async, Retries and 429s</h1>
+<p class="mut">Units 2.3, 2.7 and 2.8 · three habits that make a model app feel fast and survive real life: stream the answer, retry only what can recover, and cap how many requests run at once. Today’s DSA: stack, valid parentheses.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Stream the answer so people see text within about a second, and collect the pieces into the full answer so you can save, check and log it.</li><li>Retry only temporary failures (429, server errors, timeouts), with a cap, a timeout, and waits that grow with a little random jitter. Fail fast on permanent ones such as a bad key.</li><li>Run many requests at once, but cap how many are in flight, so you stay under the rate limit.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw yesterday’s loop (run the eval set, score each one, group the failures, change one thing, re-run and compare) and say MCRS. Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A model call is slow and can fail, and neither is a bug in your code. <mark>Streaming</mark> shows the answer as it is written, so the app feels fast even though the total time is the same. <mark>Retries</mark> recover from temporary problems such as a <mark>429 rate limit</mark>, using <mark>growing waits with jitter</mark> and a cap, while permanent errors fail straight away. When you have many requests, run them <mark>concurrently but capped</mark>, so you stay under the limit.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Streaming improves time to first token. The total time does not change.</td><td>A screen in my own app where streaming would help: ________</td></tr>
+<tr><td>Retry temporary errors (429, 5xx, timeout) with backoff and jitter. Fail fast on permanent ones (401, 400).</td><td>The retry cap and timeout I would pick, and why: ________</td></tr>
+<tr><td>Cap the number of requests in flight.</td><td>A job of mine with many independent requests: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: send with a timeout, stream the answer, classify any error, wait and retry, then succeed or give a clear message">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Send with a timeout</text><text x="165" y="58" text-anchor="middle" font-size="12">never wait forever</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stream the answer</text><text x="165" y="148" text-anchor="middle" font-size="12">show pieces, keep them all</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ If it fails, classify it</text><text x="165" y="238" text-anchor="middle" font-size="12">temporary or permanent?</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wait, then retry</text><text x="165" y="328" text-anchor="middle" font-size="12">longer each time, capped</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Succeed or say so clearly</text><text x="165" y="418" text-anchor="middle" font-size="12">a message, not a stack trace</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Streaming = a dosa stall that hands you each dosa as it comes off the tawa.</b> Waiting for all ten to be ready takes just as long overall, but you are eating from the first minute. Time to first bite is what you feel.</div>
+<div class="box ana"><b>Backoff with jitter = redialling a busy customer-care line.</b> Redial instantly twenty times and you jam the line. Wait a little, then longer, and vary your timing so everyone does not redial at the same second. If the number is wrong (a bad key), do not redial at all.</div>
+<div class="box ana"><b>A concurrency cap = five billing counters open at a supermarket.</b> Five customers are served at once and the rest queue. Open fifty counters and the cash system crashes, which is your 429.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Streaming</b><br>The provider sends the answer in small pieces as it is written, instead of one block at the end.</div>
+<div class="box def"><b>Time to first token</b><br>How long until the first piece of the answer arrives. Users judge speed by this more than by total time.</div>
+<div class="box def"><b>Async</b><br>Starting a request and letting other work continue while you wait for the reply, instead of blocking on each call.</div>
+<div class="box def"><b>429 Too Many Requests</b><br>The provider’s way of saying you hit your rate limit. It usually clears after a short wait.</div>
+<div class="box def"><b>Timeout</b><br>The longest you will wait for a reply. After that you treat the call as failed.</div>
+<div class="box def"><b>Backoff and jitter</b><br>Waiting longer before each retry (1 s, 2 s, 4 s) plus a small random amount, so many clients do not retry at the same instant.</div>
+<div class="box def"><b>Concurrency limit</b><br>The maximum number of requests in flight at once.</div>
+<div class="box def"><b>Fallback model</b><br>A backup model used when the first one keeps failing. It may answer differently.</div>
+</div>
+
+<h2>⚡ Try it live: streaming against waiting</h2>
+<div class="demo" id="st"><p class="mut">The same answer, delivered two ways. The model needs 1.2 s before the first word, then writes 8 words a second. Time here is sped up 4× so you do not have to wait. Run both.</p>
+<div class="ctl" id="stc"><button data-m="w">Wait for the whole answer</button><button data-m="s">Stream it</button></div>
+<div class="brk" id="sto"><i>Pick a mode.</i></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const TXT='Streaming sends the answer to the user piece by piece instead of all at once. The model still needs the same total time to write it, but the first words appear after about a second. People start reading straight away, so the app feels much faster. Collect the pieces into one full answer so you can save it, check it and log it.',W=TXT.split(' '),N=W.length,TT=1.2,RATE=8,TOTAL=TT+N/RATE;
+let timer=null;const seen=new Set(),o=ML.$('#sto');
+const render=(m,t)=>{const k=t<TT?0:Math.min(N,Math.floor((t-TT)*RATE)+1),done=t>=TOTAL;
+let h='<b>'+(m==='s'?'Streaming':'Waiting for the whole answer')+' · t = '+Math.min(t,TOTAL).toFixed(1)+' s</b><br>';
+if(m==='s')h+=k?W.slice(0,k).join(' ')+(done?'':' ▌'):'<i>…waiting for the first word</i>';
+else h+=done?TXT:'<i>…waiting, nothing to read yet</i>';
+if(done)h+='<br><span class="mut">First text visible at '+(m==='s'?TT:TOTAL).toFixed(1)+' s · total time '+TOTAL.toFixed(1)+' s</span>';
+o.innerHTML=h};
+const run=m=>{clearInterval(timer);let step=0;render(m,0);timer=setInterval(()=>{step++;const t=step/10;render(m,t);if(t>=TOTAL){clearInterval(timer);seen.add(m);if(seen.size>=2)ML.award('stream-d14',5,'Streaming felt')}},25)};
+ML.$('#stc').onclick=e=>{const m=e.target.dataset.m;if(m)run(m)}})</script>
+
+<h2>5 · Which errors to retry, and the shape of the code</h2>
+<div class="scroll"><table>
+<tr><th>What happened</th><th>Retry?</th><th>Why</th></tr>
+<tr><td>429 Too Many Requests</td><td>Yes, after waiting</td><td>The limit resets with time. Honour a Retry-After header if the provider sends one.</td></tr>
+<tr><td>500, 502, 503 server error</td><td>Yes, a few times</td><td>Usually a short provider problem</td></tr>
+<tr><td>Timeout or dropped connection</td><td>Yes, once or twice</td><td>Often a network blip</td></tr>
+<tr><td>401 or 403 (bad key, no permission)</td><td>No, fail fast</td><td>It will not fix itself</td></tr>
+<tr><td>400 (bad request, input too long)</td><td>No, fix the request</td><td>The same request fails again</td></tr>
+<tr><td>Answer fails validation</td><td>Retry with the error</td><td>The Day 10 loop</td></tr>
+</table></div>
+<p class="mut">The shape of the code. Exact names depend on the library and version, but the ideas are the same everywhere:</p>
+<pre><code># 1. Streaming: show pieces as they arrive, and keep them
+parts = []
+for chunk in model.stream("Explain tokens in three sentences"):
+    print(chunk.content, end="", flush=True)
+    parts.append(chunk.content)
+full_text = "".join(parts)            # save, check or log the whole answer
+
+# 2. Retries by hand: only temporary errors, growing waits, a cap
+import random, time
+def call_with_retry(fn, max_retries=3):
+    for attempt in range(max_retries + 1):
+        try:
+            return fn()
+        except TemporaryError:        # 429, 5xx, timeout
+            if attempt == max_retries:
+                raise
+            time.sleep(2 ** attempt + random.random())   # 1 s, 2 s, 4 s, plus jitter
+
+# 3. Many requests at once, capped
+import asyncio
+gate = asyncio.Semaphore(5)           # at most 5 requests in flight
+async def ask_one(prompt):
+    async with gate:
+        return await model.ainvoke(prompt)
+answers = await asyncio.gather(*(ask_one(p) for p in prompts))</code></pre>
+
+<h2>⚡ Try it live: when should you retry?</h2>
+<div class="demo" id="rt"><p class="mut">Pick an error, then a strategy. Temporary problems clear after about 3 seconds; a bad key never clears. Waits are 1 s, 2 s and 4 s plus a little jitter. (Simulated.)</p>
+<div class="ctl" id="rte"><button data-e="429">429 rate limit</button><button data-e="500">500 server error</button><button data-e="to">Timeout</button><button data-e="401">401 bad key</button></div>
+<div class="ctl" id="rts"><button data-s="a">No retry</button><button data-s="b">Retry at once, up to 5 times</button><button data-s="c">Smart: backoff, jitter, max 3 retries, temporary only</button></div>
+<div class="brk" id="rto"><i>Pick an error and a strategy.</i></div></div>
+<script>addEventListener('DOMContentLoaded',()=>{const E={'429':['429 Too Many Requests',1],'500':['500 server error',1],'to':['timeout',1],'401':['401 bad API key',0]};
+let e=null,s=null;const seen=new Set(),o=ML.$('#rto');
+const sim=()=>{const [label,temp]=E[e];let h='<b>'+label+' · '+(temp?'temporary (clears after about 3 s)':'permanent (never clears)')+'</b><br>';
+if(s==='a'){h+='<div>Attempt 1 at 0.0 s: ✗ '+label+'</div><b>Gave up at once.</b> '+(temp?'A one-second wait would have fixed it, so the user sees an error for nothing.':'Correct here, by luck: a bad key cannot be fixed by retrying.')}
+if(s==='b'){for(let i=0;i<5;i++)h+='<div>Attempt '+(i+1)+' at '+(i/10).toFixed(1)+' s: ✗ '+label+'</div>';h+='<b>Failed after 5 attempts in half a second.</b> '+(temp?'It hammered a service that needed time, so it all failed.':'Pointless: a bad key will never work, and it used five calls.')}
+if(s==='c'){if(!temp){h+='<div>Attempt 1 at 0.0 s: ✗ '+label+' → not retried</div><b>Failed fast.</b> A bad key will not fix itself, so the user gets a clear message straight away.';seen.add('perm')}
+else{h+='<div>Attempt 1 at 0.0 s: ✗ '+label+' → wait 1.3 s (1 s plus jitter)</div><div>Attempt 2 at 1.3 s: ✗ still '+label+' → wait 2.4 s (2 s plus jitter)</div><div>Attempt 3 at 3.7 s: ✓ success</div><b>Recovered after 3 calls.</b> The waits gave the service time, and the jitter keeps many clients from retrying together.';seen.add('temp')}}
+o.innerHTML=h;if(seen.size>=2)ML.award('retry-d14',5,'Retry wisely')};
+ML.$('#rte').onclick=ev=>{const v=ev.target.dataset.e;if(!v)return;e=v;if(s)sim()};
+ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim()}})</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does streaming make an app feel faster when the total time is the same?</b><br>People judge speed by when something starts to happen. Streaming cuts the wait for the first text from the whole generation time to about a second, and reading begins while the rest is still being written.</div>
+<div class="box why"><b>Why retry a 429 but not a 401?</b><br>A 429 clears when the rate-limit window resets, so waiting works. A bad key stays bad, so a retry only wastes calls and time and delays the real message to the user.</div>
+<div class="box why"><b>Why wait longer each time, and add jitter?</b><br>Retrying instantly hammers a service that is already busy. Growing waits give it room to recover. Jitter spreads the clients out, so they do not all retry at the same moment and cause a second wave of failures.</div>
+<div class="box why"><b>Why cap retries and set a timeout on every call?</b><br>Without a cap, a broken dependency makes your app hang and keep spending money. A timeout turns “stuck forever” into a clear failure you can handle with a message or a fallback.</div>
+<div class="box why"><b>Why limit concurrency instead of sending everything at once?</b><br>Providers set rate limits. Two hundred simultaneous calls trigger 429s that cost you retries and time. A cap such as 5 to 10 in flight gets close to full speed without the errors.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> retrying every error, including bad keys and bad requests · no cap and no timeout · retrying instantly in a tight loop · unlimited concurrency on a big batch · throwing away the streamed pieces so the full answer cannot be saved · showing users a raw stack trace.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym 1: SRC</b> → “<b>S</b>ambar, <b>R</b>ice, <b>C</b>urd” = <b>S</b>tream, <b>R</b>etry smartly, <b>C</b>ap concurrency.<br><b>Acronym 2: BCJ</b> → “<b>B</b>un, <b>C</b>hai, <b>J</b>am” = the retry recipe: <b>B</b>ackoff, <b>C</b>ap the attempts, <b>J</b>itter.</div>
+<div class="box ana" data-palace data-e="🥞,🚦,⏳,🚪,🛑"><b>Memory palace: Ameerpet metro interchange, 5 stops.</b>
+<ol><li><b>Entrance:</b> a dosa stall hands out each dosa the moment it leaves the tawa. <i>(Streaming)</i></li>
+<li><b>Ticket counter:</b> a long line and a sign saying “429: please wait”. <i>(Rate limit)</i></li>
+<li><b>Escalator queue:</b> a board shows waits of 1, 2, then 4 minutes, and people arrive at slightly different times. <i>(Backoff and jitter)</i></li>
+<li><b>Turnstile:</b> a gate lets exactly five people through at once. <i>(Concurrency cap)</i></li>
+<li><b>Platform kiosk:</b> a card reader flashes “invalid card, go to the help desk” and nobody keeps tapping. <i>(Fail fast on a permanent error)</i></li></ol></div>
+
+<h2>8 · Time it, break it (15 min)</h2>
+<p>Using your chat model, run these four checks and fill in the table: (1) a long answer without streaming, (2) the same answer with streaming, noting when the first word appears, (3) a deliberately wrong model name, and (4) a very short timeout. Turn on a retry cap (3 attempts) first.</p>
+<div class="scroll"><table><tr><th>Run</th><th>First word at</th><th>Total time</th><th>What happened</th><th>Retried?</th></tr>
+<tr><td>No streaming</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>Streaming</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>Wrong model name</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+<tr><td>Very short timeout</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
+<p>Then answer in one line: which failures should have been retried, which should have failed fast, and what did your app actually do?</p>
+
+<h2>9 · Coding question: is the streamed JSON complete?</h2>
+<p class="mut">Easy · 15 min · skills: stack. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box key"><b>Task.</b> A stream can stop halfway, leaving you with an incomplete JSON answer. Before you try to parse it, run a quick check. Write <code>brackets_balanced(text)</code> that returns <code>True</code> if every opening bracket <code>(</code> <code>[</code> <code>{</code> in the text is closed by the matching closing bracket in the right order, and <code>False</code> otherwise. Ignore every other character. An empty string is balanced. Use a stack.</div>
+<pre><code>brackets_balanced('{"a": [1, 2]}')    # True
+brackets_balanced('{"a": [1, 2')      # False  (the stream was cut off: two brackets never closed)
+brackets_balanced('{"a": [1, 2}')     # False  (the ] was never closed before the })
+brackets_balanced('}{')               # False  (a closing bracket with nothing open)
+brackets_balanced('')                 # True</code></pre>
+<div data-run><script type="text/plain" class="starter">def brackets_balanced(text):
+    pass</script><script type="text/plain" class="tests">from itertools import product
+
+assert brackets_balanced('{"a": [1, 2]}') is True, "complete JSON"
+assert brackets_balanced('{"a": [1, 2') is False, "cut off"
+assert brackets_balanced('{"a": [1, 2}') is False, "wrong closer"
+assert brackets_balanced('}{') is False, "closer before any opener"
+assert brackets_balanced('') is True, "empty is balanced"
+assert brackets_balanced('no brackets here') is True, "other characters are ignored"
+assert brackets_balanced('([{}])') is True, "nested"
+assert brackets_balanced('([)]') is False, "crossed"
+assert brackets_balanced('((') is False, "never closed"
+assert brackets_balanced('())') is False, "too many closers"
+
+def reference(text):
+    s = "".join(c for c in text if c in "()[]{}")
+    while True:
+        t = s.replace("()", "").replace("[]", "").replace("{}", "")
+        if t == s:
+            return s == ""
+        s = t
+
+for n in range(0, 7):
+    for combo in product("()[]{}", repeat=n):
+        text = "".join(combo)
+        assert brackets_balanced(text) == reference(text), "matches the reference for %r" % (text,)
+
+for text in ["a(b[c]d)e", "x(", "x)", "{a:[b,(c)]}", "{a:[b,(c])}"]:
+    assert brackets_balanced(text) == reference(text), "mixed text %r" % (text,)</script></div>
+<details><summary>💡 Hint (open only after trying)</summary>Walk through the text. Push every opening bracket onto a stack. When you see a closing bracket, the top of the stack must be its matching opener: pop it, and if the stack is empty or the top does not match, return False. At the end, the text is balanced only if the stack is empty.</details>
+<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<pre><code>def brackets_balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack</code></pre>
+<b>How it works</b>
+<ol>
+<li><b>Last opened, first closed.</b> That is exactly how a stack behaves, so the top of the stack is always the bracket that must be closed next.</li>
+<li><b>Openers go on, closers check.</b> A closer must match the top of the stack. If the stack is empty (a closer with nothing open) or the top is a different kind of bracket, the text is broken.</li>
+<li><b>The final check is the stream check.</b> After the loop, a non-empty stack means something was opened and never closed. A stream that was cut off halfway ends exactly like this.</li>
+<li><b>Edge cases.</b> An empty string and text with no brackets leave the stack empty, so they count as balanced. <code>}{</code> fails on the first character.</li>
+<li><b>Cost:</b> one pass, so O(n) time, and O(n) extra space in the worst case, for example <code>((((</code>.</li>
+</ol>
+<div class="box why"><b>A limit to know about.</b> This simple version also counts brackets inside quoted strings, such as <code>{"a": "(smile"}</code>. In real code, just call <code>json.loads</code> inside a try block and treat the error as an incomplete answer. This check is a quick, cheap pre-filter, and it is the classic stack exercise.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What does streaming improve?","o":["The total time to generate the answer","How soon the first text appears, so the app feels faster","The model’s accuracy","The token price"],"a":1,"e":"The total time stays the same. The time to first token drops to about a second."},{"q":"Which error should you NOT retry?","o":["429 Too Many Requests","503 service unavailable","401 bad API key","A timeout"],"a":2,"e":"A bad key will not fix itself. Fail fast with a clear message."},{"q":"Why add jitter to a backoff wait?","o":["To make retries slower","So many clients do not all retry at the same instant","To avoid paying for tokens","To bypass the rate limit"],"a":1,"e":"Random variation spreads retries out, so they do not cause a second wave of 429s."},{"q":"Why cap the number of concurrent requests in a big batch?","o":["To use more tokens","To stay under the provider’s rate limit","Because async cannot run many tasks","To make answers longer"],"a":1,"e":"Unlimited concurrency triggers 429s. A cap such as 5 to 10 keeps most of the speed without the errors."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Your batch job sends 200 requests at once and 30% fail with 429. What do you change, and why? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>I would cap how many requests run at once, for example 5 to 10, so I stay under the rate limit. For the failures that still happen I would retry only temporary errors, with a cap of about 3 attempts, waits that grow (1, 2, 4 seconds) plus jitter, and the Retry-After header if the provider sends one. I would save results as they finish and retry only the failed items, so a crash does not mean starting over, and I would set a timeout on every call.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, how you make a model app feel fast and keep it alive when the API is busy: streaming, which errors to retry, and how to cap concurrency."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Stream the answer and keep the pieces: first text in about a second (SRC).</li><li>Retry only temporary errors, with backoff, a cap and jitter (BCJ). Fail fast on a bad key.</li><li>Cap how many requests are in flight.</li></ol></div>
+<p class="mut">Tomorrow (Day 15, Tue 1 Dec): prompt templates, the 4 pillars and delimiters. DSA: stack 2, min stack and next greater element.</p>
+<div class="nav"><a href="../day-013-measure-and-ship-v01/">← Day 13</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>
