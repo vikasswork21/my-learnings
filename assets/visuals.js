@@ -152,6 +152,12 @@ d14:[
  {at:'4 ·',t:'cmp',cap:'Same total time, different feel',cols:[{h:'No streaming',s:[['User asks',''],['Blank screen','about 10 s of waiting'],['Whole answer appears','all at once']]},{h:'Streaming',s:[['User asks',''],['First words appear','after about 1 s'],['Words keep arriving','done at the same 10 s']]}]},
  {at:'5 ·',t:'bars',cap:'Backoff: each wait is longer (illustrative)',rows:[['Retry 1',1],['Retry 2',2],['Retry 3',4],['Retry 4',8]],max:8,unit:' s',foot:'Add a small random jitter to every wait. Most apps stop after 3 or 4 retries.'},
  {at:'5 ·',t:'bars',cap:'Time for 200 requests, relative (illustrative)',rows:[['1 at once',100],['5 at once',22],['20 at once',8]],foot:'20 at once may be faster, but it invites 429s. Cap the number in flight.'}
+],
+d15:[
+ {main:1,t:'flow',cap:'Where each part goes in a prompt',s:[['System rules','stable: role and constraints'],['Context','long documents first, each labelled'],['Instruction','what to do with them'],['Input','the text to work on, in delimiters'],['Output format','what the answer looks like']]},
+ {at:'3 ·',t:'cmp',cap:'One blob against a structured prompt',cols:[{h:'One long paragraph',s:[['Everything mixed','task, background and data'],['Model guesses','what is a command'],['Answers vary','and can be hijacked']]},{h:'Four pillars + delimiters',s:[['Parts are labelled','instruction, context, input, format'],['Data sits in tags','marked as material'],['Answers are steady','easy to test']]}]},
+ {at:'4 ·',t:'chips',cap:'The parts of a prompt',rows:[{l:'Four pillars',i:[['instruction'],['context'],['input'],['output format']]},{l:'Two extras',i:[['constraints'],['examples (Day 16)']]},{l:'Delimiter styles',i:[['triple quotes'],['XML-style tags'],['headings']]}]},
+ {at:'5 ·',t:'lanes',cap:'Which message holds what',rows:[[['System message','stable rules: role, limits, what never to do']],[['User message','context, task, the input in delimiters, the format']]]}
 ]
 };
 

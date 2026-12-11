@@ -27,6 +27,7 @@ assets/style.css, app.js, days.js  shared look and interactive components
   day-012-project-structured-extraction/
   day-013-measure-and-ship-v01/
   day-014-streaming-async-retries/
+  day-015-prompt-templates-four-pillars/
   review/                           daily spaced-repetition cards (Leitner boxes)
   recap-month-1/                    month-end recap page (quiz + flip cards from every note that month)
 ```
