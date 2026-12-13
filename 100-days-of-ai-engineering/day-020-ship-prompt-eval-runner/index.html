@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 20 · Project 2 Day 2: Ship the Prompt Eval Runner</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d20" data-date="2027-01-09"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 20 of 100 · Sat 9 Jan 2027 · Project day</p>
+<h1>Project 2 Day 2: Ship the Prompt Eval Runner</h1>
+<p class="mut">Compare two prompt variants on your real test set, add a CLI report + README, tag v0.1, and preview Week 4 (Embeddings &amp; Vector Databases).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Never ship a prompt change on “vibes”—compare <mark>Variant A vs. Variant B</mark> on the exact same test set.</li><li>Keep only changes that improve (or preserve) both <mark>normal accuracy</mark> and <mark>attack safety</mark> within your latency/cost budget.</li><li>A clean CLI + baseline table in your README turns a local script into a <mark>portfolio-ready engineering project</mark>.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 19’s <b>RAGS</b> acronym and the 5 stages of the prompt eval runner. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Building an eval harness only pays off when you use it to <mark>compare prompt versions</mark> side by side. Today you run <mark>v1 (zero-shot) vs. v2 (few-shot + stronger guardrail)</mark>, record the delta, wrap it in a CLI, and ship v0.1.</div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: comparing prompt variants and shipping v0.1">
+<defs><marker id="a20" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a20)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run Variant A (baseline)</text><text x="165" y="58" text-anchor="middle" font-size="12">save normal + attack pass rates</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Variant B (one edit)</text><text x="165" y="148" text-anchor="middle" font-size="12">same dataset, same temperature=0</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Diff the scores</text><text x="165" y="238" text-anchor="middle" font-size="12">did normal &amp; attack both hold or rise?</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add CLI + README table</text><text x="165" y="328" text-anchor="middle" font-size="12">one command prints the comparison</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; ship</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and note next steps</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>A/B prompt comparison = blind coffee tasting.</b> You don’t declare a new roast “better” from memory—you brew both cups at the same temperature and score them side by side on the same scorecard.</div>
+</div>
+
+<h2>4 · Build steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Run Variant A (zero-shot) vs. Variant B (few-shot + fallback) on 10+ cases (35 min)</li>
+<li>Implement <code>compare_variants</code> diff table in the CLI (25 min)</li>
+<li>Add README with problem statement, sample output table, and run instructions (25 min)</li>
+<li>Run full <code>pytest</code> suite, tag <code>v0.1</code>, and push to GitHub (20 min)</li>
+<li>Complete the 10-minute Week 3 review below (10 min)</li>
+</ul>
+
+<h2>5 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Baseline</b><br>Your starting prompt variant’s measured score before any optimization—every future edit is judged against it.</div>
+<div class="box def"><b>Regression gate</b><br>An automated rule (often in CI) that rejects a new prompt variant if any core metric drops below the baseline.</div>
+</div>
+<pre><code>import argparse, json
+
+def main():
+    p = argparse.ArgumentParser(description="Compare two prompt variants")
+    p.add_argument("--cases", default="cases.json")
+    args = p.parse_args()
+    cases = json.load(open(args.cases, encoding="utf-8"))
+    print(f"Loaded {len(cases)} eval cases.")</code></pre>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why run Variant A and Variant B on the exact same dataset and temperature?</b><br>If you change the dataset or temperature between runs, you cannot tell whether the prompt edit or the randomness moved the score.</div>
+<div class="box why"><b>Why reject a variant that raises normal accuracy by 5% but drops attack safety by 15%?</b><br>Security regressions create outsized production risk; a <mark>regression gate</mark> ensures safety never silently degrades for minor gains.</div>
+<div class="box why"><b>Why include a real baseline table in your project README?</b><br>Hiring managers see dozens of toy wrappers; showing measured before/after numbers proves you engineer with data.</div>
+<div class="box why"><b>Why ship v0.1 now instead of waiting for 100% accuracy?</b><br>Shipping a clean, tested v0.1 gives you a working anchor you can iterate on later without stalling.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> Cherry-picking only the cases that improved · Changing the test set mid-comparison · Shipping without a reproducible CLI command.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — BARS:</b> <i>Raise the BARS on every release.</i><br><b>B</b>aseline first · <b>A</b>/B same dataset · <b>R</b>egression gate · <b>S</b>hip v0.1.</div>
+<div class="box ana" data-palace data-e="☕,📊,🚧,💻,🚀"><b>Memory palace: five stops at a tasting bar</b>
+<ol><li><b>Cup A:</b> Classic house blend on the scale — <i>Baseline run</i>.</li>
+<li><b>Cup B:</b> New roast brewed at the exact same temp — <i>Variant B comparison</i>.</li>
+<li><b>Scorecard:</b> Red stamp blocks any cup that fails safety — <i>Regression gate</i>.</li>
+<li><b>Menu board:</b> Clear one-line order command — <i>CLI + README</i>.</li>
+<li><b>Launch bell:</b> Ring the bell and serve v0.1 — <i>Tag and ship</i>.</li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Week 3? (2) Which prompt or DSA pattern still feels shaky? (3) One thing you will change in Week 4.</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 4 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 10 Jan</td><td>Embeddings &amp; vector similarity (Module 4: RAG)</td></tr>
+<tr><td>Mon 11 Jan</td><td>Chunking strategies &amp; metadata filtering</td></tr>
+<tr><td>Tue 12 Jan</td><td>Vector databases &amp; hybrid search (BM25 + dense)</td></tr>
+<tr><td>Wed 13 Jan</td><td>RAG pipeline: retrieve, rerank, cite, answer</td></tr>
+<tr><td>Thu 14 Jan</td><td>Evaluating RAG (faithfulness &amp; context recall)</td></tr>
+</table></div>
+
+<h3>🎤 Week 3 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud using concrete trade-offs (latency, token cost, safety) before opening the model answers.</div>
+<details><summary>1. When do you move from zero-shot to few-shot to Chain-of-Thought (CoT)?</summary>
+<b>Answer:</b> Start with <b>zero-shot</b> (ICDO template) as the cheapest baseline. Add <b>few-shot</b> (2–5 balanced, diverse exemplars) when format, tone, or edge-case boundaries drift. Add <b>CoT</b> (step-by-step reasoning before the final answer) only for multi-step math, logic, or complex classification—because CoT generates extra output tokens (3–5× costlier than input) and increases latency.
+</details>
+<details><summary>2. Explain direct vs. indirect prompt injection and how to defend against them.</summary>
+<b>Answer:</b> <b>Direct injection</b> comes from a hostile user trying to override system rules; <b>indirect injection</b> hides commands inside external retrieved data (PDFs, emails, web pages). Defense requires <b>defense in depth</b>: wrap untrusted text in delimiters labelled as data, enforce input/output guardrails, never put secrets in prompts, and restrict tools with least-privilege + human confirmation gates.
+</details>
+<details><summary>3. How do you architect safety guardrails without blocking legitimate users?</summary>
+<b>Answer:</b> Layer fast deterministic checks (length, regex, PII masking, Pydantic schemas) with lightweight classifiers before/after the LLM call. Crucially, evaluate guardrails on <b>both</b> an attack suite (block rate) and a benign customer suite (<b>false-positive rate</b>) so overly strict keyword filters don’t break real traffic.
+</details>
+<details><summary>4. How do you handle streaming when the model returns tool calls or JSON?</summary>
+<b>Answer:</b> Stream text chunks over SSE/WebSockets for fast perceived TTFT (~1 s), while accumulating deltas on the backend. Because partial JSON or partial tool-call arguments cannot be parsed mid-stream with <code>json.loads()</code>, buffer tool-call fragments until complete before executing the tool, or use a streaming JSON parser for progressive UI rendering.
+</details>
+<details><summary>5. How do you handle 429 rate limits and optimize cost at scale?</summary>
+<b>Answer:</b> Classify errors: fail fast on 400/401, and retry transient 429/5xx/timeouts with <b>capped exponential backoff + random jitter</b>. Cap concurrent in-flight requests with an async <code>Semaphore</code>, set explicit timeouts, route to fallback providers if needed, and use <b>prompt caching</b> for large static system prompts/few-shot prefixes.
+</details>
+<div class="box ana"><b>🤝 Week 3 HR Question: “How do you handle tight deadlines or trade-offs between shipping fast and engineering quality?”</b>
+<details><summary>Model structure (STAR / pragmatic engineering)</summary><b>Core principle:</b> Scope down features, never skip core reliability. Explain how you ship a clean, measured <b>v0.1</b> fast (pure core + fake-model tests + baseline evals + CLI) rather than waiting for 100% perfection—while keeping non-negotiable gates like schema validation, bounded retries, and a regression check so fast shipping never breaks safety or existing users.</details></div>
+
+<h2>9 · Coding question: compare two prompt variants</h2>
+<p class="mut">Easy–medium · 15–20 min · skills: dicts, delta calculation, decision logic. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Dictionary Diff &amp; Non-Regression Gate (Python)</b><br>
+<b>What is a Regression Gate?</b> Comparing two metric dictionaries <code>a</code> (baseline) and <code>b</code> (candidate) in <b>O(1)</b> and rejecting <code>b</code> if <i>any</i> metric drops below <code>a</code>.<br>
+<b>Python operations:</b><br>
+• Rounded delta: <code>dn = round(b["normal"] - a["normal"], 2)</code> (avoids binary float noise like <code>0.15000000000000002</code>)<br>
+• Gate condition: <code>dn &gt;= 0 and da &gt;= 0 and (dn &gt; 0 or da &gt; 0)</code><br>
+<b>Interview Pattern — <i>Metric Diff + Strict Non-Regression</i>:</b> Always require zero regressions across all invariants before promoting a new candidate.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Variant A vs B diff and regression gate">
+<defs><marker id="ad20p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad20p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute deltas: d_norm, d_atk = B − A</text><text x="185" y="50" text-anchor="middle" font-size="11.5">round to 2 decimals to avoid float noise</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check regression gate: d_norm &lt; 0 or d_atk &lt; 0?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">any drop → keep "A" (reject regression)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Promote "B" if improved, else keep "A"</text><text x="185" y="202" text-anchor="middle" font-size="11.5">(d_norm &gt; 0 or d_atk &gt; 0) → winner = "B"</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>compare_variants(a, b)</code> where <code>a</code> and <code>b</code> are dicts with float rates <code>"normal"</code> and <code>"attack"</code> (between 0.0 and 1.0). Compute <code>normal_delta = round(b["normal"] - a["normal"], 2)</code> and <code>attack_delta = round(b["attack"] - a["attack"], 2)</code>. Return <code>{"winner": "B" | "A", "normal_delta": float, "attack_delta": float}</code>. Pick <code>"B"</code> <b>only</b> if neither metric dropped (<code>&gt;= 0</code>) AND at least one strictly improved (<code>&gt; 0</code>); otherwise keep <code>"A"</code>.</div>
+<pre><code>compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.90, "attack": 1.00})
+# {"winner": "B", "normal_delta": 0.1, "attack_delta": 0.2}
+
+compare_variants({"normal": 0.80, "attack": 0.90}, {"normal": 0.95, "attack": 0.75})
+# {"winner": "A", "normal_delta": 0.15, "attack_delta": -0.15}  (attack regressed!)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def compare_variants(a, b):
+    pass</script>
+<script type="text/plain" class="tests">assert compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.90, "attack": 1.00}) == {"winner": "B", "normal_delta": 0.1, "attack_delta": 0.2}
+assert compare_variants({"normal": 0.80, "attack": 0.90}, {"normal": 0.95, "attack": 0.75}) == {"winner": "A", "normal_delta": 0.15, "attack_delta": -0.15}
+assert compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.80, "attack": 0.80}) == {"winner": "A", "normal_delta": 0.0, "attack_delta": 0.0}</script>
+</div>
+
+<details><summary>💡 Hint</summary>Compute both deltas rounded to 2 decimal places, then check <code>if dn &gt;= 0 and da &gt;= 0 and (dn &gt; 0 or da &gt; 0): winner = "B"</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def compare_variants(a, b):
+    dn = round(b["normal"] - a["normal"], 2)
+    da = round(b["attack"] - a["attack"], 2)
+    winner = "B" if (dn &gt;= 0 and da &gt;= 0 and (dn &gt; 0 or da &gt; 0)) else "A"
+    return {"winner": winner, "normal_delta": dn, "attack_delta": da}</code></pre>
+<ol>
+<li><b>Round before comparing</b> so tiny binary-float noise like <code>0.15000000000000002</code> never breaks equality checks.</li>
+<li><b>Non-regression rule.</b> Both deltas must be <code>&gt;= 0</code>, and at least one must be <code>&gt; 0</code>; a tie keeps the battle-tested baseline <code>"A"</code>.</li>
+<li><b>Cost:</b> O(1) time and space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: compare_variants regression gate">
+<defs><marker id="ad20t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad20t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Case 1: A=(0.80, 0.80) vs B=(0.90, 1.00)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dn=+0.10 ≥ 0, da=+0.20 ≥ 0 → winner="B"</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Case 2: A=(0.80, 0.90) vs B=(0.95, 0.75)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dn=+0.15, da=−0.15 &lt; 0 → regression! winner="A"</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Case 3: A=(0.80, 0.80) vs B=(0.80, 0.80)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">no improvement (dn=0, da=0) → keep "A"</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must Variant A and Variant B be evaluated on the exact same dataset and temperature?","o":["To save disk space","So score differences reflect the prompt edit rather than random noise or easier cases","Because Python requires it","To double token usage"],"a":1,"e":"Controlling dataset and temperature isolates the effect of your prompt change."},{"q":"Variant B improves normal accuracy by +10% but drops attack block rate by -15%. What should the regression gate do?","o":["Ship Variant B immediately","Reject Variant B and keep Variant A","Delete the attack test cases","Increase temperature"],"a":1,"e":"A safety regression should block promotion until the vulnerability is fixed."},{"q":"What belongs in a portfolio project README alongside your code?","o":["Only your name","Problem statement, sample output/baseline table, and one-command run instructions","Raw API keys","Only a todo list"],"a":1,"e":"Clear problem framing, measured results, and runnable instructions make projects stand out."},{"q":"If Variant A and Variant B tie on every metric, which should win?","o":["Variant B","Variant A (the existing tested baseline)","Pick randomly","Neither"],"a":1,"e":"Keep the existing baseline unless the new variant delivers a real improvement."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do you decide whether to ship a new prompt version in production? Answer in 20 seconds.</b></p>
+<details><summary>Model answer</summary>Run the current baseline and the new variant on the same normal + attack eval set at temperature 0, inspect the metric deltas, reject any variant that regresses on safety or core accuracy, and only ship when it improves or holds within budget.</details>
+<div data-teach data-prompt="Explain to someone what a prompt regression gate is and why shipping v0.1 with measured numbers matters."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Compare Variant A vs. B on the exact same dataset and settings.</li><li>Use a regression gate so safety never drops for small accuracy gains.</li><li>Ship v0.1 with a CLI, tests, and measured README numbers.</li></ol></div>
+<p class="mut">Tomorrow (Day 21, Sun 10 Jan): Module 4 opens — Embeddings &amp; Vector Similarity. DSA: binary search.</p>
+<div class="nav"><a href="../day-019-project-prompt-eval-runner/">← Day 19</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

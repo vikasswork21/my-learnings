@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 26 · Week 4 Recap + Project 3: Production RAG Q&amp;A Assistant</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d26" data-date="2027-01-15"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 26 of 100 · Fri 15 Jan 2027 · Project day</p>
+<h1>Week 4 Recap + Project 3: Production RAG Q&amp;A Assistant</h1>
+<p class="mut">Part A: recap Days 21–25 (about 40 min). Part B: start your fourth portfolio project, a grounded RAG Q&amp;A assistant with hybrid retrieval, citations, and evals (about 2 hours). Tomorrow ships it.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 4 combines <mark>recursive chunking + metadata</mark>, <mark>hybrid search (BM25 + Dense + RRF)</mark>, and <mark>reranked grounded citations</mark>.</li><li>Build your RAG core around clean interfaces: <code>retrieve(query, tenant)</code> → <code>rerank(...)</code> → <code>answer_with_citations(...)</code>.</li><li>Test retrieval recall and citation verification locally with deterministic fixtures before paying for live embeddings.</li></ol></div>
+
+<h2>Part A · Week 4 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 21–25. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-01-10" data-to="2027-01-14" data-n="8"></div>
+
+<h2>Part B · Project 3: Production RAG Q&amp;A Assistant</h2>
+<div class="box key"><b>Goal.</b> Build a grounded Q&amp;A assistant over your own docs (e.g., company policies or engineering runbooks) that pre-filters by <code>tenant</code>, fuses dense + keyword search, enforces <code>[doc_id]</code> citations, and replies <code>UNKNOWN</code> when evidence is missing.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production RAG Q&A assistant architecture">
+<defs><marker id="a26" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a26)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingest &amp; chunk</text><text x="165" y="58" text-anchor="middle" font-size="12">recursive split + overlap + metadata</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hybrid retrieve</text><text x="165" y="148" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Rerank top-5</text><text x="165" y="238" text-anchor="middle" font-size="12">cross-encoder or top RRF shortlist</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grounded answer</text><text x="165" y="328" text-anchor="middle" font-size="12">&lt;doc&gt; tags + [id] citations + UNKNOWN</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify &amp; log</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs + Context Recall</text>
+</svg>
+
+<div class="box ana"><b>Analogy: a library reference desk with strict rules.</b> The librarian checks your library card (<code>tenant</code> filter), pulls 5 verified folders from the catalog + index (hybrid search), writes a short memo citing <code>[folder-id]</code>, and stamps “Not on file” (<code>UNKNOWN</code>) if no folder answers it.</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>rag-qa-assistant</code> with <code>ingest.py</code>, <code>retrieve.py</code>, <code>answer.py</code>, <code>evals/</code> (20 min)</li>
+<li>Implement recursive chunking with <code>doc_id</code>, <code>page</code>, and <code>tenant</code> metadata (25 min)</li>
+<li>Implement hybrid retriever (vector store + keyword inverted index + RRF) (35 min)</li>
+<li>Implement grounded answerer with citation verification and <code>UNKNOWN</code> fallback (25 min)</li>
+<li>Write pytest unit tests with a fake embedder &amp; fake LLM (25 min)</li>
+</ul>
+
+<pre><code>from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
+from langchain.embeddings import init_embeddings
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
+chunks = splitter.create_documents([raw_doc], metadatas=[{"doc_id": "hr-1", "tenant": "acme"}])
+store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-small"))</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why separate ingestion, retrieval, and generation into distinct modules?</b><br>Clean separation lets you evaluate Context Recall (retriever) independently from Faithfulness (generator) without tangled code.</div>
+<div class="box why"><b>Why build an inverted index / BM25 alongside vector search?</b><br>Exact error codes, policy numbers, and proper nouns still slip past dense embeddings; keyword lookup catches them in O(1).</div>
+<div class="box why"><b>Why reject answers whose <code>[doc_id]</code> citations don’t match the retrieved list?</b><br>It catches fabricated citations deterministically in Python before the user ever sees them.</div>
+<div class="box why"><b>Why keep a 15-case golden RAG eval set inside the repo?</b><br>Every time you tweak chunk size or prompts, one command proves whether Context Recall and Faithfulness improved or regressed.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> Mixing tenants in one vector index without pre-filtering · Stuffing 20 raw chunks without reranking · Forgetting to verify cited IDs.</div>
+
+<h2>Memory hooks</h2>
+<div class="box key"><b>Acronym — CHRG:</b> <i>Give your RAG a full CHRG.</i><br><b>C</b>hunk with metadata · <b>H</b>ybrid retrieve (RRF) · <b>R</b>erank &amp; cite · <b>G</b>rade Recall + Faithfulness.</div>
+<div class="box ana" data-palace data-e="📚,📇,⚖️,🖋️,🛡️"><b>Memory palace: five stops at a reference library</b>
+<ol><li><b>Bookbinder:</b> Splits thick manuals into tabbed index cards — <i>Chunking + metadata</i>.</li>
+<li><b>Card catalog:</b> Maps every keyword straight to matching folder IDs — <i>Inverted index + vector search</i>.</li>
+<li><b>Desk scale:</b> Weighs both lists and picks top 5 — <i>RRF + Reranker</i>.</li>
+<li><b>Quill pen:</b> Writes answer with <code>[doc_id]</code> footnotes — <i>Grounded citations</i>.</li>
+<li><b>Stamp pad:</b> Verifies every footnote exists — <i>Citation verifier</i>.</li></ol></div>
+
+<h2>Coding question: fast keyword inverted index</h2>
+<p class="mut">Easy–medium · 15–20 min · this powers the sparse keyword leg of your RAG retriever. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Inverted Index with <code>defaultdict(set)</code> (Python)</b><br>
+<b>What is an Inverted Index?</b> Instead of scanning every document word-by-word on every query (<b>O(total words)</b>), build a <code>dict</code> mapping each lowercase word → the <code>set</code> of document IDs containing it! Then any multi-word query is an <b>O(1)</b> lookup + set intersection (<code>&amp;</code>).<br>
+<b>Python operations:</b><br>
+• Build: <code>idx = defaultdict(set)</code> · <code>idx[word].add(doc_id)</code><br>
+• Query all words (AND): intersect sets with <code>res &amp;= idx[w]</code><br>
+<b>Interview trigger:</b> “Search engine / autocomplete / find all docs containing all query keywords fast” → Inverted Index with <code>defaultdict(set)</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Inverted index with defaultdict(set)">
+<defs><marker id="ad26p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad26p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Index once: word → set of doc_ids</text><text x="185" y="50" text-anchor="middle" font-size="11.5">for w in re.findall(r"\w+", text.lower()): idx[w].add(doc_id)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Query terms: intersect sets (AND)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">hits = idx[terms[0]].copy(); hits &amp;= idx[t]</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return sorted(hits)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) lookup per query term instead of scanning all docs</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>build_index(docs)</code> where <code>docs</code> maps <code>doc_id</code> → <code>text</code>, returning a dict mapping each lowercase word (<code>r"\w+"</code>) to a <code>set</code> of <code>doc_id</code>s. Then write <code>search_all(index, query)</code> returning a sorted list of <code>doc_id</code>s that contain <b>every</b> word in <code>query</code> (case-insensitive). Return <code>[]</code> if <code>query</code> has no words or any word is missing.</div>
+<pre><code>docs = {"d1": "Error ERR-4092 on gateway", "d2": "Gateway refund policy", "d3": "Refund within 30 days"}
+idx = build_index(docs)
+search_all(idx, "gateway refund")  # ["d2"]
+search_all(idx, "ERR-4092")        # ["d1"]  (words split on \w+: "err", "4092")</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import re
+from collections import defaultdict
+
+def build_index(docs):
+    pass
+
+def search_all(index, query):
+    pass</script>
+<script type="text/plain" class="tests">docs = {"d1": "Error ERR-4092 on gateway", "d2": "Gateway refund policy", "d3": "Refund within 30 days"}
+idx = build_index(docs)
+assert search_all(idx, "gateway refund") == ["d2"], "intersection"
+assert search_all(idx, "REFUND") == ["d2", "d3"], "case-insensitive"
+assert search_all(idx, "missing word") == [], "missing"
+assert search_all(idx, "") == [], "empty query"</script>
+</div>
+
+<details><summary>💡 Hint</summary>In <code>build_index</code>, extract words with <code>re.findall(r"\w+", text.lower())</code> and add <code>doc_id</code> to <code>idx[w]</code>. In <code>search_all</code>, start with <code>hits = set(index.get(terms[0], set()))</code> and intersect <code>hits &amp;= index.get(t, set())</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import re
+from collections import defaultdict
+
+def build_index(docs):
+    idx = defaultdict(set)
+    for doc_id, text in docs.items():
+        for w in re.findall(r"\w+", text.lower()):
+            idx[w].add(doc_id)
+    return dict(idx)
+
+def search_all(index, query):
+    terms = re.findall(r"\w+", query.lower())
+    if not terms:
+        return []
+    hits = set(index.get(terms[0], set()))
+    for t in terms[1:]:
+        hits &amp;= index.get(t, set())
+        if not hits:
+            break
+    return sorted(hits)</code></pre>
+<ol>
+<li><b>Copy before intersecting!</b> Using <code>set(index.get(...))</code> avoids mutating the index itself when <code>&amp;=</code> runs.</li>
+<li><b>Early exit on empty intersection.</b> As soon as <code>hits</code> becomes empty, no further term can rescue it.</li>
+<li><b>Cost:</b> Indexing is O(total words); each query is O(k · min_set_size + m log m) for <code>k</code> query terms and <code>m</code> matches.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: build_index and search_all">
+<defs><marker id="ad26t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad26t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Index: "gateway" → {"d1", "d2"}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"refund" → {"d2", "d3"}</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Query "gateway refund": hits = {"d1", "d2"}</text><text x="185" y="114" text-anchor="middle" font-size="11.5">intersect {"d2", "d3"} → {"d2"}</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(["d2"])</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why copy the first term’s set before intersecting in search_all?","o":["To sort faster","So &= does not mutate and corrupt the stored index","Python sets cannot intersect","To double memory"],"a":1,"e":"Mutating index[t] directly with &= would delete doc IDs from your index."},{"q":"Why keep ingestion, retrieval, and generation in separate modules?","o":["So you can evaluate Context Recall independently from Faithfulness","Because Python forbids 1 file","To skip unit tests","To disable metadata"],"a":0,"e":"Component separation makes RAG debugging and fake-model testing clean."},{"q":"What should your RAG assistant return when no retrieved chunk contains the answer?","o":["A plausible guess","UNKNOWN (explicit fallback)","A random doc ID","A 500 error"],"a":1,"e":"Explicit UNKNOWN fallback prevents confident hallucinations."},{"q":"Which DSA structure turns O(total words) per-query scanning into O(1) term lookup?","o":["Stack","Inverted index (dict mapping word → set of doc_ids)","Binary tree","Queue"],"a":1,"e":"Pre-indexing word → doc_id sets makes keyword lookup instant."}]'></div>
+
+<h2>Outcome check (say it aloud)</h2>
+<p><b>Describe the 5 stages of your Production RAG Q&amp;A Assistant. Answer in 25 seconds.</b></p>
+<details><summary>Model answer</summary>Ingest and recursively chunk docs with tenant and citation metadata, run pre-filtered hybrid retrieval (dense + keyword/BM25 fused via RRF), rerank down to top-5, generate a grounded answer in XML tags with inline [doc_id] citations or UNKNOWN fallback, and verify every cited ID in code.</details>
+<div data-teach data-prompt="Explain to someone how an inverted index works and why hybrid RAG uses both vectors and keyword indexes."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Module 4 = chunking + metadata + hybrid RRF + citations.</li><li>Separate ingest, retrieve, and answer for clean testing.</li><li>Use fake models/embedders in CI before live evals.</li></ol></div>
+<p class="mut">Tomorrow (Day 27, Sat 16 Jan): Project 3 Day 2 — evaluate with RAG Triad, ship FastAPI endpoint, Week 4 Interview + HR Prep.</p>
+<div class="nav"><a href="../day-025-evaluating-rag/">← Day 25</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

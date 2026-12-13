@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 46 · Multimodal, Voice and Realtime Streaming Architectures</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d46" data-date="2027-02-04"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 46 of 100 · Thu 4 Feb 2027</p>
+<h1>Multimodal, Voice and Realtime Streaming Architectures</h1>
+<p class="mut">Unit 7.5 · why cascaded STT → LLM → TTS chains feel laggy, how native multimodal audio/video models stream over WebSockets/WebRTC under 500 ms, and how Voice Activity Detection (VAD) + barge-in work. Today’s DSA: run-length encoding.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Cascaded voice</mark> (STT → LLM → TTS) stacks three sequential latencies (~1.5–3 s); <mark>native multimodal realtime</mark> (Gemini Live / Realtime API) processes audio-in → audio-out in one model (~300–500 ms).</li><li><mark>Barge-in (interruption handling)</mark> requires bidirectional streaming (WebSockets or WebRTC) + Voice Activity Detection (VAD) so the AI stops speaking immediately when the user interrupts.</li><li>Use <mark>WebRTC</mark> from browsers/mobile for UDP low-latency media with jitter buffering, and <mark>WebSockets</mark> server-to-server for backend audio/event streams.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 45’s <b>CPQO</b> acronym and explain why 4-bit quantization speeds up token generation, not just VRAM. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Human conversation breaks if replies take longer than ~500 ms. Traditional <mark>cascaded pipelines</mark> transcribe audio to text (losing tone/emotion), run an LLM, then synthesize speech—stacking three network hops. Modern <mark>bidirectional multimodal streaming</mark> sends raw PCM/Opus audio &amp; video frames over persistent WebSockets/WebRTC directly into one model, supporting instant <mark>VAD + barge-in</mark>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Cascaded: STT → LLM → TTS (3 hops, loses prosody/tone).</td><td>Why cascaded voice feels robotic or slow in a phone call: ________</td></tr>
+<tr><td>Native Realtime: Audio/Video tokens in → Audio tokens out (~350 ms).</td><td>One clue only a native audio model hears that STT throws away: ________</td></tr>
+<tr><td>VAD + Barge-in cancels TTS playback buffer on user speech.</td><td>What happens if you forget to clear the audio output queue on interrupt: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Realtime multimodal voice loop with VAD and barge-in">
+<defs><marker id="a46" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a46)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Mic / Camera stream</text><text x="165" y="58" text-anchor="middle" font-size="12">16kHz PCM audio + 1 fps video frames</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② VAD detects speech / turn</text><text x="165" y="148" text-anchor="middle" font-size="12">if AI is talking → trigger barge-in</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bidirectional Live Session</text><text x="165" y="238" text-anchor="middle" font-size="12">WebRTC (client) ↔ WebSocket (model)</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async tool call (non-blocking)</text><text x="165" y="328" text-anchor="middle" font-size="12">run DB lookup while model acks user</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream audio chunks out</text><text x="165" y="418" text-anchor="middle" font-size="12">24kHz audio playback · flush on interrupt</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Cascaded vs. Native Realtime = translated letters vs. a live phone call.</b> In a cascaded pipeline, a stenographer writes down your words, mails the transcript to a writer, and a voice actor reads the reply—every handoff adds delay and strips emotion. A native multimodal model listens and speaks directly on the same line.</div>
+<div class="box ana"><b>Barge-in = two people on a walkie-talkie vs. full-duplex phone.</b> Half-duplex forces you to wait until the other person finishes their 20-second monologue. Full-duplex with VAD drops the AI’s playback buffer the instant your voice starts, just like a real conversation.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Cascaded voice pipeline</b><br>Chaining three separate models: Speech-to-Text (STT) → text LLM → Text-to-Speech (TTS). Easy to debug, but higher latency (~2 s) and loses audio nuance.</div>
+<div class="box def"><b>Voice Activity Detection (VAD)</b><br>Lightweight detector (e.g., Silero VAD or server-side VAD) that identifies when human speech starts/stops so the session knows when to respond or interrupt.</div>
+<div class="box def"><b>Barge-in (interruption)</b><br>Immediately cancelling in-flight model generation and flushing the client’s audio playback buffer when the user starts speaking mid-response.</div>
+<div class="box def"><b>WebRTC vs. WebSockets</b><br>WebRTC runs over UDP with built-in echo cancellation and NAT traversal for browser/mobile audio; WebSockets run over TCP for reliable server-to-server streams.</div>
+</div>
+<pre><code># Official google-genai Python SDK: bidirectional Gemini Live session
+import asyncio
+from google import genai
+
+client = genai.Client()
+
+async def main():
+    config = {"response_modalities": ["AUDIO"]}
+    async with client.aio.live.connect(
+        model="gemini-2.5-flash-native-audio-preview-12-2025", config=config
+    ) as session:
+        await session.send_realtime_input(text="Give me a 1-sentence tip for low-latency voice.")
+        async for msg in session.receive():
+            if msg.server_content and msg.server_content.interrupted:
+                print("[Barge-in: flush client audio buffer!]")
+            if msg.data:
+                pass  # stream 24kHz PCM bytes straight to speaker</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does WebRTC beat raw WebSockets for browser-to-cloud voice?</b><br>WebSockets run over TCP, where one dropped packet stalls all subsequent audio (head-of-line blocking). WebRTC uses UDP + Opus + built-in acoustic echo cancellation (AEC) so the AI doesn’t hear its own voice!</div>
+<div class="box why"><b>Why must tool calls in a voice agent be asynchronous?</b><br>Blocking the audio stream for a 2-second SQL query creates dead air. Async tool calls let the model say “Let me check that for you” while the tool runs in the background.</div>
+<div class="box why"><b>Why downsample camera video to ~1 frame/sec instead of 30 fps?</b><br>30 fps burns 30× more vision tokens and cost with almost zero extra reasoning gain for live assistant tasks; 1 fps captures scene changes cheaply.</div>
+<div class="box why"><b>Why use ephemeral tokens instead of embedding your API key in browser clients?</b><br>Browser JS is public; minting a short-lived ephemeral session token on your backend lets the client connect directly without leaking your master key.</div>
+<div class="box why"><b>When is a cascaded pipeline (STT → LLM → TTS) still better than native realtime?</b><br>When you need strict deterministic text guardrails before speech synthesis, custom brand voices, or exact audit transcripts of every spoken word.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Skipping acoustic echo cancellation (AI triggers barge-in on its own speaker audio!) · Forgetting to flush the client audio buffer on <code>interrupted</code> · Shipping raw API keys in frontend WebSocket/WebRTC code.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — VBWA:</b> <i>Keep live voice snappy with VBWA.</i><br><b>V</b>AD turn detection · <b>B</b>arge-in buffer flush · <b>W</b>ebRTC (UDP + AEC) · <b>A</b>sync non-blocking tools.</div>
+<div class="box ana" data-palace data-e="🎙️,🛑,📡,⚡,🔐"><b>Memory palace: five stops at a radio studio</b>
+<ol><li><b>Mic light:</b> Turns green the millisecond someone speaks — <i>VAD</i>.</li>
+<li><b>Cut switch:</b> Silences the studio speaker instantly on interrupt — <i>Barge-in buffer flush</i>.</li>
+<li><b>UDP antenna:</b> Drops late packets instead of stuttering — <i>WebRTC + Echo Cancellation</i>.</li>
+<li><b>Backstage runner:</b> Fetches stats without pausing the host — <i>Async tool calls</i>.</li>
+<li><b>Day pass badge:</b> Expires in 60 seconds at the door — <i>Ephemeral auth token</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each voice/multimodal scenario to the right transport or architecture choice:</p>
+<div class="scroll"><table>
+<tr><th>Scenario</th><th>Best Choice</th><th>Why?</th></tr>
+<tr><td>Browser user talking over noisy speakers</td><td>________</td><td>UDP + built-in echo cancellation (AEC)</td></tr>
+<tr><td>User interrupts AI mid-sentence</td><td>________</td><td>Drop queued playback audio immediately</td></tr>
+<tr><td>Need 100% deterministic regex PII check before TTS</td><td>________</td><td>Inspect text output before speaking</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Run-Length Encoding)</h2>
+<p class="mut">Easy · 15 min · skills: two pointers / linear scan, streaming frame compression. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Run-Length Encoding (Consecutive Grouping Scan)</b><br>
+<b>Why use Run-Length Encoding (RLE)?</b> Realtime VAD/video streams emit long runs of identical states (e.g., <code>["SILENCE", "SILENCE", "SILENCE", "SPEECH"]</code>). RLE compresses consecutive repeats into <code>(value, count)</code> pairs in a single <b>O(n)</b> pass!<br>
+<b>How it works:</b><br>
+1. Track the current run’s <code>cur = items[0]</code> and <code>count = 1</code>.<br>
+2. For each next item: if equal to <code>cur</code>, increment <code>count</code>; otherwise append <code>(cur, count)</code> and reset <code>cur, count = item, 1</code>.<br>
+3. Don’t forget to flush the final <code>(cur, count)</code> after the loop!<br>
+<b>Interview trigger:</b> “Compress consecutive duplicates / group adjacent identical frames” → Single-Pass Run-Length Scan!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Run-length encoding scan">
+<defs><marker id="ad46p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad46p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start cur = items[0], count = 1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if empty list, return [] immediately</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Same as cur? count += 1 : emit (cur, count)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reset cur = x, count = 1 on change</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Flush final (cur, count) after loop</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(k) output runs</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>encode_runs(frames)</code> that takes a list of frame labels (e.g. <code>["S", "S", "V", "S"]</code>) and returns a list of <code>(label, count)</code> tuples for each consecutive run. Return <code>[]</code> for an empty list.</div>
+<pre><code>encode_runs(["S", "S", "S", "V", "V", "S"])  # [("S", 3), ("V", 2), ("S", 1)]
+encode_runs([])                               # []</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def encode_runs(frames):
+    pass</script>
+<script type="text/plain" class="tests">assert encode_runs(["S", "S", "S", "V", "V", "S"]) == [("S", 3), ("V", 2), ("S", 1)], "mixed runs"
+assert encode_runs(["A"]) == [("A", 1)], "single frame"
+assert encode_runs([1, 1, 2, 2, 2]) == [(1, 2), (2, 3)], "numeric labels"
+assert encode_runs([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Handle <code>if not frames: return []</code> first. Initialize <code>cur, count = frames[0], 1</code>, loop over <code>frames[1:]</code>, emit <code>(cur, count)</code> whenever <code>x != cur</code>, and append the last <code>(cur, count)</code> after the loop.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def encode_runs(frames):
+    if not frames:
+        return []
+    out = []
+    cur, count = frames[0], 1
+    for x in frames[1:]:
+        if x == cur:
+            count += 1
+        else:
+            out.append((cur, count))
+            cur, count = x, 1
+    out.append((cur, count))
+    return out</code></pre>
+<ol>
+<li><b>Guard empty input</b> so <code>frames[0]</code> never raises <code>IndexError</code>.</li>
+<li><b>Single linear scan</b> groups consecutive equal frames without extra hash maps.</li>
+<li><b>Cost:</b> O(n) time, O(r) space where r is the number of runs.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: encode_runs">
+<defs><marker id="ad46t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad46t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">frames = ["S","S","S","V","V","S"]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">cur="S", count=1 → 2 → 3</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Hit "V" ≠ "S": emit ("S", 3)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">cur="V", count=1 → 2; hit "S" → emit ("V", 2)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">End of loop: flush ("S", 1)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [("S", 3), ("V", 2), ("S", 1)]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why do native multimodal realtime models feel much faster than STT → LLM → TTS?","o":["They use larger batch sizes","They process audio-in to audio-out in a single model without 3 sequential hops","They disable VAD","They buffer the entire reply first"],"a":1,"e":"Removing separate STT and TTS stages cuts latency to ~300–500 ms and preserves vocal tone."},{"q":"What must happen the instant VAD detects user barge-in?","o":["Wait for the AI sentence to finish","Cancel in-flight generation and flush the client audio playback buffer","Switch to HTTP polling","Disable echo cancellation"],"a":1,"e":"Flushing the playback queue stops the AI from talking over the user."},{"q":"Why prefer WebRTC over raw WebSockets for browser-to-server voice?","o":["WebRTC uses UDP + Opus + echo cancellation, avoiding TCP head-of-line blocking","WebRTC has no encryption","WebSockets cannot send binary bytes","WebRTC runs offline"],"a":0,"e":"UDP media transport keeps voice responsive even under minor packet loss, and AEC prevents self-echo."},{"q":"Why use ephemeral tokens for client-side realtime connections?","o":["To increase token limits","So browsers can connect without exposing your long-lived master API key","To compress audio 10×","To disable TLS"],"a":1,"e":"Short-lived tokens minted by your backend keep your master credentials private."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Compare a cascaded voice pipeline with a native realtime multimodal architecture, and explain how VAD, barge-in, and WebRTC keep latency under 500 ms. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>A cascaded pipeline chains STT → LLM → TTS, stacking ~2 seconds of sequential latency and stripping vocal tone. Native realtime models stream audio directly in and out over a single bidirectional session (~350 ms). Using WebRTC (UDP + echo cancellation) between browser and backend avoids TCP head-of-line blocking, while VAD triggers immediate barge-in by cancelling model output and flushing the client playback buffer.</details>
+<div data-teach data-prompt="Explain to a friend why a voice assistant needs barge-in and why WebRTC beats TCP WebSockets for live mic audio."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Native realtime audio-in/audio-out beats 3-hop cascaded STT→LLM→TTS on latency &amp; prosody.</li><li>VAD + barge-in must cancel generation and flush the client playback buffer.</li><li>WebRTC handles browser UDP + echo cancellation; async tools prevent dead air.</li></ol></div>
+<p class="mut">Tomorrow (Day 47, Fri 5 Feb): Week 7 Recap + Project 6: Fine-Tuned &amp; Quantized Domain Model (LoRA + DPO + Eval). DSA: Top-K Frequent Tokens (Heap).</p>
+<div class="nav"><a href="../day-045-vllm-quantization-serving/">← Day 45</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

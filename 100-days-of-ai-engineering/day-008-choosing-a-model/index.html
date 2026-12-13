@@ -2,12 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 8 · Choosing a Model and How It Was Trained</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d8" data-date="2026-11-24"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d8" data-date="2026-12-28"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 8 of 100 · Tue 24 Nov 2026</p>
+<p class="tag">AI Engineer Prep · Day 8 of 100 · Mon 28 Dec 2026</p>
 <h1>Choosing a Model, and How Pre-training, SFT and RLHF Shape It</h1>
 <p class="mut">Unit 1.6 · how a raw text predictor becomes a chat assistant, and how to pick a model from your own measurements. Today’s DSA: two pointers (sorted two-sum).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
 <div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A model is built in stages: pre-training (knowledge from huge text), then SFT (learns to follow instructions from example answers), then RLHF (learns which answers humans prefer).</li><li>There is no best model. Shortlist from leaderboards, then test on your own examples and compare quality, speed, cost, input size and privacy.</li><li>Pin a specific model version and re-test when it changes; anything newer than its cutoff must be given to it through documents or tools.</li></ol></div>
@@ -103,6 +104,13 @@ const wi=t?sc.indexOf(top):-1;ms.innerHTML=t?'<b>Best for this mix: '+M[wi][0]+'
 if(wi>=0){won.add(wi);if(won.size>=2)ML.award('pick-d8',5,'No single best model')}};
 sl.oninput=e=>{const i=e.target.dataset.i;if(i===undefined)return;w[+i]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;draw()};
 draw()})</script>
+<p class="mut">Swapping providers cleanly with <code>init_chat_model</code> when benchmarking:</p>
+<pre><code>from langchain.chat_models import init_chat_model
+
+for name in ["openai:gpt-4o-mini", "google_genai:gemini-2.5-flash", "anthropic:claude-3-5-sonnet-latest"]:
+    model = init_chat_model(name, temperature=0)
+    print(name, "→", model.invoke("Summarize RAG in one sentence.").content)</code></pre>
+<div class="box why"><b>Interview note — RLHF vs. DPO:</b> Classic RLHF trains a separate reward model and uses PPO reinforcement learning. Many modern pipelines use <b>DPO (Direct Preference Optimization)</b>, which optimizes directly on chosen-vs-rejected answer pairs without a separate reward model.</div>
 
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
@@ -131,6 +139,19 @@ draw()})</script>
 
 <h2>9 · Coding question: best model pair under a budget</h2>
 <p class="mut">Easy to medium · 15 min · skills: two pointers on a sorted list. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Converging Two Pointers on a Sorted <code>list</code></b><br>
+<b>What is the Two-Pointer pattern?</b> Instead of checking every pair with two nested loops (<b>O(n²)</b>), place two integer indices at opposite ends of a <b>sorted</b> list: <code>lo = 0</code> (smallest) and <code>hi = len(arr) - 1</code> (largest).<br>
+<b>Why does it work?</b> Because the list is sorted:<br>
+• If <code>arr[lo] + arr[hi] &gt; budget</code>: the sum is too big, so moving <code>lo</code> right would only make it bigger—the <i>only</i> way to shrink the sum is <code>hi -= 1</code>.<br>
+• If <code>arr[lo] + arr[hi] &lt;= budget</code>: record it if better, then try a slightly larger left value (<code>lo += 1</code>).<br>
+<b>Interview trigger:</b> “Sorted array + find a pair / two-sum / closest sum ≤ target” → Converging Two Pointers in <b>O(n)</b> time, <b>O(1)</b> space.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Converging two pointers lo and hi">
+<defs><marker id="ad8p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad8p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start at ends: lo = 0, hi = len(prices) − 1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop while lo &lt; hi (two distinct indices)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② s = prices[lo] + prices[hi]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">s &gt; budget → hi -= 1 (too expensive)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ s ≤ budget → update best, then lo += 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">strict &gt; keeps cheaper first model on ties</text>
+</svg>
 <div class="box key"><b>Task.</b> Write <code>best_pair(prices, budget)</code>. <code>prices</code> is a list of whole-dollar prices per million tokens, one per model, <b>sorted ascending</b>. Each request runs two different models (a cheap router plus a stronger answerer), so you want the pair whose prices add up to as much of the budget as possible without going over. Return the pair as a tuple <code>(cheaper, dearer)</code>, or <code>None</code> if no pair fits. If two pairs have the same total, return the one with the cheaper first model. Use two pointers, not a double loop.</div>
 <pre><code>best_pair([1, 2, 3, 5, 8, 15], 10)   # (2, 8)  total 10, uses the whole budget
 best_pair([1, 2, 3, 5, 8, 15], 9)    # (1, 8)  total 9
@@ -183,6 +204,14 @@ for p in lists:
 <li><b>Edge cases.</b> <code>lo &lt; hi</code> guarantees two different positions (two different models, even at equal prices). With fewer than two prices the loop never runs and we return <code>None</code>.</li>
 <li><b>Cost:</b> O(n) time, O(1) extra space. A double loop over all pairs is O(n²).</li>
 </ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: best_pair([1, 2, 3, 5, 8, 15], 10)">
+<defs><marker id="ad8t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad8t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">lo=0 (1), hi=5 (15): 1+15 = 16 &gt; 10</text><text x="185" y="48" text-anchor="middle" font-size="11.5">too big → hi becomes 4 (price 8)</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">lo=0 (1), hi=4 (8): 1+8 = 9 ≤ 10</text><text x="185" y="119" text-anchor="middle" font-size="11.5">best=(1, 8), best_sum=9 → lo becomes 1</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">lo=1 (2), hi=4 (8): 2+8 = 10 ≤ 10</text><text x="185" y="189" text-anchor="middle" font-size="11.5">10 &gt; 9 → best=(2, 8), best_sum=10 → lo=2</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Remaining pairs ≤ 10 or &gt; 10 → return (2, 8)</text>
+</svg>
 <div class="box why"><b>What would a real system do differently?</b> Price is only one column. You would first drop models that fail your quality tests (Day 7), then use price, speed and limits to choose among the survivors. Real prices also have separate input and output rates.</div>
 </details>
 
@@ -197,6 +226,6 @@ for p in lists:
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Pre-train (knowledge), SFT (follows instructions), RLHF (human taste): PSR.</li><li>No best model: shortlist, test on your examples, compare Q, S, C, I, P.</li><li>Pin the version and re-test when it changes.</li></ol></div>
-<p class="mut">Tomorrow (Day 9, Wed 25 Nov): LLM API basics: messages, roles and the SDK. DSA: two pointers 2.</p>
+<p class="mut">Tomorrow (Day 9, Tue 29 Dec): LLM API basics: messages, roles and the SDK. DSA: two pointers 2.</p>
 <div class="nav"><a href="../day-007-where-llms-fail/">← Day 7</a><span class="mut">Next day coming soon</span></div>
 </main></body></html>

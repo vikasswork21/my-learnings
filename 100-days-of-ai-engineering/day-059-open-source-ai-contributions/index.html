@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 59 · Open-Source AI Contributions: Reading Codebases, PRs and Issue Triage</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d59" data-date="2027-02-17"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 59 of 100 · Wed 17 Feb 2027</p>
+<h1>Open-Source AI Contributions: Reading Codebases, PRs and Issue Triage</h1>
+<p class="mut">Unit 9.4 · navigating large AI repos (vLLM, LangGraph, Hugging Face, evals), writing minimal reproducible bug reports (MREs), shipping focused PRs with regression tests, and building public engineering credibility. Today’s DSA: Word Break DP.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Navigate unfamiliar AI repos top-down: read <mark><code>pyproject.toml</code></mark>, <mark><code>tests/</code></mark>, and one end-to-end request path using <code>rg</code>—never read every file alphabetically.</li><li>Before opening a PR, write a <mark>Minimal Reproducible Example (MRE)</mark> and a <mark>failing regression test</mark> so maintainers can verify the bug in 5 seconds.</li><li>Keep PRs <mark>small, focused, and lint-clean</mark> (<code>pytest</code> + <code>ruff</code> passing, no unrelated refactors) so busy maintainers merge them fast.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 58’s <b>OCSM</b> acronym and explain why tool outputs should be offloaded instead of pasted raw into chat history. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Contributing to open-source AI tools (<code>vllm</code>, <code>langchain</code>, <code>transformers</code>, <code>ragas</code>) proves you can collaborate in real production codebases. Start with <mark>issue triage &amp; MREs</mark>, trace the <mark>critical call path</mark> via tests, and submit <mark>surgical PRs</mark> backed by passing unit tests and benchmarks.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Read tests/ first to see real inputs, mocks, and invariants.</td><td>Why unit tests explain a module faster than its README: ________</td></tr>
+<tr><td>MRE = smallest standalone script (~15 lines) reproducing the bug.</td><td>Why maintainers close bug reports that paste 500-line app repos: ________</td></tr>
+<tr><td>Surgical PR: 1 bug or 1 feature + test + zero drive-by formatting.</td><td>Why mixing a bug fix with 20 unrelated file edits delays review: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Open-source AI contribution workflow">
+<defs><marker id="a59" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a59)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pick a scoped issue</text><text x="165" y="58" text-anchor="middle" font-size="12">good-first-issue / clear repro bug</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Trace entry point + tests/</text><text x="165" y="148" text-anchor="middle" font-size="12">use rg &amp; pytest -k to isolate path</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Write failing regression test</text><text x="165" y="238" text-anchor="middle" font-size="12">proves the bug exists before fixing</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Minimal fix + ruff + pytest</text><text x="165" y="328" text-anchor="middle" font-size="12">no unrelated edits · clean diff</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Clear PR description</text><text x="165" y="418" text-anchor="middle" font-size="12">what, why, test output &amp; link to issue</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Reading a codebase via <code>tests/</code> = learning a city by riding the subway map.</b> Instead of walking every residential street (reading 400 files), follow one test from start to finish to see every major station and how data flows between them.</div>
+<div class="box ana"><b>Surgical PR = fixing a leaky pipe without repainting the whole house.</b> If a plumber replaces one valve cleanly and tests water pressure, the homeowner signs off immediately. If they rearrange the furniture too, nobody wants to approve the bill!</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Minimal Reproducible Example (MRE)</b><br>The smallest self-contained script (with mocked/tiny data and exact versions) that triggers a bug reliably without private keys or giant datasets.</div>
+<div class="box def"><b>Regression Test</b><br>A unit test added in the same PR as a bug fix that fails before the fix and passes after—ensuring the bug never returns.</div>
+<div class="box def"><b>Issue Triage</b><br>Helping maintainers reproduce stale bugs, verify versions, or link duplicates—one of the highest-trust ways to break into a repo before large code PRs.</div>
+<div class="box def"><b>Scoped Diff Hygiene</b><br>Running the repo’s formatter/linter (<code>ruff</code>, <code>mypy</code>, <code>pre-commit</code>) only on changed files and keeping PRs under ~200 lines when possible.</div>
+</div>
+<pre><code># Official contributor workflow: isolate failing test, lint, and verify clean diff
+pytest tests/unit/test_router.py -k "test_empty_fallback" -v
+ruff check src/router.py tests/unit/test_router.py
+git diff --stat</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why check <code>CONTRIBUTING.md</code> and <code>pyproject.toml</code> before writing code?</b><br>They tell you the exact Python version, package manager (<code>uv</code>/<code>poetry</code>), test command, and whether the repo requires CLA/DCO sign-off.</div>
+<div class="box why"><b>Why write the failing test BEFORE fixing the bug?</b><br>Seeing the test fail on the exact expected error proves your test actually reproduces the issue rather than passing vacuously.</div>
+<div class="box why"><b>Why avoid large unsolicited AI-generated PRs on open-source repos?</b><br>Maintainers reject noisy 1,000-line AI diffs that miss repo conventions or lack real tests; small, well-tested fixes build real maintainer trust.</div>
+<div class="box why"><b>Why include exact before/after CLI or benchmark output in your PR body?</b><br>Reviewers can approve with confidence in 2 minutes instead of asking follow-up questions across 3 days.</div>
+<div class="box why"><b>Why start with docs, edge-case tests, or small bug fixes?</b><br>First-time PRs teach you CI, code style, and maintainer expectations quickly—unlocking bigger feature PRs later.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Submitting untested or un-linted PRs · Formatting unrelated files in the same commit · Claiming an issue and disappearing for weeks without an update.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — MTRD:</b> <i>Ship merge-ready OSS PRs with MTRD.</i><br><b>M</b>RE repro · <b>T</b>est first (failing → passing) · <b>R</b>uff/lint clean · <b>D</b>iff minimal &amp; explained.</div>
+<div class="box ana" data-palace data-e="🗺️,🔬,🧪,🧹,📬"><b>Memory palace: five stops at an open-source workshop</b>
+<ol><li><b>Subway map:</b> Traces 1 request via <code>rg</code> &amp; <code>tests/</code> — <i>Top-down navigation</i>.</li>
+<li><b>Petri dish:</b> 15-line MRE isolates the bug — <i>MRE</i>.</li>
+<li><b>Red-to-green light:</b> Regression test fails then passes — <i>Test first</i>.</li>
+<li><b>Broom &amp; ruler:</b> <code>ruff</code> + minimal <code>git diff</code> — <i>Clean diff</i>.</li>
+<li><b>Stamped parcel:</b> Concise PR body with proof — <i>Merge-ready PR</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each OSS contribution situation to the best action:</p>
+<div class="scroll"><table>
+<tr><th>Situation</th><th>Best Contributor Action</th></tr>
+<tr><td>You want to understand how <code>vllm</code> schedules batches</td><td>________</td></tr>
+<tr><td>You found a bug when input list is empty</td><td>________</td></tr>
+<tr><td>Your auto-formatter touched 40 unrelated files</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Word Break DP)</h2>
+<p class="mut">Medium · 25 min · skills: 1D Dynamic Programming + hash set, tokenizer/word segmentation. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Word Break (1D DP over String Prefixes)</b><br>
+<b>How does Word Break relate to AI &amp; Tokenizers?</b> Given a string <code>s</code> and a vocabulary set <code>word_dict</code>, can <code>s</code> be segmented into valid vocabulary tokens?<br>
+<b>How it works in O(n²):</b><br>
+Define <code>dp[i]</code> = <code>True</code> if prefix <code>s[:i]</code> can be segmented (`dp[0] = True`).<br>
+For each end index <code>i</code> from <code>1..n</code>, check every split <code>j &lt; i</code>: if <code>dp[j]</code> is <code>True</code> and <code>s[j:i] in word_set</code>, set <code>dp[i] = True</code> and break!<br>
+<b>Interview trigger:</b> “Can string S be split into valid dictionary words?” → 1D Prefix DP!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Word Break 1D DP">
+<defs><marker id="ad59p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad59p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① word_set = set(word_dict), dp[0] = True</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(1) substring membership checks</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For i = 1..n: check splits j = 0..i-1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if dp[j] and s[j:i] in word_set</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[i] = True and break inner loop</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[n]</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>can_segment(s, word_dict)</code> returning <code>True</code> if <code>s</code> can be segmented into a space-separated sequence of one or more dictionary words from <code>word_dict</code> (words may be reused). Return <code>True</code> if <code>s == ""</code>.</div>
+<pre><code>can_segment("aiengineer", ["ai", "engineer"])     # True
+can_segment("catsandog", ["cats","dog","sand","and","cat"])  # False</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def can_segment(s, word_dict):
+    pass</script>
+<script type="text/plain" class="tests">assert can_segment("aiengineer", ["ai", "engineer"]) is True, "exact split"
+assert can_segment("applepenapple", ["apple", "pen"]) is True, "reuse word"
+assert can_segment("catsandog", ["cats", "dog", "sand", "and", "cat"]) is False, "dead end"
+assert can_segment("", ["a"]) is True, "empty string"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Convert <code>word_dict</code> to a <code>set</code>. Initialize <code>dp = [False] * (len(s) + 1)</code> with <code>dp[0] = True</code>. For <code>i</code> in <code>range(1, len(s) + 1)</code>, check <code>for j in range(i):</code> if <code>dp[j] and s[j:i] in words</code>, set <code>dp[i] = True; break</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def can_segment(s, word_dict):
+    words = set(word_dict)
+    dp = [False] * (len(s) + 1)
+    dp[0] = True
+    for i in range(1, len(s) + 1):
+        for j in range(i):
+            if dp[j] and s[j:i] in words:
+                dp[i] = True
+                break
+    return dp[-1]</code></pre>
+<ol>
+<li><b><code>set(word_dict)</code></b> makes substring lookup O(1) average (vs. O(W) list scan).</li>
+<li><b>Early <code>break</code></b> stops checking splits once <code>dp[i]</code> is proven reachable.</li>
+<li><b>Cost:</b> O(n² · L) worst-case time (or O(n²)) with O(n + W) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: can_segment('aiengineer')">
+<defs><marker id="ad59t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad59t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">dp[0] = True; i=2: dp[0] &amp; "ai" in words</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dp[2] = True!</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=10: j=2 → dp[2] &amp; "engineer" in words</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp[10] = True and break</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">dp[-1] is True → returns True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">reuses words &amp; avoids greedy traps</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What is the fastest way to orient yourself in a large unfamiliar AI repo?","o":["Read every file alphabetically","Read pyproject.toml, CONTRIBUTING.md, and trace 1 test in tests/ with rg","Rewrite the README","Delete old tests"],"a":1,"e":"Tests show real inputs, mocks, and invariants immediately."},{"q":"Why include a failing regression test before your bug fix?","o":["It proves the bug existed and prevents it from ever silently returning","It slows down CI","It replaces code review","It skips linting"],"a":0,"e":"Maintainers trust fixes backed by a clear failing-then-passing regression test."},{"q":"Why keep OSS pull requests small and surgical?","o":["Busy maintainers review and merge focused diffs much faster","Git forbids PRs over 50 lines","Small PRs skip CI","Large PRs cannot have tests"],"a":0,"e":"Mixing bug fixes with unrelated formatting/refactors stalls code review."},{"q":"Why convert word_dict to a set in Word Break DP?","o":["For O(1) average substring lookup instead of O(W) list scanning","To sort the words","Sets allow duplicates","Python strings require sets"],"a":0,"e":"Hash-set lookups keep the inner DP check fast."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through your step-by-step playbook for making your first merged PR to a major open-source AI library. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Pick a scoped bug or <code>good-first-issue</code>, read <code>CONTRIBUTING.md</code> and <code>pyproject.toml</code>, and trace the relevant code path starting from <code>tests/</code> using <code>rg</code>. Write a minimal reproducible example and a failing regression test first, apply a surgical fix, run <code>pytest</code> and <code>ruff</code>, verify <code>git diff</code> has zero unrelated edits, and open a concise PR with before/after test output.</details>
+<div data-teach data-prompt="Explain to a friend why writing an MRE and a regression test makes maintainers 10× more likely to merge your PR."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Navigate large repos top-down via <code>tests/</code> and <code>rg</code>.</li><li>Write an MRE and a failing-then-passing regression test.</li><li>Ship surgical, lint-clean PRs with clear before/after proof.</li></ol></div>
+<p class="mut">Tomorrow (Day 60, Thu 18 Feb): Portfolio Polish — Architecture Diagrams, Demo Videos &amp; Case Studies. DSA: Sliding Window Maximum (Monotonic Deque).</p>
+<div class="nav"><a href="../day-058-context-engineering-memory-compaction/">← Day 58</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

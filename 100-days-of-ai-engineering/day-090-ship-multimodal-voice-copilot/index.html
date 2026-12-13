@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 90 · Project 12 Day 2: Ship Multimodal Copilot and Week 13 Interview Prep</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d90" data-date="2027-03-20"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 90 of 100 · Sat 20 Mar 2027 · Project day</p>
+<h1>Project 12 Day 2: Ship Multimodal Copilot and Week 13 Interview Prep</h1>
+<p class="mut">Day 2 of Project 12: record a 60s live audio/barge-in demo, publish a TTFA &amp; token-savings breakdown in your README, ship Docker + CI <code>v0.1</code>, and complete Week 13 Interview + HR Prep (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Publish a <mark>TTFA + Token-Savings scorecard</mark> in Project 12’s README (e.g., TTFA p50/p95 ms, % frames skipped by keyframe diff, barge-in flush latency).</li><li>Include a <mark>60-second demo video/GIF</mark> showing real barge-in interruption + screen understanding + async tool response.</li><li>Master Week 13’s <mark>5 Technical Q&amp;As + 1 HR story</mark> covering 100M-doc RAG, Multi-Tenant Billing, Voice Copilots, Incident Ops, and Hiring Funnels.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Open yesterday’s Project 12 repo. Run pytest to verify <code>PlaybackBuffer</code> barge-in flush and <code>should_send_frame()</code> pass.</div>
+
+<h2>1 · Build &amp; ship steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Compute &amp; log TTFA p50/p95 and % frames skipped by keyframe diffing across a sample session (25 min)</li>
+<li>Record a 60-second video/GIF demonstrating voice Q&amp;A, screen-frame reasoning, and mid-sentence barge-in (25 min)</li>
+<li>Write the Case Study README with Mermaid architecture diagram + trade-offs + offline quickstart (20 min)</li>
+<li>Add Docker + GitHub Actions CI (<code>pytest</code> + <code>ruff</code>) and tag <code>v0.1</code> (20 min)</li>
+</ul>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 12 Multimodal Copilot">
+<defs><marker id="a90" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a90)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① TTFA + Token Savings Metrics</text><text x="165" y="58" text-anchor="middle" font-size="12">p50/p95 TTFA &amp; % frames skipped</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② 60s Barge-In + Vision Demo</text><text x="165" y="148" text-anchor="middle" font-size="12">proves sub-400ms feel &amp; interruption</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Mermaid + Trade-offs README</text><text x="165" y="238" text-anchor="middle" font-size="12">why WebRTC + native audio + 1fps</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Docker + Offline CI Gate</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff pass without live mic</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Feature on LinkedIn</text><text x="165" y="418" text-anchor="middle" font-size="12">high-signal multimodal flagship</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>60s barge-in demo video = hearing a sports car’s engine vs. reading its brochure.</b> Saying “low-latency voice agent” on paper sounds like everyone else; showing yourself interrupting the AI mid-sentence and getting an instant pivot sells itself!</div>
+<div class="box ana"><b>Offline mocked CI = testing a plane’s autopilot in a simulator before flying.</b> You still run <code>pytest</code> on buffer flush and frame throttling in GitHub Actions without needing a live microphone on the CI server.</div>
+</div>
+
+<h2>4 · Definitions &amp; TTFA percentile helper</h2>
+<div class="grid">
+<div class="box def"><b>Percentile Telemetry (p50 / p95)</b><br>Reporting median (p50) and tail (p95) TTFA latencies rather than averages, which hide painful 2-second outliers.</div>
+<div class="box def"><b>Frame Reduction Ratio</b><br>Percentage of static screen frames suppressed by keyframe diffing—directly translating to vision-token cost savings.</div>
+</div>
+<pre><code># Official Python p95 percentile helper for TTFA &amp; API latency reporting
+def percentile(values: list[float], p: float = 0.95) -&gt; float:
+    if not values:
+        return 0.0
+    s = sorted(values)
+    idx = min(len(s) - 1, int(p * (len(s) - 1)))
+    return round(s[idx], 2)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why report p95 TTFA alongside p50 TTFA?</b><br>Users forgive occasional 250 ms replies, but if 1 in 20 turns stalls for 1.8 seconds (p95), the voice experience feels broken.</div>
+<div class="box why"><b>Why highlight “% vision frames skipped” in your Project 12 README?</b><br>It proves you didn’t just wire an API—you engineered a concrete cost optimization that saves 80%+ vision tokens on static screens.</div>
+<div class="box why"><b>Why add a mock-session CLI mode in your repo?</b><br>Interviewers without a mic or paid API key can still run your quickstart locally and watch simulated barge-in and tool events pass.</div>
+<div class="box why"><b>Why post your 60-second Project 12 demo on LinkedIn / GitHub Featured?</b><br>Multimodal voice + vision demos are visually compelling and immediately attract AI engineering recruiters and hiring managers.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Reporting only average latency instead of p95 · Recording a 5-minute unedited video instead of a tight 60-second demo · Requiring live mic hardware for CI tests.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — TDCM:</b> <i>Ship Project 12 cleanly with TDCM.</i><br><b>T</b>TFA p95 + % frames skipped · <b>D</b>emo 60s barge-in · <b>C</b>I offline tests · <b>M</b>ermaid + tag <code>v0.1</code>.</div>
+<div class="box ana" data-palace data-e="⏱️,🎬,🧪,🗺️,🏷️"><b>Memory palace: five stops at a launch theater</b>
+<ol><li><b>Percentile board:</b> Shows p50/p95 TTFA &amp; token savings — <i>Metrics</i>.</li>
+<li><b>60s spotlight:</b> Live interruption &amp; screen Q&amp;A — <i>Demo video</i>.</li>
+<li><b>Green CI lamp:</b> Mocked pytest passes offline — <i>CI gate</i>.</li>
+<li><b>Blueprint slide:</b> Clean Mermaid architecture — <i>README</i>.</li>
+<li><b>Tag v0.1:</b> Pinned &amp; shared on LinkedIn — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Week 13 (100M RAG, Multi-Tenant Billing, Voice Design, Canary/Postmortems, Hiring Funnel)? (2) Which system design trade-off needs another rep? (3) One goal for Week 14 (the Final Sprint: Behavioral STAR, Live Coding Mocks, Take-Home Playbook &amp; Day 100 Graduation!).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 14 Final Preview)</th><th>Topic</th></tr>
+<tr><td>Sun 21 Mar</td><td>Behavioral &amp; Leadership Interviews: STAR Stories for AI Engineers</td></tr>
+<tr><td>Mon 22 Mar</td><td>Live Coding Mock 1: Pythonic Data Structures &amp; Streaming Parsers</td></tr>
+<tr><td>Tue 23 Mar</td><td>Live Coding Mock 2: Rate Limiters, Caches &amp; Async Concurrency</td></tr>
+<tr><td>Wed 24 Mar</td><td>Take-Home Assignment Playbook: Scope, Evals, Tests &amp; 2-Hour Polish</td></tr>
+<tr><td>Thu 25 Mar</td><td>Full-Stack AI Architecture Review: End-to-End Checklist</td></tr>
+</table></div>
+
+<h3>🎤 Week 13 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete numbers and architectures from Week 13.</div>
+<details><summary>1. How do you scale enterprise RAG to 100M chunks with strict per-user ACLs?</summary>
+<b>Answer:</b> Compress 1536d float32 vectors (~600 GB raw) 4–32× using int8/binary quantization in RAM and rescore the top 100 candidates with exact float32 vectors on NVMe SSD. Shard by <code>tenant_id</code>, enforce ACL bitmasks via pre-filtering during ANN search (never post-filtering), and keep indexes fresh via CDC + SHA-256 chunk hash diffing.
+</details>
+<details><summary>2. How do you design a multi-tenant AI SaaS platform with fair quotas and safe billing?</summary>
+<b>Answer:</b> Enforce both RPM and TPM quotas per tenant in Redis, require <code>Idempotency-Key</code> headers on billable <code>POST /runs</code> mutations, isolate burst workloads in per-tenant fair queues, record usage in an immutable append-only ledger, and deliver async results via <code>HMAC-SHA256</code> signed webhooks verified with <code>hmac.compare_digest()</code>.
+</details>
+<details><summary>3. How do you achieve sub-400ms latency in a global Voice &amp; Screen Copilot?</summary>
+<b>Answer:</b> Terminate WebRTC at regional Edge SFUs, pair acoustic VAD with semantic turn detection and instant barge-in buffer flushing, use native multimodal streaming (~220 ms TTFA), throttle screen frames to 1 fps or visual-change keyframes, and run tool calls asynchronously with spoken filler acks.
+</details>
+<details><summary>4. How do you roll out AI changes safely and respond to silent production regressions?</summary>
+<b>Answer:</b> Validate changes via shadow traffic first, then 5% canary rollouts with automated rollback triggers on JSON validity, refusal rate, and p95 latency. Keep prompts/models behind feature flags to roll back in &lt;60 seconds first, bisect Prompt/Model/Index/Tools offline, and run a blameless 5-Whys postmortem that adds the failure to CI golden evals.
+</details>
+<details><summary>5. What makes an AI Engineer resume and cold outreach convert to interviews?</summary>
+<b>Answer:</b> A 1-page, single-column ATS-safe PDF with Google XYZ bullets quantifying recall, p95 latency, cost, and safety—paired with warm referrals and concise 4-line outreach linking directly to a 60-second demo GIF and Mermaid architecture diagram.
+</details>
+<div class="box ana"><b>🤝 Week 13 HR Question: “Tell me about a time you handled a high-pressure production issue or tight deadline.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> A model/prompt update caused a silent 15% JSON schema regression on live traffic while HTTP status remained 200 OK. <b>Task:</b> Stop user impact immediately and prevent any repeat regression. <b>Action:</b> Triggered an instant feature-flag rollback in under 60 seconds, bisected the prompt change in staging, added automated schema-drop canary rollback gates, and wrote a blameless postmortem adding the exact failing payload to CI golden evals. <b>Result:</b> Restored 99%+ schema validity within a minute and hardened future deployments.</details></div>
+
+<h2>9 · Coding question (with today’s DSA: Permutations Backtracking)</h2>
+<p class="mut">Medium · 20 min · skills: backtracking with <code>used</code> array or in-place swap. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Permutations (Backtracking With <code>used</code> Set)</b><br>
+<b>How do you generate all <code>n!</code> orderings of distinct elements in <code>nums</code>?</b><br>
+At each depth, try every element not yet in <code>used</code>:<br>
+1. Base case: if <code>len(path) == len(nums)</code>, append <code>path[:]</code>.<br>
+2. Loop <code>i</code> in <code>range(len(nums))</code>: if <code>not used[i]</code>, mark <code>used[i] = True</code>, <code>path.append(nums[i])</code>, recurse, then undo both (<code>path.pop()</code>, <code>used[i] = False</code>)!<br>
+<b>Interview trigger:</b> “Generate all permutations / orderings of N items” → Backtracking + <code>used</code> boolean array!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Permutations backtracking">
+<defs><marker id="ad90p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad90p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① If len(path) == n: out.append(path[:])</text><text x="185" y="50" text-anchor="middle" font-size="11.5">copy path! never append reference</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Choose unused i: used[i]=True, path.append</text><text x="185" y="126" text-anchor="middle" font-size="11.5">recurse to next slot</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Backtrack: path.pop(), used[i]=False</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n · n!) time &amp; output space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>permute(nums)</code> returning all permutations of a list of distinct integers <code>nums</code>.</div>
+<pre><code>permute([1, 2, 3])  # [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]
+permute([])         # [[]]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def permute(nums):
+    pass</script>
+<script type="text/plain" class="tests">assert sorted(permute([1, 2, 3])) == [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]], "6 perms"
+assert permute([1]) == [[1]], "single"
+assert permute([]) == [[]], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>used = [False] * len(nums)</code>, <code>path = []</code>, <code>out = []</code>. In <code>bt()</code>: if <code>len(path) == len(nums)</code>, <code>out.append(path[:]); return</code>. Loop <code>i</code>: if <code>not used[i]</code>, mark <code>used[i] = True</code>, append <code>nums[i]</code>, call <code>bt()</code>, pop, and reset <code>used[i] = False</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def permute(nums):
+    out, path = [], []
+    used = [False] * len(nums)
+
+    def bt():
+        if len(path) == len(nums):
+            out.append(path[:])
+            return
+        for i, x in enumerate(nums):
+            if not used[i]:
+                used[i] = True
+                path.append(x)
+                bt()
+                path.pop()
+                used[i] = False
+
+    bt()
+    return out</code></pre>
+<ol>
+<li><b><code>path[:]</code> copy</b> prevents later <code>pop()</code> calls from mutating already-recorded permutations.</li>
+<li><b><code>used</code> boolean array</b> checks availability in O(1).</li>
+<li><b>Cost:</b> O(n · n!) time, O(n) recursion stack (+ O(n · n!) output).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: permute([1, 2])">
+<defs><marker id="ad90t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad90t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Pick 1 → Pick 2 → record [1, 2]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">backtrack pops 2 and 1</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pick 2 → Pick 1 → record [2, 1]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">backtrack finishes</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns [[1, 2], [2, 1]]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n · n!) exact enumeration</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why report p95 TTFA alongside p50 TTFA in Project 12?","o":["Average/median hides 1.5–2s tail spikes that ruin conversational voice UX","p95 is always smaller than p50","To skip unit tests","To disable barge-in"],"a":0,"e":"Tail latency directly determines whether a voice agent feels sluggish."},{"q":"Why show '% frames skipped' in your multimodal README?","o":["It quantifies real vision-token cost savings from keyframe diffing","It proves 60 fps works","It disables screenshots","To hide TTFA"],"a":0,"e":"Quantified cost optimizations distinguish production engineering."},{"q":"Why include an offline mock-session mode for CI?","o":["So pytest + ruff verify buffer flush and throttling without live mic hardware","Because Python lacks audio libs","To skip Docker","To disable WebSockets"],"a":0,"e":"Deterministic offline tests keep CI green and fast."},{"q":"In Permutations backtracking, why append `path[:]` instead of `path`?","o":["`path` is mutated in-place by `append`/`pop`, so without copying every result turns empty","`path[:]` sorts the list","Python forbids appending lists","To save O(n!) space"],"a":0,"e":"Slicing `path[:]` snapshots the current permutation before backtracking mutates `path`."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Deliver a 45-second pitch for Project 12 covering TTFA, keyframe diffing, barge-in, and offline CI.</b></p>
+<details><summary>Model answer</summary>I built a real-time Multimodal Voice &amp; Vision Copilot over <code>google-genai</code> Live API and FastAPI, featuring a 1-fps keyframe-diff filter that cuts redundant vision tokens, async tool execution with spoken acks, and a <code>PlaybackBuffer</code> that flushes immediately on barge-in. I verified it with offline pytest suites, p50/p95 TTFA telemetry, a 60-second barge-in demo, and Docker CI.</details>
+<div data-teach data-prompt="Practice your 45-second Project 12 pitch aloud, highlighting p95 TTFA and % frames skipped."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Publish p50/p95 TTFA and % frames skipped in Project 12’s README.</li><li>Record a 60-second barge-in + screen-reasoning demo and ship CI <code>v0.1</code>.</li><li>Master Week 13’s 100M RAG, Multi-Tenant, Voice, Incident &amp; Funnel Q&amp;As.</li></ol></div>
+<p class="mut">Tomorrow (Day 91, Sun 21 Mar): Week 14 (Final Week!) · Behavioral &amp; Leadership Interviews: STAR Stories for AI Engineers. DSA: Valid Palindrome.</p>
+<div class="nav"><a href="../day-089-project-multimodal-voice-copilot/">← Day 89</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

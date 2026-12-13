@@ -2,22 +2,23 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 5 · Week 1 Recap and LLM Playground</title>
-<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d5" data-date="2026-11-21"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d5" data-date="2026-12-25"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 5 of 100 · Sat 21 Nov 2026 · Project day</p>
+<p class="tag">AI Engineer Prep · Day 5 of 100 · Fri 25 Dec 2026 · Project day</p>
 <h1>Week 1 Recap + Project: LLM Playground</h1>
 <p class="mut">Part A: recap Days 1–4 (about 40 min). Part B: start your first portfolio project, a token counter and cost calculator (about 2 hours). Sunday finishes it.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
 <div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A portfolio project = a repo with working code, tests and a README someone can run in 2 minutes.</li><li>Cost = tokens × price ÷ 1,000,000, for input and output separately.</li><li>Recall the week before building: retrieval beats rereading.</li></ol></div>
 
 <h2>Part A · Week 1 recap</h2>
 <p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 1–4 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
-<div data-recap data-from="2026-11-17" data-to="2026-11-20" data-n="8"></div>
+<div data-recap data-from="2026-12-21" data-to="2026-12-24" data-n="8"></div>
 
 <h2>Part B · Project: LLM Playground</h2>
-<div class="box key"><b>Goal.</b> A small tool where you paste a prompt, choose a model, and see the estimated tokens and cost. It reuses what you learned on Day 2 and is the first repo on your portfolio.</div>
+<div class="box key"><b>Goal.</b> A small tool where you paste a prompt, choose a model, and see the <mark>estimated tokens</mark> and <mark>cost</mark>. It reuses what you learned on Day 2 and is the <mark>first repo</mark> on your portfolio.</div>
 
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: prompt in, estimate tokens, pick model prices, compute cost, show result">
@@ -85,6 +86,20 @@
 
 <h2>Coding question: the cost calculator</h2>
 <p class="mut">Easy–medium · 15–20 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python Guards, <code>math.ceil</code> &amp; Pure Functions</b><br>
+<b>What is a pure function?</b> A function whose output depends only on its inputs and has no side effects (no printing, no network calls, no mutating globals)—making it trivial to unit-test.<br>
+<b>Python operations:</b><br>
+• Guard clause: <code>if any(v &lt; 0 for v in (expected, in_p, out_p)): raise ValueError(...)</code><br>
+• Ceiling division: <code>math.ceil(len(text) / 4)</code> rounds up partial tokens in <b>O(1)</b><br>
+• Float cleanup: <code>round(val, 6)</code> removes binary rounding artifacts<br>
+<b>Interview Pattern — <i>Validate-First Pure Core</i>:</b> Reject invalid inputs at line 1 before computing, and return a clean <code>dict</code>.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Guard-first pure cost function">
+<defs><marker id="ad5p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad5p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard inputs: negative → ValueError</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if any(v &lt; 0 for v in (expected, in_p, out_p)): raise</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Estimate tokens: math.ceil(len(text) / 4)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">partial tokens still bill as a whole token</text>
+<rect class="s3" x="25" y="162" width="320" height="56" rx="10"/><text x="185" y="185" text-anchor="middle" font-size="13" font-weight="700">③ Compute &amp; round(…, 6)</text><text x="185" y="204" text-anchor="middle" font-size="11.5">cost = tokens * price / 1_000_000</text>
+</svg>
 <div class="box key"><b>Task.</b> Write <code>estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m)</code>. Estimate input tokens as <code>ceil(len(text) / 4)</code>. Prices are per million tokens. Return a dict with <code>tokens_in</code>, <code>cost_in</code>, <code>cost_out</code> and <code>total</code>, each cost rounded to 6 decimals. Raise <code>ValueError</code> if any number is negative.</div>
 <pre><code>estimate_cost("a" * 400, 500, 2, 8)
 # {"tokens_in": 100, "cost_in": 0.0002, "cost_out": 0.004, "total": 0.0042}
@@ -129,6 +144,13 @@ def estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m)
 <li><b>round(…, 6)</b> hides tiny floating-point noise like 0.0042000000000000006.</li>
 <li><b>Next:</b> swap the chars ÷ 4 line for a real tokenizer behind a flag, and read prices from <code>prices.json</code>.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: estimate_cost('a'*400, 500, 2, 8)">
+<defs><marker id="ad5t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad5t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: validate(500, 2, 8 ≥ 0) → OK</text><text x="185" y="46" text-anchor="middle" font-size="11.5">tokens_in = ceil(400 / 4) = 100</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: cost_in = 100 * 2 / 1e6 = 0.0002</text><text x="185" y="114" text-anchor="middle" font-size="11.5">cost_out = 500 * 8 / 1e6 = 0.004</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: total = round(0.0042, 6)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">{"tokens_in":100,"cost_in":0.0002,"cost_out":0.004,"total":0.0042}</text>
+</svg>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 81 · AI Coding Interview Sprint 2: Trees, Graphs, Heaps and DP</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d81" data-date="2027-03-11"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 81 of 100 · Thu 11 Mar 2027</p>
+<h1>AI Coding Interview Sprint 2: Trees, Graphs, Heaps and DP</h1>
+<p class="mut">Unit 12.5 · rapid-fire pattern selection across Trees (BFS level-order), Graphs (DFS/BFS/Topological), Heaps (Top-K), and Dynamic Programming (1D/2D state transitions) under interview time pressure. Today’s DSA: Binary Tree Level Order Traversal.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Spot the <mark>4 structural triggers</mark> fast: “Level-by-level / shortest unweighted” → <code>deque</code> BFS; “Cycle / connected / dependencies” → DFS or Kahn’s; “Top K / streaming median” → <code>heapq</code>; “Count ways / min cost with choices” → DP.</li><li>In <mark>level-order BFS</mark>, snapshot <code>level_size = len(q)</code> at the start of each level loop so you group each depth cleanly.</li><li>For <mark>DP interviews</mark>, always state the 3 things aloud first: <code>dp[i]</code> meaning, recurrence relation, and base cases.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 80’s <b>UMPC</b> acronym and explain why <code>last[ch] &gt;= l</code> prevents sliding-window bugs. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When interviews move past arrays/hashing, 90% of remaining questions come from four families: <mark>Trees, Graphs, Heaps, and DP</mark>. Having crisp, bug-free 10-line Python templates for <mark>level-order BFS, 3-color/visited DFS, bounded heaps, and 1D DP</mark> lets you focus on problem nuances instead of syntax.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Problem Cue</th><th>💭 Template Choice</th></tr>
+<tr><td>“Print/group tree nodes by depth” or “Min hops”</td><td><code>deque</code> BFS with <code>for _ in range(len(q))</code>: ________</td></tr>
+<tr><td>“Top K frequent / Kth largest / Merge K lists”</td><td>Min-Heap (<code>heapq</code>): ________</td></tr>
+<tr><td>“Min cost / number of ways / subsequence”</td><td>State + Recurrence + Base Case DP: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Rapid Pattern Selection for Trees, Graphs, Heaps, DP">
+<defs><marker id="a81" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a81)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Level / Shortest Hops? → BFS</text><text x="165" y="58" text-anchor="middle" font-size="12">deque + len(q) snapshot + seen</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Paths / Cycles / Prereqs? → DFS</text><text x="165" y="148" text-anchor="middle" font-size="12">3-color DFS or Kahn’s indegree</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Top-K / Weighted Path? → Heap</text><text x="165" y="238" text-anchor="middle" font-size="12">heapq min-heap or Dijkstra</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Optimal Choices? → DP</text><text x="165" y="328" text-anchor="middle" font-size="12">define state, transition, base case</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; State Big-O</text><text x="165" y="418" text-anchor="middle" font-size="12">check empty/single/cycle edges</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Level-order BFS = ripples in a pond.</b> Each ring of ripples (<code>len(q)</code>) expands one step outward at a time—snapshotting the ring size lets you collect every node at depth <code>d</code> together before moving to depth <code>d + 1</code>.</div>
+<div class="box ana"><b>DP state definition = naming the columns of a spreadsheet before typing formulas.</b> Once you state aloud what <code>dp[i]</code> represents, the formula writes itself!</div>
+</div>
+
+<h2>4 · Definitions &amp; BFS template</h2>
+<div class="grid">
+<div class="box def"><b>Level-Order BFS Snapshot</b><br>Inside <code>while q:</code>, looping <code>for _ in range(len(q)):</code> processes all nodes at the exact current tree depth before advancing to the next depth.</div>
+<div class="box def"><b>Memoization vs. Tabulation</b><br><b>Top-down:</b> recursive + <code>@lru_cache</code>. <b>Bottom-up:</b> iterative <code>dp</code> table (avoids recursion limits and often compresses to O(1) space).</div>
+</div>
+<pre><code># Official Pythonic BFS level-order template using collections.deque
+from collections import deque
+
+def bfs_levels(root_idx: int, children_fn):
+    q, levels = deque([root_idx]), []
+    while q:
+        level = []
+        for _ in range(len(q)):
+            u = q.popleft()
+            level.append(u)
+            for v in children_fn(u):
+                q.append(v)
+        levels.append(level)
+    return levels</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use <code>collections.deque.popleft()</code> instead of <code>list.pop(0)</code> in BFS?</b><br><code>list.pop(0)</code> shifts every remaining element in <code>O(n)</code>, turning an <code>O(n)</code> BFS into <code>O(n²)</code>! <code>deque.popleft()</code> is strict <code>O(1)</code>.</div>
+<div class="box why"><b>Why snapshot <code>for _ in range(len(q)):</code> at the top of the BFS loop?</b><br>Because children are appended to <code>q</code> during the loop, freezing the iteration count to the initial <code>len(q)</code> cleanly separates each level.</div>
+<div class="box why"><b>Why state DP state + recurrence aloud before writing code?</b><br>Interviewers want to verify your recurrence logic first; jumping into loops without defining <code>dp[i]</code> leads to off-by-one confusion.</div>
+<div class="box why"><b>Why prefer iterative BFS/DFS over deep recursion on unknown tree/graph sizes?</b><br>A skewed tree of 5,000 nodes hits Python’s 1,000-frame recursion limit, whereas an explicit <code>deque</code> or stack handles millions of nodes.</div>
+<div class="box why"><b>Why check <code>heapq</code> tuple tie-breakers when storing custom objects or dicts?</b><br>If two items have equal priority in <code>(score, item)</code>, Python compares <code>item</code> next—which crashes if <code>item</code> is a <code>dict</code>! Add a tie-breaker index <code>(score, idx, item)</code>.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Using <code>list.pop(0)</code> in BFS · Forgetting a tie-breaker index in <code>heapq</code> tuples · Skipping base cases in DP.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — BDHM:</b> <i>Pick your Sprint 2 template with BDHM.</i><br><b>B</b>FS (<code>deque</code> + <code>len(q)</code>) · <b>D</b>FS (visited / 3-color) · <b>H</b>eap (<code>heapq</code> + tie-breaker) · <b>M</b>emo/Tabulation DP.</div>
+<div class="box ana" data-palace data-e="🌊,🌲,⛰️,📊,✅"><b>Memory palace: five stops at an algorithm dojo</b>
+<ol><li><b>Pond ripples:</b> Snapshots <code>len(q)</code> per ring — <i>Level-order BFS</i>.</li>
+<li><b>Forest trail:</b> Marks visited branches — <i>DFS</i>.</li>
+<li><b>Mountain peak:</b> Pops smallest from <code>heapq</code> — <i>Min-Heap</i>.</li>
+<li><b>Formula board:</b> States <code>dp[i]</code> before coding — <i>DP</i>.</li>
+<li><b>Checkered mat:</b> Traces <code>[]</code> and 1-node tree — <i>Edge check</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each interview prompt to the fastest Pythonic pattern:</p>
+<div class="scroll"><table>
+<tr><th>Interview Prompt</th><th>Pattern</th></tr>
+<tr><td>“Return tree values grouped by depth from top to bottom”</td><td>________</td></tr>
+<tr><td>“Find minimum cost to reach step N with 1- or 2-step jumps”</td><td>________</td></tr>
+<tr><td>“Find the 5 most frequent error codes in a log stream”</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Binary Tree Level Order Traversal)</h2>
+<p class="mut">Medium · 20 min · skills: <code>deque</code> BFS, level-size snapshot, index-based tree representation. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Level-Order Traversal on Array-Encoded Trees</b><br>
+Given a binary tree encoded as a level-order list (e.g. <code>[3, 9, 20, None, None, 15, 7]</code>), node at index <code>i</code> has:<br>
+• Left child at <code>2 * i + 1</code> (if <code>&lt; len(tree)</code> and not <code>None</code>)<br>
+• Right child at <code>2 * i + 2</code> (if <code>&lt; len(tree)</code> and not <code>None</code>)<br>
+Run BFS with <code>q = deque([0])</code> and snapshot <code>for _ in range(len(q)):</code> to collect each level’s values in <b>O(n)</b>!<br>
+<b>Interview trigger:</b> “Level-order / zigzag / right-side view of a binary tree” → <code>deque</code> + <code>len(q)</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Level-order BFS traversal">
+<defs><marker id="ad81p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad81p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start q = deque([0]) if tree[0] not None</text><text x="185" y="50" text-anchor="middle" font-size="11.5">empty tree returns []</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Snapshot for _ in range(len(q)):</text><text x="185" y="126" text-anchor="middle" font-size="11.5">pop i, record tree[i], enqueue 2i+1 &amp; 2i+2</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Append level list to out</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>level_order(tree)</code> taking a level-order list (<code>None</code> for missing nodes) and returning a list of lists of values per depth level.</div>
+<pre><code>level_order([3, 9, 20, None, None, 15, 7])  # [[3], [9, 20], [15, 7]]
+level_order([])                              # []</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def level_order(tree):
+    pass</script>
+<script type="text/plain" class="tests">assert level_order([3, 9, 20, None, None, 15, 7]) == [[3], [9, 20], [15, 7]], "3 levels"
+assert level_order([1]) == [[1]], "single root"
+assert level_order([1, 2, None, 3]) == [[1], [2], [3]], "left skewed"
+assert level_order([]) == [] and level_order([None]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>If <code>not tree or tree[0] is None: return []</code>. Use <code>q = deque([0])</code>. In each <code>while q:</code> iteration, loop <code>for _ in range(len(q)):</code>, pop <code>i</code>, append <code>tree[i]</code>, and enqueue <code>2*i + 1</code> / <code>2*i + 2</code> if in bounds and not <code>None</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def level_order(tree):
+    if not tree or tree[0] is None:
+        return []
+    n = len(tree)
+    q = deque([0])
+    out = []
+    while q:
+        level = []
+        for _ in range(len(q)):
+            i = q.popleft()
+            level.append(tree[i])
+            for ch in (2 * i + 1, 2 * i + 2):
+                if ch &lt; n and tree[ch] is not None:
+                    q.append(ch)
+        out.append(level)
+    return out</code></pre>
+<ol>
+<li><b><code>for ch in (2 * i + 1, 2 * i + 2)</code></b> handles left and right children uniformly without duplicating bounds checks.</li>
+<li><b><code>len(q)</code> snapshot</b> isolates each tree depth cleanly.</li>
+<li><b>Cost:</b> O(n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: level_order([3,9,20,None,None,15,7])">
+<defs><marker id="ad81t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad81t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Depth 0: len(q)=1 → pop 0(3), push 1, 2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">out = [[3]]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Depth 1: len(q)=2 → pop 1(9), 2(20) → push 5, 6</text><text x="185" y="114" text-anchor="middle" font-size="11.5">out = [[3], [9, 20]]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Depth 2: len(q)=2 → pop 5(15), 6(7)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [[3], [9, 20], [15, 7]]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why use deque.popleft() instead of list.pop(0) in BFS?","o":["list.pop(0) is O(n) due to shifting, making BFS O(n²), while deque.popleft() is O(1)","deque is sorted","list has no pop method","deque uses zero memory"],"a":0,"e":"Always use collections.deque for O(1) FIFO queue operations."},{"q":"Why snapshot len(q) at the start of each level-order BFS iteration?","o":["So children appended during the loop aren’t mixed into the current depth level","To double queue size","To sort levels","To skip None nodes"],"a":0,"e":"Freezing the loop count to len(q) groups each depth cleanly."},{"q":"Why add a tie-breaker index (score, idx, dict_item) when pushing dicts into heapq?","o":["If two scores tie, Python tries to compare dicts with < and raises TypeError","heapq forbids tuples","To make pop O(n)","To sort descending"],"a":0,"e":"An integer tie-breaker prevents Python from comparing non-orderable dicts."},{"q":"What should you state aloud before coding any DP solution in an interview?","o":["The meaning of dp[i], the recurrence relation, and the base cases","Only variable names","The final answer","Only Big-O space"],"a":0,"e":"Confirming your state and recurrence early prevents off-by-one bugs."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how you choose between BFS, DFS, Heap, and DP in under 30 seconds during a coding interview.</b></p>
+<details><summary>Model answer</summary>If the problem asks for tree levels or shortest unweighted hops, use <code>deque</code> BFS with a <code>len(q)</code> snapshot. For cycles, connected components, or prerequisites, use DFS or Kahn’s topological sort. For Top-K or streaming extrema, use <code>heapq</code> (with tie-breakers on dicts). For counting ways or optimal sequential choices, define <code>dp[i]</code>, the recurrence, and base cases before coding.</details>
+<div data-teach data-prompt="Explain to a peer why list.pop(0) breaks BFS complexity and how len(q) snapshots isolate tree depths."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use <code>deque</code> + <code>len(q)</code> snapshots for O(n) level-order BFS.</li><li>Match Trees, Graphs, Heaps, and DP triggers before writing code.</li><li>Always guard empty inputs and tie-break <code>heapq</code> tuples cleanly.</li></ol></div>
+<p class="mut">Tomorrow (Day 82, Fri 12 Mar): Week 12 Recap + Project 11: Self-Correcting Browser + Vision Agent. DSA: Word Ladder BFS.</p>
+<div class="nav"><a href="../day-080-coding-sprint-1-arrays-sliding-window/">← Day 80</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

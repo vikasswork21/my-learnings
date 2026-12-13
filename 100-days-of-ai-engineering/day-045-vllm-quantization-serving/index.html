@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 45 · Open-Weights Serving: vLLM, Quantization and Continuous Batching</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d45" data-date="2027-02-03"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 45 of 100 · Wed 3 Feb 2027</p>
+<h1>Open-Weights Serving: vLLM, Quantization and Continuous Batching</h1>
+<p class="mut">Unit 7.4 · why naive Hugging Face loops crawl under traffic, how vLLM’s PagedAttention and Continuous Batching boost throughput 10×, and when to use 4-bit AWQ/GGUF quantization. Today’s DSA: KV page-table frame allocator.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Continuous batching</mark> inserts new requests into the GPU batch on every single token step instead of waiting for the slowest request in a static batch to finish.</li><li><mark>PagedAttention</mark> (used in <b>vLLM</b>) breaks KV cache into fixed-size virtual pages like OS memory, eliminating ~60–80% VRAM fragmentation waste.</li><li><mark>Quantization</mark> (FP16 → INT8 → 4-bit AWQ/GGUF) shrinks model VRAM by 2–4× and speeds up memory-bandwidth-bound token generation.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 44’s <b>FDCD</b> acronym and explain why DPO needs an SFT baseline. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When self-hosting open-weights models (Llama, Qwen, Mistral), two bottlenecks kill throughput: <mark>wasted KV-cache VRAM</mark> and <mark>idle GPUs waiting on static batches</mark>. Engines like <mark>vLLM</mark> solve both with <b>PagedAttention</b> + <b>Continuous Batching</b>, while <b>4-bit AWQ/FP8 quantization</b> fits bigger models onto fewer GPUs.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Static batching waits for longest reply; Continuous batching swaps slots per token.</td><td>Why static batching wastes GPU time when 1 user asks for 500 tokens and 7 ask for 10: ________</td></tr>
+<tr><td>PagedAttention splits KV cache into non-contiguous pages (no pre-allocating max_len).</td><td>How much VRAM an 8B model needs in FP16 (~16 GB) vs. 4-bit (~4.5 GB): ________</td></tr>
+<tr><td>AWQ/FP8 for GPU servers (vLLM); GGUF for local CPU/Apple Silicon (llama.cpp).</td><td>Which format I’d pick for cloud GPU vs. my laptop: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: vLLM continuous batching and PagedAttention">
+<defs><marker id="a45" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a45)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Requests arrive anytime</text><text x="165" y="58" text-anchor="middle" font-size="12">enter vLLM scheduler queue</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Allocate KV pages on demand</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention avoids reserving max_len</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Generate 1 token step</text><text x="165" y="238" text-anchor="middle" font-size="12">all active requests run in 1 GPU batch</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Finished? Free KV pages!</text><text x="165" y="328" text-anchor="middle" font-size="12">new request takes the slot next step</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ OpenAI-compatible API</text><text x="165" y="418" text-anchor="middle" font-size="12">swap base_url without changing app code</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Continuous batching = a revolving restaurant vs. a tour bus.</b> Static batching is a tour bus: even if 7 passengers finish eating in 10 minutes, everyone waits until the 8th passenger finishes their 2-hour meal. Continuous batching is a restaurant: as soon as one diner stands up, the next customer sits down immediately.</div>
+<div class="box ana"><b>PagedAttention = hotel rooms vs. booking an entire floor.</b> Naive serving reserves a full 4,096-token contiguous suite for every guest—even if they only stay for 50 tokens. PagedAttention rents small 16-token rooms (pages) on demand anywhere in VRAM, tracking them via a page table.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Continuous batching</b><br>Iteration-level scheduling that adds new requests and evicts finished ones at every single token step rather than per full sequence.</div>
+<div class="box def"><b>PagedAttention</b><br>Storing KV cache in fixed-size non-contiguous memory blocks (pages) mapped by a block table, cutting KV memory waste near zero.</div>
+<div class="box def"><b>Quantization (AWQ / FP8 / GGUF)</b><br>Reducing weight precision (16-bit → 8-bit or 4-bit) to shrink VRAM and speed up memory-bound decoding with minimal accuracy loss.</div>
+<div class="box def"><b>OpenAI-compatible endpoint</b><br>Serving open models (e.g., via <code>vllm serve</code>) behind <code>/v1/chat/completions</code> so existing SDKs work by changing only <code>base_url</code>.</div>
+</div>
+<pre><code># 1. Start a vLLM OpenAI-compatible server with 4-bit AWQ quantization:
+# vllm serve Qwen/Qwen2.5-7B-Instruct-AWQ --quantization awq --port 8000
+
+# 2. Point LangChain's standard init_chat_model at your self-hosted endpoint:
+from langchain.chat_models import init_chat_model
+
+local_model = init_chat_model(
+    "openai:Qwen/Qwen2.5-7B-Instruct-AWQ",
+    base_url="http://localhost:8000/v1",
+    api_key="EMPTY",
+)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does 4-bit quantization speed up token generation, not just save VRAM?</b><br>Autoregressive decoding (1 token at a time) is <b>memory-bandwidth-bound</b>: the GPU spends most of its time reading weights from VRAM into compute cores. Reading 4-bit weights moves 4× fewer bytes per token!</div>
+<div class="box why"><b>Why does naive KV caching waste 60–80% of GPU memory?</b><br>Without paging, frameworks pre-allocate a contiguous chunk of <code>max_model_len</code> per request—most of which sits empty for normal 200-token replies.</div>
+<div class="box why"><b>Why expose an OpenAI-compatible <code>/v1</code> endpoint for self-hosted models?</b><br>Your gateway, LangChain code, and fallback chains (Day 38) can swap between hosted APIs and self-hosted vLLM with zero code rewrites.</div>
+<div class="box why"><b>Why enable prefix caching in vLLM too?</b><br>Because PagedAttention stores KV blocks by hash, identical system-prompt pages can be shared read-only across concurrent users automatically!</div>
+<div class="box why"><b>When should you self-host vLLM vs. calling a hosted API?</b><br>Self-host when strict data residency/privacy, high steady 24/7 volume, or custom fine-tuned LoRA adapters make dedicated GPUs cheaper than per-token APIs.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Serving raw Hugging Face <code>model.generate()</code> in a FastAPI loop under traffic · Quantizing to 4-bit without re-running your accuracy evals · Self-hosting an idle GPU 24/7 for low-traffic apps (far pricier than pay-per-token APIs).</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — CPQO:</b> <i>Serve open models fast with CPQO.</i><br><b>C</b>ontinuous batching · <b>P</b>agedAttention KV pages · <b>Q</b>uantization (AWQ/FP8) · <b>O</b>penAI-compatible <code>/v1</code> API.</div>
+<div class="box ana" data-palace data-e="🍽️,🏨,🗜️,🔌,💰"><b>Memory palace: five stops at a busy hotel</b>
+<ol><li><b>Revolving door:</b> New guest sits the moment another finishes — <i>Continuous batching</i>.</li>
+<li><b>Room ledger:</b> Allocates 16-bed blocks on demand, never a whole floor — <i>PagedAttention</i>.</li>
+<li><b>Vacuum bag:</b> Shrinks luggage 4× to fit the elevator — <i>4-bit AWQ quantization</i>.</li>
+<li><b>Universal plug:</b> Standard <code>/v1</code> socket fits any client — <i>OpenAI-compatible API</i>.</li>
+<li><b>Electric meter:</b> Only rent the whole building if traffic stays busy 24/7 — <i>Self-host vs. API math</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Calculate rough VRAM needed for an <b>8B</b> model's weights (not counting KV cache) across three precisions:</p>
+<div class="scroll"><table>
+<tr><th>Precision</th><th>Bytes / param</th><th>Approx. weight VRAM (8B)</th></tr>
+<tr><td>FP16 / BF16</td><td>2 bytes</td><td>~16 GB</td></tr>
+<tr><td>INT8 / FP8</td><td>1 byte</td><td>___ GB</td></tr>
+<tr><td>4-bit (AWQ / NF4)</td><td>0.5 bytes</td><td>___ GB</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: KV page-table frame allocator)</h2>
+<p class="mut">Medium · 20 min · skills: hash map + free-frame pool, O(1) page allocation &amp; release. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Page-Table Frame Allocator (Free Pool + Dict Mapping)</b><br>
+<b>How does PagedAttention manage KV memory in O(1)?</b><br>
+Maintain:<br>
+• <code>free_frames</code>: a stack/list of available physical frame IDs (<code>[0, 1, ..., total_frames - 1]</code>).<br>
+• <code>page_table</code>: a <code>dict</code> mapping <code>req_id → list of allocated frame IDs</code>.<br>
+When a request needs <code>k</code> pages: pop <code>k</code> frames from <code>free_frames</code> (if enough exist). When a request finishes: extend its frames back onto <code>free_frames</code> and delete it from <code>page_table</code> in <b>O(k)</b>!<br>
+<b>Interview trigger:</b> “Memory/block allocator / allocate and free resources in O(1)” → Free-list Stack + Dict Mapping!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: KV page-table frame allocator">
+<defs><marker id="ad45p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad45p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init free = [total-1 .. 0], table = {}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">pop() gives lowest frame first</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② ("alloc", req, k): len(free) &gt;= k?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → pop k frames into table[req] (True)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ ("free", req): return frames to free</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop table[req] and push back to free</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>simulate_kv_pages(total_frames, ops)</code> where <code>free</code> starts with frames <code>0 .. total_frames - 1</code>. Process each operation in <code>ops</code>:<br>
+• <code>("alloc", req_id, k)</code>: if at least <code>k</code> free frames remain, allocate <code>k</code> frames to <code>req_id</code> (accumulating if <code>req_id</code> already has frames) and append <code>True</code> to results; otherwise allocate nothing and append <code>False</code>.<br>
+• <code>("free", req_id)</code>: release all frames held by <code>req_id</code> back to the free pool (ignore if unknown) and append <code>None</code> (or let’s only return booleans for <code>"alloc"</code> ops!). Return the list of boolean results for every <code>"alloc"</code> op.</div>
+<pre><code>simulate_kv_pages(4, [("alloc","r1",3), ("alloc","r2",2), ("free","r1"), ("alloc","r2",2)])
+# r1 takes 3 (1 left) -&gt; True; r2 wants 2 (only 1 left) -&gt; False;
+# free r1 (4 left) -&gt; r2 takes 2 -&gt; True  =&gt; [True, False, True]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def simulate_kv_pages(total_frames, ops):
+    pass</script>
+<script type="text/plain" class="tests">assert simulate_kv_pages(4, [("alloc","r1",3), ("alloc","r2",2), ("free","r1"), ("alloc","r2",2)]) == [True, False, True], "free restores pages"
+assert simulate_kv_pages(2, [("alloc","r1",1), ("alloc","r1",1), ("alloc","r1",1)]) == [True, True, False], "incremental alloc"
+assert simulate_kv_pages(3, [("free","missing"), ("alloc","r1",3)]) == [True], "free missing safe"
+assert simulate_kv_pages(0, [("alloc","r1",1)]) == [False], "no frames"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>free = list(range(total_frames - 1, -1, -1))</code> and <code>table = {}</code>. On <code>"alloc"</code>, check <code>if len(free) &gt;= k</code>, pop <code>k</code> frames into <code>table.setdefault(req, [])</code>, and append <code>True</code> (else <code>False</code>). On <code>"free"</code>, <code>free.extend(table.pop(req, []))</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def simulate_kv_pages(total_frames, ops):
+    free = list(range(total_frames - 1, -1, -1))
+    table = {}
+    out = []
+    for op in ops:
+        if op[0] == "alloc":
+            _, req, k = op
+            if len(free) &gt;= k:
+                frames = table.setdefault(req, [])
+                for _ in range(k):
+                    frames.append(free.pop())
+                out.append(True)
+            else:
+                out.append(False)
+        elif op[0] == "free":
+            _, req = op
+            free.extend(table.pop(req, []))
+    return out</code></pre>
+<ol>
+<li><b>All-or-nothing allocation</b> ensures a failed <code>alloc</code> never leaks partial frames.</li>
+<li><b>O(1) per page:</b> <code>free.pop()</code> and <code>free.extend()</code> avoid scanning memory bitmaps.</li>
+<li><b>Cost:</b> O(total allocated pages) time, O(total_frames) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_kv_pages(4, ops)">
+<defs><marker id="ad45t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad45t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r1", 3): len(free)=4 ≥ 3 → True</text><text x="185" y="46" text-anchor="middle" font-size="11.5">table["r1"]=[0,1,2], 1 frame left</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r2", 2): len(free)=1 &lt; 2 → False</text><text x="185" y="114" text-anchor="middle" font-size="11.5">free("r1") returns [0,1,2] → 4 frames left</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r2", 2): len(free)=4 ≥ 2 → True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [True, False, True]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"How does continuous batching beat static batching in LLM serving?","o":["It uses 1-bit weights","It swaps finished requests out and new requests in on every token step","It disables KV caching","It runs on CPU only"],"a":1,"e":"Iteration-level scheduling keeps GPU cores busy instead of waiting on the longest reply."},{"q":"What problem does vLLM’s PagedAttention solve?","o":["Slow tokenization","KV cache memory fragmentation from pre-allocating max_model_len contiguously","Missing API keys","Prompt injection"],"a":1,"e":"PagedAttention allocates fixed-size KV pages on demand, eliminating 60–80% VRAM waste."},{"q":"Why does 4-bit quantization speed up token generation?","o":["It skips attention","Autoregressive decoding is memory-bandwidth bound; 4-bit moves 4× fewer bytes per token","It removes the tokenizer","It halves prompt length"],"a":1,"e":"Less memory traffic per token directly increases tokens/second."},{"q":"Why serve vLLM behind an OpenAI-compatible /v1 endpoint?","o":["So existing apps, LangChain, and fallback routers work by changing only base_url","Because vLLM cannot speak HTTP","To disable streaming","To skip authentication"],"a":0,"e":"Standard /v1 compatibility makes switching between hosted and self-hosted models seamless."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how vLLM’s Continuous Batching, PagedAttention, and 4-bit quantization work together to scale open-weights serving. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Continuous batching schedules requests at the token-iteration level so new queries fill freed GPU slots immediately instead of waiting for the slowest request in a static batch. PagedAttention stores KV cache in fixed-size non-contiguous pages allocated on demand, eliminating memory fragmentation. Combined with 4-bit AWQ quantization (which shrinks VRAM 4× and speeds up memory-bound decoding), vLLM delivers ~10× higher throughput behind a drop-in OpenAI-compatible /v1 API.</details>
+<div data-teach data-prompt="Explain to someone using the revolving restaurant and hotel-room analogies how Continuous Batching and PagedAttention work."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Continuous batching swaps requests per token step.</li><li>PagedAttention eliminates KV-cache fragmentation via virtual pages.</li><li>4-bit quantization + <code>/v1</code> API make self-hosting fast and drop-in compatible.</li></ol></div>
+<p class="mut">Tomorrow (Day 46, Thu 4 Feb): Multimodal, Voice &amp; Realtime Streaming Architectures (Gemini Live / WebRTC). DSA: string compression / run-length encoding.</p>
+<div class="nav"><a href="../day-044-data-curation-and-dpo/">← Day 44</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

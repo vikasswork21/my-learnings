@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 58 · Context Engineering, Long-Horizon Memory and Compaction</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d58" data-date="2027-02-16"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 58 of 100 · Tue 16 Feb 2027</p>
+<h1>Context Engineering, Long-Horizon Memory and Compaction</h1>
+<p class="mut">Unit 9.3 · fighting context rot and “lost-in-the-middle” in long-running agents via rolling compaction, tool-output offloading, and episodic/semantic/procedural memory tiers. Today’s DSA: Merge Intervals.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Context engineering</mark> treats the context window as scarce RAM: bigger windows still suffer <mark>context rot</mark> (higher cost, slower TTFT, diluted attention).</li><li>Use <mark>compaction + offloading</mark>: write bulky tool outputs (10k-line logs) to files/scratchpads and keep only a concise summary + pointer in active context.</li><li>Separate long-horizon agent memory into <mark>Semantic</mark> (facts), <mark>Episodic</mark> (past runs), and <mark>Procedural</mark> (updated rules/skills).</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 57’s <b>DGFP</b> acronym and explain why speculative decoding preserves the exact target distribution. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Long-horizon coding and research agents run 30–100+ tool steps. Simply stuffing everything into a 1M-token window degrades reasoning (<mark>context rot</mark>) and explodes cost. Modern agents <mark>offload</mark> raw tool payloads to storage, <mark>compact</mark> older turns into structured summaries, and retrieve <mark>long-term memory</mark> on demand.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Context rot: accuracy drops &amp; latency spikes as noise fills context.</td><td>Why “just use a 1M context window” fails for 50-turn tool agents: ________</td></tr>
+<tr><td>Offload raw tool outputs; keep short summary + file/ID pointer.</td><td>What a coding agent should keep vs. offload after reading a 2,000-line log: ________</td></tr>
+<tr><td>Memory types: Semantic (facts), Episodic (episodes), Procedural (skills).</td><td>One example of procedural memory in an agent (e.g. AGENTS.md rule): ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Agent context engineering and compaction loop">
+<defs><marker id="a58" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a58)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Static System + Rules</text><text x="165" y="58" text-anchor="middle" font-size="12">cacheable prefix · procedural memory</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Retrieve Semantic/Episodic</text><text x="165" y="148" text-anchor="middle" font-size="12">pull only relevant facts &amp; past lessons</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Offload Heavy Tool Outputs</text><text x="165" y="238" text-anchor="middle" font-size="12">save raw logs to disk · keep pointer</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Threshold? Compact History</text><text x="165" y="328" text-anchor="middle" font-size="12">summarize old turns · keep recent K raw</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Write Back Learned Rules</text><text x="165" y="418" text-anchor="middle" font-size="12">persist preferences across sessions</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Context window = a carpenter’s workbench, disk/DB = the tool shed.</b> If you pile every scrap of wood and every 500-page manual onto your tiny workbench, you can’t find your hammer. Keep only today’s active blueprint on the bench and store raw logs in the shed!</div>
+<div class="box ana"><b>Rolling compaction = writing chapter summaries in a notebook.</b> Instead of re-reading all 400 pages of yesterday’s transcript before every turn, keep a crisp 1-page summary of decisions made + the last 4 raw messages.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Context Engineering</b><br>Curating the exact minimal, high-signal set of instructions, tools, retrieved facts, and compacted history in the model’s context window at each step.</div>
+<div class="box def"><b>Context Rot</b><br>Degradation in reasoning accuracy, instruction-following, and latency as irrelevant or stale tool outputs accumulate in long contexts.</div>
+<div class="box def"><b>Compaction &amp; Offloading</b><br><b>Offloading:</b> writing large tool outputs to external files/store with a short reference. <b>Compaction:</b> summarizing older conversation turns once tokens pass a threshold.</div>
+<div class="box def"><b>Memory Tiers (CoALA)</b><br><b>Semantic:</b> user/domain facts. <b>Episodic:</b> past task trajectories/outcomes. <b>Procedural:</b> system rules/skills refined over time.</div>
+</div>
+<pre><code># Official LangChain / LangGraph v1 pattern: rolling message compaction before model call
+from langchain_core.messages import RemoveMessage, SystemMessage
+
+def compact_history(messages: list, keep_last: int = 6) -&gt; list:
+    if len(messages) &lt;= keep_last + 2:
+        return messages
+    summary = SystemMessage(content=f"[Compacted {len(messages) - keep_last} earlier turns: task active]")
+    removals = [RemoveMessage(id=m.id) for m in messages[:-keep_last] if getattr(m, "id", None)]
+    return removals + [summary] + messages[-keep_last:]</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why keep the most recent K turns raw while compacting older turns?</b><br>The model needs exact variable names, error messages, and user wording from the last few turns, while older steps only matter for high-level decisions already made.</div>
+<div class="box why"><b>Why isolate noisy research subtasks inside subagents?</b><br>A subagent can burn 50k tokens reading 15 files and return only a crisp 300-token answer—keeping the parent agent’s context clean!</div>
+<div class="box why"><b>Why avoid mutating the static system prefix mid-conversation during compaction?</b><br>Appending summaries <i>after</i> the static system/tool prefix preserves provider prompt-cache hits on every subsequent turn.</div>
+<div class="box why"><b>Why separate episodic memory from procedural memory?</b><br>Episodic memory recalls <i>what happened</i> last Tuesday (“user preferred CSV”), while procedural memory updates <i>how to act</i> (“always validate schema before export”).</div>
+<div class="box why"><b>Why cap individual tool outputs (e.g., max 4,000 chars + “saved full output to path”)?</b><br>One runaway <code>cat</code> or SQL dump can blow 80% of your context budget in a single step and trigger unnecessary compaction.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Compacting so aggressively that exact IDs/constraints are lost · Dumping raw 50 KB tool outputs directly into message history · Busting prompt caches by rewriting the top system prompt every turn.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — OCSM:</b> <i>Keep long-horizon agents sharp with OCSM.</i><br><b>O</b>ffload bulky outputs · <b>C</b>ompact older turns · <b>S</b>ubagent isolation · <b>M</b>emory tiers (Semantic / Episodic / Procedural).</div>
+<div class="box ana" data-palace data-e="🗄️,🗜️,🤖,🧠,⚡"><b>Memory palace: five stops at a tidy workshop</b>
+<ol><li><b>Storage shed:</b> Holds raw 10k-line logs off the bench — <i>Offload outputs</i>.</li>
+<li><b>Summary binder:</b> Condenses old turns into 1 page — <i>Compaction</i>.</li>
+<li><b>Side booth:</b> Subagent reads messy docs and reports back — <i>Subagent isolation</i>.</li>
+<li><b>Three drawers:</b> Facts, Past Runs, and Rules — <i>Memory tiers</i>.</li>
+<li><b>Pinned header:</b> Never moves so prompt cache stays hot — <i>Static prefix</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each long-horizon agent problem to the right context engineering fix:</p>
+<div class="scroll"><table>
+<tr><th>Problem</th><th>Context Engineering Fix</th></tr>
+<tr><td><code>pytest</code> prints 8,000 lines and floods the prompt</td><td>________</td></tr>
+<tr><td>30-turn agent forgets user’s initial goal</td><td>________</td></tr>
+<tr><td>Subtask needs to search 20 files without polluting main chat</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Merge Intervals)</h2>
+<p class="mut">Medium · 20 min · skills: interval sorting, greedy overlap merging. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Merge Intervals (Sort + Greedy Merge)</b><br>
+<b>Why Merge Intervals?</b> When compacting overlapping memory spans, timestamped audio chunks, or GPU reservation windows, you sort intervals by <code>start</code> and merge any interval whose <code>start &lt;= last_end</code>!<br>
+<b>How it works in O(n log n):</b><br>
+1. Sort intervals by start time: <code>intervals.sort(key=lambda x: x[0])</code>.<br>
+2. Start <code>merged = [intervals[0][:]]</code>.<br>
+3. For each <code>[s, e]</code>: if <code>s &lt;= merged[-1][1]</code>, extend <code>merged[-1][1] = max(merged[-1][1], e)</code>; else append <code>[s, e]</code>.<br>
+<b>Interview trigger:</b> “Merge overlapping intervals / consolidate time ranges” → Sort by Start + Greedy Merge!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Merge overlapping intervals">
+<defs><marker id="ad58p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad58p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort intervals by start time</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(n log n) puts overlapping spans adjacent</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Overlap if s &lt;= merged[-1][1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">update end = max(merged[-1][1], e)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Disjoint? append new [s, e]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns non-overlapping sorted list</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>merge_intervals(intervals)</code> that takes a list of closed intervals <code>[start, end]</code> (e.g., <code>[[1, 3], [2, 6], [8, 10]]</code>) and returns a sorted list of merged non-overlapping intervals. Return <code>[]</code> if empty.</div>
+<pre><code>merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])  # [[1, 6], [8, 10], [15, 18]]
+merge_intervals([[1, 4], [4, 5]])                     # [[1, 5]]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def merge_intervals(intervals):
+    pass</script>
+<script type="text/plain" class="tests">assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]], "standard merge"
+assert merge_intervals([[1, 4], [4, 5]]) == [[1, 5]], "touching closed intervals"
+assert merge_intervals([[5, 7], [1, 3]]) == [[1, 3], [5, 7]], "unsorted input"
+assert merge_intervals([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Guard <code>if not intervals: return []</code>. Sort a copy by <code>x[0]</code>, seed <code>merged = [list(sorted_iv[0])]</code>, and for each <code>s, e</code> check <code>if s &lt;= merged[-1][1]</code> to extend <code>merged[-1][1]</code>, else append <code>[s, e]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def merge_intervals(intervals):
+    if not intervals:
+        return []
+    ivs = sorted(intervals, key=lambda x: x[0])
+    merged = [list(ivs[0])]
+    for s, e in ivs[1:]:
+        if s &lt;= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], e)
+        else:
+            merged.append([s, e])
+    return merged</code></pre>
+<ol>
+<li><b>Non-mutating:</b> <code>sorted(...)</code> + <code>list(...)</code> avoids mutating the caller’s nested lists.</li>
+<li><b><code>max(merged[-1][1], e)</code></b> handles intervals completely contained inside the previous one (e.g., <code>[1, 10]</code> followed by <code>[2, 5]</code>).</li>
+<li><b>Cost:</b> O(n log n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_intervals">
+<defs><marker id="ad58t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad58t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted: [[1,3], [2,6], [8,10], [15,18]]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">merged = [[1, 3]]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">[2,6]: 2 ≤ 3 → merge to [1, max(3,6)=6]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">merged = [[1, 6]]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">[8,10] and [15,18] have s &gt; prev_end</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [[1,6], [8,10], [15,18]]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What is context rot in long-running AI agents?","o":["Disk corruption","Accuracy degradation and latency growth as noisy/stale tool outputs fill the context window","Tokenization failure","Missing API keys"],"a":1,"e":"Large noisy contexts dilute attention even within 128k–1M token limits."},{"q":"How should an agent handle a 5,000-line log returned by a tool?","o":["Paste all 5,000 lines into chat history","Offload the raw log to storage/disk and keep a concise summary + pointer in context","Delete the log","Re-run the tool 5 times"],"a":1,"e":"Offloading keeps active context lean while preserving access to details if needed."},{"q":"Why keep the static system/tool prefix untouched during rolling compaction?","o":["To preserve provider prompt-cache hits on subsequent turns","Because strings are immutable in Python","To disable memory","To double token cost"],"a":0,"e":"Appending compacted summaries after the static prefix keeps prefix caching intact."},{"q":"In Merge Intervals, why sort by start time first?","o":["So all overlapping intervals become adjacent in a single O(n) pass","To sort by length","To make it O(n²)","To remove duplicates only"],"a":0,"e":"Sorting by start guarantees any interval that can overlap the current merged span comes next."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how context engineering, offloading, compaction, and memory tiers keep a 50-turn agent accurate and cheap. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Treat the context window like scarce RAM: offload large tool outputs to files with short pointers, isolate noisy research in subagents, and compact older turns into summaries once tokens cross a threshold while keeping the recent turns raw and the static prefix untouched for prompt caching. Persist long-term facts, past runs, and learned rules in semantic, episodic, and procedural memory tiers.</details>
+<div data-teach data-prompt="Explain to a teammate why a 1M-token window doesn’t eliminate the need for compaction and tool-output offloading."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Offload bulky tool outputs; keep pointers and summaries in context.</li><li>Compact older turns while keeping recent turns raw and static prefixes cached.</li><li>Separate Semantic, Episodic, and Procedural long-horizon memory.</li></ol></div>
+<p class="mut">Tomorrow (Day 59, Wed 17 Feb): Open-Source AI Contributions — Reading Codebases, PRs &amp; Issue Triage. DSA: Word Break DP.</p>
+<div class="nav"><a href="../day-057-speculative-decoding-kv-compression/">← Day 57</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

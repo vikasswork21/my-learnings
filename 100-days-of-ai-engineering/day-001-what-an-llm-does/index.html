@@ -2,12 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 1 · What an LLM Does</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d1" data-date="2026-11-17"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d1" data-date="2026-12-21"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 1 of 100 · Tue 17 Nov 2026</p>
+<p class="tag">AI Engineer Prep · Day 1 of 100 · Mon 21 Dec 2026</p>
 <h1>What an LLM Does</h1>
 <p class="mut">Unit 1.1 · Next-token prediction · one 45-minute focus block: quiet room, phone away, then a 5-minute break.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
 <div class="legend"><span class="def" style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An LLM predicts the next token, appends it, and repeats.</li><li>It generates, it doesn’t look things up: likely is not the same as true.</li><li>Flow: <b>TTNLP</b> = Text, Tokens, Numbers, Layers, Probabilities, then pick.</li></ol></div>
@@ -70,6 +71,12 @@
 <tr><td>SFT</td><td>Learns from curated question → answer examples</td><td>Practises a structured set</td></tr>
 <tr><td>RLHF</td><td>Humans rank answers; model is nudged toward preferred ones</td><td>Performs live; keeps what gets laughs</td></tr>
 </table></div>
+<p class="mut">In Python (stable LangChain v1+ unified API), calling a chat model takes three lines:</p>
+<pre><code>from langchain.chat_models import init_chat_model
+
+model = init_chat_model("openai:gpt-4o", temperature=0)
+reply = model.invoke("The famous Hyderabadi ...")
+print(reply.content)</code></pre>
 
 <h2>8 · Memory hooks</h2>
 <div class="box key"><b>Acronym: TTNLP</b> → “<b>T</b>ea <b>T</b>astes <b>N</b>ice, <b>L</b>ovely <b>P</b>al!” = <b>T</b>ext, <b>T</b>okens, <b>N</b>umbers, <b>L</b>ayers, <b>P</b>robabilities (then pick, append, repeat).</div>
@@ -93,6 +100,20 @@ const spin=()=>{let r=Math.random(),i=0;while(i<W.length-1&&r>W[i][1]){r-=W[i][1
 box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let k=0;k<20;k++)spin();if(a==='0'){c.fill(0);n=0;last.textContent=''}draw();if(n)ML.award('spin-d1',3,'Wheel spun')};draw()})</script>
 <h2>10 · Coding question: a tiny next-token predictor</h2>
 <p class="mut">Easy–medium · 15–20 min · skills: dict, Counter, loops. <b>Attempt it first</b>, then open the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python <code>dict</code>, <code>defaultdict</code> &amp; <code>Counter</code> (Frequency Table Pattern)</b><br>
+<b>What is a <code>dict</code>?</b> A key → value lookup table (like a phonebook). Looking up, inserting, or updating a key takes <b>O(1)</b> average time.<br>
+<b>Why <code>defaultdict(Counter)</code>?</b> A normal <code>dict</code> crashes with <code>KeyError</code> if a key isn’t there yet. <code>Counter</code> counts occurrences automatically (missing keys default to <code>0</code>), and <code>defaultdict(Counter)</code> creates an empty <code>Counter</code> for any new word.<br>
+<b>Python cheat-sheet:</b><br>
+<code>counts = Counter(["cat", "dog", "cat"])</code> → <code>Counter({"cat": 2, "dog": 1})</code><br>
+<code>model = defaultdict(Counter)</code> · <code>model["the"]["cat"] += 1</code> · <code>"the" in model</code> (O(1))<br>
+<b>Interview Pattern — <i>Frequency Table + Greedy Pick</i>:</b> Whenever a problem asks “most frequent follower / next item / mode”, count pairs in one <b>O(n)</b> pass, then pick <code>max(items, key=...)</code>.</div>
+<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Frequency table lookup and greedy loop">
+<defs><marker id="ad1p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad1p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
+<rect class="s1" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Pair adjacent words: zip(words, words[1:])</text><text x="185" y="54" text-anchor="middle" font-size="11.5">("the","cat"), ("cat","sat"), ("sat","on")…</text>
+<rect class="s2" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Count followers: model[cur][nxt] += 1</text><text x="185" y="138" text-anchor="middle" font-size="11.5">model["the"] → {"cat": 2, "mat": 1, "fish": 1}</text>
+<rect class="s3" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Loop n times: append max follower</text><text x="185" y="222" text-anchor="middle" font-size="11.5">out = [start] → lookup out[-1] → break if None</text>
+</svg>
 <div class="box key"><b>Task.</b> Write three functions that mimic an LLM in the simplest possible way (it looks only at the <i>previous word</i>):<br>
 <code>build_model(text)</code> counts, for each word, which words follow it and how often.<br>
 <code>predict_next(model, word)</code> returns the most frequent follower, or <code>None</code> if the word was never followed by anything. On a tie, return the one seen first.<br>
@@ -149,6 +170,14 @@ def generate(model, start, n):
 <li><b>generate</b> feeds each output back in as the next input: that is the <i>autoregressive loop</i> from your flowchart. It stops on <code>None</code> because the model has never seen anything follow that word.</li>
 <li><b>Cost:</b> building is O(n) for n words; each prediction scans the few distinct followers; generating n words is roughly O(n·k).</li>
 </ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: generate(m, 'the', 5)">
+<defs><marker id="ad1t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad1t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: out = ["the"]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">predict("the") → max(cat:2, mat:1, fish:1) = "cat"</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: out = ["the", "cat"]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">predict("cat") → tie (sat:1, ate:1) → first seen "sat"</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Steps 3–4: "sat" → "on" → "the"</text><text x="185" y="189" text-anchor="middle" font-size="11.5">out = ["the", "cat", "sat", "on", "the"]</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Step 5: predict("the") → "cat" · done!</text>
+</svg>
 <div class="box why"><b>Why does it say “the cat sat on the cat”?</b> It only remembers one word of context and always takes the top choice, so it drifts and can loop. A real LLM looks at thousands of tokens, learns patterns with layers of numbers instead of a count table, and <i>samples</i> instead of always taking the top. Try next: use <code>random.choices(list(c), weights=c.values())</code> in place of <code>max</code> and run it five times. You have just rebuilt the “different answer each time” effect.</div>
 </details>
 
@@ -163,10 +192,10 @@ def generate(model, start, n):
 <div class="scroll"><table>
 <tr><th>When</th><th>Do this (active recall, not just rereading)</th></tr>
 <tr><td>Tonight · 5 min</td><td>Close the page. Redraw the 6-box flowchart and walk the home palace aloud.</td></tr>
-<tr><td>Wed 18 Nov (Day 2)</td><td>Answer the 5 “why?” questions out loud, then check section 6.</td></tr>
-<tr><td>Fri 20 Nov (Day 4)</td><td>Re-solve the coding question from a blank file.</td></tr>
-<tr><td>Tue 24 Nov (Day 8)</td><td>Teach it to someone in 2 minutes (teaching = learning twice).</td></tr>
-<tr><td>Tue 8 Dec (Day 22)</td><td>Redraw the flowchart + TTNLP + outcome answer from memory.</td></tr>
+<tr><td>Tue 22 Dec (Day 2)</td><td>Answer the 5 “why?” questions out loud, then check section 6.</td></tr>
+<tr><td>Thu 24 Dec (Day 4)</td><td>Re-solve the coding question from a blank file.</td></tr>
+<tr><td>Mon 28 Dec (Day 8)</td><td>Teach it to someone in 2 minutes (teaching = learning twice).</td></tr>
+<tr><td>Mon 11 Jan (Day 22)</td><td>Redraw the flowchart + TTNLP + outcome answer from memory.</td></tr>
 </table></div>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Predict the next token, append, repeat.</li><li>Generated, not looked up: likely ≠ true.</li><li>TTNLP, then pick.</li></ol></div>

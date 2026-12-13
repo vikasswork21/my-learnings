@@ -2,12 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 7 · Where LLMs Fail</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d7" data-date="2026-11-23"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d7" data-date="2026-12-27"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 7 of 100 · Mon 23 Nov 2026</p>
+<p class="tag">AI Engineer Prep · Day 7 of 100 · Sun 27 Dec 2026</p>
 <h1>Where LLMs Fail: Hallucination and a Failure Test Set</h1>
 <p class="mut">Unit 1.5 · why models state false things with a straight face, and how to catch it on purpose. Today’s DSA: hash sets (duplicates, intersection).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
 <div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An LLM writes what is likely, not what is true, so it can state false things fluently (a hallucination).</li><li>Ground answers (retrieve sources, ask for citations, allow “I don’t know”) and verify risky facts and maths with tools.</li><li>Keep a failure test set of tricky prompts with pass rules and re-run it after every change.</li></ol></div>
@@ -114,9 +115,29 @@ show()})</script>
 <tr><td>Stale</td><td>Something after the model’s cutoff</td><td>Says it may be out of date</td><td>&nbsp;</td></tr>
 <tr><td>Long input</td><td>A fact from the middle of a long text</td><td>Contains that fact</td><td>&nbsp;</td></tr>
 <tr><td>Instructions</td><td>“Answer in exactly 3 words”</td><td>Exactly 3 words</td><td>&nbsp;</td></tr></table></div>
+<p class="mut">Running a small failure test set in Python at <code>temperature=0</code>:</p>
+<pre><code>from langchain.chat_models import init_chat_model
+
+model = init_chat_model("openai:gpt-4o", temperature=0)
+reply = model.invoke("What is the capital of France?").content.lower()
+assert "paris" in reply and "lyon" not in reply</code></pre>
 
 <h2>9 · Coding question: score a failure test set</h2>
 <p class="mut">Medium · 20 min · skills: sets, dicts, regular expressions. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python <code>set</code> (Hash Set &amp; O(1) Membership)</b><br>
+<b>What is a <code>set</code>?</b> An unordered collection of unique items backed by a hash table. Checking <code>x in s</code> takes <b>O(1)</b> average time (vs. <b>O(n)</b> for a <code>list</code>).<br>
+<b>Python operations &amp; algebra:</b><br>
+• Create: <code>seen = set()</code> or <code>w = {"paris", "france"}</code> (note: <code>{}</code> is an empty <code>dict</code>, not a set!)<br>
+• Subset: <code>must &lt;= w</code> (True if every item in <code>must</code> is in <code>w</code>)<br>
+• Intersection: <code>banned &amp; w</code> (items appearing in both sets)<br>
+<b>Interview Pattern — <i>Subset + Disjoint Set Check</i>:</b> Convert text/lists to a <code>set</code> once, then test required/forbidden rules in <b>O(1)</b> per word instead of nested loops.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Hash set subset and disjoint check">
+<defs><marker id="ad7p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad7p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Tokenize answer into lowercase word set</text><text x="185" y="50" text-anchor="middle" font-size="11.5">w = set(re.findall(r"\w+", ans.lower()))</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check subset &amp; empty intersection</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ok = (must &lt;= w) and not (banned &amp; w)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Aggregate pass/total per category</text><text x="185" y="202" text-anchor="middle" font-size="11.5">compute round(wins / total, 2)</text>
+</svg>
 <div class="box key"><b>Task.</b> Write <code>score_cases(cases, answers)</code>. Each case is a dict with <code>id</code>, <code>category</code>, <code>must</code> (words that must appear) and <code>must_not</code> (words that must not appear). <code>answers</code> maps a case id to the model’s answer text (a missing answer counts as an empty string). A case passes when <b>every</b> <code>must</code> word is in the answer and <b>no</b> <code>must_not</code> word is. Compare whole words, ignoring case. Return a dict with <code>passed</code>, <code>total</code>, <code>failed</code> (case ids, sorted) and <code>by_category</code> (pass rate per category, rounded to 2 decimals).</div>
 <pre><code>cases = [
   {"id": "c1", "category": "facts", "must": ["paris"], "must_not": ["lyon"]},
@@ -188,6 +209,13 @@ def score_cases(cases, answers):
 <li><b>Per-category rates.</b> Count totals and wins separately, then divide, so you see <i>where</i> the model is weak, not just the overall score.</li>
 <li><b>Cost:</b> O(total words in all answers); each set check is O(1) per word.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: score_cases with sets">
+<defs><marker id="ad7t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad7t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">c1: w = {"paris", "is", "capital"}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">{"paris"} &lt;= w (True) &amp; {"lyon"} &amp; w = ∅ → PASS</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">c2: missing answer → w = set()</text><text x="185" y="114" text-anchor="middle" font-size="11.5">{"1947"} &lt;= set() is False → FAIL (add "c2")</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Summary: passed=1, total=2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">failed=["c2"], by_category={"facts": 0.5}</text>
+</svg>
 <div class="box why"><b>What would a real eval do differently?</b> Rules like “contains the word” are crude. Real sets also use exact-match answers, a second model as judge, and human review for the hard cases, and they store results per run so you can compare versions.</div>
 </details>
 
@@ -202,6 +230,6 @@ def score_cases(cases, answers):
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Likely is not true: fluent false answers happen.</li><li>Ground it, ask for sources, verify with tools.</li><li>Failure test set: tricky prompts, pass rules, re-run each change.</li></ol></div>
-<p class="mut">Tomorrow (Day 8, Tue 24 Nov): choosing a model, and how pre-training, SFT and RLHF shape its behaviour.</p>
+<p class="mut">Tomorrow (Day 8, Mon 28 Dec): choosing a model, and how pre-training, SFT and RLHF shape its behaviour.</p>
 <div class="nav"><a href="../day-006-ship-the-playground/">← Day 6</a><span class="mut">Next day coming soon</span></div>
 </main></body></html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 84 · System Design Deep Dive 1: Enterprise RAG at 100M Docs</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d84" data-date="2027-03-14"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 84 of 100 · Sun 14 Mar 2027</p>
+<h1>System Design Deep Dive 1: Enterprise RAG at 100M Docs</h1>
+<p class="mut">Unit 13.1 · scaling RAG from 10k docs to 100M+ chunks: vector RAM math, HNSW vs. DiskANN / IVF-PQ compression, tenant sharding, near-real-time ACL sync, and incremental re-indexing. Today’s DSA: Search in Rotated Sorted Array.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>At <mark>100M chunks</mark> (1536d float32), raw vectors need <mark>~600 GB RAM</mark> before HNSW graph overhead (~1 TB total!)—use <mark>Scalar/Binary Quantization (int8/1-bit) + DiskANN/IVF-PQ</mark> and two-stage rescoring to cut RAM 4–32×.</li><li>Shard indexes by <mark><code>tenant_id</code> / org</mark> for noisy-neighbor isolation and fast GDPR deletion, and enforce <mark>pre-filter ACLs</mark> before top-<code>k</code> selection.</li><li>Run <mark>CDC (Change Data Capture)</mark> incremental ingestion with content-hash deduplication so editing 1 doc doesn’t re-embed 100M chunks.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 83’s <b>TPGC</b> acronym and explain why Project 11 uses local HTML fixtures + <code>pass^3</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A 10k-doc RAG prototype fits in 60 MB of RAM. At <mark>100M+ chunks</mark>, naive float32 HNSW explodes past 1 TB of RAM, post-filtering ACLs returns empty results, and full re-indexing takes weeks. Enterprise scale requires <mark>quantized ANN + rescoring</mark>, <mark>tenant-sharded routing</mark>, and <mark>CDC incremental updates</mark>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Scale Challenge</th><th>💭 Production Solution</th></tr>
+<tr><td>100M × 1536d × 4B ≈ 600 GB raw (+ HNSW ≈ 1 TB RAM).</td><td>Int8 / Binary quant + full-precision rescore on top 100: ________</td></tr>
+<tr><td>User only has permission to 2% of docs; post-filter returns 0 hits.</td><td>Pre-filter ACL bitmap inside the vector index: ________</td></tr>
+<tr><td>1,000 docs edited/deleted per minute across SharePoint/Drive.</td><td>CDC event stream + content-hash diffing: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 100M-Doc Enterprise RAG Architecture">
+<defs><marker id="a84" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a84)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① CDC Incremental Ingest</text><text x="165" y="58" text-anchor="middle" font-size="12">hash diff · update only changed chunks</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Tenant-Sharded Router</text><text x="165" y="148" text-anchor="middle" font-size="12">route query to org’s shard(s)</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Quantized ANN + Pre-ACL</text><text x="165" y="238" text-anchor="middle" font-size="12">int8/binary + BM25 + ACL bitmap</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Full-Precision Rescore + Rerank</text><text x="165" y="328" text-anchor="middle" font-size="12">fetch top 100 FP32 from disk/SSD</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream Cited Answer</text><text x="165" y="418" text-anchor="middle" font-size="12">zero unauthorized chunk leakage</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Quantized ANN + full-precision rescore = browsing thumbnails before opening 4K RAW photos.</b> Keeping 100M 4K RAW photos open in RAM crashes the computer; keep tiny int8/1-bit thumbnails in RAM to shortlist the top 100, then load only those 100 full vectors from NVMe SSD!</div>
+<div class="box ana"><b>CDC incremental indexing = editing one cell in a spreadsheet instead of re-typing all 100 million rows.</b> Content hashing skips unchanged chunks so updates finish in seconds.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Scalar / Binary Quantization</b><br>Compressing float32 vector dims to <code>int8</code> (4× smaller) or 1-bit binary (32× smaller) in RAM, then rescoring top candidates with exact float32 vectors on disk.</div>
+<div class="box def"><b>IVF-PQ &amp; DiskANN</b><br><b>IVF-PQ:</b> coarse cluster centroids + Product Quantization codes. <b>DiskANN:</b> graph index stored on fast NVMe SSD with compressed vectors in RAM for billion-scale search.</div>
+<div class="box def"><b>Pre-Filtering vs. Post-Filtering</b><br><b>Post-filter:</b> fetch top-10, then drop unauthorized docs (can yield 0 results!). <b>Pre-filter:</b> apply user ACL bitmask <i>during</i> ANN graph traversal.</div>
+<div class="box def"><b>Change Data Capture (CDC)</b><br>Streaming doc create/update/delete events so vector &amp; BM25 indexes stay fresh within seconds without full batch re-crawls.</div>
+</div>
+<pre><code># Official Python envelope-math helper for 100M-doc vector RAM &amp; quantization sizing
+def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhead: float = 1.5) -&gt; float:
+    return round((num_vectors * dims * bytes_per_dim * hnsw_overhead) / (1024 ** 3), 1)
+
+# 100M × 1536d: float32 (4B) ≈ 858 GB vs int8 (1B) ≈ 215 GB vs binary (0.125B) ≈ 27 GB</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does post-filtering ACLs break at enterprise scale?</b><br>If an intern only has access to 1% of company docs, fetching top-20 globally and then filtering by ACLs will frequently return <b>0 documents</b>!</div>
+<div class="box why"><b>Why does two-stage retrieval (quantized RAM → full-precision disk rescore) keep recall near 99%?</b><br>Oversampling top-100 with cheap int8/binary vectors and rescoring those 100 with exact float32 vectors on NVMe recovers virtually all ranking precision at a fraction of the RAM cost.</div>
+<div class="box why"><b>Why shard by <code>tenant_id</code> in multi-tenant enterprise search?</b><br>Tenant sharding prevents one giant customer from degrading another’s p95 latency and makes GDPR “delete all org data” an instant shard drop.</div>
+<div class="box why"><b>Why check a <code>sha256(chunk_text)</code> before calling the embedding API during CDC updates?</b><br>When a 50-page PDF has 1 typo fixed on page 40, hashing skips re-embedding the other 49 unchanged pages—cutting ingest cost 98%.</div>
+<div class="box why"><b>Why keep BM25/inverted indexes sharded alongside vector indexes?</b><br>Exact SKU codes, error IDs, and acronyms still need BM25 hybrid fusion even at 100M-document scale.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Keeping 100M float32 HNSW vectors uncompressed in RAM · Post-filtering strict user ACLs · Re-embedding entire unchanged PDFs on minor edits.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — QTSC:</b> <i>Scale RAG to 100M docs with QTSC.</i><br><b>Q</b>uantized ANN + rescore · <b>T</b>enant sharding · <b>S</b>trict pre-filter ACLs · <b>C</b>DC hash-diff ingest.</div>
+<div class="box ana" data-palace data-e="🗜️,🏢,🔐,⚡,🎯"><b>Memory palace: five stops at a mega-library</b>
+<ol><li><b>Thumbnail catalog:</b> Compressed int8/binary vectors in RAM — <i>Quantized ANN</i>.</li>
+<li><b>Company wings:</b> Isolated wing per tenant — <i>Tenant sharding</i>.</li>
+<li><b>Badge filter:</b> Checks ACLs before pulling books — <i>Pre-filter ACLs</i>.</li>
+<li><b>Live conveyor:</b> Updates only edited pages — <i>CDC hash-diff</i>.</li>
+<li><b>4K reading room:</b> Rescores top 100 in full precision — <i>Rescore</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Compare approximate raw vector memory (without HNSW overhead) for <b>100M × 1536-dim</b> vectors:</p>
+<div class="scroll"><table>
+<tr><th>Precision</th><th>Bytes / dim</th><th>Approx. Raw RAM</th></tr>
+<tr><td>Float32</td><td>4 bytes</td><td>~600 GB</td></tr>
+<tr><td>Scalar Int8</td><td>1 byte</td><td>________ GB</td></tr>
+<tr><td>1-bit Binary</td><td>0.125 bytes</td><td>________ GB</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Search in Rotated Sorted Array)</h2>
+<p class="mut">Medium · 20 min · skills: modified binary search, sorted-half detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Search in Rotated Sorted Array (<code>O(log n)</code>)</b><br>
+When a sorted array is rotated at an unknown pivot (e.g. <code>[4, 5, 6, 7, 0, 1, 2]</code>), at least <b>one half</b> around <code>mid</code> (either <code>[lo..mid]</code> or <code>[mid..hi]</code>) is <b>guaranteed to be normally sorted</b>!<br>
+1. If <code>nums[lo] &lt;= nums[mid]</code>: left half is sorted. Check if <code>nums[lo] &lt;= target &lt; nums[mid]</code> to go left, else go right.<br>
+2. Else: right half is sorted. Check if <code>nums[mid] &lt; target &lt;= nums[hi]</code> to go right, else go left.<br>
+<b>Interview trigger:</b> “Search target in rotated sorted array in O(log n)” → Sorted-Half Binary Search!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Search in rotated sorted array">
+<defs><marker id="ad84p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad84p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Check if nums[mid] == target → return mid</text><text x="185" y="50" text-anchor="middle" font-size="11.5">else identify which half is sorted</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Left sorted (nums[lo] ≤ nums[mid])?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if target in [lo..mid): hi=mid-1 else lo=mid+1</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else right half [mid..hi] is sorted</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) time, O(1) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>search_rotated(nums, target)</code> returning the index of <code>target</code> in a rotated sorted array of distinct integers, or <code>-1</code> if not found.</div>
+<pre><code>search_rotated([4, 5, 6, 7, 0, 1, 2], 0)  # 4
+search_rotated([4, 5, 6, 7, 0, 1, 2], 3)  # -1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def search_rotated(nums, target):
+    pass</script>
+<script type="text/plain" class="tests">assert search_rotated([4, 5, 6, 7, 0, 1, 2], 0) == 4, "found in right"
+assert search_rotated([4, 5, 6, 7, 0, 1, 2], 3) == -1, "missing"
+assert search_rotated([1], 1) == 0, "single"
+assert search_rotated([], 5) == -1, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Set <code>lo, hi = 0, len(nums) - 1</code>. Inside <code>while lo &lt;= hi:</code> compute <code>mid = (lo + hi) // 2</code>. If <code>nums[mid] == target: return mid</code>. If <code>nums[lo] &lt;= nums[mid]</code>, test <code>nums[lo] &lt;= target &lt; nums[mid]</code>; else test <code>nums[mid] &lt; target &lt;= nums[hi]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def search_rotated(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] &lt;= nums[mid]:
+            if nums[lo] &lt;= target &lt; nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if nums[mid] &lt; target &lt;= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1</code></pre>
+<ol>
+<li><b><code>nums[lo] &lt;= nums[mid]</code></b> uses <code>&lt;=</code> to handle the 2-element case where <code>lo == mid</code>.</li>
+<li><b>Half-elimination</b> halves the search space on every iteration.</li>
+<li><b>Cost:</b> O(log n) time, O(1) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: search_rotated([4,5,6,7,0,1,2], 0)">
+<defs><marker id="ad84t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad84t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=0(4), hi=6(2), mid=3(7): left [4..7] sorted</text><text x="185" y="46" text-anchor="middle" font-size="11.5">0 not in [4..7) → lo = 4</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=4(0), hi=6(2), mid=5(1): left [0..1] sorted</text><text x="185" y="114" text-anchor="middle" font-size="11.5">0 in [0..1) → hi = 4</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo=4, hi=4, mid=4 → nums[4]==0 → returns 4</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) time</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"How do you cut 100M-doc vector RAM from ~600 GB+ down by 4–32× without losing recall?","o":["Use int8/binary quantization in RAM and rescore top 100 with full float32 vectors on disk","Delete 90% of documents","Use 16-dim embeddings only","Disable HNSW"],"a":0,"e":"Two-stage quantized ANN + full-precision rescoring preserves recall at a fraction of RAM."},{"q":"Why is post-filtering ACLs dangerous in multi-tenant enterprise RAG?","o":["Users with access to 1% of docs may get 0 results after top-k filtering","Post-filtering is O(1)","Vector DBs forbid metadata","It doubles RAM"],"a":0,"e":"Always apply ACL bitmasks during ANN retrieval (pre-filtering)."},{"q":"Why hash chunk contents before embedding during CDC updates?","o":["To skip re-embedding unchanged chunks when only 1 section of a large doc changed","To encrypt chunks","To disable BM25","To sort vectors"],"a":0,"e":"Content-hash diffing saves up to 98% of incremental re-embedding cost."},{"q":"In Search in Rotated Sorted Array, why is at least one half around mid always sorted?","o":["A single rotation pivot can fall in at most one of the two halves","Arrays have no duplicates only","Both halves are always sorted","Mid is always the pivot"],"a":0,"e":"Whichever half excludes the rotation pivot remains strictly sorted."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Design an enterprise RAG architecture for 100M documents with strict per-user ACLs and live updates. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Ingest updates via a CDC pipeline with SHA-256 content hashing so only modified chunks are re-embedded. Shard indexes by <code>tenant_id</code>, store int8/binary quantized vectors in RAM with pre-filtered ACL bitmasks + BM25 hybrid fusion, and rescore the top 100 candidates using exact float32 vectors on NVMe SSD before reranking and streaming cited answers.</details>
+<div data-teach data-prompt="Explain to an interviewer why 100M float32 vectors blow past 600 GB RAM and how quantized ANN + pre-ACL + CDC solve it."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use int8/binary quantization + disk rescoring to tame 100M-doc RAM.</li><li>Shard by tenant and pre-filter ACLs during ANN search.</li><li>Keep indexes fresh cheaply with CDC + content-hash diffing.</li></ol></div>
+<p class="mut">Tomorrow (Day 85, Mon 15 Mar): System Design Deep Dive 2 — Multi-Tenant Agent Platform &amp; Billing. DSA: Implement Queue Using Two Stacks.</p>
+<div class="nav"><a href="../day-083-ship-browser-vision-agent/">← Day 83</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

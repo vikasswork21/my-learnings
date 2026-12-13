@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 30 · Multi-Step Tool Agents, HITL and Error Recovery</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d30" data-date="2027-01-19"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 30 of 100 · Tue 19 Jan 2027</p>
+<h1>Multi-Step Tool Agents, HITL and Error Recovery</h1>
+<p class="mut">Unit 5.3 · how to pause an agent for Human-in-the-Loop (HITL) approval before risky actions, and how to recover gracefully when tools fail mid-run. Today’s DSA: connected components in a graph.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Use <mark>Human-in-the-Loop (HITL)</mark> gates (<code>interrupt()</code> + checkpointer) before irreversible actions like refunds, emails, or DB writes.</li><li><mark>Tool error recovery:</mark> catch expected tool failures and return a clear <code>ToolMessage</code> hint so the agent can self-correct instead of crashing.</li><li>Enforce <mark>idempotency keys</mark> on write tools so resuming or retrying a paused step never charges or sends twice.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 29’s <b>SNCR</b> acronym and explain why <code>PostgresSaver</code> replaces <code>InMemorySaver</code> in production. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Real agents hit two messy realities: <mark>tools fail</mark> (timeouts, missing IDs) and <mark>some actions are too risky to run unsupervised</mark>. Returning structured error hints lets the agent recover, while LangGraph’s <mark><code>interrupt()</code></mark> pauses execution cleanly until a human approves.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>HITL: pause at <code>interrupt(...)</code>, save checkpoint, resume with <code>Command(resume=...)</code>.</td><td>A risky action in my app that must pause for approval: ________</td></tr>
+<tr><td>Recoverable tool error → return helpful message to LLM; fatal error → abort.</td><td>An example of a recoverable tool error: ________</td></tr>
+<tr><td>Idempotency key prevents duplicate side effects on retry/resume.</td><td>Why retrying a payment tool without an idempotency key is dangerous: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Human-in-the-loop pause, approve, and resume">
+<defs><marker id="a30" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a30)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Agent proposes write tool</text><text x="165" y="58" text-anchor="middle" font-size="12">e.g. issue_refund(order_id, ₹480)</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hit interrupt() gate</text><text x="165" y="148" text-anchor="middle" font-size="12">checkpoint saved to DB; execution pauses</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Human reviews &amp; decides</text><text x="165" y="238" text-anchor="middle" font-size="12">approve, edit args, or reject</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Command(resume=...)</text><text x="165" y="328" text-anchor="middle" font-size="12">resumes exact thread_id from checkpoint</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Execute idempotently</text><text x="165" y="418" text-anchor="middle" font-size="12">safe even if retried; return result</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>HITL <code>interrupt()</code> = a bank teller’s manager override key.</b> The teller can check balances all day (read-only tools), but for a ₹50,000 transfer (write tool), the terminal pauses and waits for the manager’s key turn—and remembers the exact form on screen even if the manager walks over 10 minutes later.</div>
+<div class="box ana"><b>Idempotency key = a stamped invoice number.</b> If the network hiccups and you submit “Pay invoice #INV-99” twice, the bank sees #INV-99 was already paid and returns the receipt without charging twice.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Human-in-the-Loop (HITL)</b><br>Pausing an agent before sensitive actions so a human can approve, edit arguments, or reject.</div>
+<div class="box def"><b><code>interrupt()</code> &amp; <code>Command(resume=...)</code></b><br>LangGraph primitives that pause a node at a checkpoint and resume it later with the human’s decision.</div>
+<div class="box def"><b>Recoverable tool error</b><br>A predictable failure (missing ID, bad date format) returned as a clear message to the LLM so it can retry or ask the user.</div>
+<div class="box def"><b>Idempotency</b><br>Ensuring that running the same write operation multiple times with the same key produces the effect of running it only once.</div>
+</div>
+<pre><code>from langgraph.types import interrupt, Command
+
+def approve_refund(state):
+    decision = interrupt({"action": "refund", "amount": state["amount"]})
+    if not decision.get("approved"):
+        return {"status": "rejected_by_human"}
+    return {"status": "approved"}
+
+# Later, after human clicks Approve in UI:
+# graph.invoke(Command(resume={"approved": True}), config={"configurable": {"thread_id": "t-1"}})</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does HITL require a checkpointer?</b><br>A human might take 5 seconds or 5 hours to click “Approve”. Without a checkpointer saving the graph state to disk/DB, the server cannot pause and resume that exact <code>thread_id</code>.</div>
+<div class="box why"><b>Why return a helpful error string to the model when a tool raises <code>ValueError</code>?</b><br>If <code>lookup_order("ORD-99X")</code> tells the model <i>“Invalid format; expected ORD- followed by digits”</i>, the agent can fix its argument on the next step instead of crashing the user’s session.</div>
+<div class="box why"><b>Why keep read-only tools automatic while gating write/delete tools?</b><br>Pausing on every read tool ruins UX; gating only state-changing or external-facing actions (refunds, emails, deletes) balances speed and safety.</div>
+<div class="box why"><b>Why do write tools need idempotency keys in agent loops?</b><br>Network timeouts or retries can re-run a tool call; an idempotency key guarantees the side effect (payment, email) executes at most once.</div>
+<div class="box why"><b>Why allow humans to <i>edit</i> tool arguments during HITL, not just Approve/Reject?</b><br>Often the agent picked the right tool with a slightly wrong amount or recipient; letting the human edit and resume avoids restarting the whole conversation.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Calling <code>interrupt()</code> without a checkpointer · Putting HITL on read-only search tools · Swallowing fatal auth errors (401) as recoverable · Running payment/email tools without idempotency keys.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — PAIR:</b> <i>Safe agents come as a PAIR.</i><br><b>P</b>ause writes with <code>interrupt()</code> · <b>A</b>llow human edit/approve · <b>I</b>dempotency keys on writes · <b>R</b>ecoverable errors back to LLM.</div>
+<div class="box ana" data-palace data-e="✋,🔑,🔄,🧾,🛡️"><b>Memory palace: five stops at a bank counter</b>
+<ol><li><b>Stop sign:</b> Teller pauses at a ₹50,000 transfer — <i>HITL interrupt()</i>.</li>
+<li><b>Manager’s key:</b> Turns key and resumes exact screen — <i>Command(resume=...) + checkpointer</i>.</li>
+<li><b>Form correction:</b> Teller fixes typo in account number and retries — <i>Recoverable tool error</i>.</li>
+<li><b>Invoice stamp:</b> “#INV-99 PAID” prevents double charge — <i>Idempotency key</i>.</li>
+<li><b>Fast lane:</b> Balance checks pass straight through — <i>Read-only tools stay automatic</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Classify 4 tools in your project into <b>Auto-Run (Read)</b> vs. <b>HITL Gate (Write/External)</b>, and write the error hint each should return on bad input:</p>
+<div class="scroll"><table>
+<tr><th>Tool</th><th>Gate (Auto vs. HITL)</th><th>Recoverable error hint</th></tr>
+<tr><td><code>search_docs(query)</code></td><td>Auto-Run</td><td>“No matches; try broader keywords”</td></tr>
+<tr><td><code>issue_refund(order_id, amount)</code></td><td>HITL Gate</td><td>“Amount must be &gt; 0 and ≤ order total”</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: connected components in a graph)</h2>
+<p class="mut">Medium · 20 min · skills: undirected graph, BFS/DFS connected components. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Connected Components in an Undirected Graph (Python)</b><br>
+<b>What is a Connected Component?</b> A maximal cluster of nodes where every node can reach every other node in that cluster (like isolated islands of agents or user threads).<br>
+<b>How to count components in O(V + E):</b><br>
+1. Keep one global <code>visited = set()</code> across the entire graph.<br>
+2. Loop over every node: if <code>node not in visited</code>, you found a <b>new island</b>! Increment <code>count += 1</code> and run BFS/DFS from <code>node</code> to mark its whole island visited.<br>
+<b>Interview trigger:</b> “Number of islands / connected components / friend circles / network clusters” → Loop + BFS/DFS with global <code>visited</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Counting connected components">
+<defs><marker id="ad30p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad30p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Global visited = set(), count = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">iterate over every node in graph</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Unvisited node? count += 1 &amp; flood-fill!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">BFS/DFS marks every reachable neighbor in visited</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return count of isolated clusters</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time, O(V) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>n</code> agents numbered <code>0</code> to <code>n - 1</code> and a list of undirected communication links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_clusters(n, edges)</code> returning the number of connected components. If <code>n == 0</code>, return <code>0</code>. Isolated agents with no links count as their own cluster of size 1.</div>
+<pre><code>count_clusters(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})
+count_clusters(4, [(0, 1)])                  # 3  ({0,1}, {2}, {3})
+count_clusters(0, [])                        # 0</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import defaultdict, deque
+
+def count_clusters(n, edges):
+    pass</script>
+<script type="text/plain" class="tests">assert count_clusters(5, [(0, 1), (1, 2), (3, 4)]) == 2, "two clusters"
+assert count_clusters(4, [(0, 1)]) == 3, "isolated nodes count"
+assert count_clusters(3, [(0, 1), (1, 2), (2, 0)]) == 1, "cycle is 1 cluster"
+assert count_clusters(0, []) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build an undirected adjacency list (add both <code>adj[u].append(v)</code> and <code>adj[v].append(u)</code>). Loop <code>i in range(n)</code>; if <code>i not in visited</code>, increment <code>count</code> and run BFS with a <code>deque</code> to mark all reachable nodes.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import defaultdict, deque
+
+def count_clusters(n, edges):
+    adj = defaultdict(list)
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    visited = set()
+    clusters = 0
+    for i in range(n):
+        if i in visited:
+            continue
+        clusters += 1
+        q = deque([i])
+        visited.add(i)
+        while q:
+            u = q.popleft()
+            for v in adj[u]:
+                if v not in visited:
+                    visited.add(v)
+                    q.append(v)
+    return clusters</code></pre>
+<ol>
+<li><b>Undirected edges go both ways</b> so BFS reaches the whole cluster regardless of edge direction in input.</li>
+<li><b>Each unvisited node starts one cluster</b> and marks its entire component before the outer loop moves on.</li>
+<li><b>Cost:</b> O(V + E) time and O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_clusters(5, [(0,1),(1,2),(3,4)])">
+<defs><marker id="ad30t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad30t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0 (unvisited) → clusters=1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">BFS marks {0, 1, 2} in visited</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=1, i=2 already in visited → skip!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">i=3 (unvisited) → clusters=2 · BFS marks {3, 4}</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4 already in visited → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 2</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why does LangGraph’s interrupt() require a checkpointer?","o":["To increase model temperature","To persist the paused graph state by thread_id until a human resumes it","To skip tool validation","To compress tokens"],"a":1,"e":"The checkpointer saves the exact state so execution can resume minutes or hours later."},{"q":"How should an agent handle a recoverable tool error like an invalid order ID format?","o":["Crash the server with 500","Return a clear error message in ToolMessage so the LLM can fix its call or ask the user","Retry the exact same bad args 10 times","Delete the database"],"a":1,"e":"Actionable error observations let the agent self-correct gracefully."},{"q":"Why do write/payment tools need idempotency keys?","o":["To make prompts shorter","So retries or resumed steps never execute the side effect twice","To disable HITL","To speed up HNSW"],"a":1,"e":"Idempotency ensures duplicate calls with the same key apply the action at most once."},{"q":"What is the time complexity of counting connected components using BFS/DFS with a visited set?","o":["O(V²)","O(V + E)","O(V log V)","O(E²)"],"a":1,"e":"Each node and edge is visited at most once, giving O(V + E)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do you make a tool-using agent safe for write actions and resilient to tool errors? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Keep read-only tools automatic, but gate write or external actions with LangGraph’s interrupt() backed by a persistent checkpointer so a human can approve, edit, or reject before resuming via Command(resume=...). Give write tools idempotency keys so retries never double-execute, and return clear, actionable error messages for recoverable tool failures so the agent can self-correct.</details>
+<div data-teach data-prompt="Explain to someone how Human-in-the-Loop interrupt() works in LangGraph and why idempotency keys matter."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Gate risky write tools with <code>interrupt()</code> + checkpointer + <code>Command(resume=...)</code>.</li><li>Return actionable error hints for recoverable tool failures.</li><li>Use idempotency keys so retries/resumes never double-charge.</li></ol></div>
+<p class="mut">Tomorrow (Day 31, Wed 20 Jan): Multi-agent patterns — supervisor, subagents &amp; handoffs. DSA: Dijkstra / weighted shortest path.</p>
+<div class="nav"><a href="../day-029-langgraph-state-and-memory/">← Day 29</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

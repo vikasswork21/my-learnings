@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 41 · Project 5 Day 2: Ship the MCP Server + Gateway</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d41" data-date="2027-01-30"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 41 of 100 · Sat 30 Jan 2027 · Project day</p>
+<h1>Project 5 Day 2: Ship the MCP Server + Gateway</h1>
+<p class="mut">Package your FastMCP server and FastAPI gateway in a slim multi-stage Docker container, load-test p95 TTFT, ship v0.1, and complete Week 6 Interview + HR Prep.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Package your gateway in a <mark>multi-stage slim Dockerfile</mark> running as non-root with <code>/healthz</code> and runtime-injected secrets.</li><li>Run a <mark>concurrency load test</mark> (e.g., 20–50 concurrent requests) and record p50/p95 TTFT, rate-limit blocks, and breaker failovers in your README.</li><li>Wire <mark>GitHub Actions CI</mark> to run unit tests and regression evals on every push before tagging <code>v0.1</code>.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 40’s <b>MGRT</b> acronym and explain why <code>mcp_server.py</code> logs only to <code>stderr</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A gateway isn’t production-ready until it runs cleanly inside a <mark>hardened container</mark>, survives <mark>burst load testing</mark> without leaking memory or crashing, and reports real <mark>p95 latency and failover metrics</mark> in its README.</div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Dockerizing, load-testing, and shipping the MCP Gateway">
+<defs><marker id="a41" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a41)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Multi-stage Dockerfile</text><text x="165" y="58" text-anchor="middle" font-size="12">slim runtime + non-root + .dockerignore</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Verify /healthz &amp; /stream</text><text x="165" y="148" text-anchor="middle" font-size="12">SSE flushes immediately; no buffering</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Run burst load test</text><text x="165" y="238" text-anchor="middle" font-size="12">measure p50, p95 TTFT &amp; 429 behavior</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add GitHub Actions CI</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + eval gate on every PR</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 6</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Load testing = bridge weight test before opening day.</b> You don’t wait for Monday morning rush hour to find out the bridge sways—you drive 30 loaded trucks across it together (concurrent requests) and measure peak stress (p95 latency &amp; concurrency).</div>
+</div>
+
+<h2>4 · Build steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Write multi-stage <code>Dockerfile</code> (<code>python:3.12-slim</code>, non-root <code>USER appuser</code>) + <code>.dockerignore</code> (25 min)</li>
+<li>Run container locally and verify <code>/healthz</code>, SSE <code>/stream</code>, and MCP tool calls (25 min)</li>
+<li>Run a 30-request async load test and log p50/p95 TTFT + breaker failover (30 min)</li>
+<li>Add <code>.github/workflows/ci.yml</code> running <code>pytest</code> + eval gates (20 min)</li>
+<li>Update README with Docker commands &amp; load-test table, tag <code>v0.1</code>, and do Week 6 Prep (25 min)</li>
+</ul>
+
+<h2>5 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Peak concurrency</b><br>The maximum number of overlapping in-flight requests your service handles simultaneously at any instant.</div>
+<div class="box def"><b>Image hardening</b><br>Minimizing container attack surface: slim base image, no build compilers in final stage, non-root user, and zero baked secrets.</div>
+</div>
+<pre><code>FROM python:3.12-slim AS builder
+WORKDIR /app
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --prefix=/install .
+
+FROM python:3.12-slim
+RUN useradd -m appuser
+WORKDIR /app
+COPY --from=builder /install /usr/local
+COPY . .
+USER appuser
+CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why verify SSE streaming inside the Docker container, not only with <code>uvicorn --reload</code>?</b><br>Containerized proxies or uvicorn worker settings can buffer chunks or time out idle streams differently than local dev mode.</div>
+<div class="box why"><b>Why measure peak concurrency during a load test?</b><br>Even if average RPS looks low, a burst of 25 simultaneous users can exhaust your provider’s concurrent-connection or TPM limit at once.</div>
+<div class="box why"><b>Why commit a <code>.dockerignore</code> file before running <code>docker build</code>?</b><br>Without <code>.dockerignore</code>, <code>COPY . .</code> copies <code>.env</code> secrets, <code>.git</code> history, and huge <code>.venv</code> folders straight into the image!</div>
+<div class="box why"><b>Why publish your load-test table (p50/p95 + error rate) in the README?</b><br>It shows employers you measure latency and reliability under load rather than just testing one happy-path curl command.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> Missing <code>.dockerignore</code> (copies <code>.env</code> into image!) · Running container as <code>root</code> · Skipping concurrency load tests.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — DBLC:</b> <i>Ship Project 5 cleanly with DBLC.</i><br><b>D</b>ocker slim + <code>.dockerignore</code> · <b>B</b>urst load test (p95) · <b>L</b>ive SSE + <code>/healthz</code> · <b>C</b>I gate + tag <code>v0.1</code>.</div>
+<div class="box ana" data-palace data-e="🐳,🙈,🌉,🤖,🏷️"><b>Memory palace: five stops at a launchpad</b>
+<ol><li><b>Slim rocket:</b> Built in 2 stages, non-root pilot inside — <i>Multi-stage non-root Docker</i>.</li>
+<li><b>Shredder bin:</b> Leaves <code>.env</code> and <code>.venv</code> behind — <i>.dockerignore</i>.</li>
+<li><b>Bridge test:</b> 30 trucks cross together to log p95 stress — <i>Burst load test</i>.</li>
+<li><b>Auto-inspector:</b> GitHub Actions checks every PR — <i>CI eval gate</i>.</li>
+<li><b>Launch stamp:</b> Tags <code>v0.1</code> live — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Module 6 (MCP, Observability, Gateways, Deploy)? (2) Which production or DSA pattern needs another rep? (3) One goal for Module 7 (Fine-Tuning, LoRA/QLoRA, DPO &amp; vLLM Serving).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 7 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 31 Jan</td><td>Fine-Tuning vs. Prompting vs. RAG &amp; Data Distillation (Module 7)</td></tr>
+<tr><td>Mon 1 Feb</td><td>LoRA, QLoRA &amp; Parameter-Efficient Fine-Tuning (PEFT)</td></tr>
+<tr><td>Tue 2 Feb</td><td>Dataset Curation, Decontamination &amp; DPO Alignment</td></tr>
+<tr><td>Wed 3 Feb</td><td>Open-Weights Serving: vLLM, PagedAttention &amp; Quantization</td></tr>
+<tr><td>Thu 4 Feb</td><td>Multimodal, Voice &amp; Realtime Streaming Architectures</td></tr>
+</table></div>
+
+<h3>🎤 Week 6 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete numbers and architecture patterns from Project 5.</div>
+<details><summary>1. What is MCP, and how do Tools, Resources, and Prompts differ?</summary>
+<b>Answer:</b> Model Context Protocol (MCP) standardizes how AI hosts connect to external tools and data over JSON-RPC 2.0 (via <code>stdio</code> locally or Streamable HTTP remotely), eliminating N×M custom adapters. <b>Tools</b> are model-called actions (may mutate state), <b>Resources</b> are read-only URI data sources, and <b>Prompts</b> are reusable user templates. Never log to <code>stdout</code> in <code>stdio</code> servers.
+</details>
+<details><summary>2. How do you instrument an AI service for latency and cost observability?</summary>
+<b>Answer:</b> Wrap every request in a root trace (<code>trace_id</code>) with OpenTelemetry/LangSmith child spans for retrieve, rerank, tools, and LLM calls—logging token counts, model ID, and ms per span. Monitor <b>p95/p99</b> latency against per-span budgets, and scrub PII/API keys before exporting spans.
+</details>
+<details><summary>3. How do prompt caching and semantic caching differ, and when is semantic caching unsafe?</summary>
+<b>Answer:</b> <b>Prompt caching</b> reuses provider-side KV cache on exact static prefixes (so static system rules/tools must come first, dynamic query last). <b>Semantic caching</b> embeds incoming queries and returns cached replies above a strict cosine threshold (0.95+)—unsafe for live/personalized data or loose thresholds where opposite intents overlap.
+</details>
+<details><summary>4. Why combine a circuit breaker with fallbacks and rate limits in an LLM gateway?</summary>
+<b>Answer:</b> Per-tenant sliding-window rate limits stop one noisy user from exhausting quota. A 3-state circuit breaker (<code>CLOSED → OPEN → HALF-OPEN</code>) prevents hundreds of requests from waiting on 10-second timeouts when Primary A is down—tripping OPEN to fail over to tested Backup B in 0 ms.
+</details>
+<details><summary>5. How do you deploy streaming LLM APIs safely with Docker and CI?</summary>
+<b>Answer:</b> Package in a slim multi-stage Dockerfile running as a non-root user with <code>.dockerignore</code> excluding <code>.env</code> and runtime-injected secrets. Keep <code>/healthz</code> LLM-free, stream tokens via SSE with <code>X-Accel-Buffering: no</code>, and block PR merges with automated CI unit tests + eval gates.
+</details>
+<div class="box ana"><b>🤝 Week 6 HR Question: “Tell me about a time you improved the reliability or performance of a system.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> An LLM endpoint had unpredictable p95 latency spikes and 429 failures under burst traffic. <b>Task:</b> Cut cost and tail latency without sacrificing accuracy. <b>Action:</b> Instrumented span tracing to isolate the slowest calls, reordered prompts for static-prefix caching, added a sliding-window rate limiter + circuit breaker with a tested backup provider, and verified with a 30-request load test. <b>Result:</b> Cut p95 latency and eliminated cascading timeouts under burst load.</details></div>
+
+<h2>9 · Coding question: peak concurrent requests (Sweep-Line)</h2>
+<p class="mut">Medium · 20 min · skills: sweep-line events, sorting. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Sweep-Line Pattern (Peak Concurrency / Meeting Rooms II)</b><br>
+<b>What is Sweep-Line?</b> Given intervals <code>[start, end)</code> of active requests, instead of checking every timestamp, convert each interval into two events: <code>(start, +1)</code> (request starts) and <code>(end, -1)</code> (request finishes)!<br>
+<b>How it works in O(n log n):</b><br>
+1. Sort all events by time; on a tie at the same timestamp, put <code>-1</code> (end) <b>before</b> <code>+1</code> (start) since half-open <code>[start, end)</code> means an ending request frees its slot before a new one starts.<br>
+2. Sweep through events keeping <code>cur += delta</code> and tracking <code>best = max(best, cur)</code>.<br>
+<b>Interview trigger:</b> “Minimum meeting rooms / peak concurrent users / max overlapping intervals” → Sweep-Line Events!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sweep-line events for peak concurrency">
+<defs><marker id="ad41p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad41p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Split [s, e) into (s, +1) and (e, −1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">2n events total</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort events by (time, delta)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">−1 comes before +1 at the same timestamp</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Sweep: cur += delta; best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(n) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>intervals</code>, a list of <code>[start, end]</code> request spans (half-open <code>[start, end)</code>, so <code>[0, 5]</code> and <code>[5, 10]</code> do <b>not</b> overlap), write <code>max_concurrent(intervals)</code> returning the peak number of requests running simultaneously. Return <code>0</code> if empty.</div>
+<pre><code>max_concurrent([[0, 5], [2, 8], [5, 10]])  # 2  ([0,5] ends at 5 before [5,10] starts)
+max_concurrent([[1, 4], [2, 3], [2, 5]])   # 3</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def max_concurrent(intervals):
+    pass</script>
+<script type="text/plain" class="tests">assert max_concurrent([[0, 5], [2, 8], [5, 10]]) == 2, "half-open boundary"
+assert max_concurrent([[1, 4], [2, 3], [2, 5]]) == 3, "all 3 overlap"
+assert max_concurrent([[0, 2], [2, 4]]) == 1, "back-to-back"
+assert max_concurrent([]) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build <code>events = []</code> with <code>(s, 1)</code> and <code>(e, -1)</code> for each <code>s, e</code>. Sort <code>events</code> (Python naturally puts <code>-1</code> before <code>1</code> on equal timestamps!), then track running sum and max.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def max_concurrent(intervals):
+    events = []
+    for s, e in intervals:
+        events.append((s, 1))
+        events.append((e, -1))
+    events.sort()
+    cur = best = 0
+    for _, delta in events:
+        cur += delta
+        if cur &gt; best:
+            best = cur
+    return best</code></pre>
+<ol>
+<li><b>Tuple sort order</b> <code>(time, delta)</code> automatically processes <code>-1</code> before <code>+1</code> at identical timestamps.</li>
+<li><b>Cost:</b> O(n log n) time for sorting <code>2n</code> events and O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_concurrent([[0,5],[2,8],[5,10]])">
+<defs><marker id="ad41t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad41t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">(0,+1) → cur=1 · (2,+1) → cur=2 (best=2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">two requests active between t=2 and t=5</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">At t=5: (5,−1) runs BEFORE (5,+1)!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">cur drops 2→1, then rises 1→2 (never hits 3)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(8,−1) → cur=1 · (10,−1) → cur=0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return best = 2</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why is a .dockerignore file critical before building an AI container?","o":["It speeds up Python imports","It stops .env secrets, .git history, and .venv from being copied into image layers","It disables SSE","It adds root permissions"],"a":1,"e":"Without .dockerignore, COPY . . can leak .env API keys into the Docker image."},{"q":"Why run a concurrency load test instead of testing 1 request at a time?","o":["1 request never uses tokens","Burst concurrency exposes p95 TTFT spikes, 429 limits, and worker pool exhaustion","Docker requires 30 requests","It skips /healthz"],"a":1,"e":"Real traffic arrives in bursts that stress TPM quotas and connection pools."},{"q":"In half-open [start, end) sweep-line intervals, which event runs first at an equal timestamp?","o":["+1 (start)","-1 (end)","Random order","Neither"],"a":1,"e":"An ending request frees its slot before a new request starting at the same timestamp."},{"q":"What belongs in Project 5’s README alongside setup commands?","o":["Only your name","Architecture flow, load-test p50/p95 table, and CI eval status","Raw API keys","Only a todo list"],"a":1,"e":"Measured p95 latency and architecture clarity show production engineering rigor."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>What did you ship in Project 5, and how did you verify it under load? Answer in 25 seconds.</b></p>
+<details><summary>Model answer</summary>I shipped a FastMCP server (stderr-safe) paired with a resilient FastAPI gateway inside a slim non-root multi-stage Docker image, protected by a sliding-window rate limiter, 3-state circuit breaker, PII-scrubbed tracing, and GitHub Actions CI—verified with a 30-request concurrency load test measuring p50/p95 TTFT.</details>
+<div data-teach data-prompt="Explain to someone how the sweep-line pattern finds peak concurrency and why .dockerignore matters for AI apps."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Slim non-root multi-stage Docker + <code>.dockerignore</code> + runtime secrets.</li><li>Load-test burst concurrency and publish p50/p95 TTFT in README.</li><li>Gate PRs with CI tests &amp; evals before tagging <code>v0.1</code>.</li></ol></div>
+<p class="mut">Tomorrow (Day 42, Sun 31 Jan): Module 7 opens — When to Fine-Tune vs. Prompt vs. RAG &amp; Synthetic Data Distillation. DSA: backtracking (subsets).</p>
+<div class="nav"><a href="../day-040-project-mcp-gateway/">← Day 40</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

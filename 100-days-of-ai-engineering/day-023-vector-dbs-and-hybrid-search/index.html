@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 23 · Vector Databases and Hybrid Search (BM25 + Dense)</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d23" data-date="2027-01-12"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 23 of 100 · Tue 12 Jan 2027</p>
+<h1>Vector Databases and Hybrid Search (BM25 + Dense)</h1>
+<p class="mut">Unit 4.3 · how vector indexes (HNSW) search millions of chunks in milliseconds, and why combining BM25 keyword search with dense embeddings via RRF beats either alone. Today’s DSA: heaps (<code>heapq</code> top-K).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Exact vector search scans every chunk (<b>O(n)</b>); <mark>HNSW</mark> builds a layered shortcut graph for fast approximate nearest neighbors in milliseconds.</li><li><mark>Hybrid search</mark> runs both <b>dense embeddings</b> (synonyms/meaning) and <b>BM25</b> (exact codes, names, SKUs).</li><li><mark>Reciprocal Rank Fusion (RRF)</mark> merges both ranked lists by rank position (<code>1 / (k + r)</code>)—no fragile score normalization needed.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 22’s <b>RAMP</b> acronym and explain why post-filtering fails on multi-tenant vector search. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Scanning 5 million vectors one by one is too slow, so vector databases use <mark>ANN indexes like HNSW</mark> to jump straight to nearby neighborhoods. Because dense vectors miss exact codes and BM25 misses synonyms, <mark>hybrid search + RRF</mark> merges both lists so the best chunks always surface.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>HNSW = multi-layer graph index for fast approximate nearest neighbors.</td><td>Why I trade 100% exactness for 99% recall at 50× speed: ________</td></tr>
+<tr><td>BM25 = exact keyword / rare-term scoring; Dense = semantic meaning.</td><td>A query in my domain where BM25 beats dense vectors: ________</td></tr>
+<tr><td>RRF merges ranks using 1 / (60 + rank), avoiding raw score scale mismatch.</td><td>Why we can’t just add raw BM25 (0–25) and cosine (0–1): ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: hybrid search with dense HNSW, BM25, and RRF">
+<defs><marker id="a23" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a23)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User query arrives</text><text x="165" y="58" text-anchor="middle" font-size="12">apply metadata pre-filter first</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Dense search (HNSW)</text><text x="165" y="148" text-anchor="middle" font-size="12">top-k by semantic meaning</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sparse search (BM25)</text><text x="165" y="238" text-anchor="middle" font-size="12">top-k by exact words &amp; IDs</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fuse with RRF</text><text x="165" y="328" text-anchor="middle" font-size="12">score += 1 / (60 + rank)</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return top-k candidates</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for reranking (Day 24)</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>HNSW = express highways + local streets.</b> To travel across Hyderabad fast, you don’t drive through every neighborhood lane (exact scan). You take the Outer Ring Road (top HNSW layer), exit onto main roads (middle layer), and turn into the exact street (bottom layer).</div>
+<div class="box ana"><b>RRF = combining two cricket selectors’ rankings.</b> Selector A scores players out of 100; Selector B scores out of 10. Adding raw scores is unfair—so you convert both to rank order (1st, 2nd, 3rd) and combine ranks with <code>1 / (60 + rank)</code>.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>ANN (Approximate Nearest Neighbor)</b><br>Index algorithms (like HNSW or IVF) that trade a tiny bit of recall (~98–99%) for 50–100× faster search.</div>
+<div class="box def"><b>HNSW</b><br>Hierarchical Navigable Small World—a multi-layer proximity graph used by Qdrant, pgvector, Chroma, and Pinecone.</div>
+<div class="box def"><b>BM25</b><br>Classic sparse keyword scoring that rewards rare exact-match terms (error codes, names, SKUs) and penalizes bloated docs.</div>
+<div class="box def"><b>RRF (Reciprocal Rank Fusion)</b><br>Merges multiple ranked lists using <code>sum(1 / (k + rank))</code> (typically <code>k=60</code>), rewarding items ranked high by both lists.</div>
+</div>
+<pre><code>from langchain_chroma import Chroma
+from langchain.embeddings import init_embeddings
+
+emb = init_embeddings("openai:text-embedding-3-small")
+store = Chroma.from_texts(
+    ["Error ERR-4092: reset gateway", "Refunds take 5 business days"],
+    embedding=emb,
+    metadatas=[{"tenant": "acme"}, {"tenant": "acme"}],
+)
+hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use HNSW instead of brute-force exact search?</b><br>Brute-force compares the query to every vector (O(n·d)), which stalls at millions of chunks. HNSW navigates a layered graph in roughly O(log n) hops.</div>
+<div class="box why"><b>Why does hybrid search (BM25 + Dense) consistently beat dense-only search?</b><br>Dense vectors shine on paraphrased questions (“money back”), while BM25 catches exact tokens (“ERR-4092”, “Section 404B”). Together they cover both worlds.</div>
+<div class="box why"><b>Why does RRF use ranks instead of raw similarity scores?</b><br>BM25 scores are unbounded (e.g., 0 to 30+) while cosine sits in [−1, 1]. Rank fusion (<code>1 / (60 + r)</code>) is <mark>scale-free</mark> and rewards docs appearing near the top of both lists.</div>
+<div class="box why"><b>Why does <code>k = 60</code> appear in the RRF formula?</b><br>Adding 60 smooths out top ranks so rank #1 isn’t overwhelmingly dominant over rank #2, while still rewarding items ranked highly by multiple retrievers.</div>
+<div class="box why"><b>When is plain Postgres (<code>pgvector</code>) better than a separate vector DB?</b><br>If you have under a few million chunks and already run Postgres, <code>pgvector</code> avoids running a second database and lets you join metadata/permissions transactionally.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Adding raw BM25 and cosine scores directly · Skipping BM25 on code/SKU/legal datasets · Spinning up a separate vector DB for 5,000 docs when <code>pgvector</code> or in-memory search is plenty.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — HBR:</b> <i>Good search runs on HBR.</i><br><b>H</b>NSW highway graph · <b>B</b>M25 + Dense hybrid · <b>R</b>RF rank fusion (<code>1 / (60 + r)</code>).</div>
+<div class="box ana" data-palace data-e="🛣️,🔤,🧠,🏅,🗄️"><b>Memory palace: five stops on the Outer Ring Road</b>
+<ol><li><b>Expressway ramp:</b> Jumps across the city in 3 exits — <i>HNSW layered graph</i>.</li>
+<li><b>Number plate scanner:</b> Reads exact plate “TS-09-4092” — <i>BM25 exact match</i>.</li>
+<li><b>Local guide:</b> Knows “biryani place” means Paradise — <i>Dense semantic search</i>.</li>
+<li><b>Scoreboard judge:</b> Combines both lists by rank <code>1/(60+r)</code> — <i>RRF</i>.</li>
+<li><b>City archive:</b> Small town keeps everything in one Postgres ledger — <i>pgvector vs. dedicated vector DB</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>List 3 queries for your own docs: 1 conceptual, 1 exact-ID/error-code, and 1 mixed. Predict which retriever (Dense vs. BM25) ranks the right doc #1:</p>
+<div class="scroll"><table>
+<tr><th>Query</th><th>Dense rank</th><th>BM25 rank</th><th>RRF winner?</th></tr>
+<tr><td>Conceptual (“how to cancel?”)</td><td>___</td><td>___</td><td>________</td></tr>
+<tr><td>Exact code (“ERR-4092”)</td><td>___</td><td>___</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: heaps / <code>heapq</code> top-K)</h2>
+<p class="mut">Medium · 20 min · skills: Python <code>heapq</code> min-heap, dicts, RRF fusion. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python <code>heapq</code> (Min-Heap for Top-K)</b><br>
+<b>What is a Heap?</b> A tree-like array where the <b>smallest</b> item is always at index <code>0</code> (<code>heap[0]</code>). Pushing and popping take <b>O(log k)</b> instead of sorting the entire list in <b>O(n log n)</b>!<br>
+<b>Python operations (<code>import heapq</code>):</b><br>
+• Python’s <code>heapq</code> is a <b>min-heap</b>.<br>
+• Push: <code>heapq.heappush(h, item)</code> · Pop smallest: <code>heapq.heappop(h)</code> (both <b>O(log k)</b>).<br>
+• <b>Shortcut for Top-K largest:</b> Keep a min-heap of size <code>k</code>—whenever <code>len(h) &gt; k</code>, <code>heappop(h)</code> evicts the smallest! Or use <code>heapq.nlargest(k, items, key=...)</code> in <b>O(n log k)</b>.<br>
+<b>Interview trigger:</b> “Top K largest/smallest/most-frequent items without full sort” → <code>heapq</code> Min-Heap of size K!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Min-heap of size k for top-K">
+<defs><marker id="ad23p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad23p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Accumulate RRF scores in scores[doc_id]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">add 1 / (60 + rank) for each 1-based rank</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Maintain min-heap of size k: heappush</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if len(h) &gt; k: heappop(h) evicts lowest score</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return top-k doc_ids highest score first</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log k) instead of O(n log n)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>rrf_top_k(dense_ids, bm25_ids, k, c=60)</code>. Both input lists are ordered from best (rank 1) to worst. For each doc, add <code>1 / (c + rank)</code> for every list it appears in (1-based rank). Use <code>heapq</code> to return the top <code>k</code> doc IDs ordered by highest RRF score first (break ties alphabetically by doc ID). Return <code>[]</code> if <code>k &lt;= 0</code>.</div>
+<pre><code>rrf_top_k(["d1", "d2", "d3"], ["d2", "d4", "d1"], k=2)
+# d2: 1/62 + 1/61 = 0.03252  (rank 2 + rank 1)
+# d1: 1/61 + 1/63 = 0.03227  (rank 1 + rank 3)
+# -&gt; ["d2", "d1"]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import heapq
+
+def rrf_top_k(dense_ids, bm25_ids, k, c=60):
+    pass</script>
+<script type="text/plain" class="tests">assert rrf_top_k(["d1", "d2", "d3"], ["d2", "d4", "d1"], 2) == ["d2", "d1"], "d2 beats d1"
+assert rrf_top_k(["b", "a"], [], 2) == ["b", "a"], "single list"
+assert rrf_top_k(["a", "b"], ["b", "a"], 2) == ["a", "b"], "tie breaks alphabetically"
+assert rrf_top_k(["d1"], ["d2"], 0) == [], "k=0"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Accumulate scores in a dict <code>scores</code> across both lists (using <code>enumerate(lst, 1)</code>). Then use <code>heapq.nsmallest(k, scores.items(), key=lambda kv: (-kv[1], kv[0]))</code>—or a min-heap of size <code>k</code>—and return the doc IDs.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import heapq
+
+def rrf_top_k(dense_ids, bm25_ids, k, c=60):
+    if k &lt;= 0:
+        return []
+    scores = {}
+    for lst in (dense_ids, bm25_ids):
+        for rank, doc_id in enumerate(lst, 1):
+            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (c + rank)
+    top = heapq.nsmallest(k, scores.items(), key=lambda kv: (-kv[1], kv[0]))
+    return [doc_id for doc_id, _ in top]</code></pre>
+<ol>
+<li><b>Accumulate RRF scores</b> in one O(n) pass over both ranked lists.</li>
+<li><b><code>heapq.nsmallest(k, ..., key=(-score, doc_id))</code></b> uses a bounded heap of size <code>k</code> to pick the highest scores first and break ties alphabetically in O(n log k) time.</li>
+<li><b>Cost:</b> O(n log k) time and O(n) space for <code>n</code> distinct docs.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: rrf_top_k with heapq">
+<defs><marker id="ad23t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad23t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Dense ["d1","d2","d3"]: d1=1/61, d2=1/62, d3=1/63</text><text x="185" y="46" text-anchor="middle" font-size="11.5">1-based ranks added to scores</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">BM25 ["d2","d4","d1"]: d2+=1/61, d4=1/62, d1+=1/63</text><text x="185" y="114" text-anchor="middle" font-size="11.5">d2=0.03252 &gt; d1=0.03227 &gt; d4 &gt; d3</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">heapq extracts top k=2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2", "d1"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why do vector databases use HNSW instead of brute-force exact search at scale?","o":["HNSW uses no memory","HNSW navigates a layered proximity graph for millisecond ANN search","Brute-force only works on integers","HNSW compresses text into 1 bit"],"a":1,"e":"Exact scans are O(n·d); HNSW finds ~99% accurate neighbors in roughly O(log n) hops."},{"q":"Why combine BM25 with dense embeddings?","o":["BM25 catches exact codes/SKUs while dense vectors catch synonyms and meaning","BM25 replaces the LLM","Dense vectors cannot rank documents","It eliminates chunking"],"a":0,"e":"Sparse + dense retrieval covers both exact terms and semantic paraphrasing."},{"q":"Why does RRF use 1 / (60 + rank) instead of adding raw BM25 and cosine scores?","o":["Cosine scores are negative only","Raw BM25 and cosine live on incompatible numeric scales","RRF makes vectors shorter","Python cannot add floats"],"a":1,"e":"Rank fusion avoids brittle score-normalization across different retrievers."},{"q":"What is the time complexity of finding top-K items using a bounded heap of size K?","o":["O(n²)","O(n log n)","O(n log k)","O(1)"],"a":2,"e":"Each push/pop on a heap of size k takes O(log k), giving O(n log k) total."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how HNSW, hybrid search, and RRF work together in a production retriever. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>HNSW indexes dense vectors into a multi-layer proximity graph so we retrieve semantic matches in milliseconds instead of scanning millions of chunks. We run that alongside BM25 keyword search to catch exact IDs and rare terms, then merge both ranked lists using Reciprocal Rank Fusion (1 / (60 + rank)) so top candidates from either or both retrievers rise to the top.</details>
+<div data-teach data-prompt="Explain to someone why hybrid search beats dense-only search, and how RRF merges two incompatible score scales."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>HNSW trades ~1% recall for massive ANN speedups.</li><li>Hybrid search pairs dense meaning with BM25 exact terms.</li><li>RRF fuses ranks with <code>1 / (60 + rank)</code>.</li></ol></div>
+<p class="mut">Tomorrow (Day 24, Wed 13 Jan): The RAG pipeline—retrieve, rerank, cite, and answer. DSA: merging k sorted lists (<code>heapq</code>).</p>
+<div class="nav"><a href="../day-022-chunking-and-metadata-filtering/">← Day 22</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

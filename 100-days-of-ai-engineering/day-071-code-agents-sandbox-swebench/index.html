@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 71 · Code Generation Agents, Sandboxed Execution and SWE-Bench Patterns</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d71" data-date="2027-03-01"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 71 of 100 · Mon 1 Mar 2027</p>
+<h1>Code Generation Agents, Sandboxed Execution and SWE-Bench Patterns</h1>
+<p class="mut">Unit 11.2 · building autonomous coding agents that localize bugs, apply minimal search-replace diffs, and iterate against real test runners inside isolated Docker/E2B sandboxes. Today’s DSA: Daily Temperatures (Monotonic Stack).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Never execute LLM-generated code on your host machine: run every shell/test command inside an <mark>ephemeral sandbox</mark> (Docker, gVisor, Firecracker, or E2B) with CPU/RAM/network limits.</li><li>Separate coding agents into <mark>Localize → Edit (search/replace diff) → Test → Repair</mark>; emitting small targeted diffs beats rewriting entire 500-line files.</li><li>Give the agent <mark>structural repo tools</mark> (AST symbol search, <code>rg</code>, <code>pytest -q</code>) and <mark>verify the existing test suite passes</mark> before declaring done.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 70’s <b>RPVM</b> acronym and explain why Vision-Language RAG beats OCR on chart-heavy PDFs. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">One-shot code generation fails on multi-file repositories. Production <mark>coding agents</mark> (SWE-Bench style) work in a closed test-driven loop: localize the bug via <mark>symbol/grep search</mark>, write a <mark>reproduction test</mark>, apply a <mark>minimal search-replace patch</mark>, and run <code>pytest</code> inside an <mark>isolated sandbox</mark> until all tests pass.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Search-replace diff edits preserve untouched lines &amp; save tokens.</td><td>Why rewriting an entire 600-line file causes accidental deletions: ________</td></tr>
+<tr><td>Sandboxes isolate filesystem, CPU, timeout, and outbound network.</td><td>What could go wrong if an agent runs <code>pip install</code> or <code>rm</code> on your host: ________</td></tr>
+<tr><td>Test-driven repair: write failing repro test → patch → run suite.</td><td>Why running only the 1 new test isn’t enough before finishing: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Sandboxed SWE-Bench coding agent loop">
+<defs><marker id="a71" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a71)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Localize With AST &amp; rg</text><text x="165" y="58" text-anchor="middle" font-size="12">find exact file, symbol &amp; callers</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Repro Test in Sandbox</text><text x="165" y="148" text-anchor="middle" font-size="12">ephemeral container · no host access</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Apply Search-Replace Diff</text><text x="165" y="238" text-anchor="middle" font-size="12">surgical patch · keep existing comments</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute Full Test + Lint</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff inside timeout cap</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Pass? Return Clean git diff</text><text x="165" y="418" text-anchor="middle" font-size="12">fail? feed stderr back &amp; iterate</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Sandboxed execution = a chemistry fume hood.</b> You don’t mix unknown reactive chemicals on your kitchen counter; you run them behind shatterproof glass with ventilation and an automatic shutoff timer.</div>
+<div class="box ana"><b>Search-replace diff = editing a single clause in a contract instead of retyping all 40 pages.</b> Retyping the whole document risks typos on page 12; a targeted diff changes only the 4 lines that need fixing.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Ephemeral Code Sandbox</b><br>Isolated container/microVM (Docker, Firecracker, E2B) with read-only base mounts, memory/CPU quotas, network restrictions, and automatic teardown.</div>
+<div class="box def"><b>Repo Localization</b><br>Narrowing a 100k-line repo down to the 2–3 relevant files/functions using AST symbol maps, <code>rg</code>, and stack traces before editing.</div>
+<div class="box def"><b>Search-Replace Patching</b><br>Applying exact substring or unified-diff replacements rather than regenerating whole files, cutting output tokens and avoiding silent deletions.</div>
+<div class="box def"><b>SWE-Bench Pattern</b><br>Evaluating coding agents on real GitHub issues by checking whether their generated patch makes the repo’s hidden FAIL-to-PASS and PASS-to-PASS tests pass.</div>
+</div>
+<pre><code># Official Docker SDK pattern: run untrusted agent code in an isolated, network-off container
+import docker
+
+client = docker.from_env()
+out = client.containers.run(
+    "python:3.12-slim",
+    command=["python", "-c", "print(2 + 2)"],
+    network_disabled=True, mem_limit="256m", remove=True,
+)
+print(out.decode().strip())</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why must coding sandboxes disable outbound network access by default?</b><br>A prompt-injected README or malicious test fixture could otherwise <code>curl</code> environment secrets or download malware during execution.</div>
+<div class="box why"><b>Why do coding agents succeed far more often with a test runner than one-shot prompting?</b><br>Compiler errors and pytest tracebacks give grounded, deterministic feedback—allowing the agent to fix off-by-one or import bugs in 1–2 repair turns.</div>
+<div class="box why"><b>Why truncate huge <code>pytest</code> logs to the failing assertion + 30 surrounding lines?</b><br>Pasting 5,000 lines of passing test output floods context and causes context rot; showing only the failure trace keeps repair focused.</div>
+<div class="box why"><b>Why verify BOTH new tests and existing regression tests (PASS-to-PASS)?</b><br>An agent can easily “fix” a bug by breaking another caller in the same file unless the full relevant suite runs afterward.</div>
+<div class="box why"><b>Why cap repair iterations (e.g., max 5 edit-test cycles)?</b><br>If an agent hasn’t fixed a failing test in 5 tries, it is usually stuck in a wrong hypothesis—halting or escalating to a stronger model/human saves cost.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Running agent-generated shell commands directly on your host OS · Allowing agents to edit test files to make broken code “pass” · Regenerating entire files instead of surgical diffs.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — LETS:</b> <i>Ship reliable coding agents with LETS.</i><br><b>L</b>ocalize with AST/rg · <b>E</b>dit via search-replace diff · <b>T</b>est in isolated <b>S</b>andbox.</div>
+<div class="box ana" data-palace data-e="🗺️,🧪,✂️,🔒,✅"><b>Memory palace: five stops at a robotics repair bay</b>
+<ol><li><b>Blueprint scanner:</b> Finds exact broken module — <i>Localize</i>.</li>
+<li><b>Glass test chamber:</b> Runs repro inside sealed box — <i>Sandbox</i>.</li>
+<li><b>Laser scalpel:</b> Swaps only 4 lines — <i>Search-replace diff</i>.</li>
+<li><b>Full safety check:</b> Runs entire test suite — <i>PASS-to-PASS</i>.</li>
+<li><b>Clean receipt:</b> Outputs verified <code>git diff</code> — <i>Done!</i></li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each coding-agent risk to the engineering control:</p>
+<div class="scroll"><table>
+<tr><th>Risk</th><th>Control</th></tr>
+<tr><td>Agent edits the unit test assertion instead of fixing the bug</td><td>________</td></tr>
+<tr><td>Untrusted repo code tries to exfiltrate API keys via <code>curl</code></td><td>________</td></tr>
+<tr><td>Agent accidentally deletes 200 lines at the bottom of a file</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Daily Temperatures / Monotonic Stack)</h2>
+<p class="mut">Medium · 20 min · skills: monotonic decreasing stack, next greater element. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Monotonic Decreasing Stack (Next Greater Element)</b><br>
+<b>How do you find how many days until a warmer temperature (or next higher latency spike) in <code>O(n)</code>?</b><br>
+Instead of a nested <code>O(n²)</code> scan, keep a stack of <b>unresolved indices</b> whose temperatures are decreasing:<br>
+For each day <code>i</code> with temperature <code>t</code>:<br>
+While <code>stack</code> is non-empty and <code>temps[stack[-1]] &lt; t</code>:<br>
+Pop <code>prev = stack.pop()</code> and set <code>ans[prev] = i - prev</code>!<br>
+Then push <code>i</code>. Every index is pushed and popped at most once → <b>O(n)</b>!<br>
+<b>Interview trigger:</b> “Next greater element / days until warmer / span to next higher bar” → Monotonic Decreasing Stack!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Daily Temperatures monotonic stack">
+<defs><marker id="ad71p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad71p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init ans = [0]*n, st = [] (indices)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">unmatched days default to 0</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② While st and temps[st[-1]] &lt; t:</text><text x="185" y="126" text-anchor="middle" font-size="11.5">pop prev → ans[prev] = i - prev</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push i onto stack; return ans</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>next_warmer(temps)</code> returning a list where <code>ans[i]</code> is the number of days you have to wait after day <code>i</code> to get a strictly warmer temperature (or <code>0</code> if none).</div>
+<pre><code>next_warmer([73, 74, 75, 71, 69, 72, 76, 73])  # [1, 1, 4, 2, 1, 1, 0, 0]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def next_warmer(temps):
+    pass</script>
+<script type="text/plain" class="tests">assert next_warmer([73, 74, 75, 71, 69, 72, 76, 73]) == [1, 1, 4, 2, 1, 1, 0, 0], "standard"
+assert next_warmer([30, 40, 50, 60]) == [1, 1, 1, 0], "increasing"
+assert next_warmer([60, 50, 40]) == [0, 0, 0], "decreasing"
+assert next_warmer([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>ans = [0] * len(temps)</code> and <code>st = []</code>. For <code>i, t in enumerate(temps)</code>, while <code>st and temps[st[-1]] &lt; t</code>: <code>p = st.pop(); ans[p] = i - p</code>, then <code>st.append(i)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def next_warmer(temps):
+    ans = [0] * len(temps)
+    st = []
+    for i, t in enumerate(temps):
+        while st and temps[st[-1]] &lt; t:
+            p = st.pop()
+            ans[p] = i - p
+        st.append(i)
+    return ans</code></pre>
+<ol>
+<li><b>Strict <code>&lt;</code></b> ensures equal temperatures do not count as warmer.</li>
+<li><b>Amortized O(1) per element:</b> each index enters and leaves <code>st</code> at most once.</li>
+<li><b>Cost:</b> O(n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: next_warmer([73, 74, 75, 71])">
+<defs><marker id="ad71t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad71t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0(73) → st=[0]; i=1(74) pops 0 → ans[0]=1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">i=2(75) pops 1 → ans[1]=1, st=[2]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3(71), i=4(69) &lt; 75 → st=[2, 3, 4]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">decreasing stack waits for warmer day</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=5(72) pops 4 &amp; 3; i=6(76) pops 5 &amp; 2!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) linear scan</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must coding agents run shell & test commands inside ephemeral sandboxes?","o":["To isolate untrusted code from host secrets, filesystem, and outbound network","To make Python run 10× faster","To skip writing diffs","To disable pytest"],"a":0,"e":"Network-disabled containers/microVMs prevent accidental or injected damage to the host."},{"q":"Why prefer search-replace diffs over rewriting entire files?","o":["Surgical diffs save tokens and prevent accidentally deleting untouched code","Git forbids full-file writes","Diffs bypass syntax errors","Python cannot write files"],"a":0,"e":"Targeted patches preserve surrounding code and comments."},{"q":"Why run BOTH new tests and existing regression tests after patching?","o":["To ensure fixing one bug did not break other callers (PASS-to-PASS)","To double CI cost","To avoid using rg","To skip linting"],"a":0,"e":"Full regression checks catch side-effect breakages."},{"q":"What makes Daily Temperatures O(n) with a Monotonic Stack?","o":["Each index is pushed once and popped at most once","It sorts temperatures first","It uses binary search per day","It uses O(1) space"],"a":0,"e":"Total stack operations across the entire array are at most 2n."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through a safe SWE-Bench-style coding agent loop from issue to verified patch. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Localize the relevant files with AST symbol search and <code>rg</code>, then run a reproduction test inside an ephemeral, network-disabled sandbox. Apply a minimal search-replace diff, run the failing test plus existing regression tests and linter with truncated failure logs, and iterate up to a strict step cap until all tests pass.</details>
+<div data-teach data-prompt="Explain to a teammate why sandboxing + search-replace diffs + regression tests are mandatory for autonomous coding agents."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Execute untrusted code only in isolated, network-off sandboxes.</li><li>Localize with AST/rg and patch via surgical search-replace diffs.</li><li>Verify both FAIL-to-PASS and PASS-to-PASS tests within a step cap.</li></ol></div>
+<p class="mut">Tomorrow (Day 72, Tue 2 Mar): Edge &amp; On-Device AI — WebGPU, CoreML, llama.cpp &amp; Small Models. DSA: Min Stack.</p>
+<div class="nav"><a href="../day-070-multimodal-doc-vision-rag/">← Day 70</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

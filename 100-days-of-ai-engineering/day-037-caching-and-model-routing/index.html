@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 37 · Prompt Caching, Semantic Caching and Model Routing</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d37" data-date="2027-01-26"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 37 of 100 · Tue 26 Jan 2027</p>
+<h1>Prompt Caching, Semantic Caching and Model Routing</h1>
+<p class="mut">Unit 6.3 · three high-leverage ways to cut LLM bills and latency by 50–80%: prefix prompt caching, semantic similarity caching, and cheap-first model routing. Today’s DSA: prefix sums + binary search (weighted selection).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Prompt caching</mark> reuses the KV cache of identical <b>prompt prefixes</b>—always put static system rules, tools, and few-shot examples <b>first</b>, and dynamic user input <b>last</b>!</li><li><mark>Semantic caching</mark> checks if a new query’s embedding is ≥ 0.95 cosine-similar to a past query—serving instant replies for paraphrased FAQs.</li><li><mark>Model routing</mark> sends easy 80% queries to a fast small model and escalates only hard 20% queries to a frontier model.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 36’s <b>TSPL</b> acronym and explain why p95 latency is more revealing than mean latency. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Paying frontier-model prices to recompute the same 3,000-token system prompt—or to answer “How do I reset my password?” 10,000 times—burns money. Putting <mark>static prefixes first</mark> unlocks provider prompt caching, <mark>semantic caches</mark> short-circuit repeated meanings, and <mark>routers</mark> match task difficulty to model size.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Prompt caching requires an exact matching prefix (static first, dynamic last).</td><td>What happens to cache hit rate if I put <code>current_time</code> at line 1: ________</td></tr>
+<tr><td>Semantic cache hits on high cosine similarity (e.g., ≥ 0.95) within same tenant.</td><td>A task where semantic caching is unsafe (e.g., live account balance): ________</td></tr>
+<tr><td>Model router sends simple queries to mini/flash, hard ones to frontier.</td><td>How I would decide when to escalate to the frontier model: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Semantic cache, model router, and prefix prompt cache">
+<defs><marker id="a37" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a37)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Semantic cache check</text><text x="165" y="58" text-anchor="middle" font-size="12">cosine ≥ 0.95 &amp; same tenant? return!</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Route by difficulty</text><text x="165" y="148" text-anchor="middle" font-size="12">easy (80%) → mini · hard (20%) → frontier</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Static prefix first</text><text x="165" y="238" text-anchor="middle" font-size="12">system + tools + docs (KV cache hit!)</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dynamic suffix last</text><text x="165" y="328" text-anchor="middle" font-size="12">timestamp + user question at the end</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Store &amp; return</text><text x="165" y="418" text-anchor="middle" font-size="12">cache non-personalized FAQ answers</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Prompt caching = pre-heating the tandoor + biryani base.</b> You don’t cook the spiced rice base from raw grains for every single plate. You keep the identical base ready (static prefix) and only add the custom order at the end (dynamic user message). Put a timestamp on top and you spoil the whole batch!</div>
+<div class="box ana"><b>Model routing = junior triage vs. senior specialist.</b> 80% of clinic visits are routine fevers handled in 5 minutes by a general doctor (mini model); only complex cases escalate to the senior specialist (frontier model).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Prompt caching</b><br>Provider-side reuse of pre-computed KV states for matching prompt prefixes, cutting input cost by ~50–90% and lowering TTFT.</div>
+<div class="box def"><b>Semantic cache</b><br>A vector lookup storing past <code>(query_embedding, answer)</code> pairs; hits when a paraphrased query exceeds a strict threshold (e.g., ≥ 0.95).</div>
+<div class="box def"><b>Model router</b><br>A fast classifier or heuristic that picks between a cheap/fast model and a strong/expensive model per request.</div>
+<div class="box def"><b>Cascaded fallback</b><br>Trying the cheap model first, and escalating to the frontier model only if confidence/validation fails.</div>
+</div>
+<pre><code># Put STATIC rules, tools &amp; examples FIRST so prefix caching hits every call:
+STATIC_SYSTEM = "You are a concise billing assistant...\n" + LONG_POLICY_DOCS  # cached!
+
+def ask_routed(query: str, is_complex: bool):
+    model_id = "openai:gpt-4o" if is_complex else "openai:gpt-4o-mini"
+    return init_chat_model(model_id, temperature=0).invoke([
+        {"role": "system", "content": STATIC_SYSTEM},
+        {"role": "user",   "content": query},  # dynamic part LAST!
+    ])</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does putting <code>Current date: 2027-01-26 15:30:12</code> at the very top of a system prompt break prompt caching?</b><br>Prefix caching matches tokens strictly from index 0 onward. One changing timestamp at token #5 invalidates the entire 4,000-token KV cache below it—always put dynamic values at the <b>end</b>!</div>
+<div class="box why"><b>Why must semantic cache thresholds be very high (e.g., 0.95+) and tenant-scoped?</b><br>“Cancel my order” and “Check my order” have high cosine similarity (~0.88) but opposite meanings! A loose threshold returns dangerously wrong cached replies.</div>
+<div class="box why"><b>Why never semantically cache personalized or real-time queries (“What is my balance?”)?</b><br>Two users asking the exact same question need completely different live database values. Cache only static, public FAQ/knowledge replies.</div>
+<div class="box why"><b>Why can a cheap-model-first cascade beat a pre-classifier router?</b><br>If 80% of inputs pass validation on the cheap model, you save money immediately; only the 20% that fail confidence or schema checks pay for a second frontier call.</div>
+<div class="box why"><b>Why check minimum prefix length (e.g., 1,024 tokens) in provider prompt-caching docs?</b><br>Providers only activate KV prefix caching once a static prefix crosses their minimum token threshold (typically 1,024+ tokens).</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Putting timestamps or user IDs at the start of the system prompt · Setting semantic cache threshold too low (e.g., 0.80) · Caching live personalized data · Routing blindly without measuring quality on the 80% cheap slice.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — PSR:</b> <i>Cut LLM bills 70% with PSR.</i><br><b>P</b>refix static-first (prompt cache) · <b>S</b>emantic cache (≥0.95, public only) · <b>R</b>oute easy 80% to mini.</div>
+<div class="box ana" data-palace data-e="🍲,⏱️,🎯,🔀,💸"><b>Memory palace: five stops at a biryani kitchen</b>
+<ol><li><b>Base pot:</b> Static spiced rice stays pre-cooked on top — <i>Static prefix first</i>.</li>
+<li><b>Garnish bowl:</b> Fresh onion &amp; date added last — <i>Dynamic user input at end</i>.</li>
+<li><b>Identical order bell:</b> Exact 95%+ match served from warming tray — <i>Semantic cache</i>.</li>
+<li><b>Two stoves:</b> Quick stove for plain chai, big stove for dum — <i>Model routing</i>.</li>
+<li><b>Cash box:</b> 70% cheaper gas bill — <i>Cost &amp; TTFT savings</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Inspect one prompt in your project: move all dynamic fields (user name, date, retrieved chunks) <b>after</b> your static instructions/examples, and estimate how many tokens sit in the static prefix:</p>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Static or dynamic?</th><th>Order in prompt</th></tr>
+<tr><td>System rules + few-shot examples</td><td>Static</td><td>1st (cached!)</td></tr>
+<tr><td>Date + user question</td><td>Dynamic</td><td>Last</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: prefix sums + binary search)</h2>
+<p class="mut">Medium · 20 min · skills: prefix sums, <code>bisect_left</code> / binary search. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Prefix Sums + Binary Search (Weighted Routing in O(log n))</b><br>
+<b>How do you route traffic by weights (e.g., <code>[70, 20, 10]</code> across 3 models) in O(log n)?</b><br>
+1. Precompute <b>prefix sums</b>: <code>[70, 90, 100]</code> (ranges: <code>[0,70)</code>, <code>[70,90)</code>, <code>[90,100)</code>).<br>
+2. Given a probe value <code>x</code> in <code>0 .. total - 1</code>, find the first prefix sum strictly greater than <code>x</code> using <code>bisect_right(prefix, x)</code> (binary search in <b>O(log n)</b>)!<br>
+<b>Interview trigger:</b> “Random pick with weight / traffic splitting by percentage / weighted sampling” → Prefix Sums + Binary Search!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Prefix sum + binary search weighted routing">
+<defs><marker id="ad37p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad37p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build running prefix sums: [70, 90, 100]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">from weights [70, 20, 10]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Binary search first prefix[i] &gt; x</text><text x="185" y="126" text-anchor="middle" font-size="11.5">0..69 → idx 0 · 70..89 → idx 1 · 90..99 → idx 2</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return chosen bucket index in O(log n)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">works even for 10,000 weighted buckets</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>pick_bucket(weights, x)</code> where <code>weights</code> is a non-empty list of positive integers and <code>x</code> is an integer in <code>0 .. sum(weights) - 1</code>. Using prefix sums and binary search, return the 0-based bucket index that <code>x</code> lands in (bucket 0 covers <code>0 .. weights[0]-1</code>, bucket 1 covers <code>weights[0] .. weights[0]+weights[1]-1</code>, etc.).</div>
+<pre><code>pick_bucket([70, 20, 10], 0)   # 0
+pick_bucket([70, 20, 10], 69)  # 0
+pick_bucket([70, 20, 10], 70)  # 1
+pick_bucket([70, 20, 10], 95)  # 2</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def pick_bucket(weights, x):
+    pass</script>
+<script type="text/plain" class="tests">assert pick_bucket([70, 20, 10], 0) == 0, "start of 0"
+assert pick_bucket([70, 20, 10], 69) == 0, "end of 0"
+assert pick_bucket([70, 20, 10], 70) == 1, "start of 1"
+assert pick_bucket([70, 20, 10], 95) == 2, "inside 2"
+assert pick_bucket([5], 3) == 0, "single bucket"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build <code>prefix</code> (running sum). Binary-search for the smallest index <code>mid</code> where <code>prefix[mid] &gt; x</code> (set <code>ans = mid; hi = mid - 1</code>).</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def pick_bucket(weights, x):
+    prefix, cur = [], 0
+    for w in weights:
+        cur += w
+        prefix.append(cur)
+    lo, hi = 0, len(prefix) - 1
+    ans = hi
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if prefix[mid] &gt; x:
+            ans = mid
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    return ans</code></pre>
+<ol>
+<li><b>Strict greater-than (<code>prefix[mid] &gt; x</code>)</b> maps <code>0 .. w0-1</code> cleanly to bucket 0, and <code>w0</code> to bucket 1.</li>
+<li><b>Cost:</b> O(n) to build prefix sums once (or O(log n) per query if precomputed).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: pick_bucket([70, 20, 10], 70)">
+<defs><marker id="ad37t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad37t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">prefix = [70, 90, 100], target x = 70</text><text x="185" y="46" text-anchor="middle" font-size="11.5">lo=0, hi=2 → mid=1 (prefix[1]=90 &gt; 70)</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">ans=1, shrink left: hi=0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">lo=0, hi=0 → mid=0 (prefix[0]=70 is NOT &gt; 70) → lo=1</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo &gt; hi → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return ans = 1</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Where should dynamic values like user_id or current_timestamp go to preserve prompt caching?","o":["At line 1 of the system prompt","At the end of the prompt, after the static prefix","Between every few-shot example","In the model name"],"a":1,"e":"Prefix caching matches tokens from the start; any early change invalidates the rest."},{"q":"Why is a loose semantic cache threshold (e.g., 0.80) dangerous?","o":["It uses too much disk","Opposite intents like “cancel order” vs. “track order” can hit the wrong cached reply","It disables embeddings","It breaks Python syntax"],"a":1,"e":"Use strict thresholds (0.95+) and never cache personalized/real-time queries."},{"q":"How does a cheap-first cascaded router save money?","o":["It never calls a frontier model","80% of easy queries finish on the mini model; only failures escalate to frontier","It disables retries","It removes system prompts"],"a":1,"e":"Routing easy traffic to fast small models cuts cost and latency dramatically."},{"q":"What is the query-time complexity of picking a weighted bucket using precomputed prefix sums + binary search?","o":["O(n²)","O(n)","O(log n)","O(1)"],"a":2,"e":"Binary search finds the first prefix sum > x in O(log n)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do prompt caching, semantic caching, and model routing work together to cut LLM cost? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First check a tenant-scoped semantic cache (threshold 0.95+) for repeated public FAQs. On a miss, route easy queries to a small mini model and only complex queries to a frontier model. Finally, place static system rules, tools, and few-shot examples at the very front of the prompt so provider prefix caching reuses their KV state on every call.</details>
+<div data-teach data-prompt="Explain to someone why putting a timestamp at line 1 breaks prompt caching and why semantic caches need high thresholds."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Static prefix first, dynamic input last for prompt caching.</li><li>Semantic cache: ≥ 0.95 threshold, tenant-scoped, public FAQs only.</li><li>Route easy 80% to mini models; escalate only hard 20%.</li></ol></div>
+<p class="mut">Tomorrow (Day 38, Wed 27 Jan): LLM gateways, fallbacks, circuit breakers &amp; load testing. DSA: sliding-window rate limiter (<code>deque</code>).</p>
+<div class="nav"><a href="../day-036-observability-tracing-latency/">← Day 36</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

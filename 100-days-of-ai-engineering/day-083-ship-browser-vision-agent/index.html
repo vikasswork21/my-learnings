@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 83 · Project 11 Day 2: Ship Browser Agent and Week 12 Interview Prep</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d83" data-date="2027-03-13"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 83 of 100 · Sat 13 Mar 2027 · Project day</p>
+<h1>Project 11 Day 2: Ship Browser Agent and Week 12 Interview Prep</h1>
+<p class="mut">Day 2 of Project 11: add step-by-step screenshot trace logging, compute <code>pass^3</code> reliability on your local test suite, record a 60s demo GIF, ship <code>v0.1</code>, and complete Week 12 Interview + HR Prep (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Log an <mark>HTML/JSON visual trace</mark> (screenshot + Accessibility tree + action + error) at every step so debugging failed clicks takes 5 seconds.</li><li>Report <mark><code>pass^3</code> consistency</mark> and average step count across your fixture suite in your Project 11 README.</li><li>Master Week 12’s <mark>5 Technical Q&amp;As + 1 HR story</mark> covering DDP/FSDP/TP, <code>pass^k</code> evals, EU AI Act governance, and Coding Sprints.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Open yesterday’s Project 11 repo. Run your local fixture pytest suite to confirm URL allowlists and error recovery pass.</div>
+
+<h2>1 · Build &amp; ship steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Save per-step annotated screenshot + JSON action trace into <code>traces/&lt;run_id&gt;/</code> (25 min)</li>
+<li>Run 3 repeated trials per fixture task and compute <code>pass^3</code> + avg steps in README (20 min)</li>
+<li>Record a 60-second demo GIF showing modal recovery + HITL pause on submit (20 min)</li>
+<li>Add GitHub Actions CI (<code>pytest</code> + <code>ruff</code>), Mermaid diagram, and tag <code>v0.1</code> (25 min)</li>
+</ul>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 11 Browser Agent">
+<defs><marker id="a83" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a83)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Step Screenshot Traces</text><text x="165" y="58" text-anchor="middle" font-size="12">save PNG + action + DOM error</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Measure pass^3 Consistency</text><text x="165" y="148" text-anchor="middle" font-size="12">3/3 consecutive fixture successes</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ 60s Recovery + HITL Demo</text><text x="165" y="238" text-anchor="middle" font-size="12">modal dismiss + submit confirm</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ CI + Mermaid Architecture</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff green badge</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Portfolio Pin</text><text x="165" y="418" text-anchor="middle" font-size="12">multimodal web agent shipped</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Per-step screenshot trace = dashcam footage for your agent.</b> When a browser run fails at step 7, reading text logs leaves you guessing—looking at frame 7 immediately shows the cookie popup blocking the button!</div>
+<div class="box ana"><b><code>pass^3</code> on fixture tasks = three clean landings before certifying the plane.</b> It proves your self-correction loop isn’t just getting lucky once.</div>
+</div>
+
+<h2>4 · Definitions &amp; trace logger snippet</h2>
+<div class="grid">
+<div class="box def"><b>Visual Step Trace</b><br>Persisting <code>step_k.png</code> + <code>step_k.json</code> (URL, chosen action, error, duration_ms) for every browser turn.</div>
+<div class="box def"><b>Failure-Mode Taxonomy</b><br>Categorizing agent failures (selector missing, modal obstruction, timeout, auth wall) so each gets a targeted fix.</div>
+</div>
+<pre><code># Official Python trace-bundle logger for browser agent debugging
+import json, pathlib
+
+def save_step_trace(run_dir: pathlib.Path, step: int, action: dict, error: str | None = None):
+    run_dir.mkdir(parents=True, exist_ok=True)
+    payload = {"step": step, "action": action, "error": error}
+    (run_dir / f"step_{step:02d}.json").write_text(json.dumps(payload, indent=2))</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why save screenshots alongside JSON action logs at every step?</b><br>Visual overlays (modals, spinners, off-screen buttons) are obvious in a 1-second glance at a PNG even when DOM text looks normal.</div>
+<div class="box why"><b>Why measure <code>pass^3</code> instead of just 1 run on browser tasks?</b><br>Timing races and non-deterministic VLM outputs make single runs misleading; 3 consecutive passes prove stability.</div>
+<div class="box why"><b>Why scrub passwords/cookies before saving browser trace screenshots?</b><br>Trace folders shouldn’t accidentally store sensitive form inputs or session tokens in plaintext.</div>
+<div class="box why"><b>Why show a modal-recovery + HITL demo in your 60-second GIF?</b><br>Happy-path clicks look like a fragile Selenium script; recovering from an unexpected popup and pausing for HITL proves real agent engineering.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Leaving credentials/cookies in saved trace PNGs · Reporting only 1 lucky run instead of <code>pass^3</code> · Skipping failure-mode documentation in README.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — TPGC:</b> <i>Ship Project 11 cleanly with TPGC.</i><br><b>T</b>race PNGs + JSON · <b>P</b>ass^3 consistency · <b>G</b>IF (60s recovery demo) · <b>C</b>I + tag <code>v0.1</code>.</div>
+<div class="box ana" data-palace data-e="📸,🎯,🎬,🧪,🏷️"><b>Memory palace: five stops at a QA studio</b>
+<ol><li><b>Dashcam reel:</b> Saves PNG + JSON per step — <i>Visual trace</i>.</li>
+<li><b>Triple bullseye:</b> 3/3 fixture passes — <i>pass^3</i>.</li>
+<li><b>Highlight clip:</b> 60s modal recovery + HITL — <i>Demo GIF</i>.</li>
+<li><b>Green CI light:</b> Offline <code>pytest + ruff</code> — <i>CI gate</i>.</li>
+<li><b>Launch stamp:</b> Tags <code>v0.1</code> live — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Week 12 (Distributed GPUs, <code>pass^k</code> Evals, Governance, Coding Sprints, Browser Agent)? (2) Which tree/graph/heap pattern needs another rep? (3) One goal for Week 13 (100M-Doc RAG System Design, Multi-Tenant Platforms, Voice Design &amp; Multimodal Project 12).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 13 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 14 Mar</td><td>System Design Deep Dive 1: Enterprise RAG &amp; Search at 100M Docs</td></tr>
+<tr><td>Mon 15 Mar</td><td>System Design Deep Dive 2: Multi-Tenant Agent Platform &amp; Billing</td></tr>
+<tr><td>Tue 16 Mar</td><td>System Design Deep Dive 3: Low-Latency Voice &amp; Multimodal Copilot</td></tr>
+<tr><td>Wed 17 Mar</td><td>Debugging Production AI Incidents: Postmortems, Rollbacks &amp; Canaries</td></tr>
+<tr><td>Thu 18 Mar</td><td>Resume, LinkedIn, Cold Outreach &amp; AI Engineer Hiring Funnel</td></tr>
+</table></div>
+
+<h3>🎤 Week 12 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete numbers and architectures from Week 12.</div>
+<details><summary>1. When do you choose DDP, FSDP, and Tensor Parallelism?</summary>
+<b>Answer:</b> Use <b>DDP</b> when the model fits on 1 GPU and you want to scale batch throughput across GPUs. Use <b>FSDP/ZeRO</b> when training weights, gradients, and AdamW states (~16 bytes/param) exceed 1 GPU’s VRAM by sharding them across GPUs. Use <b>Tensor Parallelism</b> inside a single NVLink node to split layer matrices for low-latency serving of 70B+ models.
+</details>
+<details><summary>2. Why is <code>pass^k</code> a better production metric than <code>pass@k</code> for autonomous agents?</summary>
+<b>Answer:</b> <code>pass@k</code> only checks if at least 1 of <code>k</code> runs succeeded, hiding flakiness. <code>pass^k</code> measures whether all <code>k</code> consecutive runs succeed (<code>p^k</code>)—exposing compounding step errors. Pair it with seeded sandbox resets, final DB state assertions, and cost/turn Pareto tracking.
+</details>
+<details><summary>3. How do you make an AI system compliant with EU AI Act High-Risk requirements?</summary>
+<b>Answer:</b> Classify the risk tier early, maintain Model/Data Cards with fairness/bias eval slices, enforce meaningful human-in-the-loop oversight (not rubber-stamping), log immutable <code>DecisionLineage</code> pinning exact model snapshot, prompt hash, and eval version, and attach C2PA/watermark provenance for synthetic media.
+</details>
+<details><summary>4. Walk through your 20-minute live coding strategy and how you handle Trees/Graphs/DP.</summary>
+<b>Answer:</b> Follow UMPC: 2 min clarifying edge cases, 3 min matching the pattern and agreeing on Big-O, 10 min writing clean Python (<code>deque</code> with <code>len(q)</code> for level-order BFS, tie-breakers in <code>heapq</code>, explicit <code>dp[i]</code> state + recurrence), and 5 min tracing boundary cases.
+</details>
+<details><summary>5. How do you evaluate and debug a multi-step browser automation agent?</summary>
+<b>Answer:</b> Run against deterministic local HTML fixtures in CI, record per-step screenshot + JSON action traces (with secrets scrubbed), detect repeated-state loops, and report <code>pass^3</code> consistency alongside average step count.
+</details>
+<div class="box ana"><b>🤝 Week 12 HR Question: “Tell me about a time you caught and fixed a subtle reliability bug before launch.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our browser automation workflow looked fine in single happy-path demos but failed unpredictably when cookie modals or slow renders appeared. <b>Task:</b> Make the agent reliably self-correct and prove stability before release. <b>Action:</b> Built local HTML failure fixtures, added per-step screenshot + JSON tracing, implemented repeated-state loop detection, and measured <code>pass^3</code> across repeated trials instead of trusting 1 run. <b>Result:</b> Eliminated stuck retry loops and shipped a deterministic CI-verified <code>v0.1</code> release.</details></div>
+
+<h2>9 · Coding question (with today’s DSA: Find Median from Data Stream)</h2>
+<p class="mut">Hard · 25 min · skills: Two Heaps (max-heap <code>lo</code> + min-heap <code>hi</code>), <code>O(log n)</code> streaming median. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Streaming Median With Two Heaps</b><br>
+<b>How do you maintain the running median as latency numbers stream in one by one?</b><br>
+Split seen numbers into two balanced halves:<br>
+• <code>lo</code>: a <b>Max-Heap</b> (stored as negated ints in Python’s <code>heapq</code>) holding the smaller half.<br>
+• <code>hi</code>: a <b>Min-Heap</b> holding the larger half.<br>
+Keep <code>len(lo) == len(hi)</code> or <code>len(lo) == len(hi) + 1</code>! On each <code>num</code>:<br>
+Push <code>-num</code> to <code>lo</code>, pop <code>lo</code>’s max into <code>hi</code> (so every item in <code>lo &lt;=</code> every item in <code>hi</code>), then if <code>len(hi) &gt; len(lo)</code>, pop <code>hi</code>’s min back to <code>lo</code>!<br>
+Median is <code>-lo[0]</code> (if odd) or <code>(-lo[0] + hi[0]) / 2</code> (if even) in <b>O(1)</b>!<br>
+<b>Interview trigger:</b> “Find median from a data stream” → Max-Heap (left) + Min-Heap (right)!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Two-Heap streaming median">
+<defs><marker id="ad83p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad83p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push -num to max-heap lo, move max to hi</text><text x="185" y="50" text-anchor="middle" font-size="11.5">ensures max(lo) ≤ min(hi) always</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If len(hi) &gt; len(lo): move min(hi) to lo</text><text x="185" y="126" text-anchor="middle" font-size="11.5">keeps len(lo) ≥ len(hi) within 1</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Median = -lo[0] or (-lo[0] + hi[0]) / 2</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) insert, O(1) median</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>running_medians(nums)</code> returning a list of floats where index <code>i</code> is the median of <code>nums[:i+1]</code>.</div>
+<pre><code>running_medians([1, 2, 3])     # [1.0, 1.5, 2.0]
+running_medians([5, 15, 1, 3]) # [5.0, 10.0, 5.0, 4.0]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import heapq
+
+def running_medians(nums):
+    pass</script>
+<script type="text/plain" class="tests">assert running_medians([1, 2, 3]) == [1.0, 1.5, 2.0], "sequential"
+assert running_medians([5, 15, 1, 3]) == [5.0, 10.0, 5.0, 4.0], "unsorted"
+assert running_medians([4]) == [4.0], "single"
+assert running_medians([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Maintain <code>lo = []</code> (negated max-heap) and <code>hi = []</code> (min-heap). For each <code>x</code>: <code>heappush(lo, -x)</code>, <code>heappush(hi, -heappop(lo))</code>, and if <code>len(hi) &gt; len(lo)</code>, <code>heappush(lo, -heappop(hi))</code>. Append <code>float(-lo[0])</code> if <code>len(lo) &gt; len(hi)</code> else <code>(-lo[0] + hi[0]) / 2.0</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import heapq
+
+def running_medians(nums):
+    lo, hi, out = [], [], []
+    for x in nums:
+        heapq.heappush(lo, -x)
+        heapq.heappush(hi, -heapq.heappop(lo))
+        if len(hi) &gt; len(lo):
+            heapq.heappush(lo, -heapq.heappop(hi))
+        if len(lo) &gt; len(hi):
+            out.append(float(-lo[0]))
+        else:
+            out.append((-lo[0] + hi[0]) / 2.0)
+    return out</code></pre>
+<ol>
+<li><b>Two-step push-and-balance</b> guarantees order invariant <code>-lo[0] &lt;= hi[0]</code> without complex branching.</li>
+<li><b>Size invariant</b> keeps <code>len(lo)</code> equal to <code>len(hi)</code> or <code>len(hi) + 1</code>.</li>
+<li><b>Cost:</b> O(n log n) total time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: running_medians([5,15,1,3])">
+<defs><marker id="ad83t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad83t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">5 → lo=[-5], hi=[] → 5.0; 15 → lo=[-5], hi=[15] → 10.0</text><text x="185" y="46" text-anchor="middle" font-size="11.5">balanced halves</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">1 → lo=[-5,-1], hi=[15] → 5.0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">max(lo) = 5</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">3 → lo=[-3,-1], hi=[5,15] → (3+5)/2 = 4.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [5.0, 10.0, 5.0, 4.0]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why save step-by-step screenshots alongside JSON action logs in Project 11?","o":["Visual overlays like cookie popups are obvious in PNGs even when DOM logs look normal","PNGs replace pytest","To slow down Playwright","To bypass allowlists"],"a":0,"e":"Visual dashcam traces cut browser debugging time dramatically."},{"q":"Why report pass^3 across fixture runs instead of a single run?","o":["Single runs can get lucky; 3/3 consecutive passes prove self-correction stability","pass^3 is faster","Playwright requires 3 runs","To skip CI"],"a":0,"e":"Consistency matters as much as capability in UI automation."},{"q":"Why scrub credentials before saving browser trace screenshots?","o":["To avoid leaking passwords or session tokens in plaintext artifacts","To compress PNGs","To speed up VLM","To disable logging"],"a":0,"e":"Trace folders must never store sensitive credentials."},{"q":"In Two-Heap streaming median, why negate numbers pushed to `lo`?","o":["Python’s heapq is a min-heap, so negating values turns `lo` into a max-heap","To sort strings","Negating makes insertion O(1)","To avoid floats"],"a":0,"e":"Negating ints gives clean O(log n) max-heap behavior with heapq."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Deliver a 45-second pitch for Project 11 covering grounding, safety guardrails, visual tracing, and <code>pass^3</code> verification.</b></p>
+<details><summary>Model answer</summary>I built a self-correcting Playwright browser agent grounded on Accessibility Trees + Set-of-Mark screenshots and typed Pydantic actions. It enforces strict <code>urlparse().hostname</code> allowlists, HITL confirmation before risky submits, and repeated-state loop detection—verified deterministically on local HTML fixtures with per-step visual traces, <code>pass^3</code> consistency reporting, and offline CI.</details>
+<div data-teach data-prompt="Practice your 45-second Project 11 pitch aloud, highlighting loop detection, visual traces, and pass^3."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Log per-step screenshot + JSON traces (with secrets scrubbed).</li><li>Measure <code>pass^3</code> consistency across local HTML fixtures in CI.</li><li>Master Week 12’s DDP/FSDP/TP, <code>pass^k</code>, Governance, and Coding Sprint Q&amp;As.</li></ol></div>
+<p class="mut">Tomorrow (Day 84, Sun 14 Mar): Week 13 · System Design Deep Dive 1: Enterprise RAG &amp; Search at 100M Docs. DSA: Search in Rotated Sorted Array.</p>
+<div class="nav"><a href="../day-082-project-browser-vision-agent/">← Day 82</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

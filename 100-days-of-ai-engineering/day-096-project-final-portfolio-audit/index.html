@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 96 · Week 14 Recap + Final Capstone Polish: Live Demo and Portfolio Audit</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d96" data-date="2027-03-26"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 96 of 100 · Fri 26 Mar 2027 · Project day</p>
+<h1>Week 14 Recap + Final Capstone Polish: Live Demo and Portfolio Audit</h1>
+<p class="mut">Part A: recap Days 91–95 (about 40 min). Part B: audit your top 4 pinned flagship repos, deploy a live interactive demo (Hugging Face Spaces / Vercel / Cloud Run), and verify every README, CI badge, and quickstart (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 14 connects <mark>Behavioral STAR</mark>, <mark>Live Coding Mocks</mark>, <mark>Take-Home Playbooks</mark>, and <mark>Full-Stack 5-Layer Architecture</mark>.</li><li>Deploy at least one <mark>live 10-second interactive demo</mark> (Hugging Face Spaces / Vercel) backed by your 60s GIFs and Mermaid diagrams across your top 4 pinned repos.</li><li>Run a <mark>fresh-clone audit</mark> on every pinned repo: verify <code>pytest</code> passes offline, zero secrets exist in Git history, and every eval/cost table is up to date.</li></ol></div>
+
+<h2>Part A · Week 14 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 91–95. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-03-21" data-to="2027-03-25" data-n="8"></div>
+
+<h2>Part B · Final Capstone Polish: Live Demo &amp; Portfolio Audit</h2>
+<div class="box key"><b>Goal.</b> Run a 4-point launch audit across your top 4 flagship projects (e.g., <b>Production Capstone</b>, <b>GraphRAG + A2A Mesh</b>, <b>GRPO Reasoning SLM</b>, and <b>Multimodal Voice Copilot</b>), deploy a live Space/URL, and verify zero broken links or failing tests.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Final Portfolio Audit and Live Demo Launch">
+<defs><marker id="a96" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a96)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pin Top 4 Flagship Repos</text><text x="165" y="58" text-anchor="middle" font-size="12">Production, GraphRAG/A2A, GRPO, Live</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Fresh-Clone + Secret Scan</text><text x="165" y="148" text-anchor="middle" font-size="12">pytest green · zero leaked API keys</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Deploy Live Interactive Demo</text><text x="165" y="238" text-anchor="middle" font-size="12">HF Spaces / Cloud Run + rate limit</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Align Resume &amp; LinkedIn</text><text x="165" y="328" text-anchor="middle" font-size="12">exact XYZ metrics match READMEs</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Ready for Final Interview</text><text x="165" y="418" text-anchor="middle" font-size="12">clickable proof in &lt;10 seconds</text>
+</svg>
+
+<div class="box ana"><b>Analogy: opening night inspection at an art gallery.</b> Before inviting critics (recruiters and Staff Engineers), you check every frame is level (Mermaid + 60s GIF), test every spotlight (live demo + offline pytest), and sweep the floor (secret scan + clean GitHub pins).</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Pin your top 4 flagship AI Engineering repos on your GitHub profile and update bio + links (15 min)</li>
+<li>Clone each pinned repo into <code>/tmp/audit</code> and verify offline <code>pytest</code> + <code>ruff</code> pass cleanly (25 min)</li>
+<li>Deploy 1 flagship interactive demo to Hugging Face Spaces / Cloud Run with a public rate limit (35 min)</li>
+<li>Cross-check every number on your Resume &amp; LinkedIn against your README benchmark tables (20 min)</li>
+<li>Verify zero secrets in Git history (<code>gitleaks</code> / <code>rg</code> check) and clean <code>.env.example</code> files (15 min)</li>
+</ul>
+
+<pre><code># Official Gradio / Hugging Face Spaces quick-demo pattern with rate-limited mock fallback
+import gradio as gr
+
+def demo_qa(query: str) -&gt; str:
+    return f"Cited answer for: {query} [1] (p95: 310 ms | ASR: 0%)"
+
+app = gr.Interface(fn=demo_qa, inputs="text", outputs="text", title="AI Capstone Demo")
+# app.launch()</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why put a rate limit or mock fallback on a public Hugging Face Space / live demo?</b><br>If a recruiter’s team or a bot hits your live demo 500 times, an unguarded API key can drain your credits overnight!</div>
+<div class="box why"><b>Why audit your pinned repos from a fresh <code>/tmp</code> clone?</b><br>Your local machine has cached weights, local <code>.env</code> files, and globally installed packages that hide missing setup steps from reviewers.</div>
+<div class="box why"><b>Why ensure resume numbers match README benchmark tables 100%?</b><br>Inconsistencies between your PDF resume and your GitHub README raise immediate red flags during technical screens.</div>
+<div class="box why"><b>Why keep only 4 flagship repos pinned instead of 10?</b><br>Curating your 4 strongest, most diverse systems (Production Gateway, GraphRAG+A2A, GRPO Reasoning, Multimodal Voice) creates a memorable narrative.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Deploying a public Space with an unthrottled paid API key · Leaving broken image/GIF links in READMEs · Having stale numbers on your resume that contradict your repo.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — PCDA:</b> <i>Audit your final portfolio with PCDA.</i><br><b>P</b>in top 4 · <b>C</b>lone fresh &amp; test · <b>D</b>eploy rate-limited Space · <b>A</b>lign resume &amp; LinkedIn.</div>
+<div class="box ana" data-palace data-e="📌,🧪,🚀,🔗,🔒"><b>Memory palace: five stops at a launch inspection</b>
+<ol><li><b>Pin board:</b> Top 4 flagship repos on GitHub — <i>Pin top 4</i>.</li>
+<li><b>Clean room:</b> Fresh <code>/tmp</code> clone + <code>pytest</code> — <i>Fresh clone</i>.</li>
+<li><b>Public stage:</b> Rate-limited HF Space — <i>Live demo</i>.</li>
+<li><b>Matching ledger:</b> Resume XYZ == README tables — <i>Align metrics</i>.</li>
+<li><b>Vault sweep:</b> Zero secrets in Git history — <i>Secret scan</i>.</li></ol></div>
+
+<h2>Coding question (with today’s DSA: Serialize &amp; Deserialize Binary Tree)</h2>
+<p class="mut">Hard · 25 min · skills: preorder DFS with <code>"#"</code> null markers, iterator-based reconstruction. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Tree Serialization (Preorder + Null Markers)</b><br>
+<b>How do you turn any binary tree into a string and rebuild the EXACT same tree?</b><br>
+Use <b>Preorder DFS</b> (<code>root, left, right</code>) emitting <code>"#"</code> for <code>None</code>:<br>
+• Serialize: <code>[str(val), serialize(left), serialize(right)]</code> joined by <code>","</code>.<br>
+• Deserialize: create an iterator <code>it = iter(data.split(","))</code>; pop next token: if <code>"#"</code> return <code>None</code>; else build <code>[int(tok), build(), build()]</code>!<br>
+<b>Interview trigger:</b> “Serialize and deserialize a binary tree” → Preorder + <code>"#"</code> Null Markers + Iterator!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Serialize and Deserialize Binary Tree">
+<defs><marker id="ad96p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad96p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Serialize: preorder (val, left, right)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">None emits "#" so structure is unambiguous</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Deserialize: it = iter(s.split(","))</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if tok == "#": return None</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else build [int(tok), dec(), dec()]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space round-trip</text>
+</svg>
+<div class="box key"><b>Task.</b> Represent a binary tree node as <code>[val, left, right]</code> (or <code>None</code> for empty). Write <code>codec_roundtrip(tree)</code> that serializes <code>tree</code> to a comma-separated string using preorder + <code>"#"</code> markers and deserializes it back, returning <code>(serialized_str, rebuilt_tree)</code>.</div>
+<pre><code>codec_roundtrip([1, [2, None, None], [3, [4, None, None], [5, None, None]]])
+# ("1,2,#,#,3,4,#,#,5,#,#", [1, [2, None, None], [3, [4, None, None], [5, None, None]]])</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def codec_roundtrip(tree):
+    pass</script>
+<script type="text/plain" class="tests">t1 = [1, [2, None, None], [3, [4, None, None], [5, None, None]]]
+s1, r1 = codec_roundtrip(t1)
+assert s1 == "1,2,#,#,3,4,#,#,5,#,#" and r1 == t1, "roundtrip"
+assert codec_roundtrip(None) == ("#", None), "empty tree"
+t2 = [-10, None, [20, None, None]]
+s2, r2 = codec_roundtrip(t2)
+assert r2 == t2, "negatives"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Write <code>ser(node)</code> appending <code>"#"</code> if <code>node is None</code> else <code>str(node[0])</code> followed by <code>ser(node[1])</code> and <code>ser(node[2])</code>. Then write <code>deser(it)</code> calling <code>tok = next(it)</code>: return <code>None</code> if <code>tok == "#"</code> else <code>[int(tok), deser(it), deser(it)]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def codec_roundtrip(tree):
+    parts = []
+
+    def ser(node):
+        if node is None:
+            parts.append("#")
+            return
+        parts.append(str(node[0]))
+        ser(node[1])
+        ser(node[2])
+
+    ser(tree)
+    s = ",".join(parts)
+    it = iter(s.split(","))
+
+    def deser():
+        tok = next(it)
+        if tok == "#":
+            return None
+        return [int(tok), deser(), deser()]
+
+    return s, deser()</code></pre>
+<ol>
+<li><b>Explicit <code>"#"</code> null markers</b> make preorder output uniquely decodable without needing inorder too.</li>
+<li><b><code>iter(...)</code></b> avoids passing mutable index pointers through recursion.</li>
+<li><b>Cost:</b> O(n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: codec_roundtrip">
+<defs><marker id="ad96t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad96t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">ser(): "1,2,#,#,3,4,#,#,5,#,#"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">preorder + "#" for every None child</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">deser() consumes 1 → left(2,#,#) → right(3,...)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">iterator advances cleanly per call</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Rebuilt tree == original tree</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) lossless round-trip</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why test every pinned flagship repo from a fresh /tmp clone before interviews?","o":["It catches missing requirements, local paths, and undocumented env vars that your local machine hides","To double disk usage","To delete git history","To skip pytest"],"a":0,"e":"Fresh-clone verification ensures reviewers can run your repo effortlessly."},{"q":"Why must a public Hugging Face Space or live demo have rate limits or mock fallback?","o":["To prevent bots or traffic spikes from draining your paid API credits","Hugging Face forbids FastAPI","To make demos slower","To hide READMEs"],"a":0,"e":"Always protect public endpoints with rate limits or deterministic fallback modes."},{"q":"Why align resume numbers 100% with your GitHub README benchmark tables?","o":["Inconsistent metrics across resume and repo raise immediate credibility red flags","To make resumes longer","To skip ATS checks","To avoid interviews"],"a":0,"e":"Consistent, verifiable numbers build instant interviewer trust."},{"q":"Why does Preorder DFS + '#' null markers deserialize a binary tree unambiguously?","o":["Explicit '#' markers tell the deserializer exactly where every None leaf ends","Because preorder sorts nodes","Without '#' it is O(n²)","Python iterators require '#'"],"a":0,"e":"Null markers make the tree topology 1-to-1 with the serialized sequence."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Walk through your 4-point Final Portfolio Audit before sending applications. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Pin the top 4 diverse flagship repos on GitHub, fresh-clone each into <code>/tmp</code> to verify offline <code>pytest</code> and <code>ruff</code> pass with zero leaked secrets, deploy at least one rate-limited live interactive Space/demo, and cross-check every XYZ resume bullet against the exact benchmark tables in those READMEs.</details>
+<div data-teach data-prompt="Explain to a peer why fresh-clone testing + rate-limited live demos + aligned XYZ metrics maximize interview conversion."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Pin your top 4 flagship repos and verify fresh-clone offline CI.</li><li>Deploy a rate-limited live demo + 60s GIFs.</li><li>Align resume/LinkedIn XYZ numbers 100% with README tables.</li></ol></div>
+<p class="mut">Tomorrow (Day 97, Sat 27 Mar): Final Interview Prep — Rapid-Fire System, ML &amp; HR Mastery (5 Technical + 1 HR). DSA: Word Search Grid.</p>
+<div class="nav"><a href="../day-095-fullstack-ai-architecture-review/">← Day 95</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

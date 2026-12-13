@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 21 · Embeddings and Vector Similarity</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d21" data-date="2027-01-10"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 21 of 100 · Sun 10 Jan 2027</p>
+<h1>Embeddings and Vector Similarity</h1>
+<p class="mut">Unit 4.1 (opens Module 4: RAG) · how text turns into meaning-rich number lists, and how cosine similarity finds related passages even when words differ. Today’s DSA: binary search.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An <mark>embedding</mark> turns text into a fixed-length list of numbers (e.g., 1,536 floats) where <mark>similar meanings sit close together</mark>.</li><li><mark>Cosine similarity</mark> measures the angle between two vectors (−1 to +1): it finds “refund” when you search “money back”, unlike keyword search.</li><li>Always use the <b>exact same embedding model</b> for indexing documents and embedding queries—vectors from different models are incompatible.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 20’s <b>BARS</b> acronym and explain why a regression gate blocks a variant that improves normal accuracy but drops attack safety. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Keyword search fails when a user types “cancelled flight” and the policy says “airline ticket refund”. <mark>Embeddings</mark> map both phrases into nearby points in a <mark>semantic vector space</mark>, and <mark>cosine similarity</mark> ranks documents by meaning rather than exact spelling.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Embedding = fixed-size float vector capturing meaning.</td><td>Two different phrases in my project that mean the same thing: ________</td></tr>
+<tr><td>Cosine similarity = angle between vectors (ignores document length).</td><td>Why keyword search misses synonyms: ________</td></tr>
+<tr><td>Same embedding model must be used for docs and queries.</td><td>What breaks if I switch embedding models without re-indexing: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: embedding query and documents to rank by cosine similarity">
+<defs><marker id="a21" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a21)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Embed documents once</text><text x="165" y="58" text-anchor="middle" font-size="12">each chunk → [0.02, −0.41, …]</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Embed user query</text><text x="165" y="148" text-anchor="middle" font-size="12">same model → [0.03, −0.39, …]</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Score cosine similarity</text><text x="165" y="238" text-anchor="middle" font-size="12">dot(q, d) ÷ (‖q‖ · ‖d‖)</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sort highest first</text><text x="165" y="328" text-anchor="middle" font-size="12">pick top-k closest chunks</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Pass to LLM prompt</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded answer with citations</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Embeddings = aisles in a supermarket.</b> You don’t search by exact barcode—similar items live in the same neighborhood. “Biryani masala”, “basmati rice”, and “saffron” sit near each other, while “brake oil” sits across the store.</div>
+<div class="box ana"><b>Cosine similarity = comparing compass directions.</b> Two arrows pointing North-East (0.98) match in meaning even if one arrow is longer (a longer paragraph) than the other.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Embedding</b><br>A dense vector of floating-point numbers representing the semantic meaning of a text chunk.</div>
+<div class="box def"><b>Cosine similarity</b><br><code>dot(a, b) / (‖a‖ · ‖b‖)</code>; ranges from −1 (opposite) to +1 (same direction/meaning).</div>
+<div class="box def"><b>Bi-encoder</b><br>An embedding model that encodes query and document <i>independently</i> into vectors, making search super fast.</div>
+<div class="box def"><b>Normalized vector</b><br>A vector scaled to length 1; for normalized vectors, cosine similarity equals the plain dot product.</div>
+</div>
+<pre><code>from langchain.embeddings import init_embeddings
+
+emb = init_embeddings("openai:text-embedding-3-small")
+doc_vecs = emb.embed_documents(["30-day refund policy", "Free shipping over ₹500"])
+query_vec = emb.embed_query("Can I get my money back?")</code></pre>
+<div class="box why"><b>Interview note — Cosine vs. Dot Product vs. L2:</b> When embedding models output <b>unit-normalized</b> vectors (length = 1), cosine similarity and dot product give the exact same ranking, and dot product avoids computing square roots at query time.</div>
+
+<h2>5 · Try it live: cosine similarity explorer (illustrative)</h2>
+<div class="demo" id="cs">
+<p class="mut"><b>Pick a query</b> to see its illustrative cosine similarity against three policy sentences:</p>
+<div class="ctl">
+<button data-q="money">“Can I get my money back?”</button>
+<button data-q="late">“Where is my delayed parcel?”</button>
+<button data-q="login">“Forgot my account password”</button>
+</div>
+<div id="cs-bars" style="margin-top:8px"></div>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+const D={
+money:[['Refunds within 30 days',0.91],['Track parcel delivery',0.24],['Reset password link',0.15]],
+late:[['Refunds within 30 days',0.32],['Track parcel delivery',0.89],['Reset password link',0.18]],
+login:[['Refunds within 30 days',0.14],['Track parcel delivery',0.16],['Reset password link',0.93]]
+};
+const box=document.getElementById('cs-bars');
+const show=k=>{box.innerHTML=D[k].map(([l,v])=>`<div class="br" style="grid-template-columns:165px 1fr 42px"><span>${l}</span><div><i style="width:${v*100}%"></i></div><em>${v.toFixed(2)}</em></div>`).join('');if(window.ML)ML.award('demo-d21',3,'Cosine demo tried')};
+document.getElementById('cs').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)show(q)});
+show('money');
+});</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use cosine similarity instead of Euclidean distance for text?</b><br>Longer documents have larger vector magnitudes. <mark>Cosine similarity</mark> measures only the angle, so a 2-sentence FAQ and a 2-paragraph policy about refunds still score close.</div>
+<div class="box why"><b>Why do embeddings miss exact IDs like “ERR-4092” or part numbers?</b><br>Dense embeddings capture <i>semantic gist</i>, not rare exact codes. That is why production RAG pairs dense vectors with keyword/BM25 search (Day 23).</div>
+<div class="box why"><b>Why must you re-embed all documents if you upgrade your embedding model?</b><br>Each model builds its own private coordinate system. Comparing a query vector from Model B against document vectors from Model A is meaningless.</div>
+<div class="box why"><b>Why are bi-encoders fast enough for millions of documents?</b><br>Document vectors are pre-computed once offline; at query time you embed only the query once and run fast vector math.</div>
+<div class="box why"><b>Why does embedding dimension (e.g., 384 vs. 1,536) matter?</b><br>Higher dimensions capture finer nuances, but use 4× more RAM/disk and slower distance scans.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Mixing vectors from two different embedding models · Expecting dense vectors to match exact SKUs/error codes · Embedding entire 50-page PDFs into one vector (blurs the meaning—chunk first!).</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — SCAN:</b> <i>Embeddings SCAN for meaning.</i><br><b>S</b>ame model for docs &amp; query · <b>C</b>osine measures angle · <b>A</b>isle of meaning · <b>N</b>ormalized = dot product.</div>
+<div class="box ana" data-palace data-e="🛒,🧭,📏,🧬,🔍"><b>Memory palace: five stops at a supermarket</b>
+<ol><li><b>Aisle signs:</b> Rice, spices, and dal sit in one neighborhood — <i>Semantic vector space</i>.</li>
+<li><b>Compass:</b> Two arrows point North-East regardless of length — <i>Cosine similarity</i>.</li>
+<li><b>Same ruler:</b> Every shelf uses centimeters, never mixing inches — <i>Same embedding model for docs &amp; query</i>.</li>
+<li><b>Part-number bin:</b> Exact SKU “ERR-4092” needs a label lookup — <i>Embeddings miss exact IDs (hybrid search needed)</i>.</li>
+<li><b>Top-3 basket:</b> Grab the 3 closest items and take them to checkout — <i>Top-k retrieval into LLM prompt</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Pick 4 short sentences (2 on refunds, 1 on shipping, 1 on biryani). Compute embeddings (or compare keyword overlap vs. semantic meaning) and note which pairs score highest.</p>
+<div class="scroll"><table>
+<tr><th>Sentence pair</th><th>Exact shared words</th><th>Semantic closeness (high/med/low)</th></tr>
+<tr><td>Refund policy vs. Money back</td><td>___</td><td>________</td></tr>
+<tr><td>Refund policy vs. Biryani recipe</td><td>___</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: binary search)</h2>
+<p class="mut">Easy–medium · 15–20 min · skills: binary search on a sorted list. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Binary Search on a Sorted <code>list</code> (Python)</b><br>
+<b>What is Binary Search?</b> When a list is <b>sorted</b>, you don’t need to scan every element in <b>O(n)</b>. Check the middle index <code>mid = (lo + hi) // 2</code> and cut the remaining search space in <b>half</b> every step → <b>O(log n)</b>!<br>
+<b>Python template (Lower Bound / First ≥ target):</b><br>
+<code>lo, hi, ans = 0, len(arr) - 1, -1</code><br>
+• If <code>arr[mid] &gt;= target</code>: save <code>ans = mid</code> and search left (<code>hi = mid - 1</code>) for an even earlier match.<br>
+• Else: search right (<code>lo = mid + 1</code>).<br>
+<b>Interview trigger:</b> “Sorted array + find target / first ≥ threshold / search in O(log n)” → Binary Search.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search halving sorted array">
+<defs><marker id="ad21p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad21p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init lo = 0, hi = len(scores) − 1, ans = −1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop while lo &lt;= hi</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② mid = (lo + hi) // 2</text><text x="185" y="126" text-anchor="middle" font-size="11.5">scores[mid] &gt;= threshold → ans = mid; hi = mid − 1</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Otherwise: lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each step halves search space → O(log n)</text>
+</svg>
+<div class="box key"><b>Task.</b> Given a sorted ascending list of similarity scores <code>scores</code> and a <code>threshold</code>, write <code>count_passing(scores, threshold)</code> that returns how many scores are <code>&gt;= threshold</code> using <b>binary search</b> in O(log n) time. Return <code>0</code> if none qualify or if <code>scores</code> is empty.</div>
+<pre><code>count_passing([0.12, 0.45, 0.72, 0.72, 0.91], 0.72)  # 3  (first &gt;= 0.72 is at index 2)
+count_passing([0.1, 0.2, 0.3], 0.8)                  # 0
+count_passing([], 0.5)                               # 0</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def count_passing(scores, threshold):
+    pass</script>
+<script type="text/plain" class="tests">assert count_passing([0.12, 0.45, 0.72, 0.72, 0.91], 0.72) == 3, "duplicates at boundary"
+assert count_passing([0.1, 0.2, 0.3], 0.8) == 0, "none pass"
+assert count_passing([0.8, 0.9], 0.5) == 2, "all pass"
+assert count_passing([], 0.5) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Find the <i>first</i> index where <code>scores[mid] &gt;= threshold</code> (store <code>ans = mid</code> and move <code>hi = mid - 1</code>). Then the count of passing scores is <code>len(scores) - ans</code> (or <code>0</code> if <code>ans == -1</code>).</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def count_passing(scores, threshold):
+    lo, hi = 0, len(scores) - 1
+    first = len(scores)
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if scores[mid] &gt;= threshold:
+            first = mid
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    return len(scores) - first</code></pre>
+<ol>
+<li><b>Initialize <code>first = len(scores)</code>.</b> If no score meets <code>threshold</code>, <code>len(scores) - len(scores)</code> cleanly returns <code>0</code>.</li>
+<li><b>Keep shrinking left on match.</b> Moving <code>hi = mid - 1</code> when <code>scores[mid] &gt;= threshold</code> guarantees we find the <i>leftmost</i> qualifying index even with duplicates.</li>
+<li><b>Cost:</b> O(log n) time and O(1) extra space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_passing([0.12, 0.45, 0.72, 0.72, 0.91], 0.72)">
+<defs><marker id="ad21t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad21t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=0, hi=4 → mid=2 (0.72 ≥ 0.72)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">first=2, shrink left: hi=1</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=0, hi=1 → mid=0 (0.12 &lt; 0.72) → lo=1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">lo=1, hi=1 → mid=1 (0.45 &lt; 0.72) → lo=2 &gt; hi</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Loop ends: first = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 5 − 2 = 3</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why does cosine similarity beat Euclidean distance for comparing text chunks of different lengths?","o":["Cosine is faster to type","Cosine measures angle (direction), ignoring document length","Euclidean distance only works on integers","Cosine requires no embedding model"],"a":1,"e":"Cosine focuses on semantic direction rather than vector magnitude."},{"q":"What breaks if you embed documents with Model A and queries with Model B?","o":["Nothing, all embeddings share the same coordinates","Similarity scores become meaningless because their vector spaces do not align","Python raises a SyntaxError","Latency drops to zero"],"a":1,"e":"You must use the exact same embedding model for both indexing and querying."},{"q":"When do dense embeddings struggle compared to keyword search?","o":["Synonyms like refund vs. money back","Exact part numbers, error codes, or SKUs like ERR-4092","Short questions","Multi-sentence summaries"],"a":1,"e":"Dense embeddings capture semantic gist, not rare exact codes."},{"q":"What is the time complexity of binary search on a sorted list of n scores?","o":["O(n²)","O(n)","O(log n)","O(1)"],"a":2,"e":"Halving the search range each step finds the boundary in O(log n) time."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how embeddings and cosine similarity work, and why you still need keyword search for exact codes. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>An embedding model maps text into a vector of numbers where similar meanings sit near each other. At query time, you embed the question with the same model and rank chunks by cosine similarity (the angle between vectors). Because embeddings capture meaning rather than exact spelling, rare error codes or SKUs can still be missed—which is why hybrid search combines vectors with keywords.</details>
+<div data-teach data-prompt="Explain to someone what an embedding is, why cosine similarity ignores length, and why docs and queries must use the same model."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Embeddings map text to meaning-rich vectors.</li><li>Cosine similarity compares direction (−1 to +1).</li><li>Always use the same embedding model for docs and queries.</li></ol></div>
+<p class="mut">Tomorrow (Day 22, Mon 11 Jan): Chunking strategies and metadata filtering. DSA: binary search on answer.</p>
+<div class="nav"><a href="../day-020-ship-prompt-eval-runner/">← Day 20</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

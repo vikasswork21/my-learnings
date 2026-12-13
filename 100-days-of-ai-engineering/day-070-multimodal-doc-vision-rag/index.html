@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 70 · Multimodal Document Understanding and Vision-Language RAG</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d70" data-date="2027-02-28"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 70 of 100 · Sun 28 Feb 2027</p>
+<h1>Multimodal Document Understanding and Vision-Language RAG</h1>
+<p class="mut">Unit 11.1 · why OCR + text-chunking breaks on PDF charts, multi-column layouts, and dense financial tables—and how Vision-Language RAG (ColPali page-image retrieval + multimodal VLMs) solves it. Today’s DSA: 2D Matrix Binary Search.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Traditional PDF OCR pipelines</mark> shred multi-column layouts, footnotes, charts, and merged table cells before text ever reaches the LLM.</li><li><mark>Vision-Language RAG (ColPali style)</mark> renders each PDF page as an image, embeds visual page patches directly with a VLM, and feeds the top-<code>k</code> <mark>page images</mark> straight to a multimodal LLM!</li><li>Use <mark>late-interaction (MaxSim)</mark> or hybrid text+image page retrieval so visual diagrams and exact text keywords both rank accurately.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 69’s <b>TDCS</b> acronym and explain why A2A services propagate <code>X-Trace-Id</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Enterprise PDFs are full of bar charts, CAD diagrams, and nested tables where plain text extraction fails silently. <mark>Multimodal Document RAG</mark> treats each page as a rich visual document—embedding page screenshots directly with a Vision-Language Model (<mark>ColPali</mark>) and passing the retrieved page images straight to a VLM to answer with full layout fidelity.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>OCR + naive chunking loses table headers &amp; chart axes.</td><td>One real PDF element that plain <code>pypdf</code> text extraction mangles: ________</td></tr>
+<tr><td>ColPali embeds PDF page images into multi-vector visual patches (MaxSim).</td><td>Why passing the retrieved page PNG to a VLM beats re-OCR’ing it: ________</td></tr>
+<tr><td>Trade-off: page images cost more storage/vision tokens than plain text.</td><td>When to use fast text RAG vs. Vision-Language RAG: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Vision-Language Document RAG pipeline">
+<defs><marker id="a70" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a70)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Render PDF Pages as Images</text><text x="165" y="58" text-anchor="middle" font-size="12">skip brittle OCR &amp; table heuristics</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② VLM Patch Embeddings</text><text x="165" y="148" text-anchor="middle" font-size="12">ColPali encodes layout, charts &amp; text</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ MaxSim Query-to-Page Match</text><text x="165" y="238" text-anchor="middle" font-size="12">late interaction scores top-k pages</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Pass Page PNGs to VLM</text><text x="165" y="328" text-anchor="middle" font-size="12">reads tables, charts &amp; numbers visually</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Cite Page Number + Crop</text><text x="165" y="418" text-anchor="middle" font-size="12">verifiable visual provenance</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>OCR vs. Vision-Language RAG = reading a shuffled transcript vs. looking at the actual slide.</b> If someone copies all text off a PowerPoint bar chart into Notepad, you lose which bar belongs to which year. Vision-Language RAG looks straight at the slide!</div>
+<div class="box ana"><b>Late-interaction MaxSim = matching every word in your question to the best patch on the page.</b> Instead of squishing an entire dense page into 1 vector, each region of the page keeps its own vector so “Q3 revenue” locks onto the exact table cell.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Vision-Language RAG (ColPali)</b><br>Indexing PDF pages directly as images using a VLM’s patch embeddings, eliminating complex OCR, layout-detection, and table-stitching pipelines.</div>
+<div class="box def"><b>Late Interaction (MaxSim)</b><br>Scoring a query against a page by summing, for each query token vector, its maximum cosine similarity with any visual patch vector on that page.</div>
+<div class="box def"><b>Layout-Aware Parsing</b><br>Detecting reading order, headers, and bounding boxes (e.g., Docling / Unstructured) when you still need extracted Markdown/JSON text.</div>
+<div class="box def"><b>Visual Provenance</b><br>Returning the exact cited PDF page image (and bounding box) so users can verify numbers in charts or tables at a glance.</div>
+</div>
+<pre><code># Official google-genai multimodal pattern: pass retrieved PDF page PNG directly to Gemini
+from google import genai
+from google.genai import types
+
+client = genai.Client()
+with open("report_page_12.png", "rb") as f:
+    page_bytes = f.read()
+
+resp = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[types.Part.from_bytes(data=page_bytes, mime_type="image/png"), "What was Q3 margin in the chart?"],
+)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does naive PDF text extraction fail on two-column academic papers or financial tables?</b><br>Text extractors often read straight across column boundaries or scramble row/column alignment, feeding nonsense numbers to the LLM.</div>
+<div class="box why"><b>Why keep a hybrid BM25/text index alongside ColPali visual embeddings?</b><br>Exact part numbers, UUIDs, and rare legal clauses match crisply with BM25, while charts, schematics, and tables match via visual embeddings.</div>
+<div class="box why"><b>Why does MaxSim multi-vector storage use more RAM than single-vector RAG?</b><br>Each page stores ~1,024 patch vectors instead of 1 vector—so use binary quantization (32× smaller!) or two-stage retrieval (coarse page filter → MaxSim rerank).</div>
+<div class="box why"><b>Why is Vision-Language RAG faster to build than a custom OCR + table-parser pipeline?</b><br>One uniform “render page → embed → VLM answer” pipeline handles scanned PDFs, handwritten notes, charts, and tables without per-template rules.</div>
+<div class="box why"><b>Why cap how many page images you send per VLM generation call (e.g., top 3–5 pages)?</b><br>High-resolution images cost ~258–1,000+ vision tokens each; sending 20 pages inflates latency and cost unnecessarily.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Sending 20 full-res PNGs when top 3 pages suffice · Ignoring multi-vector RAM cost (use binary quantization!) · Using Vision RAG on pure plain-text Markdown docs where text RAG is 10× cheaper.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RPVM:</b> <i>Read visual PDFs accurately with RPVM.</i><br><b>R</b>ender pages as images · <b>P</b>atch embeddings (ColPali) · <b>V</b>LM visual QA · <b>M</b>axSim + binary quant.</div>
+<div class="box ana" data-palace data-e="🖼️,🧩,🎯,👁️,📄"><b>Memory palace: five stops at an art &amp; blueprint archive</b>
+<ol><li><b>Photo scanner:</b> Snapshots every PDF page — <i>Render pages</i>.</li>
+<li><b>Patch grid:</b> Divides page into visual tiles — <i>Patch embeddings</i>.</li>
+<li><b>Laser pointer:</b> Matches query words to best tile — <i>MaxSim</i>.</li>
+<li><b>VLM magnifying glass:</b> Reads the chart directly — <i>VLM generation</i>.</li>
+<li><b>Page stamp:</b> Shows cited page PNG to user — <i>Visual provenance</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Choose <b>Text-Only RAG</b>, <b>Layout Parser (Docling)</b>, or <b>Vision-Language RAG (ColPali)</b> for each corpus:</p>
+<div class="scroll"><table>
+<tr><th>Document Corpus</th><th>Best Choice</th></tr>
+<tr><td>10,000 plain-text Markdown engineering docs</td><td>________</td></tr>
+<tr><td>Scanned architectural blueprints + financial bar charts</td><td>________</td></tr>
+<tr><td>Clean digital PDFs needing structured Markdown export</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: 2D Matrix Binary Search)</h2>
+<p class="mut">Medium · 20 min · skills: flattened <code>O(log(R·C))</code> binary search on sorted 2D grid. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Search a 2D Sorted Matrix (Flattened Binary Search)</b><br>
+<b>How do you search an <code>R × C</code> matrix (where each row is sorted and row <code>i+1</code> starts &gt; row <code>i</code> ends) in <code>O(log(R · C))</code>?</b><br>
+Treat the 2D grid as a single sorted 1D array of length <code>R * C</code>!<br>
+Any 1D index <code>mid</code> maps back to 2D coordinates in O(1):<br>
+<code>r, c = divmod(mid, C)</code> (i.e. <code>r = mid // C</code>, <code>c = mid % C</code>)!<br>
+<b>Interview trigger:</b> “Search target in row-wise and globally sorted 2D matrix in O(log(m·n))” → Flattened Binary Search + <code>divmod</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 2D Matrix binary search with divmod">
+<defs><marker id="ad70p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad70p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① lo = 0, hi = R * C - 1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">virtual 1D sorted array</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② r, c = divmod(mid, C); val = matrix[r][c]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">exact row &amp; col in O(1)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Adjust lo or hi like 1D binary search</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log(R · C)) time, O(1) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>search_matrix(matrix, target)</code> returning <code>True</code> if <code>target</code> is in the sorted <code>R × C</code> matrix, else <code>False</code>.</div>
+<pre><code>search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 3)   # True
+search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 13)  # False</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def search_matrix(matrix, target):
+    pass</script>
+<script type="text/plain" class="tests">assert search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 3) is True, "found"
+assert search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 13) is False, "missing"
+assert search_matrix([[5]], 5) is True, "1x1"
+assert search_matrix([], 1) is False, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Check <code>if not matrix or not matrix[0]: return False</code>. Set <code>R, C = len(matrix), len(matrix[0])</code> and <code>lo, hi = 0, R * C - 1</code>. Inside <code>while lo &lt;= hi</code>, compute <code>mid = (lo + hi) // 2</code> and <code>r, c = divmod(mid, C)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def search_matrix(matrix, target):
+    if not matrix or not matrix[0]:
+        return False
+    R, C = len(matrix), len(matrix[0])
+    lo, hi = 0, R * C - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        r, c = divmod(mid, C)
+        val = matrix[r][c]
+        if val == target:
+            return True
+        if val &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return False</code></pre>
+<ol>
+<li><b><code>divmod(mid, C)</code></b> converts virtual 1D index to <code>(row, col)</code> in one operation.</li>
+<li><b>Empty guards</b> prevent zero-column or empty-matrix errors.</li>
+<li><b>Cost:</b> O(log(R · C)) time, O(1) extra space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: search_matrix(..., 3)">
+<defs><marker id="ad70t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad70t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">R=3, C=4 → lo=0, hi=11, mid=5 → (1,1)=11</text><text x="185" y="46" text-anchor="middle" font-size="11.5">11 &gt; 3 → hi = 4</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">mid=2 → (0,2)=5 &gt; 3 → hi = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">narrows to row 0</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">mid=0 → 1 &lt; 3 → mid=1 → (0,1)=3 == target!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns True in O(log(R · C))</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why does Vision-Language RAG (ColPali) beat traditional OCR on financial/engineering PDFs?","o":["It embeds page images directly, preserving charts, diagrams, and table layouts","It removes all images","It is 10× smaller than plain text","It skips embeddings"],"a":0,"e":"Visual patch embeddings preserve spatial layout and chart visuals without brittle OCR rules."},{"q":"How does MaxSim late interaction score a query against a page?","o":["Sums each query token’s max similarity with any visual patch on that page","Averages all pixels into 1 number","Uses only page filenames","Runs OCR twice"],"a":0,"e":"Patch-level matching lets specific query terms lock onto exact regions of a dense page."},{"q":"How do you keep multi-vector Vision RAG RAM under control?","o":["Binary quantization (32× smaller) or coarse-to-fine two-stage retrieval","Send 50 pages per prompt","Disable vector search","Store raw BMPs in RAM"],"a":0,"e":"Binary quantization compresses patch vectors dramatically with minimal recall loss."},{"q":"In 2D Matrix Binary Search, how do you convert 1D index `mid` to `(row, col)`?","o":["divmod(mid, C)","divmod(mid, R)","mid % R, mid // R","mid * C"],"a":0,"e":"Row is mid // num_cols and column is mid % num_cols."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how Vision-Language RAG (ColPali) works and when you would choose it over plain-text RAG. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>When PDFs contain charts, schematics, or complex tables that OCR scrambles, Vision-Language RAG renders each page as an image, encodes visual patches with a VLM, and ranks pages using MaxSim late interaction (often binary-quantized for RAM efficiency). The top 3–5 retrieved page PNGs are then passed directly to a multimodal LLM, while plain-text Markdown corpora still use cheaper text RAG.</details>
+<div data-teach data-prompt="Explain to a teammate why ColPali-style Vision RAG replaces fragile OCR + table-extraction scripts on visual PDFs."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use Vision-Language RAG on chart/table-heavy PDFs where OCR breaks layout.</li><li>Score pages with MaxSim patch matching + binary quantization.</li><li>Cap retrieved page images (top 3–5) and cite page numbers visually.</li></ol></div>
+<p class="mut">Tomorrow (Day 71, Mon 1 Mar · Start of Month 4!): Code Generation Agents, Sandboxed Execution &amp; SWE-Bench Patterns. DSA: Daily Temperatures (Monotonic Stack).</p>
+<div class="nav"><a href="../day-069-ship-graphrag-a2a-mesh/">← Day 69</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

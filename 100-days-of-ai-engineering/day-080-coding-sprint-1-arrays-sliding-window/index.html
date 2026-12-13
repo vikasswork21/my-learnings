@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 80 · AI Coding Interview Sprint 1: Arrays, Hashing and Sliding Window</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d80" data-date="2027-03-10"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 80 of 100 · Wed 10 Mar 2027</p>
+<h1>AI Coding Interview Sprint 1: Arrays, Hashing and Sliding Window</h1>
+<p class="mut">Unit 12.4 · recognizing Array, Hash Map, Prefix Sum, and Variable Sliding Window triggers in under 60 seconds, writing bug-free Pythonic code under a 20-minute interview clock, and testing edge cases aloud. Today’s DSA: Longest Substring Without Repeating Characters.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Follow the <mark>UMPIRE 20-min interview loop</mark>: Understand &amp; Edge Cases (2m) → Match Pattern &amp; Complexity (3m) → Implement Cleanly (10m) → Dry-Run &amp; Test (5m).</li><li>Spot the <mark>3 core triggers</mark>: “Pair/lookup/group” → Hash Map; “Contiguous subarray sum” → Prefix Sum; “Longest/shortest contiguous window with constraint” → Two-Pointer Sliding Window.</li><li>Always state <mark>Time &amp; Space complexity</mark> and test <code>[]</code>, single element, duplicates, and boundary indices before saying “I’m done.”</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 79’s <b>RLHP</b> acronym and explain why High-Risk AI requires pinned lineage logs. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Most AI Engineer live coding rounds test clean Pythonic fluency on <mark>Arrays, Hashing, and Sliding Windows</mark>—often framed as token windows, rate-limit bursts, or log deduplication. Mastering <mark>pattern triggers + dry-run edge cases</mark> turns stressful 20-minute rounds into repeatable muscle memory.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Problem Cue</th><th>💭 Pattern &amp; Python Tool</th></tr>
+<tr><td>“Find pair / count frequencies / group keys”</td><td><code>dict</code> / <code>Counter</code> / <code>defaultdict</code>: ________</td></tr>
+<tr><td>“Longest/shortest contiguous substring or subarray”</td><td>Sliding Window <code>left, right</code>: ________</td></tr>
+<tr><td>“Subarray sum = K with negatives”</td><td>Prefix Sum + <code>seen</code> dict: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 20-minute Coding Interview Execution Loop">
+<defs><marker id="a80" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a80)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify &amp; Edge Cases (2m)</text><text x="165" y="58" text-anchor="middle" font-size="12">empty? negatives? duplicates? return type?</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Match Pattern + Big-O (3m)</text><text x="165" y="148" text-anchor="middle" font-size="12">agree on O(n) approach before coding</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Code Clean Python (10m)</text><text x="165" y="238" text-anchor="middle" font-size="12">early guards · clear names · helpers</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Trace Example Line-by-Line</text><text x="165" y="328" text-anchor="middle" font-size="12">walk variables on small non-trivial input</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify Boundaries &amp; Big-O</text><text x="165" y="418" text-anchor="middle" font-size="12">[], single item, all same, complexity</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Variable Sliding Window = a caterpillar inching across a leaf.</b> The right pointer (head) stretches forward to eat new elements; whenever the window breaks a rule (like a duplicate character), the left pointer (tail) catches up until it’s valid again!</div>
+<div class="box ana"><b>Thinking aloud in an interview = pair-programming with a co-pilot.</b> Silently typing for 10 minutes leaves the interviewer guessing; narrating your pattern choice and invariants lets them nudge you if you misread a constraint.</div>
+</div>
+
+<h2>4 · Definitions &amp; Pythonic sprint template</h2>
+<div class="grid">
+<div class="box def"><b>Variable Sliding Window</b><br>Two pointers <code>l = 0</code> and <code>r = 0..n-1</code> maintaining a window invariant in <code>O(n)</code> total time because <code>l</code> only ever moves forward.</div>
+<div class="box def"><b>Last-Seen Index Jump</b><br>Storing <code>last_idx[ch] = r</code> lets <code>l</code> jump straight to <code>max(l, last_idx[ch] + 1)</code> in O(1) instead of shrinking one char at a time.</div>
+</div>
+<pre><code># Official Pythonic sliding-window sprint template
+def sliding_window_template(items: list) -&gt; int:
+    l = best = 0
+    window = {}
+    for r, x in enumerate(items):
+        # 1. expand window with x
+        # 2. while/if invalid: shrink l
+        best = max(best, r - l + 1)
+    return best</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use <code>l = max(l, last_idx[ch] + 1)</code> instead of <code>l = last_idx[ch] + 1</code>?</b><br>If <code>ch</code> was last seen <i>before</i> the current left pointer <code>l</code> (e.g., <code>"abba"</code> at the second <code>'a'</code>), setting <code>l = last_idx['a'] + 1</code> without <code>max()</code> would move <code>l</code> <b>backwards</b>!</div>
+<div class="box why"><b>Why agree on Big-O and approach BEFORE typing code in an interview?</b><br>If your initial idea is <code>O(n²)</code> when the interviewer wants <code>O(n)</code>, catching it in minute 3 saves 10 minutes of wasted coding.</div>
+<div class="box why"><b>Why trace a small example by hand before saying “I’m finished”?</b><br>Line-by-line dry runs catch off-by-one <code>+ 1</code> bugs and uninitialized variables that interviewers immediately spot.</div>
+<div class="box why"><b>Why use <code>enumerate()</code>, <code>collections.Counter</code>, and <code>defaultdict</code> in Python interviews?</b><br>Idiomatic standard-library tools cut boilerplate in half and show fluent daily Python mastery.</div>
+<div class="box why"><b>Why explicitly check <code>[]</code> and 1-element inputs at the end of every coding round?</b><br>Empty arrays and 1-element edge cases are the fastest way to catch missing <code>if not nums:</code> guards before the interviewer points them out.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Moving the sliding-window left pointer backwards · Coding silently without confirming constraints · Forgetting empty-input guards.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — UMPC:</b> <i>Crush coding rounds with UMPC.</i><br><b>U</b>nderstand &amp; edge cases · <b>M</b>atch pattern + Big-O · <b>P</b>ythonic clean code · <b>C</b>heck with dry-run trace.</div>
+<div class="box ana" data-palace data-e="❓,🧭,🐍,🔍,✅"><b>Memory palace: five stops in a coding interview</b>
+<ol><li><b>Question pad:</b> Asks about <code>[]</code>, negatives, duplicates — <i>Understand</i>.</li>
+<li><b>Pattern compass:</b> Picks Hash / Prefix / Sliding Window — <i>Match</i>.</li>
+<li><b>Clean keyboard:</b> Writes idiomatic <code>enumerate</code> + <code>dict</code> — <i>Code</i>.</li>
+<li><b>Magnifying trace:</b> Walks <code>"abba"</code> step by step — <i>Dry-run</i>.</li>
+<li><b>Complexity stamp:</b> States exact O(n) time &amp; space — <i>Verify</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Trace <code>"abba"</code> step-by-step using <code>l = max(l, last[ch] + 1)</code>:</p>
+<div class="scroll"><table>
+<tr><th>Step (r, ch)</th><th>l (before)</th><th>l (after)</th><th>Window len</th></tr>
+<tr><td>r=0, 'a'</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>r=1, 'b'</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><td>r=2, 'b'</td><td>0</td><td>________</td><td>________</td></tr>
+<tr><td>r=3, 'a'</td><td>2</td><td>________</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Longest Substring Without Repeating Chars)</h2>
+<p class="mut">Medium · 20 min · skills: variable sliding window + last-seen index map, <code>O(n)</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Variable Sliding Window With Last-Seen Jump</b><br>
+Track <code>last = {}</code> mapping each character to its most recent index, and <code>l = 0</code>.<br>
+For <code>r, ch in enumerate(s)</code>:<br>
+• If <code>ch in last and last[ch] &gt;= l</code>: jump <code>l = last[ch] + 1</code>.<br>
+• Set <code>last[ch] = r</code> and update <code>best = max(best, r - l + 1)</code>!<br>
+<b>Interview trigger:</b> “Longest substring without repeating characters” → Sliding Window + Last-Seen Dict!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Longest substring without repeating chars">
+<defs><marker id="ad80p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad80p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init last = {}, l = 0, best = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">window [l .. r] always has unique chars</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If ch in last and last[ch] ≥ l:</text><text x="185" y="126" text-anchor="middle" font-size="11.5">jump l = last[ch] + 1 (never move backward!)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ last[ch] = r; best = max(best, r - l + 1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(min(n, charset)) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>longest_unique(s)</code> returning the length of the longest substring of <code>s</code> without repeating characters. Return <code>0</code> if <code>s</code> is empty.</div>
+<pre><code>longest_unique("abcabcbb")  # 3  ("abc")
+longest_unique("abba")      # 2  ("ab" or "ba")</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def longest_unique(s):
+    pass</script>
+<script type="text/plain" class="tests">assert longest_unique("abcabcbb") == 3, "abc"
+assert longest_unique("abba") == 2, "never move l backward"
+assert longest_unique("bbbbb") == 1, "all same"
+assert longest_unique("") == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>last = {}</code>, <code>l = 0</code>, <code>best = 0</code>. For <code>r, ch in enumerate(s)</code>: if <code>ch in last and last[ch] &gt;= l: l = last[ch] + 1</code>; set <code>last[ch] = r</code>; update <code>best = max(best, r - l + 1)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def longest_unique(s):
+    last = {}
+    l = best = 0
+    for r, ch in enumerate(s):
+        if ch in last and last[ch] &gt;= l:
+            l = last[ch] + 1
+        last[ch] = r
+        best = max(best, r - l + 1)
+    return best</code></pre>
+<ol>
+<li><b><code>last[ch] &gt;= l</code></b> guarantees <code>l</code> only ever advances forward.</li>
+<li><b>Single pass</b> visits each character once with O(1) dictionary lookups.</li>
+<li><b>Cost:</b> O(n) time, O(min(n, charset)) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: longest_unique('abba')">
+<defs><marker id="ad80t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad80t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">r=0('a'), r=1('b') → l=0, best=2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">last = {'a':0, 'b':1}</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">r=2('b'): last['b']=1 ≥ 0 → l jumps to 2</text><text x="185" y="114" text-anchor="middle" font-size="11.5">window is "b" (len 1)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">r=3('a'): last['a']=0 &lt; l=2 → l stays 2!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">window "ba" (len 2) → returns 2</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"In longest_unique(s), why check last[ch] >= l before updating l?","o":["To prevent l from jumping backwards to an old occurrence outside the current window","To sort characters","Python dicts require >= l","To double memory"],"a":0,"e":"Without >= l, strings like 'abba' would move l backward."},{"q":"What should you do in the first 2–3 minutes of a live coding round?","o":["Clarify constraints/edge cases and agree on the Big-O approach before coding","Start typing immediately in silence","Optimize variable names first","Skip edge cases"],"a":0,"e":"Aligning on constraints and complexity early prevents wasted coding."},{"q":"Which pattern fits 'Longest contiguous subarray with at most K distinct items'?","o":["Variable Sliding Window + frequency Counter","Binary Search on Matrix","3-Color DFS","Kruskal MST"],"a":0,"e":"Contiguous subarray constraints map directly to Sliding Window."},{"q":"What should you check before saying 'I am done' in a coding interview?","o":["Dry-run a small input, check empty/single/duplicate cases, and state time/space Big-O","Close your laptop","Delete helper functions","Skip testing"],"a":0,"e":"Catching off-by-one bugs via a quick trace separates strong candidates."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through your 20-minute live coding playbook and explain the <code>"abba"</code> sliding-window edge case. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Spend 2 minutes clarifying constraints and edge cases, 3 minutes matching the pattern and agreeing on Big-O, 10 minutes writing clean Python, and 5 minutes tracing a small example and boundary cases. In <code>longest_unique("abba")</code>, checking <code>last[ch] &gt;= l</code> prevents <code>l</code> from jumping backwards when seeing the second <code>'a'</code>.</details>
+<div data-teach data-prompt="Explain to a peer how UMPC structures a 20-minute coding round and why l = max(l, last[ch] + 1) matters."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use UMPC: Understand, Match pattern + Big-O, Pythonic code, Check trace.</li><li>Spot Hash Map, Prefix Sum, and Sliding Window cues in under 60 seconds.</li><li>Never move a sliding-window left pointer backwards.</li></ol></div>
+<p class="mut">Tomorrow (Day 81, Thu 11 Mar): AI Coding Interview Sprint 2 — Trees, Graphs, Heaps &amp; DP. DSA: Binary Tree Level Order Traversal.</p>
+<div class="nav"><a href="../day-079-enterprise-governance-eu-ai-act/">← Day 79</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 78 · Structured Reasoning, Tool-Use Benchmarks and Agentic Evals</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d78" data-date="2027-03-08"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 78 of 100 · Mon 8 Mar 2027</p>
+<h1>Structured Reasoning, Tool-Use Benchmarks and Agentic Evals</h1>
+<p class="mut">Unit 12.2 · why <code>pass@k</code> flatters flaky agents while <code>pass^k</code> measures real production reliability, state-based evals (TAU-bench / SWE-bench), and building deterministic test harnesses. Today’s DSA: Group Anagrams.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark><code>pass@k</code></mark> measures whether at least 1 of <code>k</code> tries succeeds (great for search/code), while <mark><code>pass^k</code></mark> measures whether <b>all <code>k</code> consecutive runs</b> succeed (essential for enterprise reliability!).</li><li>Grade agents by <mark>final database/environment state</mark> (did the refund actually apply cleanly?) rather than brittle exact tool-call string matching.</li><li>Build <mark>deterministic mocked environments</mark> with seeded user simulators so every CI run is reproducible and fast.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 77’s <b>DFTP</b> acronym and explain why Tensor Parallelism must stay inside an NVLink node. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">An agent that passes a task 60% of the time has <code>pass@4 ≈ 97%</code> (looks amazing!)—yet <code>pass^4 ≈ 13%</code> (unusable in production!). Modern agentic benchmarks (<mark>TAU-bench, SWE-bench, BFCL</mark>) evaluate <mark>multi-turn consistency, final DB state, and policy compliance</mark> inside deterministic harnesses.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>pass@k: ≥1 success in k tries; pass^k: k/k consecutive successes.</td><td>If single-run reliability p=0.8, what is pass^3 (0.8³)?: ________</td></tr>
+<tr><td>State-based grading checks final DB/repo state, not exact wording.</td><td>Why grading final DB state beats checking if the agent called tools in 1 exact order: ________</td></tr>
+<tr><td>Cost-normalized evals: compare accuracy vs. total tokens &amp; turns.</td><td>Why an agent hitting 85% in 25 turns may lose to one hitting 83% in 4 turns: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Deterministic Agentic Evaluation Harness">
+<defs><marker id="a78" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a78)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Reset Seeded Sandbox DB</text><text x="165" y="58" text-anchor="middle" font-size="12">deterministic initial state per task</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Agent × k Trials</text><text x="165" y="148" text-anchor="middle" font-size="12">simulated user + mock tool APIs</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assert Final Env State</text><text x="165" y="238" text-anchor="middle" font-size="12">DB diff + policy &amp; schema checks</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compute pass@k &amp; pass^k</text><text x="165" y="328" text-anchor="middle" font-size="12">measure both capability &amp; consistency</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Plot Accuracy vs. Cost/Turns</text><text x="165" y="418" text-anchor="middle" font-size="12">Pareto frontier before shipping</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b><code>pass@k</code> vs. <code>pass^k</code> = making a trick shot vs. an airline pilot landing safely.</b> For a trick shot (<code>pass@5</code>), landing 1 out of 5 tries is great. For an airline pilot (<code>pass^5</code>), succeeding 4 out of 5 times is a disaster—you need 5 out of 5!</div>
+<div class="box ana"><b>State-based grading = inspecting the baked cake instead of counting spoon stirs.</b> Two chefs might check ingredients in a slightly different order, yet both produce the exact right cake (final DB state).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b><code>pass@k</code> (Capability)</b><br>Probability that at least 1 of <code>k</code> independent agent attempts solves the task—useful when a verifier can pick the winning attempt.</div>
+<div class="box def"><b><code>pass^k</code> (Consistency / Reliability)</b><br>Probability (<code>p^k</code>) that all <code>k</code> independent runs succeed—the gold-standard metric for customer-facing autonomous agents.</div>
+<div class="box def"><b>TAU-bench Pattern</b><br>Evaluating multi-turn tool-use agents against a simulated user + policy rules + mutable mock database, grading by exact final DB hash/state.</div>
+<div class="box def"><b>Pareto Frontier (Eval vs. Cost)</b><br>Comparing models/prompts across both success rate and token/latency cost so you never pick a 1% accuracy gain that costs 10× more.</div>
+</div>
+<pre><code># Official Python calculation of pass^k consistency across repeated agent trials
+def pass_power_k(trial_outcomes: list[bool]) -&gt; float:
+    # Returns 1.0 if all k trials succeeded, else 0.0 (averaged across tasks = pass^k)
+    return 1.0 if trial_outcomes and all(trial_outcomes) else 0.0
+
+def task_pass_at_k(trial_outcomes: list[bool]) -&gt; float:
+    return 1.0 if any(trial_outcomes) else 0.0</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why can a 70% single-turn tool accuracy collapse to 17% on a 5-step workflow?</b><br>Compounding probabilities: <code>0.7⁵ ≈ 0.168</code>! Multi-step agents amplify small per-step error rates exponentially unless you add retries and guardrails.</div>
+<div class="box why"><b>Why reset the mock database to a fresh snapshot before every eval task?</b><br>If Task 1 mutates user balance or deletes an order, Task 2’s result becomes flaky unless every trial starts from an identical clean state.</div>
+<div class="box why"><b>Why test policy compliance (e.g., “never refund &gt;$100 without manager”) in agent evals?</b><br>An overly helpful agent might achieve 100% “customer satisfaction” by violating company refund rules!</div>
+<div class="box why"><b>Why track tool-call count and total tokens alongside pass rate?</b><br>An agent stuck in a 15-turn retry loop might eventually pass, burning 10× latency and budget—cost-normalized evals catch inefficiency early.</div>
+<div class="box why"><b>Why pin random seeds and temperature=0 in CI regression evals?</b><br>Reducing stochastic variance lets you tell whether a 4% score drop came from your code change or random sampling noise.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Reporting only <code>pass@5</code> for a customer-facing agent · Grading by brittle exact tool-call string order instead of final DB state · Sharing mutable DB state across eval tasks.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RSPC:</b> <i>Evaluate agents rigorously with RSPC.</i><br><b>R</b>eset seeded state · <b>S</b>tate-based grading · <b>P</b>ass^k consistency · <b>C</b>ost &amp; policy checks.</div>
+<div class="box ana" data-palace data-e="🔄,🗄️,🎯,📜,⚖️"><b>Memory palace: five stops at an agent testing range</b>
+<ol><li><b>Reset button:</b> Restores clean DB snapshot — <i>Seeded state</i>.</li>
+<li><b>Final vault check:</b> Inspects DB diff, not exact words — <i>State grading</i>.</li>
+<li><b>5-in-a-row target:</b> Measures <code>pass^k</code> reliability — <i>Consistency</i>.</li>
+<li><b>Rulebook judge:</b> Verifies policy limits weren’t broken — <i>Policy compliance</i>.</li>
+<li><b>Cost scale:</b> Balances pass rate vs. turns &amp; tokens — <i>Pareto frontier</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>If an agent solves a task with single-trial probability <code>p = 0.8</code>, compare <code>pass@3</code> vs. <code>pass^3</code>:</p>
+<div class="scroll"><table>
+<tr><th>Metric</th><th>Formula (p=0.8, k=3)</th><th>Value</th></tr>
+<tr><td><code>pass@3</code> (at least 1 of 3)</td><td><code>1 - (1 - 0.8)³</code></td><td>________</td></tr>
+<tr><td><code>pass^3</code> (all 3 of 3)</td><td><code>0.8³</code></td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Group Anagrams)</h2>
+<p class="mut">Medium · 15 min · skills: canonical hash keys, <code>defaultdict(list)</code> grouping. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Group Anagrams (Canonical Key + <code>defaultdict</code>)</b><br>
+<b>How do you group strings that are permutations of each other in <code>O(N · K log K)</code> (or <code>O(N · K)</code>)?</b><br>
+Two strings are anagrams if and only if they have the same <b>canonical signature</b>:<br>
+• Sorted tuple/string key: <code>"".join(sorted(w))</code> (super clean in Python, <code>O(K log K)</code> per word), OR<br>
+• 26-letter frequency tuple for lowercase ASCII (<code>O(K)</code> per word).<br>
+Group words with <code>groups = defaultdict(list)</code> and return <code>list(groups.values())</code>!<br>
+<b>Interview trigger:</b> “Group equivalent items / anagrams by canonical signature” → Canonical Key + <code>defaultdict(list)</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Group Anagrams with Canonical Key">
+<defs><marker id="ad78p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad78p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute key = tuple(sorted(word))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">or 26-char count tuple for O(K)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② groups[key].append(word)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">defaultdict(list) groups matches in O(1)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return list(groups.values())</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(N · K log K) time</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>group_anagrams(strs)</code> grouping anagrams together. Return a list of groups (tests will normalize group/item order when checking).</div>
+<pre><code>group_anagrams(["eat","tea","tan","ate","nat","bat"])
+# [["eat","tea","ate"], ["tan","nat"], ["bat"]]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import defaultdict
+
+def group_anagrams(strs):
+    pass</script>
+<script type="text/plain" class="tests">res = group_anagrams(["eat","tea","tan","ate","nat","bat"])
+assert sorted(sorted(g) for g in res) == [["ate","eat","tea"], ["bat"], ["nat","tan"]], "standard"
+assert group_anagrams([""]) == [[""]], "empty string"
+assert group_anagrams([]) == [], "empty list"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Use <code>groups = defaultdict(list)</code>. For each <code>s in strs</code>, append <code>s</code> to <code>groups["".join(sorted(s))]</code>, then return <code>list(groups.values())</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import defaultdict
+
+def group_anagrams(strs):
+    groups = defaultdict(list)
+    for s in strs:
+        groups["".join(sorted(s))].append(s)
+    return list(groups.values())</code></pre>
+<ol>
+<li><b><code>"".join(sorted(s))</code></b> works on any Unicode/ASCII string cleanly.</li>
+<li><b><code>defaultdict(list)</code></b> avoids manual key-existence checks.</li>
+<li><b>Cost:</b> O(N · K log K) time (where K is max word length), O(N · K) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: group_anagrams">
+<defs><marker id="ad78t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad78t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">"eat", "tea", "ate" → key "aet"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">groups["aet"] = ["eat", "tea", "ate"]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">"tan", "nat" → key "ant"; "bat" → "abt"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">3 distinct buckets</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns [["eat","tea","ate"], ["tan","nat"], ["bat"]]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(N · K log K)</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why is pass^k much stricter than pass@k for production agents?","o":["pass^k requires ALL k consecutive trials to succeed, catching flaky inconsistency","pass^k only runs 1 trial","pass@k requires 100 trials","They are identical"],"a":0,"e":"Customer-facing agents must succeed reliably every time, not just once in 5 tries."},{"q":"Why grade tool-use agents on final environment/DB state instead of exact tool-call text?","o":["Valid agents may reach the same correct DB state via slightly different tool sequences","Databases cannot be read","Exact string matching is faster","To skip resets"],"a":0,"e":"State-based grading avoids false failures on valid alternative paths."},{"q":"Why reset the sandbox DB before every eval task?","o":["To prevent state mutations from Task 1 from polluting Task 2","To slow down CI","To delete logs","To disable determinism"],"a":0,"e":"Fresh snapshots guarantee reproducible, isolated trials."},{"q":"In Group Anagrams, what canonical key groups 'eat', 'tea', and 'ate'?","o":["''.join(sorted(s)) -> 'aet'","len(s) -> 3","s[0] -> 'e'","hash(s)"],"a":0,"e":"Anagrams have identical sorted character sequences."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Contrast <code>pass@k</code> vs. <code>pass^k</code> and describe how a TAU-bench-style deterministic agent eval harness works. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary><code>pass@k</code> checks if at least 1 of <code>k</code> trials succeeds, while <code>pass^k</code> requires all <code>k</code> consecutive runs to succeed—exposing flaky agents whose per-step errors compound. A deterministic harness resets a seeded mock DB per task, runs the agent against simulated users and mock tools, and grades final DB state plus policy compliance alongside token/turn cost.</details>
+<div data-teach data-prompt="Explain to a PM why an agent with 97% pass@4 can still fail 87% of 4-step runs (pass^4 = 13%) in production."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Measure <code>pass^k</code> consistency alongside <code>pass@k</code> capability.</li><li>Grade agents by final DB/env state and policy compliance in seeded sandboxes.</li><li>Plot accuracy vs. tokens/turns to optimize the Pareto frontier.</li></ol></div>
+<p class="mut">Tomorrow (Day 79, Tue 9 Mar): Enterprise Governance — Model Risk, EU AI Act, Provenance &amp; Watermarking. DSA: Product of Array Except Self.</p>
+<div class="nav"><a href="../day-077-distributed-training-ddp-fsdp-tp/">← Day 77</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 87 · Debugging Production AI Incidents: Postmortems, Rollbacks and Canaries</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d87" data-date="2027-03-17"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 87 of 100 · Wed 17 Mar 2027</p>
+<h1>Debugging Production AI Incidents: Postmortems, Rollbacks and Canaries</h1>
+<p class="mut">Unit 13.4 · surviving silent AI regressions in production: shadow traffic, 5% canary rollouts with automated rollback triggers, bisecting prompt/index/model changes, and blameless postmortems that feed golden evals. Today’s DSA: First Bad Version.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Unlike classic crashes (500 errors), AI incidents are often <mark>silent quality regressions</mark> (higher refusals, broken JSON, stale RAG chunks)—catch them with <mark>shadow traffic + 5% canary gates</mark>.</li><li>Keep prompts, model IDs, and retriever configs <mark>versioned &amp; hot-rollbackable in &lt;60 seconds</mark> via feature flags (no full container rebuild needed).</li><li>Run <mark>blameless 5-Whys postmortems</mark> whose #1 action item is always adding the incident’s repro case to your <mark>golden CI regression suite</mark>.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 86’s <b>ESKA</b> acronym and explain why voice copilots track TTFA p95. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When production quality drops at 2 AM, you must isolate <i>which</i> of the 4 moving parts changed: <mark>Prompt, Model Snapshot, Retrieval Index, or Tool Schema</mark>. Using <mark>shadow + canary deploys</mark>, <mark>feature-flag instant rollbacks</mark>, and <mark>blameless postmortems</mark> turns chaotic outages into permanent reliability upgrades.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Deployment Pattern</th><th>💭 Purpose</th></tr>
+<tr><td>Shadow deploy (mirror 5% traffic, discard response from user).</td><td>Test new model/prompt on real prod queries with 0 user risk: ________</td></tr>
+<tr><td>Canary deploy (serve 5% live traffic + auto-rollback on error/latency).</td><td>Catch real-user edge cases before 100% rollout: ________</td></tr>
+<tr><td>Feature-flag prompt/model version (instant revert in 10 sec).</td><td>Why waiting 15 min for a Docker CI build during an outage hurts: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production AI Canary, Rollback, and Postmortem Loop">
+<defs><marker id="a87" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a87)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Shadow Traffic Test</text><text x="165" y="58" text-anchor="middle" font-size="12">compare candidate vs prod silently</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② 5% Canary + Auto-Rollback</text><text x="165" y="148" text-anchor="middle" font-size="12">abort if 429/JSON/refusal spikes</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Instant Flag Rollback (&lt;60s)</text><text x="165" y="238" text-anchor="middle" font-size="12">revert prompt/model version immediately</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Bisect 4 Moving Parts</text><text x="165" y="328" text-anchor="middle" font-size="12">Prompt vs Model vs Index vs Tools</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Blameless Postmortem + Eval</text><text x="165" y="418" text-anchor="middle" font-size="12">add incident trace to golden CI suite</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Shadow + Canary deploy = a dress rehearsal + soft opening night.</b> In shadow mode, the understudy performs backstage while the audience still watches the main cast. In canary mode, 5% of seats see the new show with an instant trapdoor rollback if anything slips!</div>
+<div class="box ana"><b>Blameless postmortem = NTSB airplane crash investigation.</b> You don’t fire the pilot for hitting an unmarked pothole; you fix the runway lighting (CI eval gate) so no plane can ever hit that pothole again.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Shadow Deployment</b><br>Mirroring a percentage of live production requests asynchronously to a candidate model/prompt to compare schema validity, latency, and judge scores without affecting users.</div>
+<div class="box def"><b>Canary Rollout</b><br>Routing a small live slice (e.g., 5% → 25% → 100%) to the new version with automated rollback triggers on schema failures, p95 latency, or refusal spikes.</div>
+<div class="box def"><b>Blameless Postmortem</b><br>Structured incident review (Timeline → Root Cause / 5-Whys → Action Items) focused on system/process gaps rather than blaming individuals.</div>
+<div class="box def"><b>Config Rollback</b><br>Decoupling prompt templates and model IDs behind versioned feature flags so bad releases revert in seconds without redeploying containers.</div>
+</div>
+<pre><code># Official Python canary health-gate check triggering automatic rollback
+def should_rollback(canary: dict, baseline: dict) -&gt; bool:
+    schema_drop = canary["json_valid_rate"] &lt; baseline["json_valid_rate"] - 0.02
+    latency_spike = canary["p95_ms"] &gt; baseline["p95_ms"] * 1.35
+    return schema_drop or latency_spike</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why do AI incidents often go unnoticed for hours if you only monitor HTTP 500s?</b><br>A broken prompt or stale index still returns HTTP <code>200 OK</code>—just with hallucinated or empty-citation answers! Monitor schema validity, refusal rate, and online judge scores too.</div>
+<div class="box why"><b>Why roll back FIRST and debug SECOND during a live outage?</b><br>Every minute spent bisecting logs in production hurts live users; restoring the last known-good version in 30 seconds stops the bleeding immediately.</div>
+<div class="box why"><b>Why keep prompt versions in a versioned registry/flag rather than hardcoded strings?</b><br>Changing a hardcoded string requires a full CI build + container rollout (10–20 min), whereas a versioned flag reverts in seconds.</div>
+<div class="box why"><b>Why does “5 Whys” work better than “Who broke it?” in postmortems?</b><br>Blame makes engineers hide mistakes; blameless root-cause analysis uncovers missing CI gates, missing alerts, and unclear runbooks.</div>
+<div class="box why"><b>Why must every postmortem produce at least one automated regression test?</b><br>Writing “be more careful next time” never works; encoding the exact failure into CI prevents repeat incidents permanently.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Monitoring only HTTP 500s · Debugging live in production before rolling back · Closing a postmortem without adding a regression test to CI.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — SCRB:</b> <i>Handle production AI incidents with SCRB.</i><br><b>S</b>hadow test · <b>C</b>anary 5% gate · <b>R</b>ollback first (&lt;60s) · <b>B</b>lameless postmortem + golden eval.</div>
+<div class="box ana" data-palace data-e="👤,🐤,⏪,🔍,📝"><b>Memory palace: five stops at an incident war room</b>
+<ol><li><b>Backstage mirror:</b> Tests new prompt silently — <i>Shadow traffic</i>.</li>
+<li><b>Yellow canary:</b> Watches 5% live traffic closely — <i>Canary gate</i>.</li>
+<li><b>Big rewind button:</b> Reverts flag in 30 seconds — <i>Rollback first</i>.</li>
+<li><b>4-dial board:</b> Checks Prompt, Model, Index, Tools — <i>Bisect</i>.</li>
+<li><b>Golden binder:</b> Adds repro test to CI — <i>Postmortem</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Order the 4 incident-response actions from first (1) to last (4):</p>
+<div class="scroll"><table>
+<tr><th>Action</th><th>Order (1–4)</th></tr>
+<tr><td>Write blameless 5-Whys + add CI regression test</td><td>________</td></tr>
+<tr><td>Alert fires on 15% JSON schema failure spike</td><td>________</td></tr>
+<tr><td>Bisect Prompt vs. Model vs. Index in staging logs</td><td>________</td></tr>
+<tr><td>Trigger instant feature-flag rollback to previous version</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: First Bad Version)</h2>
+<p class="mut">Easy · 15 min · skills: lower-bound binary search, bisecting regressions in <code>O(log n)</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — First Bad Version (Lower-Bound Binary Search)</b><br>
+<b>How do you find the exact commit/version <code>1 .. n</code> that introduced a regression when <code>is_bad(v)</code> turns from <code>False</code> to <code>True</code>?</b><br>
+Because every version after the first bad one is also bad (<code>[False, False, ..., True, True]</code>), use <b>Lower-Bound Binary Search</b>:<br>
+• Set <code>lo = 1, hi = n</code>.<br>
+• While <code>lo &lt; hi</code>: <code>mid = (lo + hi) // 2</code>. If <code>is_bad(mid)</code> is True, set <code>hi = mid</code> (keep <code>mid</code> as candidate!); else set <code>lo = mid + 1</code>!<br>
+At the end, <code>lo == hi</code> is the exact first bad version in <b>O(log n)</b> calls!<br>
+<b>Interview trigger:</b> “Find first index/version where monotonic predicate becomes True” → Lower-Bound Binary Search!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: First Bad Version binary search">
+<defs><marker id="ad87p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad87p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init lo = 1, hi = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">search range of version numbers</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If is_bad(mid): hi = mid else lo = mid + 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">never discard mid when it is bad</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Loop ends at lo == hi → return lo</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) API calls</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>first_bad_version(n, is_bad)</code> where <code>n &gt;= 1</code> and <code>is_bad(v)</code> is a callable returning <code>True</code> if version <code>v</code> is bad and <code>False</code> if good. Return the smallest integer <code>v</code> in <code>1..n</code> for which <code>is_bad(v)</code> is <code>True</code>.</div>
+<pre><code>first_bad_version(5, lambda v: v &gt;= 4)  # 4
+first_bad_version(1, lambda v: v &gt;= 1)  # 1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def first_bad_version(n, is_bad):
+    pass</script>
+<script type="text/plain" class="tests">assert first_bad_version(5, lambda v: v >= 4) == 4, "bad at 4"
+assert first_bad_version(1, lambda v: v >= 1) == 1, "bad at 1"
+assert first_bad_version(100, lambda v: v >= 73) == 73, "larger range"
+calls = 0
+def probe(v):
+    global calls; calls += 1; return v >= 999
+assert first_bad_version(1024, probe) == 999 and calls <= 12, "O(log n) calls"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Set <code>lo, hi = 1, n</code>. While <code>lo &lt; hi</code>: compute <code>mid = (lo + hi) // 2</code>. If <code>is_bad(mid)</code>, set <code>hi = mid</code>; else set <code>lo = mid + 1</code>. Return <code>lo</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def first_bad_version(n, is_bad):
+    lo, hi = 1, n
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if is_bad(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo</code></pre>
+<ol>
+<li><b><code>while lo &lt; hi</code></b> converges cleanly to the exact leftmost <code>True</code> without needing a separate answer variable.</li>
+<li><b>Minimizes calls:</b> finds the bad commit in at most <code>ceil(log2(n))</code> checks.</li>
+<li><b>Cost:</b> O(log n) time, O(1) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: first_bad_version(5, >=4)">
+<defs><marker id="ad87t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad87t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=5 → mid=3: is_bad(3)=False</text><text x="185" y="46" text-anchor="middle" font-size="11.5">lo moves to 4</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=4, hi=5 → mid=4: is_bad(4)=True</text><text x="185" y="114" text-anchor="middle" font-size="11.5">hi shrinks to 4</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo == hi == 4 → returns 4</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) git-bisect style</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why can’t you rely only on HTTP 500 alerts to detect production AI incidents?","o":["Silent regressions (broken JSON, hallucinations, refusals) still return HTTP 200 OK","500 alerts are too fast","Prometheus forbids 500s","LLMs never return 200"],"a":0,"e":"Monitor schema validity, refusal rate, and sampled online evals too."},{"q":"What should you do FIRST during an active production quality regression?","o":["Roll back to the last known-good version via feature flag, then bisect offline","Delete the database","Wait for tomorrow’s batch eval","Rewrite the Dockerfile"],"a":0,"e":"Stop user impact in <60 seconds before investigating root cause."},{"q":"How does shadow deployment differ from a canary rollout?","o":["Shadow mirrors traffic silently without showing candidate outputs to users; canary serves 5% live","Shadow serves 100% live","Canary is offline only","They are identical"],"a":0,"e":"Shadow tests real queries with zero user risk before canary exposure."},{"q":"Why does First Bad Version set hi = mid (not mid - 1) when is_bad(mid) is True?","o":["Because mid itself could be the very first bad version","To make the loop infinite","To skip mid","Python forbids mid - 1"],"a":0,"e":"Keeping mid in [lo, hi] guarantees we don’t step past the boundary."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through a safe AI rollout and incident response playbook from shadow deploy to blameless postmortem. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Test new prompts/models first via shadow traffic, then roll out to a 5% canary with automated rollback triggers on schema validity, refusals, and p95 latency. Keep versions behind feature flags for &lt;60s rollback—always roll back first during an outage, bisect Prompt vs. Model vs. Index vs. Tools, and close with a blameless 5-Whys postmortem that adds the failure to CI golden evals.</details>
+<div data-teach data-prompt="Explain to a peer why rolling back first, monitoring silent 200-OK regressions, and adding CI regression tests matter."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Gate releases with shadow traffic and 5% canary auto-rollbacks.</li><li>Monitor silent 200-OK regressions (JSON validity, refusals, judge scores).</li><li>Roll back in &lt;60s first, then run a blameless postmortem adding CI tests.</li></ol></div>
+<p class="mut">Tomorrow (Day 88, Thu 18 Mar): Resume, LinkedIn, Cold Outreach &amp; AI Engineer Hiring Funnel. DSA: Two Sum II (Sorted Array).</p>
+<div class="nav"><a href="../day-086-system-design-voice-copilot/">← Day 86</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

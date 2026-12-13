@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 51 · Data and Feedback Flywheels: Online Evals, Active Learning and Drift</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d51" data-date="2027-02-09"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 51 of 100 · Tue 9 Feb 2027</p>
+<h1>Data and Feedback Flywheels: Online Evals, Active Learning and Drift</h1>
+<p class="mut">Unit 8.3 · turning production traffic into a compounding quality moat via implicit/explicit feedback, sampled online LLM-as-judge evals, active-learning curation into golden datasets, and drift detection. Today’s DSA: reservoir sampling.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Combine <mark>explicit signals</mark> (thumbs up/down) with <mark>implicit signals</mark> (user edits, retries, copy-paste, ticket escalation)—implicit signals cover ~100% of traffic vs. &lt;2% explicit clicks.</li><li>Run <mark>sampled online evals</mark> (e.g., 5% of production traces via an async LLM judge) to catch silent quality drops without blocking user latency.</li><li>Promote real production failures through <mark>active learning</mark> into your golden regression suite and fine-tuning pool, while alerting on <mark>input/embedding/output drift</mark>.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 50’s <b>DLRA</b> acronym and explain why PII redaction must happen before external LLM calls. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Models and user behavior degrade over time as docs, slang, and upstream APIs change. A <mark>data flywheel</mark> captures production traces (scrubbed of PII), scores a representative sample with <mark>online evaluators</mark>, routes uncertain or failed cases for human review (<mark>active learning</mark>), and feeds verified fixes back into prompts, RAG, and fine-tunes.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Implicit feedback: retry rate, user edit distance, escalation.</td><td>Why tracking user edits beats relying only on thumbs-down clicks: ________</td></tr>
+<tr><td>Online evals run asynchronously on a 1–10% trace sample.</td><td>Why you never run a slow LLM judge inline on the user’s request path: ________</td></tr>
+<tr><td>Drift: embedding cosine shift, refusal spike, schema error spike.</td><td>One early warning sign that a provider silently updated a model: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production AI data and feedback flywheel">
+<defs><marker id="a51" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a51)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Capture scrubbed traces</text><text x="165" y="58" text-anchor="middle" font-size="12">prompt, retrieved docs, reply, latency</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Log implicit + explicit signals</text><text x="165" y="148" text-anchor="middle" font-size="12">edits, retries, accept rate, 👍/👎</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Async online evals + drift</text><text x="165" y="238" text-anchor="middle" font-size="12">sample 5% · alert on faithfulness/refusal</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Active learning curation</text><text x="165" y="328" text-anchor="middle" font-size="12">human labels high-disagreement failures</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Upgrade golden eval + SFT/DPO</text><text x="165" y="418" text-anchor="middle" font-size="12">every bug becomes a permanent test</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Data flywheel = a flight data recorder + simulator updates.</b> Every time a pilot overrides autopilot (implicit feedback), the incident is replayed by engineers (active learning) and added to the flight simulator (golden eval set) so the fleet never repeats the same mistake.</div>
+<div class="box ana"><b>Online sampling = quality-control tasting in a chocolate factory.</b> You can’t bite every single candy bar on the conveyor belt (too slow and costly), so you pull a random 5% sample (reservoir sampling) to detect recipe drift early.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Implicit vs. Explicit Feedback</b><br><b>Explicit:</b> thumbs up/down or star ratings (sparse, skewed). <b>Implicit:</b> acceptance rate, user edit distance, immediate re-query, or human escalation (dense, unbiased).</div>
+<div class="box def"><b>Online Evaluations</b><br>Running automated checks (schema validity, faithfulness, toxicity, LLM-as-judge) asynchronously on live production traffic samples.</div>
+<div class="box def"><b>Active Learning</b><br>Selecting the most informative production examples (low confidence, high user edits, judge disagreements) for human labeling instead of labeling random easy rows.</div>
+<div class="box def"><b>Data &amp; Model Drift</b><br><b>Data drift:</b> user topics or doc distributions shift over time. <b>Model drift:</b> an API provider silently updates weights/system behavior, shifting outputs.</div>
+</div>
+<pre><code># Official LangSmith SDK pattern: attach user/implicit feedback to a live trace run_id
+from langsmith import Client
+
+ls = Client()
+ls.create_feedback(
+    run_id="9f2c1b4a-0000-4000-8000-123456789abc",
+    key="user_accepted_edit_ratio",
+    score=0.92,
+    comment="User kept 92% of drafted reply without rewrite",
+)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why is thumbs-up/down alone a weak signal for improving AI quality?</b><br>Usually &lt;2% of users click rating buttons, and angry users over-index on thumbs-down. Implicit signals (accepted code completions, edit distance, re-asks) measure real utility on nearly every session.</div>
+<div class="box why"><b>Why must online LLM-as-judge evals run asynchronously on a sample?</b><br>Running a frontier judge on 100% of live traffic doubles latency and API cost. Sampling 2–10% offline catches regressions cheaply with zero user delay.</div>
+<div class="box why"><b>Why is active learning better than labeling random production logs?</b><br>If 90% of queries are easy FAQs, random labeling wastes human reviewer hours. Prioritizing low-confidence, escalated, or edited traces yields maximum eval &amp; SFT signal per label.</div>
+<div class="box why"><b>Why pin exact model snapshot IDs instead of floating aliases in production?</b><br>Floating aliases can change weights overnight, causing sudden output-format or refusal drift; pinned snapshots let you test upgrades against your golden eval suite first.</div>
+<div class="box why"><b>Why turn every production failure into a permanent golden eval case?</b><br>Fixing a prompt today without adding a regression test guarantees a future prompt edit will quietly reintroduce the same bug next month.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Optimizing only for thumbs-up clicks (Goodhart’s Law) · Logging unmasked PII into feedback datasets · Fine-tuning on noisy unverified user outputs without human/judge filtering (model collapse).</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — IOAG:</b> <i>Spin your AI flywheel with IOAG.</i><br><b>I</b>mplicit signals · <b>O</b>nline sampled evals · <b>A</b>ctive learning curation · <b>G</b>olden regression + drift alerts.</div>
+<div class="box ana" data-palace data-e="👀,🧪,🎯,📉,🏆"><b>Memory palace: five stops at a test kitchen</b>
+<ol><li><b>Clean plates:</b> Count how much food customers actually ate — <i>Implicit feedback</i>.</li>
+<li><b>Random taste test:</b> Chef samples 5% of dishes off the line — <i>Online sampled evals</i>.</li>
+<li><b>Sent-back tray:</b> Focuses kitchen training on returned plates — <i>Active learning</i>.</li>
+<li><b>Spice gauge:</b> Alerts if supplier pepper potency suddenly shifts — <i>Drift detection</i>.</li>
+<li><b>Master recipe book:</b> Locks in every fix permanently — <i>Golden regression set</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each flywheel signal to the action your pipeline should trigger:</p>
+<div class="scroll"><table>
+<tr><th>Observed Signal</th><th>Flywheel Action</th></tr>
+<tr><td>User immediately re-asks the same question 3×</td><td>________</td></tr>
+<tr><td>Online faithfulness score drops from 0.91 → 0.78</td><td>________</td></tr>
+<tr><td>Human reviewer corrects 50 tricky edge-case replies</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Reservoir Sampling)</h2>
+<p class="mut">Medium · 20 min · skills: streaming probability, uniform <code>O(n)</code> single-pass sampling. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Reservoir Sampling (Algorithm R)</b><br>
+<b>How do you pick <code>k</code> uniformly random traces from a stream of unknown length <code>n</code> in <code>O(k)</code> memory?</b><br>
+You can’t store all million traces to call <code>random.sample()</code>! With <b>Reservoir Sampling</b>:<br>
+1. Put the first <code>k</code> items directly into <code>reservoir</code>.<br>
+2. For each subsequent item at 0-based index <code>i &gt;= k</code>: pick a random integer <code>j = rng.randint(0, i)</code>. If <code>j &lt; k</code>, replace <code>reservoir[j] = item</code>!<br>
+Every item in the stream ends up in <code>reservoir</code> with exact probability <code>k / n</code>!<br>
+<b>Interview trigger:</b> “Uniform random sample of size k from an unknown-length stream” → Reservoir Sampling!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Reservoir sampling algorithm R">
+<defs><marker id="ad51p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad51p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Fill reservoir with first k items</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if stream has ≤ k items, keep all</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For index i ≥ k: j = rng.randint(0, i)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">probability k/(i+1) of keeping item</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If j &lt; k: reservoir[j] = item</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(k) memory</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>reservoir_sample(stream, k, seed=42)</code> that takes any iterable <code>stream</code>, integer <code>k &gt;= 0</code>, and integer <code>seed</code>, uses <code>rng = random.Random(seed)</code>, and returns a list of up to <code>k</code> uniformly sampled items using Algorithm R. Return <code>[]</code> if <code>k &lt;= 0</code>.</div>
+<pre><code>reservoir_sample(range(100), 5, seed=42)  # 5 items from 0..99 in O(5) extra space
+reservoir_sample([10, 20], 5, seed=42)    # [10, 20]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import random
+
+def reservoir_sample(stream, k, seed=42):
+    pass</script>
+<script type="text/plain" class="tests">s1 = reservoir_sample(range(100), 5, seed=42)
+assert len(s1) == 5 and len(set(s1)) == 5 and all(0 <= x < 100 for x in s1), "5 distinct valid items"
+assert s1 == reservoir_sample(range(100), 5, seed=42), "deterministic with seed"
+assert reservoir_sample([10, 20], 5, seed=1) == [10, 20], "stream shorter than k"
+assert reservoir_sample(range(10), 0, seed=1) == [], "k=0"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>rng = random.Random(seed)</code> and <code>res = []</code>. Enumerate <code>stream</code> with <code>i, item</code>: if <code>i &lt; k</code>, <code>res.append(item)</code>; else pick <code>j = rng.randint(0, i)</code> and if <code>j &lt; k</code>, set <code>res[j] = item</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import random
+
+def reservoir_sample(stream, k, seed=42):
+    if k &lt;= 0:
+        return []
+    rng = random.Random(seed)
+    res = []
+    for i, item in enumerate(stream):
+        if i &lt; k:
+            res.append(item)
+        else:
+            j = rng.randint(0, i)
+            if j &lt; k:
+                res[j] = item
+    return res</code></pre>
+<ol>
+<li><b>Works on generators/iterators</b> because it never calls <code>len(stream)</code>.</li>
+<li><b>Uniform probability:</b> by induction, after item <code>i</code>, every seen item has probability <code>k / (i + 1)</code> of remaining in <code>res</code>.</li>
+<li><b>Cost:</b> O(n) time, O(k) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: reservoir_sample(k=2)">
+<defs><marker id="ad51t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad51t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0,1 (k=2): res = [item0, item1]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">reservoir filled</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=2: j = randint(0, 2) → 2/3 chance j &lt; 2</text><text x="185" y="114" text-anchor="middle" font-size="11.5">if j=1: res[1] = item2 (each has 2/3 prob)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Continue for any stream length n</text><text x="185" y="184" text-anchor="middle" font-size="11.5">exact uniform sample in O(k) RAM</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why pair implicit feedback with explicit thumbs-up/down ratings?","o":["Implicit signals (edits, retries, accept rate) cover nearly 100% of sessions vs. <2% explicit clicks","Explicit clicks cost extra API tokens","Implicit signals skip privacy checks","Thumbs-down is illegal in GDPR"],"a":0,"e":"Implicit behavioral signals eliminate sparse-click bias."},{"q":"Why run online LLM-as-judge evals asynchronously on a sample?","o":["To avoid adding judge latency and 2× cost to live user requests","Because judges cannot read JSON","To disable tracing","To bypass rate limits"],"a":0,"e":"Async sampling monitors production quality without slowing down users."},{"q":"What does active learning do in an AI flywheel?","o":["Labels only the easiest 100% confident examples","Prioritizes uncertain, escalated, or heavily edited traces for human review","Deletes all failed traces","Trains without an eval set"],"a":1,"e":"Focusing human review on high-disagreement/failure cases maximizes improvement per label."},{"q":"What space complexity does Reservoir Sampling use for a stream of 10 million traces?","o":["O(n)","O(k) — only the sample size","O(n log n)","O(n²)"],"a":1,"e":"Algorithm R keeps only k items in memory regardless of stream length."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how to build a self-improving AI data flywheel without slowing down live requests or leaking PII. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Capture PII-scrubbed production traces and log both explicit ratings and dense implicit signals like user edit distance and retries. Run an async LLM-as-judge over a uniform 5% sample (e.g., via reservoir sampling) to track quality and drift. Route low-confidence or escalated failures through active learning for human review, then promote verified fixes into your golden regression suite and SFT/DPO datasets.</details>
+<div data-teach data-prompt="Explain to a PM why implicit feedback + sampled online evals + active learning beat waiting for thumbs-down complaints."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Track implicit user signals (edits, retries) alongside explicit ratings.</li><li>Run async sampled online evals + drift alerts off the critical path.</li><li>Promote active-learning failures into permanent golden eval &amp; tuning sets.</li></ol></div>
+<p class="mut">Tomorrow (Day 52, Wed 10 Feb): AI Engineering Economics — Unit Economics, Build vs. Buy &amp; ROI. DSA: 0/1 Knapsack DP.</p>
+<div class="nav"><a href="../day-050-ai-security-redteam-pii/">← Day 50</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

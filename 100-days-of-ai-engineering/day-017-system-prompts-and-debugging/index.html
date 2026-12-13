@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 17 · System Prompts, Personas and Prompt Debugging</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d17" data-date="2027-01-06"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 17 of 100 · Wed 6 Jan 2027</p>
+<h1>System Prompts, Personas and Prompt Debugging</h1>
+<p class="mut">Unit 3.3 · how to write steady system rules, when personas help (and when they hurt), and how to debug a failing prompt one change at a time. Today’s DSA: BFS &amp; shortest path.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>The <b>system prompt</b> holds stable rules—role, boundaries, tone, and what to do when unsure—separate from per-request user data.</li><li>A useful <b>persona</b> sets concrete behavior and constraints (“concise support agent; cite doc IDs”), not fluff (“you are a world-class genius”).</li><li><b>Debug prompts like code:</b> reproduce on a failing case, change <i>one</i> rule or example at a time, and re-run your test cases before keeping the edit.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 16’s <b>ZFC</b> ladder (Zero-shot, Few-shot, Chain-of-Thought) and explain when you stop at each rung. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A <mark>system prompt</mark> is your app’s standing contract with the model: it sets <mark>boundaries, tone, and fallback rules</mark> across every turn. A crisp <mark>persona</mark> narrows style and vocabulary, while <mark>systematic debugging</mark> fixes failures by changing one rule at a time against a small test set instead of rewriting the whole prompt by guesswork.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>System prompt = stable rules, boundaries, and “say I don’t know” fallback.</td><td>Three rules I would put in my app’s system prompt: ________</td></tr>
+<tr><td>Useful persona = concrete behavior; fluff persona = “10x genius” (skip it).</td><td>A concrete persona for my project: ________</td></tr>
+<tr><td>Debug by changing one rule at a time and re-running failing cases.</td><td>A prompt bug I saw and how I would isolate it: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: debugging a failing prompt systematically">
+<defs><marker id="a17" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a17)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Capture failing case</text><text x="165" y="58" text-anchor="middle" font-size="12">save exact input + bad output</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Name the gap</text><text x="165" y="148" text-anchor="middle" font-size="12">format, missing rule, or wrong shot?</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Edit ONE line</text><text x="165" y="238" text-anchor="middle" font-size="12">tighten rule, add fallback, or fix shot</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Re-run full mini-eval</text><text x="165" y="328" text-anchor="middle" font-size="12">check old passes didn’t break</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Keep or revert</text><text x="165" y="418" text-anchor="middle" font-size="12">version the prompt like code</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>System prompt = a restaurant’s kitchen SOP.</b> “No peanuts in vegan dishes; if an ingredient is out, tell the waiter—never substitute silently.” Customer orders change every minute (user messages), but the SOP stays pinned on the wall.</div>
+<div class="box ana"><b>Prompt debugging = tuning one spice at a time.</b> If the biryani is too salty and you change salt, chilli, ghee, and cooking time all at once, you never know which fix worked—and you might ruin the aroma.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>System prompt</b><br>The top-level instruction message that defines role, rules, tone, and refusal/fallback behavior for the entire conversation.</div>
+<div class="box def"><b>Persona</b><br>A specific role framing (e.g., “terse Python reviewer”) that steers vocabulary and level of detail.</div>
+<div class="box def"><b>Fallback rule</b><br>An explicit instruction telling the model what to output when information is missing (e.g., “Reply <code>UNKNOWN</code>; do not guess”).</div>
+<div class="box def"><b>Prompt regression</b><br>When a prompt tweak fixes one failing input but silently breaks three inputs that used to pass.</div>
+</div>
+<pre><code>from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage, HumanMessage
+
+model = init_chat_model("openai:gpt-4o", temperature=0)
+sys_msg = SystemMessage(
+    "You are a concise billing assistant. "
+    "Answer in 2 sentences max. If the policy is not in the context, reply UNKNOWN."
+)
+reply = model.invoke([sys_msg, HumanMessage("Can I get a refund after 90 days?")])
+print(reply.content)</code></pre>
+
+<h2>5 · Try it live: system prompt &amp; regression check (illustrative)</h2>
+<div class="demo" id="pd">
+<p class="mut"><b>Scenario:</b> Your support bot guesses refund policies when docs are missing. Pick a prompt fix and see what happens to both the failing case and 5 existing passing cases.</p>
+<div class="ctl">
+<button data-p="fluff">Add “You are a 10x genius”</button>
+<button data-p="vague">Rewrite entire prompt</button>
+<button data-p="one">Add 1 fallback rule</button>
+</div>
+<p id="pd-out" class="box why" style="margin-top:8px"></p>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+const M={
+fluff:'Failing case: STILL guesses policy. Existing 5 cases: 5/5 pass. Fluff adjectives do not add missing constraints.',
+vague:'Failing case: FIXED, but existing 5 cases dropped to 3/5 (format broke because old rules were accidentally deleted).',
+one:'Failing case: FIXED (returns UNKNOWN). Existing 5 cases: 5/5 pass. Changing one rule kept everything else stable.'
+};
+const out=document.getElementById('pd-out');
+const show=k=>{out.textContent=M[k];if(window.ML)ML.award('demo-d17',3,'Prompt debugged')};
+document.getElementById('pd').addEventListener('click',e=>{const p=e.target.dataset.p;if(p)show(p)});
+show('fluff');
+});</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why put standing rules in the system message instead of repeating them in every user message?</b><br>Separating standing rules from user input keeps templates cleaner, makes rules easier to audit, and signals higher instruction priority to the model.</div>
+<div class="box why"><b>Why do “you are a world-class genius” personas rarely fix accuracy bugs?</b><br><mark>Fluff adjectives</mark> do not tell the model what to verify or what format to return. Concrete constraints (“max 3 bullets; cite doc ID; say UNKNOWN if missing”) actually change behavior.</div>
+<div class="box why"><b>Why must you re-run old passing cases after every prompt edit?</b><br>Prompts are tightly coupled: adding a strong rule to fix one edge case can cause <mark>prompt regression</mark> elsewhere (for example, making the model overly cautious on normal queries).</div>
+<div class="box why"><b>Why are positive instructions (“reply in 2 sentences”) better than vague negative ones (“don’t ramble”)?</b><br>Telling the model what <i>to</i> do gives a clear target length or shape, whereas “don’t X” leaves dozens of unwanted styles open.</div>
+<div class="box why"><b>Why version prompts in Git like source code?</b><br>When accuracy drops in production, you need to diff yesterday’s prompt against today’s and roll back cleanly—just like any Python module.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Stuffing user-supplied text into the system prompt · Writing 500-word “genius” personas with zero concrete constraints · Changing 5 lines at once without a regression check · Forgetting an explicit <code>UNKNOWN</code> fallback.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — BONE:</b> <i>Every good system prompt has a strong BONE.</i><br><b>B</b>oundaries · <b>O</b>utput shape · <b>N</b>o-guess fallback · <b>E</b>dit one line at a time.</div>
+<div class="box ana" data-palace data-e="📋,🎭,🤷,🔬,🏷️"><b>Memory palace: five stops in a test kitchen</b>
+<ol><li><b>Kitchen wall:</b> A laminated SOP card lists allergies and portion sizes — <i>System prompt (standing rules)</i>.</li>
+<li><b>Chef’s badge:</b> Says “Fast South-Indian Tiffin Cook”, not “World’s Best Magician” — <i>Concrete persona, no fluff</i>.</li>
+<li><b>Empty jar:</b> Labelled “Say Out of Stock—Never Guess” — <i>Explicit fallback rule</i>.</li>
+<li><b>Tasting spoon:</b> Chef tweaks only salt, then re-tastes all 5 dishes — <i>Change one line + regression check</i>.</li>
+<li><b>Recipe binder:</b> Dated v1.0, v1.1, v1.2 — <i>Version prompts like code</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Take one system prompt you wrote earlier. Add an explicit <b>fallback rule</b> (“If the answer is not in the context, reply UNKNOWN”) and test 3 answerable + 2 unanswerable questions:</p>
+<div class="scroll"><table>
+<tr><th>Question type</th><th>Before fallback rule</th><th>After fallback rule</th></tr>
+<tr><td>3 answerable</td><td>___ / 3</td><td>___ / 3</td></tr>
+<tr><td>2 unanswerable</td><td>___ / 2 refused</td><td>___ / 2 replied UNKNOWN</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: BFS &amp; shortest path)</h2>
+<p class="mut">Medium · 20 min · skills: <code>collections.deque</code>, BFS shortest path in an unweighted graph. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Shortest Path in an Unweighted Graph (BFS + Distance)</b><br>
+<b>Why does BFS find the shortest path?</b> Imagine dropping a pebble in a pond: ripples reach distance 1 first, then distance 2, then distance 3. Because a FIFO <code>deque</code> processes nodes in exact wave order, the <b>very first time</b> BFS pops <code>target</code>, it has taken the fewest hops possible.<br>
+<b>Python recipe:</b><br>
+• Store <code>(node, dist)</code> tuples in the queue: <code>q = deque([(start, 0)])</code><br>
+• Track <code>seen = {start}</code> on enqueue so cycles never loop<br>
+• When <code>node == target</code>, <code>return dist</code> immediately; if the queue empties, <code>return -1</code>.<br>
+<b>Interview trigger:</b> “Minimum steps / fewest hops / shortest path in unweighted graph or grid” → BFS with <code>(node, dist)</code> in <b>O(V + E)</b>.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: BFS shortest path with deque">
+<defs><marker id="ad17p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad17p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init: q = deque([(start, 0)]), seen = {start}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if start not in graph: return -1</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop (node, dist) = q.popleft()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if node == target: return dist (shortest!)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Enqueue unseen neighbors at dist + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">queue empty without target → return -1</text>
+</svg>
+<div class="box key"><b>Task.</b> In a prompt-routing graph, <code>graph</code> maps each prompt node to a list of next nodes. Write <code>shortest_hops(graph, start, target)</code> returning the minimum number of edges from <code>start</code> to <code>target</code>. Return <code>0</code> if <code>start == target</code> (and <code>start</code> is in <code>graph</code>), or <code>-1</code> if <code>target</code> is unreachable or <code>start</code> is missing.</div>
+<pre><code>g = {"sys": ["classify", "faq"], "classify": ["billing", "refund"], "faq": ["refund"], "billing": [], "refund": []}
+shortest_hops(g, "sys", "refund")   # 2  (sys -&gt; faq -&gt; refund)
+shortest_hops(g, "sys", "sys")      # 0
+shortest_hops(g, "billing", "sys")  # -1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def shortest_hops(graph, start, target):
+    pass</script>
+<script type="text/plain" class="tests">g = {"sys": ["classify", "faq"], "classify": ["billing", "refund"], "faq": ["refund"], "billing": [], "refund": []}
+assert shortest_hops(g, "sys", "refund") == 2, "two hops"
+assert shortest_hops(g, "sys", "sys") == 0, "same node"
+assert shortest_hops(g, "billing", "sys") == -1, "unreachable"
+assert shortest_hops(g, "missing", "refund") == -1, "missing start"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Check <code>if start not in graph: return -1</code>. Use <code>q = deque([(start, 0)])</code> and <code>seen = {start}</code>, and check <code>if node == target: return dist</code> right after popping.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def shortest_hops(graph, start, target):
+    if start not in graph:
+        return -1
+    q = deque([(start, 0)])
+    seen = {start}
+    while q:
+        node, dist = q.popleft()
+        if node == target:
+            return dist
+        for nxt in graph.get(node, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                q.append((nxt, dist + 1))
+    return -1</code></pre>
+<ol>
+<li><b>Guard missing start.</b> Returning <code>-1</code> when <code>start not in graph</code> handles invalid entry nodes cleanly.</li>
+<li><b>First hit is shortest.</b> Because every edge has weight 1 and <code>deque</code> processes distance 0, then 1, then 2, the first time we pop <code>target</code> is guaranteed to be minimal.</li>
+<li><b>Mark <code>seen</code> on enqueue</b> so shared nodes (like <code>"refund"</code>) are never queued twice.</li>
+<li><b>Cost:</b> O(V + E) time and O(V) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: shortest_hops(g, 'sys', 'refund')">
+<defs><marker id="ad17t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad17t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Pop ("sys", 0) ≠ "refund"</text><text x="185" y="48" text-anchor="middle" font-size="11.5">enqueue ("classify", 1), ("faq", 1)</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Pop ("classify", 1) → enqueue ("billing", 2), ("refund", 2)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">seen adds "billing", "refund"</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Pop ("faq", 1) → "refund" already in seen (skip)</text><text x="185" y="189" text-anchor="middle" font-size="11.5">Pop ("billing", 2) → no neighbors</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Pop ("refund", 2) == target → return 2!</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Where should standing rules like tone, limits, and fallback instructions live?","o":["Inside every user message","In the system prompt","In the assistant history","In the temperature parameter"],"a":1,"e":"The system prompt holds standing rules separate from per-request user data."},{"q":"Which persona line actually improves support-bot reliability?","o":["You are a world-class 10x genius","Reply in 2 sentences max; if unsure, output UNKNOWN","Think very hard and never make mistakes","Be super helpful and friendly"],"a":1,"e":"Concrete constraints and an explicit fallback change behavior; fluff adjectives do not."},{"q":"What is prompt regression?","o":["A model getting slower over time","Fixing one failing case while breaking cases that used to pass","Lowering temperature to 0","Running out of context window"],"a":1,"e":"Re-running your existing passing cases after every edit catches regressions early."},{"q":"Why is BFS guaranteed to find the shortest path in an unweighted graph?","o":["It sorts edges by weight","It explores all nodes at distance d before any node at distance d+1","It uses recursion","It visits the highest-degree node first"],"a":1,"e":"Level-by-level exploration with a FIFO deque hits the target in the fewest hops first."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Your prompt fix solved a new bug, but broke two old test cases. How should you debug it? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Revert or isolate the edit, put the failing case alongside the existing test cases in a mini-eval, identify the exact missing rule or conflicting shot, edit one line at a time, and re-run the full set until all cases pass before committing the prompt version.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, what belongs in a system prompt, why concrete constraints beat fluff personas, and how to debug prompts without regressions."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>System prompt = standing rules, boundaries, and explicit fallback.</li><li>Concrete personas beat fluff adjectives.</li><li>Change one line at a time and re-run your regression set.</li></ol></div>
+<p class="mut">Tomorrow (Day 18, Thu 7 Jan): prompt injection, guardrails, and eval regression. DSA: trees &amp; DFS.</p>
+<div class="nav"><a href="../day-016-zero-shot-few-shot-cot/">← Day 16</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

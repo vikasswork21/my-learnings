@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 72 · Edge and On-Device AI: WebGPU, CoreML, llama.cpp and Small Models</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d72" data-date="2027-03-02"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 72 of 100 · Tue 2 Mar 2027</p>
+<h1>Edge and On-Device AI: WebGPU, CoreML, llama.cpp and Small Models</h1>
+<p class="mut">Unit 11.3 · running 1B–8B models locally on laptops, phones, and browsers for zero-cost, offline, 100%-private inference—and designing hybrid local-cloud routers. Today’s DSA: Min Stack.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>On-device inference gives <mark>zero marginal API cost</mark>, <mark>offline capability</mark>, and <mark>100% local privacy</mark> (user data never leaves the device).</li><li>Use <mark>GGUF (Q4_K_M)</mark> with <code>llama.cpp</code> / Ollama for cross-platform CPU/Metal, <mark>MLX / CoreML</mark> for Apple Silicon, and <mark>WebGPU (WebLLM / Transformers.js)</mark> for in-browser zero-install AI.</li><li>Design <mark>hybrid local-cloud routing</mark>: handle autocomplete, PII classification, and simple summaries locally on a 1B–3B SLM, escalating only hard reasoning to the cloud.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 71’s <b>LETS</b> acronym and explain why coding agents must disable outbound network access in sandboxes. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Cloud APIs aren’t always ideal: mobile apps go offline, privacy-sensitive notes shouldn’t leave a laptop, and high-frequency UI autocomplete gets expensive. Quantized <mark>1B–4B Small Language Models (SLMs)</mark> run smoothly on consumer hardware via <mark>llama.cpp, MLX, and WebGPU</mark>—especially when paired with a smart cloud fallback.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Q4_K_M GGUF fits a 3B model in ~2 GB RAM and 8B in ~5 GB RAM.</td><td>Why you must leave 2–4 GB RAM headroom for OS + KV cache on a 16 GB laptop: ________</td></tr>
+<tr><td>WebGPU runs quantized SLMs right inside Chrome/Edge with no backend.</td><td>One UX catch of WebGPU (first-visit 1.5 GB weight download &amp; browser cache): ________</td></tr>
+<tr><td>Hybrid routing: local 1B–3B handles 70% easy tasks; cloud handles 30% hard.</td><td>One task ideal for local on-device SLM vs. cloud frontier model: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Hybrid On-Device and Cloud AI Architecture">
+<defs><marker id="a72" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a72)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Device Capability Check</text><text x="165" y="58" text-anchor="middle" font-size="12">free RAM, Metal/NPU/WebGPU support</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Local SLM (GGUF / MLX)</text><text x="165" y="148" text-anchor="middle" font-size="12">1B–4B Q4_K_M · offline &amp; $0 API cost</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Complexity / Confidence Gate</text><text x="165" y="238" text-anchor="middle" font-size="12">simple/private → done locally</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Optional Cloud Escalation</text><text x="165" y="328" text-anchor="middle" font-size="12">scrub PII locally → call frontier API</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Fast Unified UX</text><text x="165" y="418" text-anchor="middle" font-size="12">instant local + high ceiling on demand</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Hybrid local-cloud = a smartphone camera’s on-device chip + cloud backup.</b> Instant face detection and HDR happen right on the phone’s NPU in 10 ms offline, while heavy multi-photo indexing or cloud editing runs remotely only when needed.</div>
+<div class="box ana"><b>GGUF Q4_K_M = a vacuum-sealed carry-on bag.</b> It compresses an 8B model from 16 GB down to ~5 GB so it fits in your laptop’s unified memory with room left over for the OS and KV cache.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>GGUF &amp; llama.cpp</b><br>Single-file binary format and C++ inference engine optimized for CPU SIMD, Apple Metal, and mixed CPU/GPU offloading on consumer hardware.</div>
+<div class="box def"><b>WebGPU (WebLLM / Transformers.js)</b><br>Modern browser API giving JS/WASM access to the user’s GPU shaders so small models run 100% client-side inside a browser tab.</div>
+<div class="box def"><b>Unified Memory &amp; Bandwidth</b><br>Apple Silicon / mobile SoCs share RAM between CPU and GPU—so tokens/sec scales directly with memory bandwidth (e.g., 100–400 GB/s).</div>
+<div class="box def"><b>Hybrid Local-Cloud Router</b><br>Architecture that runs sensitive or simple tasks locally (even PII redaction itself!) and escalates only complex tasks over the network.</div>
+</div>
+<pre><code># Official OpenAI-compatible local Ollama / llama.cpp Python client
+from openai import OpenAI
+
+local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+resp = local.chat.completions.create(
+    model="qwen2.5:3b",
+    messages=[{"role": "user", "content": "Classify intent in 1 word: reset my password."}],
+)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use a local 1B–3B SLM for PII scrubbing or intent routing before calling the cloud?</b><br>Running classification and redaction locally costs $0 per call, adds ~30 ms, and guarantees sensitive text never leaves the user’s device.</div>
+<div class="box why"><b>Why does a 16 GB laptop struggle to run an 8B FP16 model?</b><br>An 8B FP16 model needs ~16 GB just for weights, leaving zero RAM for the OS, browser, or KV cache—causing severe disk swap. Q4_K_M (~5 GB) fits comfortably!</div>
+<div class="box why"><b>Why is WebGPU great for privacy demos yet tricky for cold-start mobile users?</b><br>Once cached in IndexedDB it runs offline forever, but the initial 1–2 GB model download over cellular data hurts first-visit conversion.</div>
+<div class="box why"><b>Why test your on-device model at realistic context lengths (e.g., 4k–8k tokens)?</b><br>Prompt prefill and KV cache grow quickly on edge GPUs/CPUs—what feels instant at 100 tokens can lag at 8k tokens.</div>
+<div class="box why"><b>Why keep an identical OpenAI-compatible interface (<code>base_url</code>) for local and cloud models?</b><br>Your app can fall back seamlessly between local <code>llama.cpp</code>/Ollama and cloud APIs based on device RAM or offline status.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Assuming every user’s laptop has 32 GB RAM · Ignoring 2 GB WebGPU cold-start download UX · Expecting a 1B model to match a 70B model on open-ended reasoning without fine-tuning.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ZGWH:</b> <i>Ship fast on-device AI with ZGWH.</i><br><b>Z</b>ero API cost &amp; offline · <b>G</b>GUF Q4_K_M (<code>llama.cpp</code>) · <b>W</b>ebGPU in-browser · <b>H</b>ybrid local-cloud router.</div>
+<div class="box ana" data-palace data-e="📴,🗜️,🌐,🔀,🔋"><b>Memory palace: five stops on a laptop motherboard</b>
+<ol><li><b>Airplane mode switch:</b> Works 100% offline — <i>Zero cost &amp; privacy</i>.</li>
+<li><b>Compact suitcase:</b> 4-bit GGUF fits in 5 GB — <i>llama.cpp / MLX</i>.</li>
+<li><b>Browser tab:</b> Runs shaders directly — <i>WebGPU</i>.</li>
+<li><b>Toll booth:</b> Keeps easy/private tasks local, sends hard ones up — <i>Hybrid router</i>.</li>
+<li><b>Battery meter:</b> Caps context length for snappy battery life — <i>Edge budgets</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each edge deployment target to the best runtime &amp; format:</p>
+<div class="scroll"><table>
+<tr><th>Target Environment</th><th>Best Runtime / Format</th></tr>
+<tr><td>Zero-backend client-side Chrome web app</td><td>________</td></tr>
+<tr><td>Cross-platform desktop app (Windows/Linux/Mac)</td><td>________</td></tr>
+<tr><td>Apple Silicon MacBook Pro (M-series unified RAM)</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Min Stack)</h2>
+<p class="mut">Medium · 20 min · skills: auxiliary state stack, O(1) push/pop/top/getMin. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Min Stack (Paired Running-Minimum Stack)</b><br>
+<b>How do you support <code>push</code>, <code>pop</code>, <code>top</code>, AND <code>getMin</code> all in <code>O(1)</code> time?</b><br>
+Store pairs <code>(val, current_min)</code> on the stack (or maintain a parallel <code>mins</code> stack)!<br>
+Whenever you push <code>x</code>: <code>new_min = x if not st else min(x, st[-1][1])</code>, push <code>(x, new_min)</code>.<br>
+When you pop, the previous running minimum is automatically sitting right at <code>st[-1][1]</code> in <b>O(1)</b>!<br>
+<b>Interview trigger:</b> “Stack with O(1) getMin / getMax” → Paired Running-Min Stack!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: O(1) Min Stack">
+<defs><marker id="ad72p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad72p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push (x, min(x, prev_min))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">every frame remembers min up to itself</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop removes top tuple in O(1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">previous min instantly restored below</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ getMin() returns st[-1][1] in O(1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) time per op, O(n) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>simulate_min_stack(ops)</code> processing operations <code>("push", x)</code>, <code>("pop",)</code>, <code>("top",)</code>, and <code>("min",)</code>, returning a list of integer results for every <code>"top"</code> and <code>"min"</code> operation.</div>
+<pre><code>simulate_min_stack([("push",-2), ("push",0), ("push",-3), ("min",), ("pop",), ("top",), ("min",)])
+# [-3, 0, -2]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def simulate_min_stack(ops):
+    pass</script>
+<script type="text/plain" class="tests">assert simulate_min_stack([("push",-2), ("push",0), ("push",-3), ("min",), ("pop",), ("top",), ("min",)]) == [-3, 0, -2], "standard"
+assert simulate_min_stack([("push",5), ("min",), ("push",2), ("min",), ("pop",), ("min",)]) == [5, 2, 5], "restore prev min"
+assert simulate_min_stack([("push",1), ("top",)]) == [1], "single"
+assert simulate_min_stack([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>st = []</code> storing <code>(val, cur_min)</code>. On <code>"push"</code>, <code>m = x if not st else min(x, st[-1][1]); st.append((x, m))</code>. On <code>"pop"</code>, <code>st.pop()</code>. On <code>"top"</code>, append <code>st[-1][0]</code>. On <code>"min"</code>, append <code>st[-1][1]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def simulate_min_stack(ops):
+    st = []
+    out = []
+    for op in ops:
+        if op[0] == "push":
+            x = op[1]
+            st.append((x, x if not st else min(x, st[-1][1])))
+        elif op[0] == "pop":
+            st.pop()
+        elif op[0] == "top":
+            out.append(st[-1][0])
+        elif op[0] == "min":
+            out.append(st[-1][1])
+    return out</code></pre>
+<ol>
+<li><b>Snapshot minimum</b> in each stack tuple so popping automatically restores the prior minimum.</li>
+<li><b>Zero rescanning:</b> every operation runs in strict <code>O(1)</code> time.</li>
+<li><b>Cost:</b> O(1) per operation, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_min_stack">
+<defs><marker id="ad72t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad72t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">push(-2),(0),(-3) → [(-2,-2),(0,-2),(-3,-3)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">min() reads -3</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pop() removes (-3, -3)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">top of stack is now (0, -2)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">top() → 0, min() → -2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [-3, 0, -2] in O(1)/op</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What are the three biggest advantages of on-device SLM inference?","o":["Zero marginal API cost, offline capability, and 100% local data privacy","Infinite context length","No RAM usage","Replaces all cloud models"],"a":0,"e":"Local models run privately offline at $0 per token."},{"q":"Why does an 8B Q4_K_M GGUF model (~5 GB) run smoothly on a 16 GB laptop where FP16 (~16 GB) fails?","o":["Q4_K_M leaves ~11 GB headroom for the OS and KV cache instead of thrashing swap","Q4_K_M skips attention","FP16 is slower on disk only","GGUF disables tokenizers"],"a":0,"e":"Unified RAM must hold OS, model weights, and KV cache simultaneously."},{"q":"What is the main UX trade-off of WebGPU in-browser LLMs?","o":["First-visit 1–2 GB model weight download before offline caching kicks in","WebGPU cannot run in Chrome","Zero privacy","Requires a Python server"],"a":0,"e":"Initial weight download latency matters for first-time visitors."},{"q":"How does Min Stack achieve O(1) getMin() after pop()?","o":["Each stack entry stores (val, running_min_up_to_here)","It sorts the stack on every pop","It scans the stack in O(n)","It uses a binary tree"],"a":0,"e":"Storing the running minimum per frame restores prior mins automatically on pop."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Design a hybrid local-cloud AI feature and explain which runtimes you’d pick for desktop, Apple Silicon, and browser. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Run sensitive or high-frequency tasks (like PII redaction, intent classification, and offline drafts) locally on a 1B–3B Q4_K_M SLM, escalating only complex reasoning to a cloud frontier model behind a unified OpenAI-compatible client. Use <code>llama.cpp</code>/GGUF for cross-platform desktop, MLX/CoreML for Apple Silicon, and WebGPU for zero-install browser execution.</details>
+<div data-teach data-prompt="Explain to a peer why hybrid local-cloud routing gives both privacy/cost savings and frontier-level intelligence."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>On-device SLMs deliver $0 marginal cost, offline support, and local privacy.</li><li>Leave RAM headroom for OS + KV cache (use Q4_K_M GGUF / MLX / WebGPU).</li><li>Route simple/private tasks locally and escalate complex reasoning to cloud APIs.</li></ol></div>
+<p class="mut">Tomorrow (Day 73, Wed 3 Mar): Real-Time Personalization, Recommendation &amp; Hybrid Retrieval. DSA: Kth Largest Element (Min-Heap).</p>
+<div class="nav"><a href="../day-071-code-agents-sandbox-swebench/">← Day 71</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 15 · Prompt Templates: The 4 Pillars and Delimiters</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d15" data-date="2026-12-01"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d15" data-date="2027-01-04"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 15 of 100 · Tue 1 Dec 2026</p>
+<p class="tag">AI Engineer Prep · Day 15 of 100 · Mon 4 Jan 2027</p>
 <h1>Prompt Templates: The 4 Pillars and Delimiters</h1>
 <p class="mut">Unit 3.1 (opens Module 3, Prompt Engineering) · what a good prompt is made of, how to keep your instructions apart from the data, and how to build prompts from templates. Today’s DSA: stack 2, min stack and next greater element.</p>
 <p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
@@ -145,6 +145,20 @@ ML.$('#dlc').onclick=e=>{const m=e.target.dataset.m;if(!m)return;const x=M[m];o.
 
 <h2>9 · Coding question: a min stack for prompt costs</h2>
 <p class="mut">Medium · 20 min · skills: stack with an extra stack. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Parallel Auxiliary Stack (Python O(1) Min Stack)</b><br>
+<b>Why does a single <code>min_val</code> variable fail?</b> If you push <code>500, 320, 410</code> and then <code>pop()</code> the <code>320</code>, a single variable forgets what the previous minimum (<code>500</code>) was—forcing an <b>O(n)</b> rescan.<br>
+<b>How the Parallel Stack solves it in O(1):</b> Keep two synchronized Python lists:<br>
+• <code>self.vals = []</code> stores the actual items.<br>
+• <code>self.mins = []</code> stores the <i>running minimum at that exact depth</i>: <code>min(x, self.mins[-1])</code>.<br>
+• On <code>pop()</code>, pop both lists; on <code>cheapest()</code>, return <code>self.mins[-1]</code> in <b>O(1)</b>.<br>
+<b>Interview trigger:</b> “Design a stack that supports push, pop, top, and getMin/getMax in O(1)” → Parallel Auxiliary Stack.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Parallel Min Stack">
+<defs><marker id="ad15p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad15p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① push(x): vals.append(x)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">mins.append(x if not mins else min(x, mins[-1]))</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② pop(): mins.pop(); return vals.pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">restores previous minimum automatically</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ cheapest(): return mins[-1] in O(1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">top of mins is always the current minimum</text>
+</svg>
 <div class="box key"><b>Task.</b> You try prompt versions one after another and keep a log of each version’s token cost, so rolling back an experiment is a <code>pop</code>. Write a class <code>CostLog</code> with <code>push(tokens)</code>, <code>pop()</code> (removes and returns the latest cost), <code>top()</code> (the latest cost) and <code>cheapest()</code> (the smallest cost still in the log). Every method must take O(1) time. <code>pop</code>, <code>top</code> and <code>cheapest</code> raise <code>IndexError</code> when the log is empty.</div>
 <pre><code>log = CostLog()
 log.push(500); log.push(320); log.push(410)
@@ -253,6 +267,14 @@ for trial in range(200):
 <li><b>Edge cases.</b> An empty log raises <code>IndexError</code>, like a normal Python list.</li>
 <li><b>Cost:</b> every method is O(1) time, and the extra space is O(n), one extra number per item.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: CostLog push and pop">
+<defs><marker id="ad15t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad15t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">push(500) → vals=[500], mins=[500]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">cheapest() = 500</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">push(320), push(410)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">vals=[500,320,410], mins=[500,320,320]</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">pop() → returns 410 · mins=[500,320]</text><text x="185" y="189" text-anchor="middle" font-size="11.5">cheapest() is still 320</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">pop() → returns 320 · cheapest() restores to 500!</text>
+</svg>
 <div class="box why"><b>Stretch (the other half of today’s DSA slot): next greater element.</b> For each number in a list, find the next larger number to its right. Walk the list and keep a stack of numbers still waiting for a bigger one. When a new number is larger than the top, pop the top and record the new number as its answer. Each number is pushed and popped at most once, so the whole job is O(n).</div>
 </details>
 
@@ -267,6 +289,6 @@ for trial in range(200):
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Four pillars: instruction, context, input, output format (ICDO), plus constraints and examples.</li><li>Delimiters and labels keep data apart from instructions (LST). Long documents go first.</li><li>Build prompts from templates, and double the braces you want literally.</li></ol></div>
-<p class="mut">Tomorrow (Day 16, Wed 2 Dec): zero-shot, few-shot and chain-of-thought prompting. DSA: queue, deque and BFS prep.</p>
+<p class="mut">Tomorrow (Day 16, Tue 5 Jan): zero-shot, few-shot and chain-of-thought prompting. DSA: queue, deque and BFS prep.</p>
 <div class="nav"><a href="../day-014-streaming-async-retries/">← Day 14</a><span class="mut">Next day coming soon</span></div>
 </main></body></html>

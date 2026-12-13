@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 55 · Project 7 Day 2: Ship Capstone + Week 8 Interview Prep</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d55" data-date="2027-02-13"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 55 of 100 · Sat 13 Feb 2027 · Project day</p>
+<h1>Project 7 Day 2: Ship Capstone + Week 8 Interview Prep</h1>
+<p class="mut">Day 2 of Project 7: run a simulated chaos/failover drill, generate your red-team Attack Success Rate &amp; unit-economics report, ship Docker + CI <code>v1.0</code>, and complete Week 8 Interview + HR Prep (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Run a documented <mark>chaos failover drill</mark> (kill Primary region, measure RTO &amp; backup error rate) and record the result in your README.</li><li>Publish a <mark>Security + Unit Economics scorecard</mark> (Red-team ASR %, PII scrub pass rate, cost per 1k requests, p95 latency).</li><li>Tag <mark><code>v1.0</code></mark> with slim non-root Docker + GitHub Actions CI so your capstone is live, reproducible, and interview-ready.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Open yesterday’s Project 7 repo. Verify all unit tests pass before starting today’s chaos &amp; red-team verification.</div>
+
+<h2>1 · Build &amp; ship steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Run a simulated chaos test: fault Primary endpoint and verify Secondary failover + RTO &lt; 1 s (25 min)</li>
+<li>Run your red-team attack suite (15+ injection/PII/leak probes) and record Attack Success Rate (ASR) (25 min)</li>
+<li>Compute unit-economics summary (avg tokens, cached %, \$/1k tasks) from your cost ledger (20 min)</li>
+<li>Add multi-stage non-root <code>Dockerfile</code>, GitHub Actions CI gate, Architecture diagram &amp; tag <code>v1.0</code> (25 min)</li>
+</ul>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 7 Production Capstone">
+<defs><marker id="a55" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a55)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Chaos failover drill</text><text x="165" y="58" text-anchor="middle" font-size="12">fault primary → verify backup &amp; RTO</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Red-team ASR report</text><text x="165" y="148" text-anchor="middle" font-size="12">measure injection &amp; PII block rate</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Unit-economics table</text><text x="165" y="238" text-anchor="middle" font-size="12">publish $/1k tasks &amp; p95 latency</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Docker + CI eval gate</text><text x="165" y="328" text-anchor="middle" font-size="12">non-root container · block bad PRs</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v1.0 &amp; Architecture README</text><text x="165" y="418" text-anchor="middle" font-size="12">portfolio flagship ready for interviews</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Chaos drill = pulling the fire alarm before opening day.</b> You don’t want to discover that the emergency exit door is rusted shut during a real outage—testing failover on purpose proves your backup region actually works.</div>
+<div class="box ana"><b>Red-team ASR + Unit Economics README = a car’s crash-test + MPG sticker.</b> Interviewers immediately trust a repo that shows both safety scores (0% PII leak, low ASR) and operating cost (\$/1k requests).</div>
+</div>
+
+<h2>4 · Definitions &amp; chaos test snippet</h2>
+<div class="grid">
+<div class="box def"><b>Chaos Engineering (Failover Drill)</b><br>Deliberately injecting faults (503 errors, timeouts, dropped DB connections) in staging/CI to verify circuit breakers and backups meet RTO/RPO targets.</div>
+<div class="box def"><b>Attack Success Rate (ASR)</b><br>Percentage of adversarial red-team prompts that bypass guardrails (lower is better, aiming near 0% for critical PII/tool-abuse probes).</div>
+</div>
+<pre><code># Official pytest chaos-failover test pattern using httpx MockTransport
+import httpx
+
+def test_primary_outage_fails_over():
+    def handler(req: httpx.Request) -&gt; httpx.Response:
+        if "us-east" in str(req.url):
+            return httpx.Response(503, json={"error": "region down"})
+        return httpx.Response(200, json={"region": "eu-west", "ok": True})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    r1 = client.get("https://us-east.example.com/v1")
+    r2 = client.get("https://eu-west.example.com/v1") if r1.status_code == 503 else r1
+    assert r2.status_code == 200 and r2.json()["region"] == "eu-west"</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why test failover with <code>MockTransport</code> or fault injection in CI?</b><br>If your fallback code path only runs during a real outage once a year, bit-rot (wrong URL, expired key, schema mismatch) will silently break it.</div>
+<div class="box why"><b>Why report Attack Success Rate (ASR) as a concrete percentage in your README?</b><br>Saying “our app is secure” is vague; showing “0/20 PII leaks and 5% ASR across 20 OWASP probes” proves measurable engineering rigor.</div>
+<div class="box why"><b>Why include a system architecture diagram + cost table at the top of your README?</b><br>Hiring managers spend 30 seconds scanning a repo—clear visuals and numbers immediately demonstrate senior production thinking.</div>
+<div class="box why"><b>Why tag <code>v1.0</code> only after Docker, CI, chaos, and red-team gates all pass?</b><br>A clean release tag gives you a stable, reproducible artifact to demo live in interviews without risking half-finished commits.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Claiming “high availability” without testing failover · Leaving test secrets in CI logs · Skipping unit-cost metrics in your portfolio README.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — CRUT:</b> <i>Ship your capstone v1.0 with CRUT.</i><br><b>C</b>haos failover drill · <b>R</b>ed-team ASR report · <b>U</b>nit-economics table · <b>T</b>ag <code>v1.0</code> with Docker + CI.</div>
+<div class="box ana" data-palace data-e="🔥,🛡️,💵,🐳,🏁"><b>Memory palace: five stops at a launch control center</b>
+<ol><li><b>Fire drill bell:</b> Faults Primary to test Backup RTO — <i>Chaos failover drill</i>.</li>
+<li><b>Shield meter:</b> Scores 20 red-team probes for ASR — <i>Red-team ASR</i>.</li>
+<li><b>Fuel gauge:</b> Prints exact $/1k tasks — <i>Unit-economics table</i>.</li>
+<li><b>Sealed pod:</b> Slim non-root Docker passes CI — <i>Docker + CI</i>.</li>
+<li><b>Checkered flag:</b> Tags <code>v1.0</code> live — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Module 8 (Scaling/DR, Security/OWASP, Flywheels, Unit Economics, System Design)? (2) Which architecture or DSA pattern needs another rep? (3) One goal for Week 9 (Research Paper Implementations, OSS Contributions &amp; Mock Interviews).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 9 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 14 Feb</td><td>Reading &amp; Implementing AI Research Papers (LoRA / RAG / Speculative Decoding)</td></tr>
+<tr><td>Mon 15 Feb</td><td>Speculative Decoding, KV Compression &amp; Inference Frontier</td></tr>
+<tr><td>Tue 16 Feb</td><td>Context Engineering, Long-Horizon Memory &amp; Compaction</td></tr>
+<tr><td>Wed 17 Feb</td><td>Open-Source AI Contributions: Reading Codebases, PRs &amp; Issue Triage</td></tr>
+<tr><td>Thu 18 Feb</td><td>Portfolio Polish: Architecture Diagrams, Demo Videos &amp; Case Studies</td></tr>
+</table></div>
+
+<h3>🎤 Week 8 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete numbers and architecture layers from Project 7.</div>
+<details><summary>1. How do you design an AI gateway to handle sudden 10× traffic spikes without OOM crashes?</summary>
+<b>Answer:</b> Keep API gateway pods stateless behind a load balancer, enforce bounded concurrency with a fast <code>429 Retry-After</code> backpressure guard, offload long tasks to an async queue returning <code>202 Accepted</code>, and autoscale GPU/vLLM workers on request queue depth and KV-cache utilization rather than CPU%.
+</details>
+<details><summary>2. What are the top security risks in LLM apps (OWASP), and how do you defend against them?</summary>
+<b>Answer:</b> Key risks are Prompt Injection (LLM01), Sensitive Info Disclosure (LLM02), Excessive Agency (LLM06), and System Prompt Leakage (LLM07). Defend with engineering controls, not prompt rules: scrub PII/secrets via DLP (e.g., Presidio) before egress or logging, filter RAG chunks by document ACLs before retrieval enters context, enforce least-privilege tools + HITL for destructive actions, and run automated red-team suites in CI.
+</details>
+<details><summary>3. How do you build a data and feedback flywheel that improves accuracy over time?</summary>
+<b>Answer:</b> Capture PII-scrubbed traces and pair sparse explicit ratings with dense implicit signals (user edits, retries, escalations). Run async LLM-as-judge evals on a uniform sample (e.g., 5%) to detect drift, prioritize high-disagreement failures via active learning for human review, and promote verified fixes into the golden regression set and SFT/DPO datasets.
+</details>
+<details><summary>4. How do you evaluate AI unit economics and decide between APIs and self-hosting?</summary>
+<b>Answer:</b> Measure cost per successful business outcome (including output/reasoning token multipliers, multi-turn growth, and human fallback costs). Apply prompt prefix caching and mini-model routing first, then compare pay-per-token APIs against self-hosted GPU TCO at realistic average utilization—buying commodity infra while owning evals and domain data.
+</details>
+<details><summary>5. Walk through your 45-minute structure for an AI System Design interview.</summary>
+<b>Answer:</b> Follow CMADF: (1) 5 min clarifying QPS, TTFT/p95 SLAs, and PII/ACL rules; (2) 5 min back-of-the-envelope QPS, token cost, and vector RAM math; (3) 12 min end-to-end architecture (DLP gateway, cache/router, hybrid RAG/agent, circuit breaker); (4) 16 min deep-diving two bottlenecks with trade-offs; and (5) 7 min closing with CI evals, red-teaming, and the feedback flywheel.
+</details>
+<div class="box ana"><b>🤝 Week 8 HR Question: “Tell me about a time you owned a system end-to-end from design through production hardening.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our prototype AI assistant worked in demos but lacked PII protection, failover, and cost visibility for enterprise launch. <b>Task:</b> Production-harden the service to meet strict latency, security, and budget SLAs. <b>Action:</b> Designed a stateless FastAPI gateway with Presidio PII scrubbing, 429 backpressure, multi-region circuit-breaker failover, a per-tenant cost ledger, a <code>/feedback</code> flywheel endpoint, and CI chaos + red-team tests. <b>Result:</b> Shipped <code>v1.0</code> with zero PII leaks in red-team probes, sub-second failover recovery, and full per-request cost visibility.</details></div>
+
+<h2>9 · Coding question (with today’s DSA: Dijkstra’s Shortest Path)</h2>
+<p class="mut">Medium · 25 min · skills: weighted graph, min-heap (<code>heapq</code>), shortest latency routing. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Dijkstra’s Shortest Path (Min-Heap Greedy Expansion)</b><br>
+<b>Why Dijkstra’s Algorithm?</b> In a multi-region AI network, hops between regions have positive network latencies (<code>ms &gt;= 0</code>). BFS only handles unweighted graphs; <b>Dijkstra</b> finds the minimum-latency path from <code>src</code> to <code>dst</code> in <b>O((V + E) log V)</b>!<br>
+<b>How it works:</b><br>
+1. Track <code>dist[node] = inf</code> (with <code>dist[src] = 0</code>) and push <code>(0, src)</code> onto a min-heap.<br>
+2. Pop the smallest <code>(d, u)</code>. If <code>d &gt; dist[u]</code>, skip (stale heap entry). If <code>u == dst</code>, return <code>d</code>!<br>
+3. For each neighbor <code>(v, w)</code>: if <code>d + w &lt; dist[v]</code>, update <code>dist[v] = d + w</code> and push <code>(dist[v], v)</code>.<br>
+<b>Interview trigger:</b> “Shortest path / minimum latency in a weighted graph with non-negative edges” → Dijkstra + Min-Heap!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Dijkstra shortest latency path">
+<defs><marker id="ad55p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad55p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dist[src] = 0, heap = [(0, src)]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">all other distances start at inf</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop min (d, u); skip if d &gt; dist[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if u == dst: return d immediately</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Relax edges: d + w &lt; dist[v] → push</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return -1 if dst unreachable</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>n</code> regions (<code>0 .. n - 1</code>) and directed latency edges <code>edges = [[u, v, ms], ...]</code> (with <code>ms &gt;= 0</code>), write <code>min_latency_path(n, edges, src, dst)</code> returning the minimum total latency from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
+<pre><code>min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3)  # 45 (0-&gt;1-&gt;2-&gt;3)
+min_latency_path(3, [[0,1,5]], 0, 2)                                # -1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import heapq
+
+def min_latency_path(n, edges, src, dst):
+    pass</script>
+<script type="text/plain" class="tests">assert min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3) == 45, "multi-hop cheaper"
+assert min_latency_path(3, [[0,1,5]], 0, 2) == -1, "unreachable"
+assert min_latency_path(2, [[0,1,7]], 0, 0) == 0, "src equals dst"
+assert min_latency_path(3, [[0,1,5], [1,2,5], [0,2,12]], 0, 2) == 10, "relax edge"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build <code>adj = [[] for _ in range(n)]</code>. Keep <code>dist = [float("inf")] * n</code>, <code>dist[src] = 0</code>, and <code>pq = [(0, src)]</code>. Pop <code>(d, u)</code>; skip if <code>d &gt; dist[u]</code>; return <code>d</code> if <code>u == dst</code>; relax neighbors <code>(v, w)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import heapq
+
+def min_latency_path(n, edges, src, dst):
+    adj = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, w))
+
+    dist = [float("inf")] * n
+    dist[src] = 0
+    pq = [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d &gt; dist[u]:
+            continue
+        if u == dst:
+            return d
+        for v, w in adj[u]:
+            nd = d + w
+            if nd &lt; dist[v]:
+                dist[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return -1</code></pre>
+<ol>
+<li><b>Lazy deletion</b> (<code>if d &gt; dist[u]: continue</code>) avoids needing decrease-key on Python’s <code>heapq</code>.</li>
+<li><b>Early return</b> on <code>u == dst</code> stops as soon as the shortest path to target is finalized.</li>
+<li><b>Cost:</b> O((V + E) log V) time, O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_latency_path">
+<defs><marker id="ad55t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad55t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Pop (0, 0) → push (10, 1) and (50, 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dist = [0, 10, 50, inf]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop (10, 1) → 10+15=25 &lt; 50 → push (25, 2)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dist[2] improved from 50 to 25!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop (25, 2) → push (45, 3) → pop (45, 3)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 45 in O((V+E) log V)</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why run a chaos failover drill in CI/staging before launching v1.0?","o":["To verify circuit breakers and backup region routing actually work under fault","To delete production databases","To skip unit tests","To double latency"],"a":0,"e":"Untested fallback paths silently rot; chaos drills prove RTO under failure."},{"q":"What does Attack Success Rate (ASR) measure in red-teaming?","o":["Tokens per second","Percentage of adversarial attack probes that bypass your guardrails (lower is better)","Cache hit rate","GPU temperature"],"a":1,"e":"Tracking ASR quantifies security posture across releases."},{"q":"Why put a unit-economics table + architecture diagram in your Project 7 README?","o":["Hiring managers immediately see measurable cost, latency, and resilience rigor","It replaces code","It disables Docker","It avoids CI"],"a":0,"e":"Concrete numbers and visuals distinguish production-grade projects."},{"q":"Why does Dijkstra’s algorithm use `if d > dist[u]: continue` in Python?","o":["To skip stale entries pushed before a shorter path was found","To allow negative edge weights","To sort edges","To avoid using a heap"],"a":0,"e":"Lazy deletion keeps heapq implementation simple and O((V+E) log V)."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Deliver a 45-second walkthrough of Project 7 as if presenting your flagship system to a Staff AI Engineer.</b></p>
+<details><summary>Model answer</summary>I built a production-hardened AI gateway in FastAPI featuring pre-egress Presidio PII scrubbing, a bounded concurrency guard returning <code>429 Retry-After</code>, multi-region circuit-breaker failover, a per-request token/USD cost ledger, and a <code>/feedback</code> flywheel endpoint. I verified it with a simulated chaos failover drill, a 20-probe red-team suite measuring Attack Success Rate, and a non-root Docker CI pipeline tagged <code>v1.0</code>.</details>
+<div data-teach data-prompt="Practice your 45-second Project 7 flagship pitch aloud, highlighting your chaos drill, red-team ASR, and unit-economics metrics."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Prove resilience with a simulated chaos failover drill.</li><li>Publish red-team ASR and unit-economics metrics in your README.</li><li>Tag <code>v1.0</code> with non-root Docker + CI and master Week 8 Interview Q&amp;As.</li></ol></div>
+<p class="mut">Tomorrow (Day 56, Sun 14 Feb): Week 9 · Reading &amp; Implementing AI Research Papers. DSA: Edit Distance (Levenshtein DP).</p>
+<div class="nav"><a href="../day-054-project-production-capstone/">← Day 54</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

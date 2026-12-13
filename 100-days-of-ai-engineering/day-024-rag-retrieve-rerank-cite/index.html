@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 24 · The RAG Pipeline: Retrieve, Rerank, Cite, Answer</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d24" data-date="2027-01-13"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 24 of 100 · Wed 13 Jan 2027</p>
+<h1>The RAG Pipeline: Retrieve, Rerank, Cite, Answer</h1>
+<p class="mut">Unit 4.4 · why two-stage retrieval (fast bi-encoder + accurate cross-encoder reranker) boosts precision, how to enforce citations, and how to handle missing context. Today’s DSA: merging k sorted lists (<code>heapq</code>).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Use a <mark>two-stage funnel</mark>: retrieve top-30 fast with hybrid search, then <mark>rerank</mark> down to top-5 with a cross-encoder.</li><li>Pass chunk IDs into the prompt and require <mark>inline citations</mark> (e.g., <code>[doc-12]</code>) plus an explicit <code>UNKNOWN</code> fallback if no chunk answers the question.</li><li><mark>Lost in the middle:</mark> put the highest-ranked chunks at the top and bottom of the context block, not buried in the center.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 23’s <b>HBR</b> acronym and write down the RRF formula from memory. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Stuffing 30 noisy chunks into an LLM prompt wastes tokens and causes hallucinations. A <mark>cross-encoder reranker</mark> reads the query and each candidate chunk <i>together</i> to pick the sharpest top-5, and a grounded prompt forces the model to <mark>cite its sources</mark> or say <code>UNKNOWN</code>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Stage 1: Bi-encoder/BM25 (fast, top-30); Stage 2: Cross-encoder (accurate, top-5).</td><td>Why I don’t run a cross-encoder over all 1,000,000 docs: ________</td></tr>
+<tr><td>Require [chunk_id] citations and an UNKNOWN fallback.</td><td>How a user can verify a RAG answer in 2 seconds: ________</td></tr>
+<tr><td>Wrap retrieved chunks in XML tags labelled as untrusted data (Day 18).</td><td>Why retrieved PDFs still need prompt-injection protection: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: two-stage RAG pipeline with retrieve, rerank, cite, answer">
+<defs><marker id="a24" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a24)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Hybrid retrieve (top 30)</text><text x="165" y="58" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cross-encoder rerank</text><text x="165" y="148" text-anchor="middle" font-size="12">score (query, chunk) pairs → keep top 5</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assemble grounded prompt</text><text x="165" y="238" text-anchor="middle" font-size="12">labelled &lt;doc id="..."&gt; tags + fallback</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Generate with citations</text><text x="165" y="328" text-anchor="middle" font-size="12">temperature=0 · cite [doc_id]</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify citations</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs exist in retrieved set</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Two-stage retrieval = resume screening + technical interview.</b> An HR filter (bi-encoder) scans 10,000 resumes in seconds to shortlist 30 candidates. Then a senior engineer (cross-encoder) reads those 30 carefully side-by-side with the job spec to pick the top 5.</div>
+<div class="box ana"><b>Citations = footnotes in a court brief.</b> Every claim must point to an exhibit ID (<code>[doc-4]</code>). If no exhibit supports the claim, the lawyer says “not in evidence” (<code>UNKNOWN</code>) instead of inventing a fact.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Cross-encoder reranker</b><br>A model that feeds <code>[query + chunk]</code> together through attention layers to output a high-precision relevance score.</div>
+<div class="box def"><b>Groundedness</b><br>Whether every claim in the generated answer is directly supported by the retrieved context chunks.</div>
+<div class="box def"><b>Citation verification</b><br>A deterministic post-check ensuring every <code>[id]</code> in the LLM’s answer actually came from the retrieved context list.</div>
+<div class="box def"><b>Query rewriting</b><br>Using a fast LLM call to expand a vague follow-up (“What about for India?”) into a standalone search query before retrieval.</div>
+</div>
+<pre><code>from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage, HumanMessage
+
+model = init_chat_model("openai:gpt-4o", temperature=0)
+docs_xml = "\n".join(f'&lt;doc id="{d["id"]}"&gt;{d["text"]}&lt;/doc&gt;' for d in top_5)
+msgs = [
+    SystemMessage("Answer ONLY from &lt;doc&gt; tags. Cite [id]. If missing, reply UNKNOWN."),
+    HumanMessage(f"{docs_xml}\n\nQuestion: {question}"),
+]
+print(model.invoke(msgs).content)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why is a cross-encoder more accurate than a bi-encoder, and why can’t it replace it?</b><br>A cross-encoder lets query tokens attend directly to document tokens, catching subtle relationships. But it cannot pre-compute document vectors, so running it on 1M docs would take minutes—hence the 2-stage funnel (30 → 5).</div>
+<div class="box why"><b>Why verify cited <code>[doc_id]</code> tags in Python after generation?</b><br>Models sometimes hallucinate plausible-looking IDs like <code>[doc-99]</code>. A 2-line regex check ensures every cited ID was actually in <code>top_5</code>.</div>
+<div class="box why"><b>Why do multi-turn RAG chatbots need query rewriting?</b><br>If Turn 1 asked about “refunds” and Turn 2 asks “What about international orders?”, embedding “What about international orders?” alone retrieves junk. Rewrite it into “international order refund policy” first.</div>
+<div class="box why"><b>Why pass top-5 chunks instead of top-25 even if the context window allows 25?</b><br>Extra irrelevant chunks dilute attention, trigger “lost in the middle”, and increase input token cost and latency.</div>
+<div class="box why"><b>Why wrap retrieved chunks in <code>&lt;doc&gt;</code> tags and instruct “treat as data”?</b><br>External documents can contain indirect prompt injections (Day 18); clear XML delimiters + strict grounding instructions reduce hijacking.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Running cross-encoder on the whole corpus · Skipping query rewriting in multi-turn chat · Trusting <code>[doc-id]</code> citations without verifying IDs in code · Stuffing 30 un-reranked chunks into the prompt.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RCVF:</b> <i>Every RAG answer needs RCVF.</i><br><b>R</b>etrieve (top 30) · <b>C</b>ross-encode rerank (top 5) · <b>V</b>erify citations · <b>F</b>allback <code>UNKNOWN</code>.</div>
+<div class="box ana" data-palace data-e="📥,🔬,📎,✅,🤷"><b>Memory palace: five stops at a newsroom desk</b>
+<ol><li><b>Inbox tray:</b> 30 wire articles arrive fast — <i>Stage 1 hybrid retrieval</i>.</li>
+<li><b>Editor’s loupe:</b> Reads the top 30 closely and keeps 5 gems — <i>Cross-encoder reranker</i>.</li>
+<li><b>Footnote stamp:</b> Every sentence gets a <code>[doc-id]</code> tag — <i>Inline citations</i>.</li>
+<li><b>Fact-checker’s ruler:</b> Confirms every cited ID is on the desk — <i>Citation verification</i>.</li>
+<li><b>Blank stamp:</b> “Not in our sources” — <i>UNKNOWN fallback</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Take 1 multi-turn follow-up question (“What about for annual plans?”) and test what your retriever returns <b>without</b> vs. <b>with</b> query rewriting:</p>
+<div class="scroll"><table>
+<tr><th>Approach</th><th>Top-1 retrieved chunk relevant?</th><th>Answer grounded?</th></tr>
+<tr><td>Raw follow-up query</td><td>Yes / No</td><td>Yes / No</td></tr>
+<tr><td>Rewritten standalone query</td><td>Yes / No</td><td>Yes / No</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: merging k sorted lists with <code>heapq</code>)</h2>
+<p class="mut">Medium · 20 min · skills: <code>heapq</code> k-way merge on sorted lists. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — K-Way Merge with Python <code>heapq</code></b><br>
+<b>What is K-Way Merge?</b> You have <code>k</code> already-sorted lists (e.g., results from <code>k</code> retriever shards) and want the global top <code>limit</code> items without concatenating and re-sorting everything in <b>O(N log N)</b>.<br>
+<b>How <code>heapq</code> solves it in O(limit · log k):</b><br>
+• Push the first item of each non-empty list into a min-heap as <code>(-score, list_idx, item_idx, doc_id)</code>.<br>
+• Pop the best item, append <code>doc_id</code> to output, and push the <i>next</i> item from that same list!<br>
+<b>Interview trigger:</b> “Merge K sorted lists / streams / top-N from K shards” → K-Way Merge Heap in <b>O(N log k)</b>.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: K-way merge using heapq">
+<defs><marker id="ad24p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad24p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push head (index 0) of each non-empty shard</text><text x="185" y="50" text-anchor="middle" font-size="11.5">tuple: (-score, doc_id, shard_i, item_j)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop best, append doc_id (skipping seen)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop once len(out) == limit or heap empty</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push shard_i[item_j + 1] if it exists</text><text x="185" y="202" text-anchor="middle" font-size="11.5">heap size never exceeds k shards!</text>
+</svg>
+<div class="box key"><b>Task.</b> You receive <code>shards</code>, a list of sorted lists (each item is <code>(score, doc_id)</code> sorted <b>descending</b> by score). Write <code>merge_top_docs(shards, limit)</code> using <code>heapq</code> to return up to <code>limit</code> unique <code>doc_id</code>s in descending score order (break ties alphabetically by <code>doc_id</code>). If a <code>doc_id</code> appears in multiple shards, keep its highest-scoring occurrence only.</div>
+<pre><code>s1 = [(0.92, "d1"), (0.75, "d3")]
+s2 = [(0.88, "d2"), (0.75, "d1")]
+merge_top_docs([s1, s2], 3)  # ["d1", "d2", "d3"]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import heapq
+
+def merge_top_docs(shards, limit):
+    pass</script>
+<script type="text/plain" class="tests">s1 = [(0.92, "d1"), (0.75, "d3")]
+s2 = [(0.88, "d2"), (0.75, "d1")]
+assert merge_top_docs([s1, s2], 3) == ["d1", "d2", "d3"], "dedupe and merge"
+assert merge_top_docs([[(0.5, "b")], [(0.5, "a")]], 2) == ["a", "b"], "tie breaks alphabetically"
+assert merge_top_docs([[], s2], 1) == ["d2"], "empty shard"
+assert merge_top_docs([s1], 0) == [], "limit 0"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Push <code>(-score, doc_id, si, 0)</code> for each non-empty shard <code>si</code>. Pop, if <code>doc_id</code> not in <code>seen</code> add it to <code>seen</code> and <code>out</code>, and push index <code>ij + 1</code> from shard <code>si</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import heapq
+
+def merge_top_docs(shards, limit):
+    if limit &lt;= 0:
+        return []
+    h = []
+    for si, sh in enumerate(shards):
+        if sh:
+            sc, did = sh[0]
+            heapq.heappush(h, (-sc, did, si, 0))
+    out, seen = [], set()
+    while h and len(out) &lt; limit:
+        neg_sc, did, si, ij = heapq.heappop(h)
+        if did not in seen:
+            seen.add(did)
+            out.append(did)
+        if ij + 1 &lt; len(shards[si]):
+            sc2, did2 = shards[si][ij + 1]
+            heapq.heappush(h, (-sc2, did2, si, ij + 1))
+    return out</code></pre>
+<ol>
+<li><b>Negate score for min-heap</b> so highest score pops first, and <code>did</code> breaks ties alphabetically.</li>
+<li><b>Deduplicate on pop.</b> Since scores are popped descending, the first time a <code>doc_id</code> pops is guaranteed to be its highest score.</li>
+<li><b>Cost:</b> O((limit + duplicates) · log k) time and O(k + limit) space for <code>k</code> shards.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_top_docs">
+<defs><marker id="ad24t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad24t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init heap: (-0.92,"d1",0,0), (-0.88,"d2",1,0)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop "d1" (0.92) → out=["d1"] → push (-0.75,"d3",0,1)</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d2" (0.88) → out=["d1","d2"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">push (-0.75,"d1",1,1)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d1" (in seen → skip!) → Pop "d3" (0.75)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(out) == 3 → return ["d1", "d2", "d3"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why use a cross-encoder reranker after hybrid retrieval?","o":["It is faster than HNSW","It scores (query, chunk) pairs together with full attention for higher precision on the top 30","It replaces chunking","It lowers embedding dimensions"],"a":1,"e":"Bi-encoders retrieve top-30 fast; cross-encoders rerank those 30 accurately down to top-5."},{"q":"Why verify cited [doc_id] tags in Python after generation?","o":["Models sometimes invent plausible-looking IDs that were not retrieved","Python requires regex on all strings","To increase temperature","To skip metadata"],"a":0,"e":"A quick ID check guarantees citations point to real retrieved chunks."},{"q":"Why does a multi-turn RAG chatbot need query rewriting?","o":["To shorten the system prompt","Follow-up questions like “What about India?” lack context for vector search unless rewritten","To disable BM25","To avoid embeddings"],"a":1,"e":"Rewriting turns elliptical follow-ups into standalone search queries."},{"q":"What is the heap size in a K-way merge of K sorted shards?","o":["O(N²)","O(N)","At most K (one head element per shard)","O(1)"],"a":2,"e":"Only the current head of each non-empty shard sits in the heap at any time."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through a production RAG request from user question to verified cited answer. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Rewrite any multi-turn follow-up into a standalone query, run pre-filtered hybrid retrieval (dense HNSW + BM25 fused with RRF) for top-30 chunks, rerank down to top-5 with a cross-encoder, place them in delimited XML tags with a strict citation + UNKNOWN fallback prompt, and verify in code that every cited ID came from the top-5 set.</details>
+<div data-teach data-prompt="Explain to someone why two-stage retrieval (bi-encoder + cross-encoder) gives both speed and accuracy, and why citation verification matters."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Two-stage funnel: fast hybrid top-30 → cross-encoder top-5.</li><li>Require inline <code>[id]</code> citations + <code>UNKNOWN</code> fallback.</li><li>Verify cited IDs in Python and rewrite follow-up queries.</li></ol></div>
+<p class="mut">Tomorrow (Day 25, Thu 14 Jan): Evaluating RAG—faithfulness and context recall. DSA: merging overlapping intervals.</p>
+<div class="nav"><a href="../day-023-vector-dbs-and-hybrid-search/">← Day 23</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

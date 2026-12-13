@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 66 · Autonomous Browser and Computer-Use Agents</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d66" data-date="2027-02-24"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 66 of 100 · Wed 24 Feb 2027</p>
+<h1>Autonomous Browser and Computer-Use Agents</h1>
+<p class="mut">Unit 10.4 · building resilient web/UI agents with Playwright + Vision/Accessibility trees, Pydantic action schemas, self-correction loops, and strict HITL gates before irreversible clicks. Today’s DSA: Valid Parentheses Stack.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Prefer <mark>Accessibility Tree / DOM element IDs</mark> paired with screenshots over raw pixel coordinates alone—DOM IDs survive window resizes and CSS shifts.</li><li>Wrap every browser step in a <mark>self-correction loop</mark> (Observe screenshot/DOM → Typed Pydantic Action → Verify state change → Re-plan on error).</li><li>Enforce <mark>sandboxed browser contexts</mark> + <mark>HITL approval</mark> before irreversible actions (checkout, email send, account deletion) and guard against <mark>indirect prompt injection</mark> hidden in webpages!</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 65’s <b>GVAB</b> acronym and explain why GRPO saves ~50% RL VRAM vs. PPO. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">APIs don’t cover every legacy portal or SaaS workflow. <mark>Browser &amp; Computer-Use Agents</mark> drive Playwright/Chromium directly: they inspect the <mark>Accessibility Tree + Viewport</mark>, emit a <mark>structured Pydantic action</mark> (click, type, scroll), verify the resulting DOM state, and self-correct when modals or dynamic selectors appear.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Accessibility tree gives compact semantic roles &amp; element IDs.</td><td>Why raw 50,000-char HTML dumps break context &amp; accuracy: ________</td></tr>
+<tr><td>Verify post-action state (URL changed? modal closed?) before next step.</td><td>What happens if a browser agent clicks blindly without checking errors: ________</td></tr>
+<tr><td>Webpages are untrusted input—hidden text can inject malicious commands.</td><td>One irreversible browser action that must require HITL approval: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Self-correcting browser agent loop">
+<defs><marker id="a66" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a66)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Observe DOM + Screenshot</text><text x="165" y="58" text-anchor="middle" font-size="12">accessibility tree + numbered bounding boxes</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Plan Typed BrowserAction</text><text x="165" y="148" text-anchor="middle" font-size="12">Pydantic: click / fill / scroll / done</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ HITL Gate on Risky Clicks</text><text x="165" y="238" text-anchor="middle" font-size="12">pause before pay / delete / submit</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute in Playwright Sandbox</text><text x="165" y="328" text-anchor="middle" font-size="12">isolated container · max_steps cap</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify State &amp; Self-Correct</text><text x="165" y="418" text-anchor="middle" font-size="12">timeout/error? re-observe &amp; retry path</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Accessibility Tree + Set-of-Mark = sticky notes on every button.</b> Instead of asking a blindfolded driver to click “pixel (412, 688)”, you put numbered labels <code>[12] Submit</code>, <code>[13] Cancel</code> on interactive elements so the VLM picks <code>click(12)</code> reliably.</div>
+<div class="box ana"><b>Browser sandbox = a disposable hotel room.</b> Never run a browser agent inside your personal Chrome profile with saved banking cookies; spin up an ephemeral Playwright context with scoped credentials.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Set-of-Mark (SoM) Grounding</b><br>Drawing numbered bounding boxes over clickable DOM elements on a screenshot so vision models reference exact element IDs instead of guessing x/y pixels.</div>
+<div class="box def"><b>Accessibility Tree</b><br>Compact browser representation of interactive roles (<code>button</code>, <code>textbox</code>, <code>link</code>) and labels—10–20× smaller than raw HTML.</div>
+<div class="box def"><b>Self-Correction Loop</b><br>Catching Playwright timeouts or disabled-button errors, feeding the updated screenshot + error message back to the planner, and choosing an alternate path.</div>
+<div class="box def"><b>Indirect Web Injection</b><br>Malicious instructions hidden inside a webpage (e.g. white-on-white text) trying to hijack the browser agent into exfiltrating cookies or clicking unauthorized links.</div>
+</div>
+<pre><code># Official Playwright sync/async pattern + Pydantic action schema for browser agents
+from typing import Literal
+from pydantic import BaseModel
+
+class BrowserAction(BaseModel):
+    action: Literal["click", "fill", "scroll", "done"]
+    selector: str | None = None
+    value: str | None = None
+
+# In Playwright: await page.locator(act.selector).click(timeout=5000)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why is raw HTML a terrible input for browser agents?</b><br>Modern SPAs have 100 KB+ of nested <code>&lt;div&gt;</code>s, SVGs, and inline styles—burning tokens and drowning out the 15 buttons that actually matter.</div>
+<div class="box why"><b>Why combine screenshots with DOM/Accessibility trees?</b><br>Some custom canvas/chart UIs aren’t in the DOM, while visually hidden traps aren’t obvious from pixels alone—together they give robust grounding.</div>
+<div class="box why"><b>Why enforce strict domain allowlists on browser agents?</b><br>An allowlist prevents an injected link on a forum page from navigating the agent to an attacker-controlled phishing URL.</div>
+<div class="box why"><b>Why cap <code>max_steps</code> (e.g., 15 steps) and detect repeated identical states?</b><br>If a cookie banner blocks clicks, a naive agent will click the same disabled button 100 times unless loop detection halts or triggers a fallback.</div>
+<div class="box why"><b>When should you prefer a direct API/MCP tool over a browser agent?</b><br>Always prefer APIs/MCP when available—they are 20× faster, 10× cheaper, and deterministic; use browser agents only when no API exists.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Running browser agents in your personal logged-in browser · Letting agents click “Pay / Send / Delete” without HITL · Feeding raw 100 KB HTML into every step.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ASHS:</b> <i>Keep browser agents reliable with ASHS.</i><br><b>A</b>ccessibility tree + SoM · <b>S</b>elf-correction on errors · <b>H</b>ITL on irreversible clicks · <b>S</b>andboxed allowlisted browser.</div>
+<div class="box ana" data-palace data-e="🏷️,🤖,🛑,📦,🔄"><b>Memory palace: five stops at an automated kiosk</b>
+<ol><li><b>Numbered stickers:</b> Labels every button <code>[1..N]</code> — <i>Accessibility + SoM</i>.</li>
+<li><b>Typed remote:</b> Sends Pydantic <code>BrowserAction</code> — <i>Structured actions</i>.</li>
+<li><b>Glass cover:</b> Requires human key before “Pay” — <i>HITL gate</i>.</li>
+<li><b>Isolated booth:</b> Disposable browser + domain allowlist — <i>Sandbox</i>.</li>
+<li><b>Retry mirror:</b> Sees error toast and picks another button — <i>Self-correction</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each browser-agent failure mode to the engineering safeguard:</p>
+<div class="scroll"><table>
+<tr><th>Failure Mode</th><th>Safeguard</th></tr>
+<tr><td>Window resize shifts pixel coordinates</td><td>________</td></tr>
+<tr><td>Webpage hides prompt injection to visit evil.com</td><td>________</td></tr>
+<tr><td>Agent clicks the same broken button 20 times</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Valid Parentheses Stack)</h2>
+<p class="mut">Easy · 15 min · skills: Stack bracket matching, DOM/JSON tag validation. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Valid Parentheses (LIFO Stack Matching)</b><br>
+<b>Why a Stack for brackets &amp; tags?</b> Every closing bracket <code>)</code>, <code>]</code>, <code>}</code> must match the <b>most recently opened</b> unclosed bracket! A LIFO Stack checks this in one <b>O(n)</b> pass:<br>
+• Opening bracket? Push onto <code>stack</code>.<br>
+• Closing bracket? If <code>stack</code> is empty or <code>stack.pop() != expected_open</code>, return <code>False</code>.<br>
+• At the end, return <code>len(stack) == 0</code>!<br>
+<b>Interview trigger:</b> “Balanced brackets / valid nested HTML/JSON delimiters” → LIFO Stack!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Valid Parentheses Stack">
+<defs><marker id="ad66p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad66p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Map close → open: {')':'(', ']':'[', '}':'{'}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">push openers onto stack</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② On closer: stack empty or top ≠ match?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">return False immediately</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ End of string: return not stack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>is_balanced(s)</code> returning <code>True</code> if string <code>s</code> (containing <code>()[]{}</code>) has properly matched and nested brackets, else <code>False</code>.</div>
+<pre><code>is_balanced("({[]})")  # True
+is_balanced("([)]")    # False</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def is_balanced(s):
+    pass</script>
+<script type="text/plain" class="tests">assert is_balanced("({[]})") is True, "nested"
+assert is_balanced("()[]{}") is True, "sequential"
+assert is_balanced("([)]") is False, "interleaved"
+assert is_balanced("(") is False and is_balanced("") is True, "edge cases"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>pairs = {")": "(", "]": "[", "}": "{"}</code> and <code>st = []</code>. For each char <code>ch</code>: if <code>ch in pairs</code>, check <code>if not st or st.pop() != pairs[ch]: return False</code>; else <code>st.append(ch)</code>. Return <code>not st</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def is_balanced(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:
+            if not st or st.pop() != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return not st</code></pre>
+<ol>
+<li><b>Reverse lookup dict</b> <code>pairs</code> handles all 3 bracket types uniformly without branching.</li>
+<li><b><code>not st</code> at end</b> catches unclosed openers like <code>"("</code>.</li>
+<li><b>Cost:</b> O(n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: is_balanced('({[]})')">
+<defs><marker id="ad66t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad66t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">'(', '{', '[' → st = ['(', '{', '[']</text><text x="185" y="46" text-anchor="middle" font-size="11.5">all openers pushed</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">']' pops '[', '}' pops '{', ')' pops '('</text><text x="185" y="114" text-anchor="middle" font-size="11.5">every closer matches top of stack</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">st is empty → returns True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) single pass</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why prefer Accessibility Tree + Set-of-Mark IDs over raw HTML or raw x/y pixels?","o":["Raw HTML wastes tokens and raw pixels break on resize; SoM IDs are compact and resilient","Playwright cannot read HTML","Screenshots are free","CSS disables clicks"],"a":0,"e":"Compact semantic trees + numbered visual boxes give reliable grounding."},{"q":"What must happen before a browser agent clicks Submit Payment or Delete Account?","o":["Double the temperature","Require explicit Human-in-the-Loop (HITL) confirmation","Disable logging","Clear cookies"],"a":1,"e":"Irreversible actions always require HITL approval."},{"q":"Why enforce domain allowlists in browser agents?","o":["To prevent indirect prompt injection on webpages from steering the agent to malicious URLs","To speed up CSS rendering","To disable HTTPS","To bypass logins"],"a":0,"e":"Allowlists confine navigation to approved domains."},{"q":"What happens if you use API/MCP instead of a browser agent when an API exists?","o":["It is ~20× faster, cheaper, and deterministic","It breaks Playwright","It is slower","It loses JSON support"],"a":0,"e":"Reserve browser automation for workflows that lack APIs."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Design a safe, self-correcting browser agent loop and explain when NOT to use a browser agent. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Whenever a direct API or MCP tool exists, use it first. When UI automation is required, run Playwright in an isolated, domain-allowlisted sandbox, ground the model with a compact Accessibility Tree + Set-of-Mark screenshot, emit typed Pydantic <code>BrowserAction</code> steps, enforce HITL before irreversible clicks, and verify post-action DOM state with a <code>max_steps</code> loop guard so errors trigger re-planning.</details>
+<div data-teach data-prompt="Explain to a peer how Set-of-Mark grounding and domain allowlists protect a browser automation agent."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Ground browser agents with Accessibility Trees + Set-of-Mark IDs.</li><li>Verify every action’s post-state and cap retries with loop detection.</li><li>Sandbox contexts, allowlist domains, and gate irreversible clicks with HITL.</li></ol></div>
+<p class="mut">Tomorrow (Day 67, Thu 25 Feb): Synthetic Data Generation, Verifiable Rewards &amp; Self-Play. DSA: Generate Parentheses (Backtracking).</p>
+<div class="nav"><a href="../day-065-reasoning-models-grpo-test-time/">← Day 65</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

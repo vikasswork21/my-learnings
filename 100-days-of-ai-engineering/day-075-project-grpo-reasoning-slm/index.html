@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 75 · Week 11 Recap + Project 10: GRPO Reasoning SLM and Verifiable Reward Harness</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d75" data-date="2027-03-05"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 75 of 100 · Fri 5 Mar 2027 · Project day</p>
+<h1>Week 11 Recap + Project 10: GRPO Reasoning SLM and Verifiable Reward Harness</h1>
+<p class="mut">Part A: recap Days 70–74 (about 40 min). Part B: start your eleventh portfolio project—build a verifiable Python/JSON reward harness and train a 1.5B–3B SLM with <code>trl.GRPOTrainer</code> to reason step-by-step (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 11 spans <mark>Vision-Language RAG</mark>, <mark>Sandboxed Code Agents</mark>, <mark>Edge SLMs</mark>, <mark>Personalization</mark>, and <mark>Streaming UX</mark>.</li><li>Build and unit-test your <mark>verifiable reward functions</mark> (format reward + sandboxed execution/exact-match reward) in pure Python BEFORE launching <code>GRPOTrainer</code>.</li><li>Track <mark>pass@1 accuracy AND average thinking tokens</mark> on a held-out test split before vs. after GRPO training.</li></ol></div>
+
+<h2>Part A · Week 11 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 70–74. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-02-28" data-to="2027-03-04" data-n="8"></div>
+
+<h2>Part B · Project 10: GRPO Reasoning SLM + Verifiable Reward Harness</h2>
+<div class="box key"><b>Goal.</b> Train a compact 1.5B–3B open-weights model (e.g., Qwen 2.5-1.5B/3B) on a verifiable domain (math word problems, SQL, or strict JSON logic) using <b>GRPO</b> with two programmatic reward functions: (1) valid <code>&lt;think&gt;...&lt;/think&gt;</code> + answer format, and (2) exact execution/test correctness.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 10 GRPO Reasoning SLM">
+<defs><marker id="a75" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a75)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate Verifiable Dataset</text><text x="165" y="58" text-anchor="middle" font-size="12">prompts + deterministic gold/tests</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Unit-Test Reward Functions</text><text x="165" y="148" text-anchor="middle" font-size="12">format_reward + correctness_reward</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Baseline pass@1 Eval</text><text x="165" y="238" text-anchor="middle" font-size="12">score untuned 1.5B/3B on holdout</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Run GRPOTrainer (LoRA)</text><text x="165" y="328" text-anchor="middle" font-size="12">G=4..8 samples · group-relative RL</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Re-Eval Accuracy &amp; Tokens</text><text x="165" y="418" text-anchor="middle" font-size="12">verify reasoning lift vs baseline</text>
+</svg>
+
+<div class="box ana"><b>Analogy: coaching an athlete with a stopwatch and rulebook.</b> You don’t hire a subjective panel of judges—every sprint has an exact stopwatch (<code>correctness_reward</code>) and lane-staying rule (<code>format_reward</code>), and each runner compares against the group’s average!</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>grpo-reasoning-slm</code> with <code>rewards.py</code>, <code>train_grpo.py</code>, <code>eval.py</code>, <code>tests/</code> (20 min)</li>
+<li>Write &amp; unit-test <code>format_reward</code> and <code>correctness_reward</code> in <code>rewards.py</code> (25 min)</li>
+<li>Prepare 300+ verifiable train prompts + 100 held-out test prompts and run untuned baseline eval (25 min)</li>
+<li>Configure <code>trl.GRPOConfig</code> + LoRA (<code>num_generations=4</code>, <code>max_completion_length=512</code>) and run GRPO (35 min)</li>
+<li>Log reward curve + post-GRPO holdout accuracy vs. baseline (20 min)</li>
+</ul>
+
+<pre><code># Official Hugging Face TRL pattern: combine format + verifiable correctness reward functions
+import re
+
+def format_reward(completions, **kwargs):
+    pat = re.compile(r"^&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;$", re.S)
+    return [0.5 if pat.match(c.strip()) else 0.0 for c in completions]
+
+def exact_answer_reward(completions, gold, **kwargs):
+    out = []
+    for c, g in zip(completions, gold):
+        m = re.search(r"&lt;answer&gt;(.*?)&lt;/answer&gt;", c, re.S)
+        out.append(1.0 if m and m.group(1).strip() == g.strip() else 0.0)
+    return out</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why unit-test <code>rewards.py</code> BEFORE running GPU training?</b><br>A tiny regex bug giving <code>0.0</code> to every completion wastes hours of GPU compute while the model learns nothing.</div>
+<div class="box why"><b>Why give partial reward (0.5) for valid <code>&lt;think&gt;...&lt;/answer&gt;</code> format?</b><br>On hard problems where early random samples rarely get the exact answer right, format reward guides the model to structure its reasoning first.</div>
+<div class="box why"><b>Why watch average completion length during GRPO training?</b><br>Without length awareness or KL regularization, RL models sometimes babble redundant filler tokens trying to game rewards.</div>
+<div class="box why"><b>Why pair GRPO with LoRA (<code>peft_config</code>)?</b><br>LoRA adapters let you run GRPO on a 1.5B–3B model on a single 16–24 GB GPU instead of needing a multi-GPU node.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Reward bugs returning constant 0.0 · Running GRPO with <code>num_generations=1</code> (zero group variance!) · Skipping baseline eval before training.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — DRGE:</b> <i>Build Project 10 cleanly with DRGE.</i><br><b>D</b>ataset (verifiable) · <b>R</b>ewards unit-tested · <b>G</b>RPO + LoRA · <b>E</b>val pass@1 delta.</div>
+<div class="box ana" data-palace data-e="📋,🧪,📏,🔄,🏆"><b>Memory palace: five stops at a training track</b>
+<ol><li><b>Rulebook:</b> 300 verifiable problems + 100 holdout — <i>Dataset</i>.</li>
+<li><b>Stopwatch check:</b> Unit-tests <code>rewards.py</code> first — <i>Tested rewards</i>.</li>
+<li><b>Starting line:</b> Untuned baseline <code>pass@1</code> — <i>Baseline eval</i>.</li>
+<li><b>Group heats:</b> 4–8 attempts per prompt + LoRA — <i>GRPOTrainer</i>.</li>
+<li><b>Finish tape:</b> Post-GRPO accuracy &amp; token report — <i>Verified lift</i>.</li></ol></div>
+
+<h2>Coding question (with today’s DSA: Coin Change DP)</h2>
+<p class="mut">Medium · 20 min · skills: unbounded knapsack 1D DP, minimum coins/steps. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Coin Change (Bottom-Up 1D DP)</b><br>
+<b>How is Coin Change different from 0/1 Knapsack?</b> Here you have <b>unlimited</b> copies of each coin! So you iterate target sum <code>x</code> <b>FORWARDS</b> from <code>coin</code> up to <code>amount</code>:<br>
+<code>dp[x] = min(dp[x], dp[x - coin] + 1)</code>.<br>
+Initialize <code>dp = [amount + 1] * (amount + 1)</code> with <code>dp[0] = 0</code>. At the end, if <code>dp[amount] &gt; amount</code>, return <code>-1</code>!<br>
+<b>Interview trigger:</b> “Fewest coins / minimum steps to reach exact target sum with unlimited reuse” → Forward 1D DP!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Coin Change 1D DP">
+<defs><marker id="ad75p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad75p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① dp = [amount+1]*(amount+1), dp[0] = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">amount+1 acts as infinity</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For c in coins: loop x = c .. amount</text><text x="185" y="126" text-anchor="middle" font-size="11.5">forward loop allows reusing coin c</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[x] = min(dp[x], dp[x - c] + 1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[amount] if ≤ amount else -1</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>min_coins(coins, amount)</code> returning the fewest number of coins needed to make up <code>amount</code>, or <code>-1</code> if impossible.</div>
+<pre><code>min_coins([1, 2, 5], 11)  # 3  (5 + 5 + 1)
+min_coins([2], 3)         # -1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def min_coins(coins, amount):
+    pass</script>
+<script type="text/plain" class="tests">assert min_coins([1, 2, 5], 11) == 3, "5+5+1"
+assert min_coins([2], 3) == -1, "impossible"
+assert min_coins([1], 0) == 0, "zero amount"
+assert min_coins([1, 3, 4], 6) == 2, "3+3 beats greedy 4+1+1"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Set <code>inf = amount + 1</code>, <code>dp = [inf] * (amount + 1)</code>, <code>dp[0] = 0</code>. Loop <code>for c in coins:</code> then <code>for x in range(c, amount + 1): dp[x] = min(dp[x], dp[x - c] + 1)</code>. Return <code>dp[amount] if dp[amount] &lt;= amount else -1</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def min_coins(coins, amount):
+    inf = amount + 1
+    dp = [inf] * (amount + 1)
+    dp[0] = 0
+    for c in coins:
+        for x in range(c, amount + 1):
+            if dp[x - c] + 1 &lt; dp[x]:
+                dp[x] = dp[x - c] + 1
+    return dp[amount] if dp[amount] &lt;= amount else -1</code></pre>
+<ol>
+<li><b>Forward iteration</b> allows unlimited reuse of each coin denomination.</li>
+<li><b>Beats greedy</b> on cases like <code>coins=[1,3,4], amount=6</code> (<code>3+3=2</code> vs greedy <code>4+1+1=3</code>).</li>
+<li><b>Cost:</b> O(len(coins) · amount) time, O(amount) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_coins([1,3,4], 6)">
+<defs><marker id="ad75t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad75t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Coin 1: dp = [0, 1, 2, 3, 4, 5, 6]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">baseline using 1s</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Coin 3: dp[3]=1, dp[6]=dp[3]+1=2!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp = [0, 1, 2, 1, 2, 3, 2]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Coin 4: dp[4]=1, dp[6]=min(2, dp[2]+1=3)=2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 2 in O(C · amount)</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why unit-test GRPO reward functions in pure Python BEFORE GPU training?","o":["A silent regex/scoring bug returning 0.0 wastes hours of GPU training","Python requires it to import trl","It skips tokenization","It disables LoRA"],"a":0,"e":"Verifying rewards on sample completions prevents wasted RL runs."},{"q":"Why include a partial format_reward alongside exact_answer_reward?","o":["It teaches the model <think>...</think><answer>...</answer> structure even when early answers miss","It removes the KL penalty","It replaces evaluation","It halves batch size"],"a":0,"e":"Dense format signal guides early exploration."},{"q":"Why is num_generations >= 4 required in GRPO?","o":["GRPO needs multiple samples per prompt to compute group-relative variance/advantages","num_generations=1 is faster and better","TRL crashes at 4","To disable LoRA"],"a":0,"e":"With 1 sample, reward minus group mean is always 0."},{"q":"Why does Coin Change iterate amount x FORWARDS instead of backwards?","o":["Forward iteration allows unlimited reuse of the same coin","Backward iteration is O(n²)","Python range requires it","To forbid coin reuse"],"a":0,"e":"0/1 Knapsack iterates backwards (at most once); Coin Change iterates forwards (unlimited)."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Walk through Project 10 from verifiable reward unit tests to GRPO training and holdout evaluation. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First curate 300 verifiable training prompts and 100 holdout test prompts, then unit-test both <code>format_reward</code> and <code>exact_answer_reward</code> in pure Python. Measure untuned baseline <code>pass@1</code>, run <code>trl.GRPOTrainer</code> with LoRA and <code>num_generations=4..8</code>, and compare post-GRPO accuracy and average thinking tokens on the holdout set.</details>
+<div data-teach data-prompt="Explain to a peer why unit-testing reward functions and tracking both pass@1 and token length matter in GRPO."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Unit-test verifiable reward functions before launching GRPO.</li><li>Use <code>num_generations >= 4</code> + LoRA to fit GRPO on a single GPU.</li><li>Compare baseline vs. post-GRPO <code>pass@1</code> and completion length.</li></ol></div>
+<p class="mut">Tomorrow (Day 76, Sat 6 Mar): Project 10 Day 2 — Ship GRPO Reasoning SLM + Week 11 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-074-ai-product-ux-streaming-citations/">← Day 74</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

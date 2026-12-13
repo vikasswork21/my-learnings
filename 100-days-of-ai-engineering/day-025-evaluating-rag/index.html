@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 25 · Evaluating RAG: Faithfulness and Context Recall</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d25" data-date="2027-01-14"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 25 of 100 · Thu 14 Jan 2027</p>
+<h1>Evaluating RAG: Faithfulness and Context Recall</h1>
+<p class="mut">Unit 4.5 · how to diagnose whether a bad RAG answer is a retriever bug or a generator bug, using the RAG triad (Context Recall, Faithfulness, Answer Relevance). Today’s DSA: merging overlapping intervals.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Separate <mark>Retriever evals</mark> (did we fetch the right chunks?) from <mark>Generator evals</mark> (did the LLM stick to those chunks?).</li><li>The <b>RAG Triad</b>: <mark>Context Recall/Precision</mark> (retriever), <mark>Faithfulness</mark> (no hallucination beyond context), and <mark>Answer Relevance</mark> (actually answers the user).</li><li>You cannot fix a retriever failure by tweaking the system prompt—measure the two stages separately!</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 24’s <b>RCVF</b> acronym and explain why a cross-encoder cannot scan 1,000,000 documents directly. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When a RAG bot gives a wrong answer, there are two completely different suspects: either the <mark>retriever missed the right chunk</mark> (low Context Recall), or the <mark>LLM ignored the chunk and hallucinated</mark> (low Faithfulness). Measuring the <mark>RAG Triad</mark> tells you which component to fix.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Context Recall = did the retrieved chunks contain the ground-truth answer?</td><td>How I would fix low Context Recall: ________</td></tr>
+<tr><td>Faithfulness = is every claim in the answer supported by retrieved chunks?</td><td>How I would fix low Faithfulness: ________</td></tr>
+<tr><td>Answer Relevance = did the reply actually answer what was asked?</td><td>An example of a faithful answer that is still irrelevant: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: diagnosing RAG failures via the RAG triad">
+<defs><marker id="a25" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a25)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Golden test set</text><text x="165" y="58" text-anchor="middle" font-size="12">question + expected facts / doc IDs</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Check Context Recall</text><text x="165" y="148" text-anchor="middle" font-size="12">low? fix chunking, BM25, or reranker</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Check Faithfulness</text><text x="165" y="238" text-anchor="middle" font-size="12">low? tighten prompt, T=0, citations</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Check Answer Relevance</text><text x="165" y="328" text-anchor="middle" font-size="12">did it address the user’s real question?</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Gate in CI</text><text x="165" y="418" text-anchor="middle" font-size="12">re-run on every chunk/prompt change</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>RAG eval = open-book exam grading.</b> First check if the student brought the right textbook pages to the desk (<b>Context Recall</b>). Then check if their essay only states facts from those pages (<b>Faithfulness</b>) and actually answered the prompt (<b>Answer Relevance</b>).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Context Recall</b><br>Fraction of needed ground-truth facts/documents that actually appeared in the retrieved top-k chunks.</div>
+<div class="box def"><b>Context Precision</b><br>Signal-to-noise ratio of retrieved chunks: whether relevant chunks ranked near the top instead of buried under junk.</div>
+<div class="box def"><b>Faithfulness</b><br>Whether every claim in the LLM’s answer is entailed by the retrieved chunks (0 hallucinations beyond context).</div>
+<div class="box def"><b>LLM-as-a-Judge</b><br>Using a strong frontier model with a strict rubric prompt to grade faithfulness/relevance, calibrated against human labels.</div>
+</div>
+<pre><code>def context_recall(retrieved_ids: list[str], gold_ids: set[str]) -&gt; float:
+    if not gold_ids:
+        return 1.0
+    hits = len(set(retrieved_ids) &amp; gold_ids)
+    return round(hits / len(gold_ids), 2)
+
+# Judge faithfulness with a structured rubric:
+# Prompt: "List each claim in the answer. Mark SUPPORTED or UNSUPPORTED by &lt;docs&gt;."</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why is evaluating end-to-end accuracy alone too vague for RAG?</b><br>If end-to-end score is 60%, you don’t know whether to tune chunking/BM25 (retriever) or system instructions (generator). Component metrics point straight to the bottleneck.</div>
+<div class="box why"><b>Why can an answer be 100% faithful yet still fail Answer Relevance?</b><br>If the user asks “How do I cancel?” and the bot quotes three true sentences from the context about “how to upgrade”, it didn’t hallucinate—but it didn’t answer the question either.</div>
+<div class="box why"><b>Why use claim-level decomposition for Faithfulness?</b><br>Asking a judge “is this 1–5 faithful?” is noisy. Breaking an answer into atomic claims and checking each against the context yields steady, debuggable scores.</div>
+<div class="box why"><b>Why must an LLM-as-a-judge be calibrated against human labels?</b><br>Judges have biases (preferring longer answers or their own model family’s style). Checking 30 human-graded examples verifies your judge agrees with you.</div>
+<div class="box why"><b>Why measure Context Precision alongside Recall?</b><br>Fetching 20 chunks might hit 100% recall, but if the 1 useful chunk is buried at rank #15, “lost in the middle” still hurts the generator.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Prompt-tuning when Context Recall is 40% · Grading RAG with exact-string match · Trusting an uncalibrated LLM judge · Evaluating on synthetic toy questions instead of real user queries.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RPF:</b> <i>Grade RAG with RPF.</i><br><b>R</b>ecall (did we fetch it?) · <b>P</b>recision (is it at the top?) · <b>F</b>aithfulness (did the LLM stick to it?).</div>
+<div class="box ana" data-palace data-e="📖,🎯,🔍,⚖️,🚦"><b>Memory palace: five stops in an exam hall</b>
+<ol><li><b>Backpack check:</b> Did you bring the right chapter? — <i>Context Recall</i>.</li>
+<li><b>Top of desk:</b> Right page sits on top, not buried — <i>Context Precision</i>.</li>
+<li><b>Highlighter:</b> Every sentence in your essay traces to a line in the book — <i>Faithfulness</i>.</li>
+<li><b>Question header:</b> Essay actually answers what was asked — <i>Answer Relevance</i>.</li>
+<li><b>Grade gate:</b> Green light only when both retriever &amp; generator pass — <i>CI eval gate</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Take 5 RAG failures from any demo or project and classify each into <b>Retriever miss</b> vs. <b>Generator hallucination</b> vs. <b>Off-topic answer</b>:</p>
+<div class="scroll"><table>
+<tr><th>Failure bucket</th><th>Count (out of 5)</th><th>Next fix</th></tr>
+<tr><td>Low Context Recall (retriever)</td><td>___</td><td>Chunking / BM25 / top-k</td></tr>
+<tr><td>Low Faithfulness (generator)</td><td>___</td><td>Prompt / T=0 / citations</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: merging overlapping intervals)</h2>
+<p class="mut">Medium · 20 min · skills: sorting intervals, linear merge scan. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Merging Overlapping Intervals (Python)</b><br>
+<b>What is the Interval Merge pattern?</b> When you retrieve overlapping text spans from the same document (like <code>[100, 300]</code> and <code>[250, 450]</code> from chunk overlap), you want to merge them into <code>[100, 450]</code> so you don’t feed duplicate text to the LLM.<br>
+<b>How it works in O(n log n):</b><br>
+1. Sort intervals by start coordinate: <code>spans.sort(key=lambda x: x[0])</code>.<br>
+2. Keep <code>merged = [list(spans[0])]</code>.<br>
+3. For each <code>(s, e)</code>: if <code>s &lt;= merged[-1][1]</code>, they overlap → extend <code>merged[-1][1] = max(merged[-1][1], e)</code>; else append <code>[s, e]</code>.<br>
+<b>Interview trigger:</b> “Merge overlapping intervals / calendar meetings / text spans” → Sort by start + linear merge!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sort by start and merge overlapping intervals">
+<defs><marker id="ad25p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad25p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort intervals by start: sorted(spans)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if not spans: return []</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Compare s &lt;= merged[-1][1] (overlap?)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → merged[-1][1] = max(merged[-1][1], e)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ No overlap → append [s, e]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) sort + O(n) single pass</text>
+</svg>
+<div class="box key"><b>Task.</b> Given a list of <code>[start, end]</code> character spans retrieved from a document (touching spans like <code>[1, 3]</code> and <code>[3, 5]</code> count as overlapping), write <code>merge_spans(spans)</code> returning the merged intervals sorted ascending, as a list of <code>[start, end]</code> lists. Return <code>[]</code> if empty.</div>
+<pre><code>merge_spans([[100, 300], [500, 700], [250, 450]])  # [[100, 450], [500, 700]]
+merge_spans([[1, 3], [3, 5]])                       # [[1, 5]]
+merge_spans([])                                     # []</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def merge_spans(spans):
+    pass</script>
+<script type="text/plain" class="tests">assert merge_spans([[100, 300], [500, 700], [250, 450]]) == [[100, 450], [500, 700]], "merge and sort"
+assert merge_spans([[1, 3], [3, 5]]) == [[1, 5]], "touching spans merge"
+assert merge_spans([[1, 10], [2, 4]]) == [[1, 10]], "nested span"
+assert merge_spans([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Sort <code>spans</code> first. Start <code>merged = [list(sorted_spans[0])]</code>, then loop over the rest comparing <code>s &lt;= merged[-1][1]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def merge_spans(spans):
+    if not spans:
+        return []
+    ordered = sorted(spans, key=lambda x: (x[0], x[1]))
+    merged = [[ordered[0][0], ordered[0][1]]]
+    for s, e in ordered[1:]:
+        if s &lt;= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], e)
+        else:
+            merged.append([s, e])
+    return merged</code></pre>
+<ol>
+<li><b>Sort by start first</b> so any overlapping intervals are guaranteed to sit adjacent to each other.</li>
+<li><b>Use <code>max(merged[-1][1], e)</code></b> so a small nested span like <code>[2, 4]</code> inside <code>[1, 10]</code> never shrinks the end back to 4.</li>
+<li><b>Cost:</b> O(n log n) time for sorting and O(n) space for output.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_spans">
+<defs><marker id="ad25t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad25t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted: [[100, 300], [250, 450], [500, 700]]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">merged = [[100, 300]]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">[250, 450]: 250 ≤ 300 → overlap!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">merged[-1][1] = max(300, 450) → [[100, 450]]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">[500, 700]: 500 &gt; 450 → disjoint!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">append → return [[100, 450], [500, 700]]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Context Recall is 35% on your RAG eval. What should you fix first?","o":["Rewrite the system prompt’s tone","Improve retrieval (chunking, BM25 hybrid search, or reranker)","Lower output temperature to 0","Add more few-shot style examples"],"a":1,"e":"If the right chunks are never retrieved, no prompt tweak can magically supply missing facts."},{"q":"What does Faithfulness measure in the RAG Triad?","o":["Whether retrieved chunks are sorted","Whether every claim in the answer is supported by the retrieved context","How fast the API responds","How many tokens were used"],"a":1,"e":"Faithfulness catches hallucinations—claims invented beyond the retrieved chunks."},{"q":"An answer is 100% faithful to the context but answers the wrong question. Which metric drops?","o":["Context Recall","Answer Relevance","Token count","Cosine similarity"],"a":1,"e":"Answer Relevance checks whether the response actually addresses the user’s question."},{"q":"Why must we sort intervals by start before merging overlapping spans?","o":["Python sets require it","Sorting guarantees overlapping intervals sit next to each other for a single linear pass","It reduces space to O(1)","It avoids binary search"],"a":1,"e":"Once sorted by start, one O(n) pass merges all overlaps cleanly."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do you diagnose whether a failing RAG system has a retriever problem or a generator problem? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Split the eval using the RAG Triad. Check Context Recall and Precision on the retriever first: if the ground-truth chunks aren’t in the top-k, fix chunking, metadata filters, hybrid search, or reranking. If the right chunks are present but the answer invents claims or ignores them, Faithfulness is low—fix the grounding prompt, lower temperature to 0, or enforce citations.</details>
+<div data-teach data-prompt="Explain to someone the RAG Triad (Context Recall, Faithfulness, Answer Relevance) and why separating retriever evals from generator evals saves days of debugging."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Evaluate Retriever (Recall/Precision) separately from Generator (Faithfulness).</li><li>Use the RAG Triad to pinpoint whether retrieval or generation failed.</li><li>Calibrate LLM-as-a-judge against human-labelled examples.</li></ol></div>
+<p class="mut">Tomorrow (Day 26, Fri 15 Jan): Week 4 Recap + Project 3: Production RAG Q&amp;A Assistant.</p>
+<div class="nav"><a href="../day-024-rag-retrieve-rerank-cite/">← Day 24</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

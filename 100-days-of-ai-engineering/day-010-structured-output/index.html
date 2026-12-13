@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 10 · Structured Output with Pydantic</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d10" data-date="2026-11-26"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d10" data-date="2026-12-30"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 10 of 100 · Thu 26 Nov 2026</p>
+<p class="tag">AI Engineer Prep · Day 10 of 100 · Wed 30 Dec 2026</p>
 <h1>Structured Output with Pydantic</h1>
 <p class="mut">Unit 2.4 · how to get data from a model that your code can rely on: define the shape, validate every answer, and decide what to do when it fails. Today’s DSA: sliding window (fixed), max sum of k.</p>
 <p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
@@ -143,6 +143,18 @@ run()})</script>
 
 <h2>9 · Coding question: the worst burst of retries</h2>
 <p class="mut">Easy · 15 min · skills: sliding window (fixed size). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Fixed-Size Sliding Window on a Python <code>list</code></b><br>
+<b>What is a Sliding Window?</b> A contiguous subarray <code>arr[i-k+1 : i+1]</code> of fixed length <code>k</code> that moves one step right at a time.<br>
+<b>Why not re-sum?</b> Calling <code>sum(arr[i:i+k])</code> at every step repeats work and takes <b>O(n·k)</b>. Instead, compute the first window once (<code>cur = sum(arr[:k])</code>), then slide:<br>
+<code>cur += arr[i] - arr[i - k]</code> (add the entering right item, subtract the leaving left item) → <b>O(1)</b> per step, <b>O(n)</b> total!<br>
+<b>Interview trigger:</b> “Max/min sum or average of any <i>k consecutive</i> elements” → Fixed Sliding Window.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Fixed sliding window">
+<defs><marker id="ad10p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad10p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard &amp; first window: sum(retries[:k])</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if k &lt; 1 or k &gt; len(retries): return None</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Slide i from k to len(retries) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur += retries[i] − retries[i − k]</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Track best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) total time, O(1) extra space</text>
+</svg>
 <div class="box key"><b>Task.</b> Your extraction job logs how many retries each request needed, in order: <code>retries[i]</code> is the number of retries for request <code>i</code> (0 means it passed first time). Write <code>worst_window(retries, k)</code> that returns the largest total number of retries over any <b>k consecutive</b> requests, so you can spot the worst burst of failures. If <code>k</code> is less than 1 or larger than the list, return <code>None</code>. Use a sliding window, not a fresh sum for every window.</div>
 <pre><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)
 worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)
@@ -189,6 +201,14 @@ for n in range(0, 7):
 <li><b>Edge cases.</b> A k below 1, or larger than the list, has no window, so return <code>None</code>. When k equals the length there is exactly one window and the loop body never runs.</li>
 <li><b>Cost:</b> O(n) time and O(1) extra space.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)">
+<defs><marker id="ad10t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad10t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Init [0, 2, 1]: cur = 3, best = 3</text><text x="185" y="48" text-anchor="middle" font-size="11.5">first window of k=3 computed once</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">i=3 (+0, −0) → [2, 1, 0]: cur = 3</text><text x="185" y="119" text-anchor="middle" font-size="11.5">i=4 (+3, −2) → [1, 0, 3]: cur = 4 → best = 4</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">i=5 (+1, −1) → [0, 3, 1]: cur = 4</text><text x="185" y="189" text-anchor="middle" font-size="11.5">i=6 (+0, −0) → [3, 1, 0]: cur = 4</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">i=7 (+0, −3) → [1, 0, 0]: cur = 1 · return 4</text>
+</svg>
 <div class="box why"><b>Where you will use this.</b> Rate limits and budgets are often “tokens or errors in the last k requests”. A running window total answers that without rescanning. Tomorrow’s variable-size window (longest unique substring) changes the size as it goes.</div>
 </details>
 
@@ -203,6 +223,6 @@ for n in range(0, 7):
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Schema first, then structured output: the shape is part of the call (SGCD).</li><li>Validate type, range and allowed values (TRA), and remember valid is not correct.</li><li>Generate, check, decide: retry with the error, with a cap, then reject clearly.</li></ol></div>
-<p class="mut">Tomorrow (Day 11, Fri 27 Nov): tool and function calling by hand. DSA: sliding window (variable), longest unique substring.</p>
+<p class="mut">Tomorrow (Day 11, Thu 31 Dec): tool and function calling by hand. DSA: sliding window (variable), longest unique substring.</p>
 <div class="nav"><a href="../day-009-llm-api-basics/">← Day 9</a><span class="mut">Next day coming soon</span></div>
 </main></body></html>

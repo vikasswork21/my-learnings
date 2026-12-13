@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 92 · Live Coding Mock 1: Pythonic Data Structures and Streaming Parsers</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d92" data-date="2027-03-22"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 92 of 100 · Mon 22 Mar 2027</p>
+<h1>Live Coding Mock 1: Pythonic Data Structures and Streaming Parsers</h1>
+<p class="mut">Unit 14.2 · practical AI-flavored live coding: buffering partial SSE/NDJSON network chunks cleanly across reads, handling nested state with stacks, and writing modular, readable Python under pressure. Today’s DSA: Decode String (Stack).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>In real AI interviews, <mark>streaming chunk parsers</mark> (SSE lines split across TCP packets, nested JSON/tags) are among the most common practical coding prompts.</li><li>Never assume 1 network chunk == 1 complete line: maintain a <mark>carryover string buffer</mark> and split on <code>"\n"</code>, keeping the trailing incomplete fragment!</li><li>For <mark>nested structures</mark> (<code>3[a2[c]]</code>, nested XML/JSON), push <code>(prev_state, count)</code> onto a <mark>Stack</mark> whenever entering a nested frame.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 91’s <b>AIMR</b> acronym and list your 5 STAR story themes. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Practical AI coding rounds test whether you can write clean, defensive Python for real infrastructure tasks—like parsing <mark>split SSE/NDJSON streams</mark>, extracting <mark>nested tool tags</mark>, and avoiding quadratic <code>+=</code> string concatenation inside loops.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Streaming / Parser Bug</th><th>💭 Clean Pythonic Fix</th></tr>
+<tr><td>TCP splits <code>data: {"a":1}\n</code> across 2 chunks.</td><td>Keep <code>buf += chunk</code> and split on <code>"\n"</code>, saving tail: ________</td></tr>
+<tr><td>Joining 50,000 chunks with <code>out += s</code> is slow.</td><td>Collect into a <code>list</code> and <code>"".join(parts)</code>: ________</td></tr>
+<tr><td>Multi-digit repeat count <code>12[a]</code> fails if reading 1 char.</td><td>Accumulate <code>k = k * 10 + int(ch)</code>: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Practical Streaming Parser and Stack Interview Pattern">
+<defs><marker id="a92" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a92)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify Chunk Boundaries</text><text x="165" y="58" text-anchor="middle" font-size="12">partial lines? multi-digit ints? empty?</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Maintain Carryover Buffer</text><text x="165" y="148" text-anchor="middle" font-size="12">split complete lines · keep incomplete tail</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Stack for Nested Frames</text><text x="165" y="238" text-anchor="middle" font-size="12">save (prev_buf, count) on '['</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Join Parts in O(n)</text><text x="165" y="328" text-anchor="middle" font-size="12">"".join(list) avoids O(n²) copies</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Flush Tail on EOF</text><text x="165" y="418" text-anchor="middle" font-size="12">never drop the final un-newlined event</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Carryover buffer = reading a ticker tape through a narrow window.</b> Sometimes a sentence gets cut right in the middle of a word at the edge of the window—you hold onto that half-word until the next chunk arrives to complete it!</div>
+<div class="box ana"><b>Stack on nested brackets = saving your place in a nested Russian doll.</b> When you open a smaller doll (<code>[</code>), you set your outer string and repeat count aside on the stack, finish the inner doll, then multiply and glue it back!</div>
+</div>
+
+<h2>4 · Definitions &amp; streaming chunk parser</h2>
+<div class="grid">
+<div class="box def"><b>Carryover Line Buffer</b><br>Accumulating incoming chunks and emitting only lines terminated by <code>\n</code>, retaining the incomplete suffix for the next chunk (and flushing on EOF).</div>
+<div class="box def"><b>Frame Stack</b><br>Pushing outer context <code>(cur_str, k)</code> onto a stack on open delimiter so arbitrary nesting depths resolve cleanly without recursion.</div>
+</div>
+<pre><code># Official Pythonic incremental SSE/NDJSON line-chunk parser
+def iter_complete_lines(chunks):
+    buf = ""
+    for chunk in chunks:
+        buf += chunk
+        lines = buf.split("\n")
+        buf = lines.pop()  # keep incomplete trailing fragment
+        for line in lines:
+            if line:
+                yield line
+    if buf:
+        yield buf</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does <code>buf.split("\n")</code> + <code>buf = lines.pop()</code> handle arbitrary chunk splits cleanly?</b><br>Even if one line is split across 5 tiny chunks—or 3 lines arrive in 1 chunk—<code>lines[:-1]</code> are guaranteed complete and <code>lines[-1]</code> holds the exact partial tail!</div>
+<div class="box why"><b>Why must you flush <code>if buf: yield buf</code> at the end of the stream?</b><br>If the server closes the connection without a trailing <code>\n</code> on the final JSON line, forgetting the EOF flush silently drops the last event.</div>
+<div class="box why"><b>Why accumulate <code>k = k * 10 + int(ch)</code> when parsing digits in a stream?</b><br>Multi-digit counts like <code>"12[ab]"</code> fail if you assume counts are always 1-character digits!</div>
+<div class="box why"><b>Why use <code>list</code> + <code>"".join()</code> instead of repeated string <code>+=</code> inside giant loops?</b><br>Strings are immutable in Python; building a huge output via <code>list.append()</code> + <code>"".join()</code> guarantees linear <code>O(n)</code> performance.</div>
+<div class="box why"><b>Why test partial-chunk splits and multi-digit counts explicitly in a coding interview?</b><br>Those two edge cases are specifically what practical parser interviewers check first.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Assuming 1 chunk == 1 complete JSON/SSE line · Assuming repeat counts are single digits (<code>0–9</code>) · Dropping the trailing buffer at EOF.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — BNSF:</b> <i>Ace streaming parser mocks with BNSF.</i><br><b>B</b>uffer carryover tail · <b>N</b>ested stack frames · <b>S</b>tring <code>"".join()</code> · <b>F</b>lush on EOF.</div>
+<div class="box ana" data-palace data-e="🎞️,🪆,🔢,🧵,🚿"><b>Memory palace: five stops at a telegraph office</b>
+<ol><li><b>Paper tape tray:</b> Holds partial line until <code>\n</code> — <i>Carryover buffer</i>.</li>
+<li><b>Nested dolls:</b> Pushes <code>(cur, k)</code> on <code>[</code> — <i>Frame stack</i>.</li>
+<li><b>Multi-digit dial:</b> Reads <code>12</code> as <code>1*10+2</code> — <i>Multi-digit count</i>.</li>
+<li><b>Glue strip:</b> Joins list parts in O(n) — <i><code>"".join()</code></i>.</li>
+<li><b>End-of-tape bell:</b> Flushes final line at EOF — <i>EOF flush</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Trace <code>iter_complete_lines(["{\"a\":", "1}\n{\"b\":2}"])</code>:</p>
+<div class="scroll"><table>
+<tr><th>Chunk</th><th>Emitted Complete Lines</th><th>Remaining <code>buf</code></th></tr>
+<tr><td><code>"{\"a\":"</code></td><td>(none)</td><td><code>"{\"a\":"</code></td></tr>
+<tr><td><code>"1}\n{\"b\":2}"</code></td><td><code>"{\"a\":1}"</code></td><td>________</td></tr>
+<tr><td>EOF flush</td><td>________</td><td><code>""</code></td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Decode String)</h2>
+<p class="mut">Medium · 20 min · skills: Stack nested frame parsing, multi-digit integer parsing. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Decode String (Nested Frame Stack)</b><br>
+Given an encoded string like <code>"3[a2[c]]"</code> → <code>"accaccacc"</code>:<br>
+Keep <code>st = []</code>, <code>cur = []</code> (current char list), and <code>k = 0</code>:<br>
+• Digit? <code>k = k * 10 + int(ch)</code>.<br>
+• <code>"["</code>? Push <code>(cur, k)</code> onto <code>st</code>, reset <code>cur = []</code>, <code>k = 0</code>.<br>
+• <code>"]"</code>? Pop <code>prev, count = st.pop()</code> and set <code>cur = prev + cur * count</code>!<br>
+• Letter? <code>cur.append(ch)</code>.<br>
+<b>Interview trigger:</b> “Decode nested <code>k[encoded_string]</code>” → Frame Stack!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Decode String stack">
+<defs><marker id="ad92p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad92p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Digit → k = k * 10 + int(ch)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">handles multi-digit counts like 12[a]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② '[' → push (cur, k), reset cur=[], k=0</text><text x="185" y="126" text-anchor="middle" font-size="11.5">saves outer frame on stack</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ ']' → prev, cnt = pop(); cur = prev + cur*cnt</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(output length) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>decode_string(s)</code> decoding nested <code>k[encoded_string]</code> patterns into the expanded string.</div>
+<pre><code>decode_string("3[a2[c]]")     # "accaccacc"
+decode_string("2[abc]3[cd]ef") # "abcabccdcdcdef"</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def decode_string(s):
+    pass</script>
+<script type="text/plain" class="tests">assert decode_string("3[a2[c]]") == "accaccacc", "nested"
+assert decode_string("2[abc]3[cd]ef") == "abcabccdcdcdef", "sequential"
+assert decode_string("10[a]") == "aaaaaaaaaa", "multi-digit"
+assert decode_string("") == "", "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>st = []</code>, <code>cur = []</code>, <code>k = 0</code>. On digit: <code>k = k * 10 + int(ch)</code>. On <code>"["</code>: <code>st.append((cur, k)); cur, k = [], 0</code>. On <code>"]"</code>: <code>prev, cnt = st.pop(); cur = prev + cur * cnt</code>. Else <code>cur.append(ch)</code>. Return <code>"".join(cur)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def decode_string(s):
+    st, cur, k = [], [], 0
+    for ch in s:
+        if ch.isdigit():
+            k = k * 10 + int(ch)
+        elif ch == "[":
+            st.append((cur, k))
+            cur, k = [], 0
+        elif ch == "]":
+            prev, cnt = st.pop()
+            cur = prev + cur * cnt
+        else:
+            cur.append(ch)
+    return "".join(cur)</code></pre>
+<ol>
+<li><b>Multi-digit accumulation</b> handles <code>10[a]</code> and <code>100[x]</code> seamlessly.</li>
+<li><b>Iterative frame stack</b> handles arbitrary nesting depth without recursion limits.</li>
+<li><b>Cost:</b> O(len(output)) time, O(len(output)) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: decode_string('3[a2[c]]')">
+<defs><marker id="ad92t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad92t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">3[ → push ([], 3); a → cur=['a']; 2[ → push (['a'], 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">c → cur=['c']</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">First ']': pop (['a'], 2) → cur = ['a','c','c']</text><text x="185" y="114" text-anchor="middle" font-size="11.5">inner "2[c]" resolved</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Second ']': pop ([], 3) → "acc" * 3</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns "accaccacc"</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must a streaming SSE/NDJSON parser keep a carryover buffer?","o":["Network chunks can split a single line across reads or bundle multiple lines into one chunk","Python strings cannot contain newlines","JSON requires 2 chunks","To disable UTF-8"],"a":0,"e":"TCP packet boundaries do not align with newline boundaries."},{"q":"What happens if you forget to flush the remaining buffer at EOF?","o":["The final line without a trailing newline is silently dropped","Python raises SyntaxError","The stream loops forever","It doubles output"],"a":0,"e":"Always yield any non-empty trailing buffer when the stream closes."},{"q":"How do you parse multi-digit counts like '12[a]' character by character?","o":["k = k * 10 + int(ch)","k = int(ch)","len(ch)","ord(ch)"],"a":0,"e":"Shifting by 10 accumulates multi-digit integers cleanly."},{"q":"Why use list.append() + ''.join() for large string building?","o":["Repeated += on immutable strings copies O(n²) bytes, whereas join() is O(n)","join() sorts characters","append() works on ints","Python forbids +="],"a":0,"e":"Linear-time joining avoids quadratic string-copy overhead."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how to parse an arbitrary-chunked SSE/NDJSON stream safely and how a Frame Stack handles nested tokens. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Append each incoming chunk to a carryover buffer, split on <code>"\n"</code>, pop and retain the incomplete trailing fragment for the next chunk, yield all complete non-empty lines, and flush any remaining buffer at EOF. For nested patterns like <code>3[a2[c]]</code>, push <code>(outer_chars, count)</code> onto a stack on <code>"["</code> and multiply/merge back on <code>"]"</code>.</details>
+<div data-teach data-prompt="Explain to a peer why buf.split('\n') + buf = lines.pop() + EOF flush is a bulletproof streaming line parser."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Keep a carryover tail buffer on chunked streams and flush at EOF.</li><li>Use a frame stack <code>(prev, count)</code> for nested delimiters.</li><li>Accumulate multi-digit ints (<code>k*10 + d</code>) and join strings in O(n).</li></ol></div>
+<p class="mut">Tomorrow (Day 93, Tue 23 Mar): Live Coding Mock 2 — Rate Limiters, Caches &amp; Async Concurrency. DSA: Time-Based Key-Value Store.</p>
+<div class="nav"><a href="../day-091-behavioral-star-stories/">← Day 91</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

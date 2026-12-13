@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 52 · AI Engineering Economics: Unit Economics, Build vs. Buy and ROI</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d52" data-date="2027-02-10"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 52 of 100 · Wed 10 Feb 2027</p>
+<h1>AI Engineering Economics: Unit Economics, Build vs. Buy and ROI</h1>
+<p class="mut">Unit 8.4 · calculating true cost per task (input, output, cached, and reasoning tokens), comparing TCO of APIs vs. self-hosted vLLM, and making disciplined Build vs. Buy decisions. Today’s DSA: 0/1 knapsack budget optimization.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Measure <mark>cost per successful business outcome</mark> (e.g., \$/resolved ticket), not just \$/1M tokens—a cheaper model that fails and triggers a human escalation costs 50× more!</li><li>Output &amp; hidden <mark>reasoning tokens</mark> usually cost 3–10× more than input tokens, while <mark>prompt caching</mark> slashes repeated prefix costs by 50–90%.</li><li>Calculate <mark>Total Cost of Ownership (TCO)</mark> before self-hosting: an idle 24/7 GPU costs thousands per month, whereas pay-per-token APIs cost \$0 when idle.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 51’s <b>IOAG</b> acronym and explain why online LLM judges run asynchronously on a sample. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Great AI engineers think like product economists. Before shipping a feature, model its <mark>unit economics</mark>: average input/output/cached tokens × retries × multi-agent turns, compared against the <mark>business value</mark> (time saved or revenue). Then pick <mark>Buy (SaaS/API)</mark>, <mark>Hybrid (routed + cached)</mark>, or <mark>Build (self-hosted fine-tune)</mark> based on utilization and differentiation.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Output tokens cost ~3–5× input tokens; retries multiply total cost.</td><td>Why a 3-turn ReAct agent with 20k context costs far more than 1 call: ________</td></tr>
+<tr><td>TCO = GPU lease + eng maintenance + evals, not just raw inference.</td><td>When self-hosting vLLM actually beats pay-per-token APIs: ________</td></tr>
+<tr><td>Buy commodity; Build only what differentiates your core product.</td><td>One component to Buy (e.g., embeddings/STT) vs. Build (domain evals): ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: AI unit economics and build vs buy decision">
+<defs><marker id="a52" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a52)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Token &amp; turn accounting</text><text x="165" y="58" text-anchor="middle" font-size="12">cached_in + uncached_in + out × turns</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cost per resolved outcome</text><text x="165" y="148" text-anchor="middle" font-size="12">factor in failure &amp; human fallback rate</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Apply cost levers first</text><text x="165" y="238" text-anchor="middle" font-size="12">prefix cache · model routing · short schema</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compare API vs GPU TCO</text><text x="165" y="328" text-anchor="middle" font-size="12">check steady utilization &amp; eng hours</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Buy commodity · Build moat</text><text x="165" y="418" text-anchor="middle" font-size="12">own your evals, data flywheel &amp; UX</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>API vs. Self-Hosted GPU = Uber vs. leasing a fleet of trucks.</b> If you only take 10 rides a week, Uber (pay-per-token API) is dramatically cheaper than paying a monthly truck lease, insurance, and a mechanic (24/7 GPU + SRE time). Once trucks run full 24/7, owning/leasing wins.</div>
+<div class="box ana"><b>Unit economics = restaurant food cost vs. menu price.</b> Knowing flour costs \$0.50/lb doesn’t tell you if a dish is profitable—you need cost per served plate including waste, prep time, and returned orders (retries &amp; escalations).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Unit Economics (Cost per Outcome)</b><br>Total AI + infra + human-escalation cost divided by successful business outcomes (e.g., tickets resolved, invoices extracted accurately).</div>
+<div class="box def"><b>Total Cost of Ownership (TCO)</b><br>Full cost of a solution: API/GPU bills + engineering build hours + ongoing maintenance, evals, and on-call operations.</div>
+<div class="box def"><b>Token Multiplier Effect</b><br>Multi-step agents re-send growing conversation history on every turn—a 5-turn agent uses ~10–15× more input tokens than a single call.</div>
+<div class="box def"><b>Build vs. Buy Matrix</b><br>Buy off-the-shelf for non-differentiating plumbing (managed vector DB, OCR, observability); build custom workflows, evals, and tuned models where domain accuracy is your moat.</div>
+</div>
+<pre><code># Official Pydantic v2 unit-economics estimator for multi-turn AI features
+from pydantic import BaseModel
+
+class Pricing(BaseModel):
+    in_per_m: float
+    cached_per_m: float
+    out_per_m: float
+
+def estimate_task_cost(p: Pricing, cached_in: int, fresh_in: int, out: int, turns: int = 1) -&gt; float:
+    per_turn = (cached_in * p.cached_per_m + fresh_in * p.in_per_m + out * p.out_per_m) / 1_000_000
+    return round(per_turn * turns, 6)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why can a 10× cheaper model actually INCREASE total system cost?</b><br>If a weak model resolves only 50% of support tickets (triggering \$5 human agent escalations) while a frontier model resolves 85% for \$0.02 extra, the “cheap” model loses money overall!</div>
+<div class="box why"><b>Why do multi-turn agents surprise teams with 10× higher bills than prototypes?</b><br>Each ReAct step appends tool outputs and re-sends the entire prefix—without prompt caching or context compaction, token counts grow quadratically across turns.</div>
+<div class="box why"><b>Why do most teams overestimate savings from self-hosting open-weights GPUs?</b><br>They compare raw GPU $/hour at 100% utilization against API $/token, forgetting peak-vs-off-peak idle capacity (often 20–30% average utilization) and SRE maintenance cost.</div>
+<div class="box why"><b>Why optimize prompts, caching, and model routing BEFORE fine-tuning?</b><br>Reordering static prefixes for prompt caching and routing easy 70% queries to a mini model takes 1 day and cuts 60–80% of cost with zero training infra.</div>
+<div class="box why"><b>Why is “owning your eval dataset” more valuable than owning custom weights early on?</b><br>Models commoditize every 6 months; a high-signal golden eval set lets you safely switch to cheaper/faster providers in one afternoon.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Ignoring output &amp; reasoning token multipliers · Comparing 100%-utilized GPU math against bursty real traffic · Building custom infra for commodity problems instead of shipping product value.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ORCB:</b> <i>Keep AI ROI positive with ORCB.</i><br><b>O</b>utcome cost (not just $/token) · <b>R</b>outing + caching first · <b>C</b>ompute TCO (utilization!) · <b>B</b>uy commodity, Build moat.</div>
+<div class="box ana" data-palace data-e="🧾,🔀,🚚,💎,📈"><b>Memory palace: five stops at a CFO’s war room</b>
+<ol><li><b>Per-plate receipt:</b> Counts retries &amp; escalations per solved ticket — <i>Cost per outcome</i>.</li>
+<li><b>Express lane:</b> Sends simple 70% queries to mini + cache — <i>Routing &amp; caching</i>.</li>
+<li><b>Truck yard:</b> Checks whether trucks sit idle at night — <i>GPU TCO &amp; utilization</i>.</li>
+<li><b>Crown jewel:</b> Locks evals &amp; domain data in the safe — <i>Build moat, buy commodity</i>.</li>
+<li><b>ROI scoreboard:</b> Proves value saved beats total cost — <i>Positive ROI</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Suppose a 4-turn agent sends <code>4,000</code> cached tokens (\$0.15/1M), <code>1,000</code> fresh tokens (\$1.50/1M), and generates <code>300</code> output tokens (\$6.00/1M) per turn:</p>
+<div class="scroll"><table>
+<tr><th>Component</th><th>Formula</th><th>Cost per task</th></tr>
+<tr><td>Cached input (4k × 4 turns)</td><td>16,000 × \$0.15 / 1M</td><td>\$0.0024</td></tr>
+<tr><td>Fresh input (1k × 4 turns)</td><td>4,000 × \$1.50 / 1M</td><td>________</td></tr>
+<tr><td>Output (300 × 4 turns)</td><td>1,200 × \$6.00 / 1M</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: 0/1 Knapsack Budget Optimization)</h2>
+<p class="mut">Medium · 25 min · skills: 1D Dynamic Programming, budget-constrained optimization. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — 0/1 Knapsack (1D DP Array)</b><br>
+<b>When do you use 0/1 Knapsack?</b> You have a fixed budget <code>B</code> (GPU dollars, latency ms, or token budget) and <code>n</code> candidate features/tools, each with a <code>cost[i]</code> and business <code>value[i]</code>. You can include each item at most once (0 or 1). Maximize total value within <code>B</code>!<br>
+<b>Why iterate capacity BACKWARDS in 1D DP?</b><br>
+Define <code>dp[w] = max value with budget w</code>. For each item <code>(c, v)</code>, loop <code>w</code> from <code>B</code> down to <code>c</code>: <code>dp[w] = max(dp[w], dp[w - c] + v)</code>. Iterating backwards guarantees each item is used at most once!<br>
+<b>Interview trigger:</b> “Pick subset within max weight/budget/capacity to maximize value” → 0/1 Knapsack DP!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 0/1 Knapsack 1D DP">
+<defs><marker id="ad52p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad52p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dp = [0] * (budget + 1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">0 value for 0 budget</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each (cost, val): loop w = B .. cost</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reverse loop prevents reusing same item</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[w] = max(dp[w], dp[w - cost] + val)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[budget] in O(n · B)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>max_roi(costs, values, budget)</code> where <code>costs[i]</code> is an integer cost and <code>values[i]</code> is the integer ROI value of feature <code>i</code>. Return the maximum total ROI achievable without exceeding <code>budget</code>. Return <code>0</code> if <code>budget &lt;= 0</code> or lists are empty.</div>
+<pre><code>max_roi([2, 3, 4], [4, 5, 7], 5)   # 9 (items 0 and 1: cost 2+3=5, value 4+5=9)
+max_roi([5, 6], [10, 12], 4)       # 0 (nothing fits)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def max_roi(costs, values, budget):
+    pass</script>
+<script type="text/plain" class="tests">assert max_roi([2, 3, 4], [4, 5, 7], 5) == 9, "combine two items"
+assert max_roi([1, 3, 4, 5], [1, 4, 5, 7], 7) == 9, "3+4=7 -> 4+5=9"
+assert max_roi([5, 6], [10, 12], 4) == 0, "none fit"
+assert max_roi([], [], 10) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Create <code>dp = [0] * (budget + 1)</code>. Loop <code>for c, v in zip(costs, values):</code>, and inside loop <code>for w in range(budget, c - 1, -1): dp[w] = max(dp[w], dp[w - c] + v)</code>. Return <code>dp[budget]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def max_roi(costs, values, budget):
+    if budget &lt;= 0 or not costs:
+        return 0
+    dp = [0] * (budget + 1)
+    for c, v in zip(costs, values):
+        for w in range(budget, c - 1, -1):
+            dp[w] = max(dp[w], dp[w - c] + v)
+    return dp[budget]</code></pre>
+<ol>
+<li><b>Backward inner loop</b> ensures <code>dp[w - c]</code> comes from the previous item’s row, enforcing 0/1 selection.</li>
+<li><b>1D array</b> compresses space from <code>O(n · B)</code> down to <code>O(B)</code>.</li>
+<li><b>Cost:</b> O(n · budget) time, O(budget) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_roi([2,3,4], [4,5,7], 5)">
+<defs><marker id="ad52t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad52t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Item (2, 4): dp = [0, 0, 4, 4, 4, 4]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">any budget ≥ 2 gets value 4</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Item (3, 5): dp[5] = max(4, dp[2]+5) = 9</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp = [0, 0, 4, 5, 5, 9]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Item (4, 7): dp[5] = max(9, dp[1]+7) = 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns dp[5] = 9</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why should teams optimize cost per resolved outcome rather than raw $/1M tokens?","o":["A cheap model that fails and triggers human escalations destroys unit economics","Output tokens are always free","Prompt caching increases cost","TCO excludes engineering time"],"a":0,"e":"Failed automation creates expensive retries and human support escalations."},{"q":"Which cost optimization should you usually apply BEFORE fine-tuning a custom model?","o":["Buy 8 H100 GPUs","Reorder static prefixes for prompt caching and route simple queries to a mini model","Disable evals","Remove JSON schemas"],"a":1,"e":"Prompt caching and model routing take hours to ship and cut 60–80% of cost immediately."},{"q":"When does self-hosting vLLM beat pay-per-token APIs on TCO?","o":["At 100 requests/day","When high, steady 24/7 volume keeps GPU utilization high enough to cover lease + SRE ops","When GPUs sit idle 90% of the time","Never"],"a":1,"e":"Pay-per-token wins for bursty/low traffic; dedicated GPUs win at high steady utilization or strict residency."},{"q":"In 1D 0/1 Knapsack DP, why iterate budget w backwards from budget down to cost?","o":["To avoid reusing the same item multiple times in one round","To sort the items","Python range() requires negative steps","To make it O(n²) space"],"a":0,"e":"Backward iteration reads dp[w - c] from the previous item state."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through how you evaluate the unit economics and Build vs. Buy decision for a new enterprise AI feature. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First compute cost per successful outcome—factoring in cached vs. uncached input, output/reasoning token multipliers, multi-turn growth, and human fallback costs. Apply low-effort levers first (prefix caching, model routing, concise schemas). Then compare pay-per-token API TCO against dedicated GPU TCO at realistic utilization (not 100%), buying commodity infra while building our own evals, flywheel, and domain moat.</details>
+<div data-teach data-prompt="Explain to a founder why a 10× cheaper model can lose money if its escalation rate doubles, and when self-hosting actually pays off."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Optimize cost per resolved outcome, not raw $/token.</li><li>Apply prefix caching &amp; routing before custom GPU infra.</li><li>Compare realistic TCO (utilization + ops); Buy commodity, Build your moat.</li></ol></div>
+<p class="mut">Tomorrow (Day 53, Thu 11 Feb): End-to-End AI System Design Interview Mastery. DSA: LRU Cache (<code>OrderedDict</code>).</p>
+<div class="nav"><a href="../day-051-data-feedback-flywheels/">← Day 51</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 49 · Production Architecture: Scaling, Multi-Region and Disaster Recovery</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d49" data-date="2027-02-07"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 49 of 100 · Sun 7 Feb 2027</p>
+<h1>Production Architecture: Scaling, Multi-Region and Disaster Recovery</h1>
+<p class="mut">Unit 8.1 · scaling stateless AI gateways vs. stateful vector/memory stores, decoupling heavy agent jobs with async queues + backpressure, and designing multi-region failover with clear RTO/RPO targets. Today’s DSA: consistent hashing ring.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Keep your <mark>API gateway stateless</mark> so Kubernetes/Cloud Run can autoscale pods horizontally on CPU/concurrency, while isolating <mark>state</mark> in Postgres/Redis/Vector DBs.</li><li>Decouple long-running ingestion &amp; multi-step agent runs behind an <mark>async job queue + bounded backpressure</mark> (return <code>202 Accepted</code> + <code>429</code> when saturated instead of OOM-crashing).</li><li>Define <mark>RTO</mark> (max downtime) and <mark>RPO</mark> (max data loss) before picking <mark>Active-Active</mark> vs. <mark>Active-Passive</mark> multi-region failover—and test failover drills regularly.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 48’s <b>QSEM</b> acronym and explain why you must re-run evals after 4-bit quantization. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Production AI traffic is spiky, and LLM/GPU regions occasionally brown out. A resilient architecture separates <mark>stateless ingress</mark> (autoscale + health checks), <mark>bounded async queues</mark> (absorb bursts with backpressure), and <mark>replicated state + multi-region model endpoints</mark> so a single zone outage never takes your app down.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Stateless gateway pods scale horizontally; state lives in DB/Redis/Vector store.</td><td>Why storing conversation memory in a Python global dict breaks autoscaling: ________</td></tr>
+<tr><td>Backpressure: bounded queue + 429 Retry-After beats unbounded RAM growth.</td><td>What happens to a worker fleet if 10,000 PDFs arrive with no queue limit: ________</td></tr>
+<tr><td>RTO = recovery time; RPO = acceptable data loss window.</td><td>My target RTO/RPO for a customer support agent vs. a batch nightly job: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Multi-region production AI scaling and DR">
+<defs><marker id="a49" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a49)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Global LB + Region Router</text><text x="165" y="58" text-anchor="middle" font-size="12">routes around unhealthy region /healthz</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stateless API Pods (HPA)</text><text x="165" y="148" text-anchor="middle" font-size="12">autoscale on concurrency · zero local state</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bounded Queue + Backpressure</text><text x="165" y="238" text-anchor="middle" font-size="12">fast 202 jobs or 429 Retry-After</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Region Model Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">us-east primary → eu/us-west failover</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Replicated State &amp; DR Drills</text><text x="165" y="418" text-anchor="middle" font-size="12">cross-region DB/vector snapshots (RPO/RTO)</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Stateless pods + shared DB = restaurant waiters + central kitchen whiteboard.</b> Any waiter can serve any table because every order is written on the shared board—if one waiter goes on break (pod restarts), nobody loses their meal.</div>
+<div class="box ana"><b>Backpressure = a bouncer with a velvet rope.</b> Without a rope, 500 guests rush the tiny lobby at once and everyone gets crushed (OOM crash). With a bounded queue and a polite “come back in 10 seconds” (<code>429 + Retry-After</code>), everyone inside gets served smoothly.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Stateless vs. Stateful tier</b><br>Stateless API servers hold zero session memory across requests so they scale/restart freely; state lives in managed Postgres, Redis, or Vector DBs.</div>
+<div class="box def"><b>Backpressure</b><br>Rejecting or shedding excess load early (e.g., HTTP <code>429</code> with <code>Retry-After</code>) once queue depth hits a safe cap, protecting downstream GPUs and DBs.</div>
+<div class="box def"><b>RTO &amp; RPO</b><br><b>RTO</b> (Recovery Time Objective): max acceptable downtime after an outage. <b>RPO</b> (Recovery Point Objective): max acceptable data loss measured in time.</div>
+<div class="box def"><b>Active-Active vs. Active-Passive</b><br>Active-Active serves live traffic in multiple regions simultaneously (lowest RTO, higher cost/sync complexity); Active-Passive keeps a warm standby region for failover.</div>
+</div>
+<pre><code># Official FastAPI + asyncio bounded queue backpressure pattern
+from fastapi import FastAPI, HTTPException
+import asyncio
+
+app = FastAPI()
+MAX_INFLIGHT = 50
+sem = asyncio.Semaphore(MAX_INFLIGHT)
+
+@app.post("/v1/generate")
+async def generate(prompt: str):
+    if sem.locked():
+        raise HTTPException(status_code=429, detail="Busy", headers={"Retry-After": "5"})
+    async with sem:
+        return {"ok": True, "prompt_len": len(prompt)}</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why must GPU/vLLM workers autoscale on queue depth or KV-cache utilization rather than CPU%?</b><br>GPU inference servers spend almost zero CPU while GPUs are 100% saturated—CPU-based autoscaling never triggers until requests are already timing out!</div>
+<div class="box why"><b>Why use an async job queue (202 + job_id) for document ingestion or deep research agents?</b><br>HTTP load balancers and browsers time out after 30–60 seconds. Returning <code>202 Accepted</code> immediately and streaming/polling job progress prevents dropped work.</div>
+<div class="box why"><b>Why isn’t a multi-region AI app truly resilient if only the FastAPI tier is multi-region?</b><br>If all regions still call one single-region LLM quota or one un-replicated vector DB, that single dependency remains a global single point of failure.</div>
+<div class="box why"><b>Why does Consistent Hashing matter for distributed semantic caches or sticky shards?</b><br>With naive <code>hash(key) % N</code>, adding or removing 1 cache node remaps nearly 100% of keys—causing a stampede. Consistent hashing remaps only ~<code>1/N</code> of keys!</div>
+<div class="box why"><b>Why run chaos / failover drills before an actual outage?</b><br>Untested backups and DNS failovers routinely fail on expired credentials, cold caches, or missing IAM roles in the backup region.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Autoscaling GPU pods on CPU% · Using <code>hash(key) % N</code> for stateful sharded caches · Never testing your DR restore/failover runbook under load.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — SBMR:</b> <i>Scale AI systems safely with SBMR.</i><br><b>S</b>tateless pods · <b>B</b>ackpressure (bounded queue + 429) · <b>M</b>ulti-region endpoints · <b>R</b>TO/RPO + DR drills.</div>
+<div class="box ana" data-palace data-e="🏃,🚧,🌍,⏱️,🧯"><b>Memory palace: five stops at a power grid control room</b>
+<ol><li><b>Swappable turbines:</b> Any unit can spin up or down — <i>Stateless pods</i>.</li>
+<li><b>Overflow valve:</b> Sheds excess pressure at 429 PSI — <i>Backpressure</i>.</li>
+<li><b>Twin substations:</b> East and West grids back each other up — <i>Multi-region</i>.</li>
+<li><b>Two stopwatches:</b> One for restart time (RTO), one for data gap (RPO) — <i>RTO / RPO</i>.</li>
+<li><b>Monthly fire drill:</b> Pulls the main breaker on purpose — <i>Chaos / DR drill</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each production failure mode to the right architectural safeguard:</p>
+<div class="scroll"><table>
+<tr><th>Failure Mode</th><th>Safeguard</th><th>HTTP / Metric</th></tr>
+<tr><td>10,000 burst requests crash worker RAM</td><td>________</td><td>HTTP <code>429</code> + <code>Retry-After</code></td></tr>
+<tr><td>GPU KV cache hits 95% while CPU is 12%</td><td>________</td><td>Autoscale on queue depth / KV%</td></tr>
+<tr><td>Adding 1 cache shard invalidates 90% of keys</td><td>________</td><td>Only ~<code>1/N</code> keys move</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Consistent Hashing Ring)</h2>
+<p class="mut">Medium · 20 min · skills: sorted ring + <code>bisect_left</code>, deterministic hashing. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Consistent Hashing Ring (<code>bisect</code> on Sorted Ring)</b><br>
+<b>Why Consistent Hashing?</b> Suppose you shard a distributed prompt/KV cache across <code>N</code> nodes. Using <code>hash(key) % N</code> moves almost every key when a node joins/leaves. On a <b>Consistent Hashing Ring</b> (0 to <code>2³² - 1</code>):<br>
+1. Hash each node onto the ring and sort their positions.<br>
+2. Hash each key onto the ring and use <code>bisect_left</code> to find the first node position <code>&gt;= key_hash</code> (wrapping around to index <code>0</code> if past the largest node).<br>
+When a node is added or removed, only keys in its immediate arc move!<br>
+<b>Interview trigger:</b> “Shard cache/requests across dynamic nodes with minimal key movement” → Consistent Hashing Ring!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Consistent hashing ring with bisect">
+<defs><marker id="ad49p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad49p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Hash &amp; sort nodes on ring [0 .. 2³²-1]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">store sorted (pos, node_id) pairs</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② idx = bisect_left(positions, h(key))</text><text x="185" y="126" text-anchor="middle" font-size="11.5">O(log N) binary search clockwise</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If idx == len(ring): wrap to idx = 0</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns assigned node_id</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>route_keys(nodes, keys)</code> using deterministic SHA-256 hashing (<code>int.from_bytes(hashlib.sha256(s.encode()).digest()[:4], "big")</code>). Place each node in <code>nodes</code> at its hash position, sort the ring, and return a dict <code>{key: assigned_node}</code> using clockwise lookup (<code>bisect_left</code>, wrapping to index <code>0</code>). Return <code>{}</code> if <code>nodes</code> is empty.</div>
+<pre><code>res = route_keys(["node-a", "node-b", "node-c"], ["u1", "u2"])
+# deterministic mapping; adding "node-d" keeps most keys on the same node!</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import hashlib
+from bisect import bisect_left
+
+def route_keys(nodes, keys):
+    pass</script>
+<script type="text/plain" class="tests">m1 = route_keys(["n1", "n2", "n3"], [f"k{i}" for i in range(20)])
+assert len(m1) == 20 and set(m1.values()).issubset({"n1", "n2", "n3"}), "all keys routed"
+m2 = route_keys(["n1", "n2", "n3", "n4"], [f"k{i}" for i in range(20)])
+unchanged = sum(1 for k in m1 if m1[k] == m2[k])
+assert unchanged >= 10, "minimal key movement on node add"
+assert route_keys(["only"], ["a", "b"]) == {"a": "only", "b": "only"}, "single node wrap"
+assert route_keys([], ["a"]) == {}, "no nodes"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Write a tiny helper <code>_h(s)</code> returning the 32-bit SHA-256 int. Build <code>ring = sorted((_h(n), n) for n in nodes)</code> and <code>pos = [p for p, _ in ring]</code>. For each key, <code>i = bisect_left(pos, _h(k)) % len(ring)</code> and map <code>k -&gt; ring[i][1]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import hashlib
+from bisect import bisect_left
+
+def route_keys(nodes, keys):
+    if not nodes:
+        return {}
+    def h(s):
+        return int.from_bytes(hashlib.sha256(s.encode()).digest()[:4], "big")
+    ring = sorted((h(n), n) for n in nodes)
+    pos = [p for p, _ in ring]
+    return {k: ring[bisect_left(pos, h(k)) % len(ring)][1] for k in keys}</code></pre>
+<ol>
+<li><b>SHA-256 32-bit digest</b> stays deterministic across Python processes (unlike built-in <code>hash()</code>, which is randomized per process!).</li>
+<li><b><code>% len(ring)</code></b> handles wrap-around cleanly when a key hashes past the largest node position.</li>
+<li><b>Cost:</b> O((N + K) log N) time, O(N) ring space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: consistent hashing ring">
+<defs><marker id="ad49t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad49t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Nodes hashed &amp; sorted: [(p1,n1), (p2,n2), (p3,n3)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">positions array: [p1, p2, p3]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Key k: i = bisect_left(pos, h(k)) % 3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">finds first clockwise node on ring</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Add n4: only keys in n4’s arc move!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">most existing cache keys stay warm</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must API gateway pods remain stateless?","o":["So any pod can handle any request and autoscale/restart without losing user state","Because Postgres cannot store JSON","To disable load balancing","To avoid HTTPS"],"a":0,"e":"Externalizing state to DB/Redis lets orchestrators add or replace pods freely."},{"q":"Why is CPU% a poor autoscaling metric for vLLM GPU workers?","o":["GPU workers use 0% RAM","GPUs can be 100% saturated while host CPU stays low—scale on queue depth or KV% instead","CPU% is always 100%","vLLM does not run on Linux"],"a":1,"e":"Scaling on request queue depth or KV-cache utilization catches GPU saturation before timeouts hit."},{"q":"What do RTO and RPO measure in Disaster Recovery?","o":["Token price and speed","Max acceptable downtime (RTO) and max acceptable data loss (RPO)","GPU temperature and VRAM","Prompt length and temperature"],"a":1,"e":"RTO = recovery time; RPO = data loss window."},{"q":"Why use Consistent Hashing instead of hash(key) % N for distributed caches?","o":["Adding/removing 1 node remaps only ~1/N of keys instead of nearly 100%","Modulo is O(N)","Consistent hashing encrypts keys","Python forbids % on ints"],"a":0,"e":"Minimal key remapping prevents cache-miss stampedes during scaling events."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Design a multi-region, autoscaling architecture for a high-traffic AI assistant with long-running tasks. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Run stateless FastAPI pods behind a global load balancer with region health checks. Return <code>202 Accepted</code> via a bounded async job queue for long tasks and enforce backpressure (<code>429 + Retry-After</code>) when saturated. Autoscale GPU/vLLM workers on queue depth and KV-cache usage rather than CPU%, replicate DB/vector state across regions to meet RPO/RTO targets, and run scheduled failover drills.</details>
+<div data-teach data-prompt="Explain to a teammate why you scale GPU workers on queue depth, enforce 429 backpressure, and use consistent hashing for sharded caches."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Stateless gateway pods + externalized state enable clean horizontal scaling.</li><li>Bounded queues + <code>429</code> backpressure prevent OOM crashes under burst load.</li><li>Multi-region model failover + tested RTO/RPO drills keep services alive during outages.</li></ol></div>
+<p class="mut">Tomorrow (Day 50, Mon 8 Feb): AI Security, Red Teaming, PII &amp; Compliance (OWASP LLM Top 10). DSA: Prefix Trie keyword scanner.</p>
+<div class="nav"><a href="../day-048-ship-finetuned-model/">← Day 48</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

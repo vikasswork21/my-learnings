@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 44 · Dataset Curation, Decontamination and DPO Alignment</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d44" data-date="2027-02-02"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 44 of 100 · Tue 2 Feb 2027</p>
+<h1>Dataset Curation, Decontamination and DPO Alignment</h1>
+<p class="mut">Unit 7.3 · why 1,000 clean, deduplicated examples beat 100,000 noisy ones, how decontamination protects eval honesty, and how DPO aligns preferences without a reward model. Today’s DSA: greedy interval scheduling.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Data quality &gt; quantity:</mark> 1,000 diverse, clean, deduplicated examples routinely beat 50,000 noisy scraped rows.</li><li>Always <mark>decontaminate</mark> your training set against your eval/test set—if eval questions leak into training, your benchmark scores are fake!</li><li><mark>DPO (Direct Preference Optimization)</mark> trains on <code>(prompt, chosen, rejected)</code> triplets directly, avoiding PPO’s separate reward model.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 43’s <b>FBAR</b> acronym and explain why LoRA matrix <i>B</i> starts at zero. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Fine-tuning fails most often from <mark>dirty training data</mark>, not model size. Curating a dataset means <mark>deduplicating</mark> repeats, <mark>decontaminating</mark> against eval splits, and—when you need style or refusal alignment—running <mark>DPO</mark> on chosen-vs-rejected pairs.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Deduplicate exact &amp; near-duplicate prompts so model doesn’t memorize one pattern.</td><td>What happens if 40% of my train set is the same template: ________</td></tr>
+<tr><td>Decontaminate: remove any train row overlapping with eval/test set.</td><td>Why leaked eval examples ruin deployment confidence: ________</td></tr>
+<tr><td>DPO triplets: <code>{"prompt": ..., "chosen": ..., "rejected": ...}</code>.</td><td>A preference pair (chosen vs. rejected) from my app: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: dataset curation, decontamination, SFT, and DPO alignment">
+<defs><marker id="a44" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a44)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Collect &amp; filter raw logs</text><text x="165" y="58" text-anchor="middle" font-size="12">drop broken JSON, empty, or toxic rows</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Deduplicate &amp; balance</text><text x="165" y="148" text-anchor="middle" font-size="12">remove repeats; cover all edge cases</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Decontaminate vs. eval</text><text x="165" y="238" text-anchor="middle" font-size="12">zero overlap with held-out test set</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Train SFT (form &amp; skill)</text><text x="165" y="328" text-anchor="middle" font-size="12">LoRA on clean (prompt, response) pairs</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Align with DPO (optional)</text><text x="165" y="418" text-anchor="middle" font-size="12">nudge toward chosen, away from rejected</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Decontamination = not giving students the exact exam paper as homework.</b> If your practice workbook contains the exact 20 test questions, getting 100% on exam day proves memorization, not real-world skill.</div>
+<div class="box ana"><b>DPO vs. PPO RLHF = showing “good plate vs. burnt plate” directly.</b> Instead of training a separate food-critic robot (reward model) to grade dishes and then coaching the chef (PPO), DPO simply shows pairs of <i>chosen</i> vs. <i>rejected</i> dishes and nudges the chef’s hands straight away.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Decontamination</b><br>Checking for exact or near-duplicate overlap between training data and evaluation/test benchmarks and removing any leaked items from training.</div>
+<div class="box def"><b>Deduplication</b><br>Removing repeated or near-identical examples so the model doesn’t overfit one phrasing and ignore rare edge cases.</div>
+<div class="box def"><b>DPO (Direct Preference Optimization)</b><br>A stable alignment method that optimizes the policy directly on <code>(prompt, chosen, rejected)</code> pairs without training a separate reward model.</div>
+<div class="box def"><b>Overfitting (in SFT)</b><br>When training loss drops near 0 while validation loss rises—the model memorized training examples and lost generalization.</div>
+</div>
+<pre><code>from trl import DPOConfig, DPOTrainer
+
+# Dataset rows: {"prompt": "...", "chosen": "concise cited answer", "rejected": "rambling guess"}
+dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_size=4)
+# trainer = DPOTrainer(model=sft_model, args=dpo_args, train_dataset=pref_ds)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why do 1,000 clean, diverse examples beat 50,000 noisy ones?</b><br>Pretrained LLMs already know language and facts; SFT only needs to steer format, tone, and task boundaries. Noisy or contradictory labels confuse gradient updates.</div>
+<div class="box why"><b>Why check both exact-match and n-gram/fuzzy overlap during decontamination?</b><br>An eval question with one changed word or extra whitespace still leaks the answer if you only check exact string equality.</div>
+<div class="box why"><b>Why does DPO need an SFT-tuned model as its starting point (or reference)?</b><br>DPO compares probabilities against a reference model (<code>ref_model</code>) using <code>beta</code> to prevent the model from drifting too far into gibberish while maximizing chosen vs. rejected margin.</div>
+<div class="box why"><b>Why watch validation loss alongside training loss during SFT?</b><br>If validation loss starts climbing while training loss keeps falling, stop early—your model is memorizing rather than generalizing.</div>
+<div class="box why"><b>Why keep a 10% general-chat mix in domain SFT?</b><br>Mixing a small slice of general instruction examples prevents catastrophic forgetting of basic reasoning and refusal skills.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Training on un-decontaminated eval questions · Ignoring rising validation loss (overfitting) · Running DPO with <code>beta</code> too small (model collapses into repetitive gibberish) · Mixing conflicting labels in SFT.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — FDCD:</b> <i>Prepare fine-tuning data with FDCD.</i><br><b>F</b>ilter junk · <b>D</b>eduplicate repeats · <b>C</b>lean/decontaminate evals · <b>D</b>PO on chosen vs. rejected.</div>
+<div class="box ana" data-palace data-e="🧹,👯,🚧,📈,⚖️"><b>Memory palace: five stops in a test kitchen</b>
+<ol><li><b>Trash chute:</b> Tosses out spoiled ingredients — <i>Filter broken/noisy rows</i>.</li>
+<li><b>Clone scanner:</b> Removes 50 identical menu cards — <i>Deduplicate</i>.</li>
+<li><b>Exam vault:</b> Locks final test dishes away from practice — <i>Decontaminate</i>.</li>
+<li><b>Thermometer:</b> Stops baking the moment validation loss rises — <i>Early stopping</i>.</li>
+<li><b>Two plates:</b> “Serve this, never that” — <i>DPO chosen vs. rejected</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Audit 10 sample training rows against your eval set: check format validity, duplicates, and any accidental overlap:</p>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Found</th><th>Action taken</th></tr>
+<tr><td>Invalid JSON / empty output</td><td>___ / 10</td><td>Drop or fix</td></tr>
+<tr><td>Exact or near overlap with eval</td><td>___ / 10</td><td>Remove from train</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: greedy interval scheduling)</h2>
+<p class="mut">Medium · 20 min · skills: sorting by end time, greedy interval selection. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Greedy Interval Scheduling (Max Non-Overlapping Intervals)</b><br>
+<b>The problem:</b> You have candidate GPU training jobs with <code>[start, end)</code> times and want to run the <b>maximum number</b> of non-overlapping jobs on 1 GPU.<br>
+<b>Why sort by <code>end</code> time (not start time or duration)?</b> Picking the job that <b>finishes earliest</b> leaves the maximum remaining time on the clock for future jobs!<br>
+<b>How it works in O(n log n):</b><br>
+1. Sort intervals by <code>end</code> ascending: <code>jobs.sort(key=lambda x: x[1])</code>.<br>
+2. Track <code>last_end = float("-inf")</code> and <code>count = 0</code>.<br>
+3. For each <code>s, e</code>: if <code>s &gt;= last_end</code> (no overlap!), pick it: <code>count += 1; last_end = e</code>.<br>
+<b>Interview trigger:</b> “Max non-overlapping meetings / jobs / minimum intervals to remove to make non-overlapping” → Sort by END time + Greedy!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Greedy interval scheduling sorted by end time">
+<defs><marker id="ad44p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad44p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort intervals by END time ascending</text><text x="185" y="50" text-anchor="middle" font-size="11.5">earliest finish frees GPU soonest</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check s &gt;= last_end (compatible?)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → count += 1; last_end = e</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Overlapping (s &lt; last_end) → skip!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(1) extra space</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>jobs</code> as a list of <code>[start, end]</code> GPU training windows (half-open <code>[start, end)</code>, so <code>[1, 3]</code> and <code>[3, 5]</code> do not overlap), write <code>max_jobs(jobs)</code> returning the maximum number of non-overlapping jobs you can run on a single GPU. Return <code>0</code> if empty.</div>
+<pre><code>max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]])  # 2  ([2,3] and [3,5] or [4,6])
+max_jobs([[1, 3], [2, 4], [3, 5]])           # 2  ([1,3] and [3,5])</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def max_jobs(jobs):
+    pass</script>
+<script type="text/plain" class="tests">assert max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]]) == 2, "pick earliest ending"
+assert max_jobs([[1, 3], [2, 4], [3, 5]]) == 2, "touching allowed"
+assert max_jobs([[1, 5], [2, 6]]) == 1, "all overlap"
+assert max_jobs([]) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Sort <code>jobs</code> by <code>x[1]</code> (end time). Keep <code>last_end = float("-inf")</code> and increment <code>count</code> whenever <code>s &gt;= last_end</code>, updating <code>last_end = e</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def max_jobs(jobs):
+    if not jobs:
+        return 0
+    ordered = sorted(jobs, key=lambda x: x[1])
+    count, last_end = 0, float("-inf")
+    for s, e in ordered:
+        if s &gt;= last_end:
+            count += 1
+            last_end = e
+    return count</code></pre>
+<ol>
+<li><b>Greedy exchange proof:</b> any optimal schedule’s first job can be swapped with the earliest-ending job without causing a conflict.</li>
+<li><b>Cost:</b> O(n log n) time for sorting and O(1) extra space (or O(n) for sorted copy).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_jobs([[1,10],[2,3],[3,5],[4,6]])">
+<defs><marker id="ad44t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad44t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted by end: [2,3], [3,5], [4,6], [1,10]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[2,3]: 2 ≥ −inf → pick! count=1, last_end=3</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">[3,5]: 3 ≥ 3 → pick! count=2, last_end=5</text><text x="185" y="114" text-anchor="middle" font-size="11.5">[4,6]: 4 &lt; 5 → skip · [1,10]: 1 &lt; 5 → skip</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All jobs checked</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return count = 2</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What is dataset decontamination?","o":["Compressing JSONL files","Removing any training examples that overlap with your eval/test benchmarks","Using 4-bit quantization","Adding random noise"],"a":1,"e":"Contaminated eval data produces fake high benchmark scores that fail in production."},{"q":"How does DPO simplify preference alignment compared to classic PPO RLHF?","o":["DPO skips training completely","DPO optimizes directly on (prompt, chosen, rejected) pairs without a separate reward model","DPO only works on images","DPO requires 0 GPUs"],"a":1,"e":"DPO avoids training and tuning a separate reward model + PPO loop."},{"q":"What does rising validation loss while training loss falls indicate?","o":["Underfitting","Overfitting—the model is memorizing training examples","Perfect generalization","Network timeout"],"a":1,"e":"Stop early or add more diverse data when validation loss starts rising."},{"q":"Why sort by END time in greedy interval scheduling?","o":["Python sorts only by second element","Finishing the current job as early as possible leaves maximum time for remaining jobs","Sorting by start time is O(n²)","It removes duplicates"],"a":1,"e":"Earliest finish time is provably optimal for max non-overlapping intervals."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how to curate a fine-tuning dataset and when to apply DPO after SFT. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Filter broken or contradictory rows, deduplicate repeats so the model doesn’t overfit one phrasing, and decontaminate strictly against your held-out eval set. Run LoRA SFT first to teach format and domain skill while watching validation loss, then run DPO on (prompt, chosen, rejected) preference pairs to refine tone, conciseness, or refusal behavior without a separate reward model.</details>
+<div data-teach data-prompt="Explain to someone why 1,000 clean, decontaminated examples beat 50,000 noisy ones, and how DPO works."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Clean, deduplicated, diverse data beats sheer volume.</li><li>Always decontaminate training data against evals.</li><li>Use DPO on <code>(prompt, chosen, rejected)</code> pairs after SFT.</li></ol></div>
+<p class="mut">Tomorrow (Day 45, Wed 3 Feb): Open-weights serving — vLLM, PagedAttention, Continuous Batching &amp; Quantization. DSA: KV page-table allocator.</p>
+<div class="nav"><a href="../day-043-lora-qlora-peft/">← Day 43</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

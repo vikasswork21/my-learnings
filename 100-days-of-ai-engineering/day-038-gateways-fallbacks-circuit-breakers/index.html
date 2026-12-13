@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 38 · LLM Gateways, Fallbacks, Circuit Breakers and Load Testing</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d38" data-date="2027-01-27"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 38 of 100 · Wed 27 Jan 2027</p>
+<h1>LLM Gateways, Fallbacks, Circuit Breakers and Load Testing</h1>
+<p class="mut">Unit 6.4 · how an LLM gateway centralizes keys, rate limits, and multi-provider fallbacks, and how circuit breakers prevent cascading outages. Today’s DSA: sliding-window rate limiter (<code>deque</code>).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An <mark>LLM Gateway</mark> gives every microservice one entry point for auth, budgets, logging, rate limiting, and provider fallbacks.</li><li>A <mark>Circuit Breaker</mark> (<code>CLOSED → OPEN → HALF-OPEN</code>) stops hammering a failing provider so requests fail over to a backup in milliseconds instead of waiting for timeouts.</li><li><mark>Load test</mark> with realistic prompt sizes before launch to find where TTFT spikes or 429s start.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 37’s <b>PSR</b> acronym and explain why a timestamp at line 1 breaks prompt caching. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When Provider A goes down or throws 429s, retrying 3 times with 10-second timeouts per request stalls your entire app. A <mark>gateway with fallbacks and a circuit breaker</mark> detects the outage, trips open, and routes traffic straight to Provider B while enforcing per-user <mark>rate limits</mark>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Gateway centralizes keys, rate limits, tracing, and fallbacks.</td><td>Why 5 services shouldn’t each hardcode their own OpenAI client: ________</td></tr>
+<tr><td>Circuit breaker: CLOSED (normal) → OPEN (fast-failover) → HALF-OPEN (probe).</td><td>How long my circuit breaker should stay OPEN before probing: ________</td></tr>
+<tr><td>Load test p95 TTFT and throughput at expected peak concurrency.</td><td>What breaks first under 50 concurrent users: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: LLM Gateway with rate limit, circuit breaker, and fallback">
+<defs><marker id="a38" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a38)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Request hits LLM Gateway</text><text x="165" y="58" text-anchor="middle" font-size="12">check API key + user rate limit</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Check Circuit Breaker</text><text x="165" y="148" text-anchor="middle" font-size="12">OPEN on Provider A? skip straight to B!</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Call primary (with timeout)</text><text x="165" y="238" text-anchor="middle" font-size="12">5xx/429 spikes trip breaker OPEN</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fallback to Provider B</text><text x="165" y="328" text-anchor="middle" font-size="12">e.g. OpenAI → Anthropic / Gemini</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Half-Open probe later</text><text x="165" y="418" text-anchor="middle" font-size="12">1 test passes → close breaker back to A</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Circuit breaker = your home’s MCB electrical switch.</b> When an appliance shorts out (Provider A throws 503s), the MCB trips <b>OPEN</b> instantly so the whole house doesn’t burn down (cascading timeouts). After 30 seconds you flip it to test (<b>HALF-OPEN</b>); if stable, power resumes (<b>CLOSED</b>).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>LLM Gateway</b><br>A central proxy (e.g., LiteLLM, Portkey, or custom FastAPI) managing keys, rate limits, fallbacks, and spend across models.</div>
+<div class="box def"><b>Circuit Breaker</b><br>State machine (<code>CLOSED → OPEN → HALF-OPEN</code>) that stops calling a failing dependency until a cooldown expires.</div>
+<div class="box def"><b>Fallback chain</b><br>An ordered list of models (<code>primary.with_fallbacks([backup])</code>) tried automatically when the primary fails.</div>
+<div class="box def"><b>Sliding-window rate limiter</b><br>Allows at most <i>N</i> requests per user in the last <i>W</i> seconds, preventing one noisy tenant from starving everyone else.</div>
+</div>
+<pre><code>from langchain.chat_models import init_chat_model
+
+primary = init_chat_model("openai:gpt-4o-mini", timeout=10, max_retries=1)
+backup  = init_chat_model("anthropic:claude-3-5-haiku-latest", timeout=10)
+
+resilient_model = primary.with_fallbacks([backup])
+reply = resilient_model.invoke("Summarize our SLA in one line.")</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use a Circuit Breaker on top of retries and fallbacks?</b><br>Without a circuit breaker, 1,000 incoming users all wait 10 seconds timing out on dead Provider A before falling back to B—exhausting your server’s worker pool. An <b>OPEN</b> breaker routes to B in 0 ms!</div>
+<div class="box why"><b>Why test your fallback model on your eval suite before an outage?</b><br>If Provider B formats JSON slightly differently or ignores a rule, you want to find out in CI, not at 2 AM during an outage.</div>
+<div class="box why"><b>Why enforce per-tenant rate limits at the gateway?</b><br>One buggy customer script looping 500 calls/minute can exhaust your shared provider quota and take down every other customer.</div>
+<div class="box why"><b>Why load-test with realistic prompt lengths instead of <code>"hi"</code>?</b><br>A 3,000-token RAG prompt fills KV cache and hits tokens-per-minute (TPM) limits 100× faster than <code>"hi"</code>.</div>
+<div class="box why"><b>Why cap retries to 1–2 when a fallback provider is configured?</b><br>Retrying 5 times with backoff before failing over adds 30 seconds of delay; fail over fast to the backup!</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Retrying a dead provider 5 times before failing over · Never testing the fallback model on your evals · Sharing no per-user rate limit · Load testing only with 2-word prompts.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — COHF:</b> <i>Keep gateways resilient with COHF.</i><br><b>C</b>losed (normal) · <b>O</b>pen (fast failover) · <b>H</b>alf-open (probe) · <b>F</b>allback tested in CI.</div>
+<div class="box ana" data-palace data-e="🛂,⚡,🔀,🧪,🚦"><b>Memory palace: five stops at a power substation</b>
+<ol><li><b>Security gate:</b> Counts cars per minute per user — <i>Rate limiter</i>.</li>
+<li><b>MCB switch:</b> Trips OPEN on sparks — <i>Circuit breaker</i>.</li>
+<li><b>Backup generator:</b> Takes load instantly when grid drops — <i>Fallback provider</i>.</li>
+<li><b>Test probe:</b> Sends 1 test pulse after cooldown — <i>Half-open state</i>.</li>
+<li><b>Stress meter:</b> Simulates peak evening load — <i>Load testing</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Sketch your fallback chain and circuit breaker thresholds for your main app:</p>
+<div class="scroll"><table>
+<tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+<tr><td>Primary → Backup</td><td><code>________ → ________</code></td><td>Both pass eval suite</td></tr>
+<tr><td>Trip OPEN threshold</td><td>___ failures in ___ s</td><td>Fast failover</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: sliding-window rate limiter with <code>deque</code>)</h2>
+<p class="mut">Medium · 20 min · skills: <code>collections.deque</code>, sliding time window. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Sliding-Window Rate Limiter (<code>deque</code> in Python)</b><br>
+<b>How does a Sliding-Window Rate Limiter work?</b> You want to allow at most <code>limit</code> requests in any rolling <code>window</code> seconds.<br>
+Keep a <code>deque</code> of accepted request timestamps (ascending):<br>
+1. When a new request arrives at timestamp <code>t</code>, evict expired timestamps from the front: <code>while dq and dq[0] &lt;= t - window: dq.popleft()</code>.<br>
+2. If <code>len(dq) &lt; limit</code>: accept! Append <code>t</code> to <code>dq</code> and record <code>True</code>.<br>
+3. Else: reject! (<code>False</code>) — do <i>not</i> append <code>t</code>.<br>
+<b>Interview trigger:</b> “Design a rate limiter / number of recent calls in last T seconds” → <code>deque</code> Sliding Time Window in <b>O(1)</b> amortized!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sliding-window rate limiter with deque">
+<defs><marker id="ad38p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad38p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Evict expired: while dq and dq[0] &lt;= t − window</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.popleft() removes timestamps older than window</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check len(dq) &lt; limit</text><text x="185" y="126" text-anchor="middle" font-size="11.5">room left? dq.append(t) &amp; allow True</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Full? Reject False (do NOT append t)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">amortized O(1) per request</text>
+</svg>
+<div class="box key"><b>Task.</b> Given a sorted (non-decreasing) list of request timestamps <code>timestamps</code> (in seconds), an integer <code>limit</code>, and a <code>window</code> size, write <code>allow_requests(timestamps, limit, window)</code> returning a list of booleans (<code>True</code> if allowed, <code>False</code> if rate-limited). A request at time <code>t</code> is in the same window as <code>prev</code> if <code>prev &gt; t - window</code> (so at <code>window=10</code>, requests at <code>0</code> and <code>10</code> do not overlap).</div>
+<pre><code>allow_requests([1, 2, 3, 11], limit=2, window=10)  # [True, True, False, True]
+allow_requests([0, 10], limit=1, window=10)        # [True, True]  (0 expired at 10)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def allow_requests(timestamps, limit, window):
+    pass</script>
+<script type="text/plain" class="tests">assert allow_requests([1, 2, 3, 11], 2, 10) == [True, True, False, True], "evict expired"
+assert allow_requests([0, 10], 1, 10) == [True, True], "boundary expires"
+assert allow_requests([1, 1, 1], 0, 10) == [False, False, False], "limit 0"
+assert allow_requests([], 3, 10) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>dq = deque()</code>. For each <code>t</code>, <code>while dq and dq[0] &lt;= t - window: dq.popleft()</code>. If <code>len(dq) &lt; limit</code>, append <code>t</code> and <code>True</code>; else append <code>False</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def allow_requests(timestamps, limit, window):
+    dq, out = deque(), []
+    for t in timestamps:
+        while dq and dq[0] &lt;= t - window:
+            dq.popleft()
+        if len(dq) &lt; limit:
+            dq.append(t)
+            out.append(True)
+        else:
+            out.append(False)
+    return out</code></pre>
+<ol>
+<li><b>Rejected requests are not appended</b> so blocked bursts don’t extend their own lockout unfairly.</li>
+<li><b>Cost:</b> O(n) total time (each accepted timestamp enters and leaves <code>dq</code> at most once) and O(limit) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: allow_requests([1,2,3,11], 2, 10)">
+<defs><marker id="ad38t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad38t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t=1, t=2 → dq=[1, 2] (len=2) → [True, True]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">both fit within limit=2</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t=3: 1 &gt; 3−10 (−7) → nothing evicted</text><text x="185" y="114" text-anchor="middle" font-size="11.5">len(dq)=2 == limit → False (do not append 3!)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">t=11: 1 &lt;= 11−10 (1) → popleft 1! dq=[2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len=1 &lt; 2 → append 11 → True</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What does an OPEN circuit breaker do?","o":["Retries the dead provider 10 times","Skips the failing primary immediately and routes to the backup","Deletes the checkpointer","Increases timeout to 60s"],"a":1,"e":"An OPEN breaker fails over in 0 ms instead of letting every user wait for timeouts."},{"q":"Why should you test your fallback model on your eval suite before an outage?","o":["To verify it matches your schema and rules so failover does not break users","To waste tokens","To disable rate limits","To skip Docker"],"a":0,"e":"Untested backup models can break JSON shapes or edge-case formatting."},{"q":"Why load-test an AI API with realistic 3,000-token prompts instead of “hi”?","o":["Short prompts trigger more 429s","Realistic prompts exercise true KV memory, TTFT, and tokens-per-minute quotas","Python cannot send short strings","To avoid streaming"],"a":1,"e":"TPM limits and TTFT scale with real prompt sizes, not 1-word pings."},{"q":"Why do we NOT append rejected timestamps to the deque in a sliding-window rate limiter?","o":["Deque has max size 2","Blocked requests were never served and shouldn’t block future valid windows","It causes KeyError","It sorts backwards"],"a":1,"e":"Only accepted requests count toward the rolling window quota."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how an LLM gateway uses rate limits, circuit breakers, and fallbacks to survive provider outages. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>The gateway enforces per-tenant sliding-window rate limits so one noisy user cannot exhaust shared quota. It wraps the primary provider with a short timeout and a circuit breaker: if errors spike, the breaker trips OPEN and routes traffic straight to a pre-evaluated backup provider in 0 ms, later probing with a HALF-OPEN request to recover automatically.</details>
+<div data-teach data-prompt="Explain to someone the 3 states of a circuit breaker (CLOSED, OPEN, HALF-OPEN) using the MCB switch analogy."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>LLM Gateway centralizes auth, rate limits, logging, and fallbacks.</li><li>Circuit breaker (<code>CLOSED → OPEN → HALF-OPEN</code>) prevents cascading timeouts.</li><li>Load-test realistic prompt lengths and test backup models in CI.</li></ol></div>
+<p class="mut">Tomorrow (Day 39, Thu 28 Jan): Deploying AI services — Docker, Streaming SSE &amp; CI Eval Gates. DSA: queue using two stacks.</p>
+<div class="nav"><a href="../day-037-caching-and-model-routing/">← Day 37</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -2,12 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 4 · Controlling Output</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d4" data-date="2026-11-20"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d4" data-date="2026-12-24"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 4 of 100 · Fri 20 Nov 2026</p>
+<p class="tag">AI Engineer Prep · Day 4 of 100 · Thu 24 Dec 2026</p>
 <h1>Controlling Output: Temperature, Top-k, Top-p and Reasoning Models</h1>
 <p class="mut">Unit 1.4 · how you steer which token gets picked, and when a model should “think” first. Today’s DSA: hash maps (Counter): frequency, group anagrams.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
 <div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Scores → ÷ temperature → softmax → trim (top-k / top-p) → sample one token.</li><li>Low temperature = predictable (extraction, code). High = varied (creative). Tune temperature or top-p, not both.</li><li>Reasoning models think first: better on multi-step problems, but cost more tokens and time.</li></ol></div>
@@ -78,6 +79,13 @@ $('#t0').onclick=()=>{tally=N.map(()=>0);tot=0;draw()};draw()})</script>
 <tr><td>Brainstorming, creative writing</td><td>0.8 to 1.2</td><td>You want variety</td></tr>
 </table></div>
 <p class="mut">Rules of thumb, not laws. Change one knob at a time, and check your provider’s docs: some reasoning models fix or limit temperature.</p>
+<pre><code>from langchain.chat_models import init_chat_model
+
+# Steady, repeatable output (JSON, extraction, tests)
+steady = init_chat_model("openai:gpt-4o", temperature=0, max_tokens=200)
+
+# Creative brainstorming (higher temperature + top_p)
+creative = init_chat_model("openai:gpt-4o", temperature=0.8, top_p=0.9)</code></pre>
 
 <h2>6 · Normal model vs reasoning model</h2>
 <div class="scroll"><table>
@@ -116,6 +124,18 @@ $('#t0').onclick=()=>{tally=N.map(()=>0);tot=0;draw()};draw()})</script>
 
 <h2>10 · Coding question: build the sampler’s probabilities</h2>
 <p class="mut">Medium · 25 min · skills: lists, sorting, sets, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python Index Sorting &amp; <code>set</code> Intersection</b><br>
+<b>Why sort indices instead of values?</b> If you sort <code>probs</code> directly, you lose which token index each probability belonged to. Instead, sort <code>range(n)</code> by value:<br>
+<code>order = sorted(range(n), key=lambda i: probs[i], reverse=True)</code> → <b>O(n log n)</b><br>
+<b>What is a <code>set</code>?</b> An unordered collection of unique items with <b>O(1)</b> membership (<code>i in keep</code>) and fast intersection (<code>keep &amp;= nucleus</code> keeps only items in both sets).<br>
+<b>Interview Pattern — <i>Index-Sort + Set Masking</i>:</b> Whenever you must rank items, filter by top-k / threshold, and return results in their <i>original order</i>, sort indices and mask with a <code>set</code>.</div>
+<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Index sorting and set intersection">
+<defs><marker id="ad4p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad4p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
+<rect class="s1" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Scale logits / T → softmax → probs</text><text x="185" y="54" text-anchor="middle" font-size="11.5">(if T == 0: return 1.0 at argmax, 0.0 elsewhere)</text>
+<rect class="s2" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Sort indices by prob descending</text><text x="185" y="138" text-anchor="middle" font-size="11.5">keep = set(order[:top_k]) &amp; nucleus(top_p)</text>
+<rect class="s3" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Zero dropped &amp; renormalize kept</text><text x="185" y="222" text-anchor="middle" font-size="11.5">probs[i] / sum(kept) if i in keep else 0.0</text>
+</svg>
 <div class="box key"><b>Task.</b> Write <code>sample_probs(logits, temperature, top_k=None, top_p=None)</code> that returns the final probability for each token (same order as <code>logits</code>), with no randomness. Steps: 1) if <code>temperature == 0</code>, return a one-hot list on the highest logit. 2) divide logits by temperature and apply softmax. 3) if <code>top_k</code> is set, keep only the k most likely. 4) if <code>top_p</code> is set, keep the smallest top set whose probabilities add up to at least p (measured on the step-2 probabilities). 5) set removed tokens to 0 and renormalise the rest so they sum to 1.</div>
 <pre><code>logits = [2.0, 1.0, 0.0]
 
@@ -174,6 +194,14 @@ def sample_probs(logits, temperature, top_k=None, top_p=None):
 <li><b>Intersect the two sets</b> when both are given, then <b>renormalise</b> so the survivors sum to 1. Removed tokens get exactly 0 and can never be sampled.</li>
 <li><b>Cost:</b> sorting makes it O(n log n) in the vocabulary size. Real libraries do the same thing by setting removed logits to minus infinity.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: sample_probs([2, 1, 0], T=1, top_k=2)">
+<defs><marker id="ad4t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad4t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: softmax([2.0, 1.0, 0.0])</text><text x="185" y="48" text-anchor="middle" font-size="11.5">probs = [0.665, 0.245, 0.090]</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: order = [0, 1, 2]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">top_k=2 → keep = {0, 1} (index 2 dropped)</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: kept_total = 0.665 + 0.245 = 0.910</text><text x="185" y="189" text-anchor="middle" font-size="11.5">divide kept probs by 0.910</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [0.731, 0.269, 0.0]</text>
+</svg>
 <div class="box why"><b>How does this become one token?</b> Draw a random number and walk the probabilities until the running total passes it (the “Sample ×20” button above does exactly this).</div>
 </details>
 

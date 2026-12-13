@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 85 · System Design Deep Dive 2: Multi-Tenant Agent Platform and Billing</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d85" data-date="2027-03-15"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 85 of 100 · Mon 15 Mar 2027</p>
+<h1>System Design Deep Dive 2: Multi-Tenant Agent Platform and Billing</h1>
+<p class="mut">Unit 13.2 · designing a SaaS multi-tenant agent platform: tenant isolation, token &amp; RPM quotas in Redis, idempotency keys for safe retries, async webhooks, and usage-based billing ledgers. Today’s DSA: Queue Using Two Stacks.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Enforce <mark>both RPM (requests/min) AND TPM (tokens/min)</mark> per-tenant quotas in Redis—a single 100k-token prompt can starve neighbors even at 1 RPM!</li><li>Require <mark>Idempotency-Key</mark> headers on agent-run mutations so client retries never trigger duplicate charges or double tool side effects.</li><li>Log usage to an <mark>append-only billing ledger</mark> (<code>tenant_id, run_id, tokens, usd</code>) decoupled from live inference via an async queue + signed webhooks.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 84’s <b>QTSC</b> acronym and explain why post-filtering ACLs fails at 100M-doc scale. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Turning a single-team agent into a multi-tenant SaaS platform introduces <mark>noisy-neighbor isolation, token-aware rate limiting, idempotent retries, and accurate usage metering</mark>. Separating real-time quota checks (Redis) from async job execution and append-only billing ledgers keeps the platform fast and auditable.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Platform Requirement</th><th>💭 Design Mechanism</th></tr>
+<tr><td>Prevent 1 tenant’s 100k-token loop from starving others.</td><td>Per-tenant Redis TPM + RPM token bucket: ________</td></tr>
+<tr><td>Network timeout causes client to retry <code>POST /runs</code> twice.</td><td><code>Idempotency-Key</code> cached in DB/Redis: ________</td></tr>
+<tr><td>Long 3-minute agent workflow completes asynchronously.</td><td><code>202 Accepted</code> + HMAC-signed webhook callback: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Multi-Tenant Agent Platform and Billing">
+<defs><marker id="a85" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a85)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Auth + Idempotency Key</text><text x="165" y="58" text-anchor="middle" font-size="12">verify tenant JWT · dedup retries</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Redis RPM + TPM Quota</text><text x="165" y="148" text-anchor="middle" font-size="12">isolate noisy neighbors · 429 on limit</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Tenant-Scoped Queue (202)</text><text x="165" y="238" text-anchor="middle" font-size="12">fair scheduling across orgs</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sandboxed Worker + Ledger</text><text x="165" y="328" text-anchor="middle" font-size="12">append-only usage_events table</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ HMAC Webhook + Invoice</text><text x="165" y="418" text-anchor="middle" font-size="12">signed callback · Stripe/usage sync</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Idempotency-Key = a unique check number on a bank transfer.</b> If the Wi-Fi blinks and you hit “Send” twice with the same check number, the bank processes it once and returns the original receipt on the second tap!</div>
+<div class="box ana"><b>Fair tenant queues = airport security lanes vs. one single line.</b> If Tenant A dumps 1,000 batch jobs into one shared FIFO queue, Tenant B’s single interactive request waits 20 minutes. Per-tenant fair scheduling gives every org its own turn!</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Idempotency Key</b><br>Client-generated UUID sent on <code>POST /runs</code> so duplicate network retries return the existing <code>run_id</code> instead of spawning a second billable agent run.</div>
+<div class="box def"><b>TPM + RPM Quotas</b><br>Dual rate limiting tracking both requests per minute and tokens per minute (debiting estimated prompt tokens upfront, reconciling actual output tokens after).</div>
+<div class="box def"><b>Append-Only Usage Ledger</b><br>Immutable event table recording <code>(event_id, tenant_id, run_id, model, tokens, cost_micros)</code>—never mutating balances in place without an audit trail.</div>
+<div class="box def"><b>HMAC-Signed Webhooks</b><br>Delivering async run completion payloads signed with <code>HMAC-SHA256(secret, body)</code> + retry backoff so receivers verify authenticity.</div>
+</div>
+<pre><code># Official Python HMAC-SHA256 webhook signing + verification pattern
+import hashlib, hmac
+
+def sign_webhook(secret: bytes, body: bytes) -&gt; str:
+    return hmac.new(secret, body, hashlib.sha256).hexdigest()
+
+def verify_webhook(secret: bytes, body: bytes, sig: str) -&gt; bool:
+    return hmac.compare_digest(sign_webhook(secret, body), sig)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use <code>hmac.compare_digest()</code> instead of <code>==</code> when verifying webhook signatures?</b><br>Standard <code>==</code> short-circuits on the first mismatched byte, leaking timing side-channel clues; <code>compare_digest</code> runs in constant time.</div>
+<div class="box why"><b>Why store usage in an append-only ledger instead of just doing <code>UPDATE orgs SET credits = credits - cost</code>?</b><br>Row-level <code>UPDATE</code>s create lock contention under high concurrency and leave zero audit trail when a customer disputes an invoice.</div>
+<div class="box why"><b>Why enforce fair queuing across tenants instead of one global FIFO queue?</b><br>A single FIFO queue lets one tenant’s 10,000-doc batch job starve interactive users from every other tenant.</div>
+<div class="box why"><b>Why pre-authorize estimated prompt tokens before starting a run, then reconcile actual tokens afterward?</b><br>Waiting until after completion to check TPM lets a tenant launch 50 giant parallel requests simultaneously before the counter catches up.</div>
+<div class="box why"><b>Why include <code>tenant_id</code> in every Redis key, vector filter, and DB query (Row-Level Security)?</b><br>Defense-in-depth tenant isolation guarantees a missing query filter can never leak Tenant A’s memory or tool results to Tenant B.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Rate limiting only by RPM while ignoring 100k-token prompts · Missing <code>Idempotency-Key</code> on billable <code>POST</code> routes · Using one global FIFO queue for all tenants.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — IQFW:</b> <i>Scale multi-tenant AI platforms with IQFW.</i><br><b>I</b>dempotency keys · <b>Q</b>uotas (RPM + TPM) · <b>F</b>air tenant queues · <b>W</b>ebhooks (HMAC) + append-only ledger.</div>
+<div class="box ana" data-palace data-e="🔑,🚦,🛤️,🧾,✉️"><b>Memory palace: five stops at a multi-tenant tower</b>
+<ol><li><b>Duplicate stamp:</b> Rejects double-charges — <i>Idempotency-Key</i>.</li>
+<li><b>Dual turnstile:</b> Counts both requests &amp; tokens — <i>RPM + TPM</i>.</li>
+<li><b>Express lanes:</b> Separate fair lane per tenant — <i>Fair queues</i>.</li>
+<li><b>Ink ledger:</b> Append-only usage rows — <i>Billing ledger</i>.</li>
+<li><b>Wax-sealed letter:</b> <code>HMAC-SHA256</code> async callback — <i>Signed webhook</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each multi-tenant failure mode to the platform safeguard:</p>
+<div class="scroll"><table>
+<tr><th>Failure Mode</th><th>Safeguard</th></tr>
+<tr><td>Client retries a timed-out <code>POST /runs</code> and gets billed twice</td><td>________</td></tr>
+<tr><td>Tenant A’s 5,000 batch jobs block Tenant B’s interactive chat</td><td>________</td></tr>
+<tr><td>Attacker spoofs a fake “job completed” webhook POST</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Implement Queue Using Two Stacks)</h2>
+<p class="mut">Easy · 15 min · skills: amortized <code>O(1)</code> queue via two stacks (<code>in_st</code> + <code>out_st</code>). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Queue Using Two Stacks (Amortized O(1))</b><br>
+<b>How do you build a FIFO Queue using only LIFO Stacks in amortized <code>O(1)</code> per operation?</b><br>
+Keep two stacks: <code>in_st</code> (for pushes) and <code>out_st</code> (for pops/peeks):<br>
+• <code>push(x)</code>: <code>in_st.append(x)</code> in O(1).<br>
+• <code>pop()</code> / <code>peek()</code>: if <code>out_st</code> is empty, pour <b>every</b> element from <code>in_st</code> into <code>out_st</code> (reversing order into FIFO!), then read/pop <code>out_st[-1]</code>!<br>
+Each element is moved from <code>in_st</code> to <code>out_st</code> at most once → <b>amortized O(1)</b>!<br>
+<b>Interview trigger:</b> “Implement FIFO queue using two LIFO stacks in amortized O(1)” → Lazy Transfer Two-Stack Queue!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Queue using two stacks">
+<defs><marker id="ad85p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad85p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① push(x): in_st.append(x)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">strict O(1) push</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Need pop/peek &amp; out_st empty?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">while in_st: out_st.append(in_st.pop())</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop/peek from out_st</text><text x="185" y="202" text-anchor="middle" font-size="11.5">amortized O(1) per op, O(n) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>simulate_queue(ops)</code> using two Python lists as stacks (only <code>append</code> and <code>pop()</code> from the end—no <code>pop(0)</code> or <code>deque</code>!). Process <code>("push", x)</code>, <code>("pop",)</code>, <code>("peek",)</code>, and <code>("empty",)</code>, returning a list of results for <code>pop</code>, <code>peek</code>, and <code>empty</code>.</div>
+<pre><code>simulate_queue([("push",1), ("push",2), ("peek",), ("pop",), ("empty",)])
+# [1, 1, False]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def simulate_queue(ops):
+    pass</script>
+<script type="text/plain" class="tests">assert simulate_queue([("push",1), ("push",2), ("peek",), ("pop",), ("empty",)]) == [1, 1, False], "fifo"
+assert simulate_queue([("push",1), ("pop",), ("empty",)]) == [1, True], "empties"
+assert simulate_queue([("push",1), ("push",2), ("pop",), ("push",3), ("pop",), ("pop",)]) == [1, 2, 3], "interleaved"
+assert simulate_queue([("empty",)]) == [True], "initially empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>in_st, out_st = [], []</code> and a helper <code>move()</code>: <code>if not out_st: while in_st: out_st.append(in_st.pop())</code>. Call <code>move()</code> before <code>"pop"</code> and <code>"peek"</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def simulate_queue(ops):
+    in_st, out_st, out = [], [], []
+
+    def move():
+        if not out_st:
+            while in_st:
+                out_st.append(in_st.pop())
+
+    for op in ops:
+        if op[0] == "push":
+            in_st.append(op[1])
+        elif op[0] == "pop":
+            move()
+            out.append(out_st.pop())
+        elif op[0] == "peek":
+            move()
+            out.append(out_st[-1])
+        elif op[0] == "empty":
+            out.append(not in_st and not out_st)
+    return out</code></pre>
+<ol>
+<li><b>Lazy transfer</b> only pours <code>in_st</code> into <code>out_st</code> when <code>out_st</code> is completely empty.</li>
+<li><b>Amortized O(1):</b> each item is pushed/popped at most twice across its lifetime.</li>
+<li><b>Cost:</b> Amortized O(1) per op, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_queue">
+<defs><marker id="ad85t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad85t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">push(1), push(2) → in_st=[1, 2], out_st=[]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">O(1) appends</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">peek() triggers move() → out_st=[2, 1]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">returns out_st[-1] = 1</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop() → 1, out_st=[2] → empty() → False</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [1, 1, False]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must multi-tenant AI platforms enforce BOTH RPM and TPM quotas?","o":["A single 100k-token request at 1 RPM can still exhaust GPU/API token capacity","TPM is always 0","RPM counts output tokens only","Redis forbids RPM"],"a":0,"e":"Token-aware limits stop huge prompts from starving neighboring tenants."},{"q":"What does an Idempotency-Key prevent on POST /runs?","o":["Duplicate charges and double tool side effects when clients retry timed-out requests","SQL injection","Cache misses","429 errors"],"a":0,"e":"Returning the cached run_id on retry makes mutations safe."},{"q":"Why use hmac.compare_digest() for webhook verification?","o":["It runs in constant time to prevent timing side-channel attacks","It hashes faster than sha256","Python forbids == on strings","It retries failed HTTP calls"],"a":0,"e":"Constant-time comparison prevents byte-by-byte timing leaks."},{"q":"Why is a Two-Stack Queue amortized O(1) per operation?","o":["Each element moves from in_st to out_st at most once","It never pops from out_st","It uses O(1) space","in_st is always empty"],"a":0,"e":"Lazy transfer spreads the O(k) pour across k O(1) pops."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Design a multi-tenant SaaS agent platform with fair scheduling, idempotency, and usage billing. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Authenticate every request with tenant-scoped JWTs, require <code>Idempotency-Key</code> headers to deduplicate retries, and enforce both RPM and TPM quotas in Redis. Enqueue long runs into per-tenant fair queues returning <code>202 Accepted</code>, record token/USD spend in an append-only usage ledger, and deliver results via <code>HMAC-SHA256</code> signed webhooks.</details>
+<div data-teach data-prompt="Explain to a peer why append-only usage ledgers, fair tenant queues, and Idempotency-Keys matter for AI SaaS."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Enforce both RPM and TPM quotas per tenant in Redis.</li><li>Use <code>Idempotency-Key</code> + fair tenant queues + signed HMAC webhooks.</li><li>Track billing in an immutable append-only usage ledger.</li></ol></div>
+<p class="mut">Tomorrow (Day 86, Tue 16 Mar): System Design Deep Dive 3 — Low-Latency Voice &amp; Multimodal Copilot. DSA: Trapping Rain Water.</p>
+<div class="nav"><a href="../day-084-system-design-100m-rag/">← Day 84</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

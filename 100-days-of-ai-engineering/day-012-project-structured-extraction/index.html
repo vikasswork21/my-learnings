@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 12 · Week 2 Recap and Structured Extraction</title>
-<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d12" data-date="2026-11-28"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d12" data-date="2027-01-01"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 12 of 100 · Sat 28 Nov 2026 · Project day</p>
+<p class="tag">AI Engineer Prep · Day 12 of 100 · Fri 1 Jan 2027 · Project day</p>
 <h1>Week 2 Recap + Project 1: Structured Extraction</h1>
 <p class="mut">Part A: recap Days 7–11 (about 40 min). Part B: start your second portfolio project, a receipt extractor that turns messy text into checked JSON (about 2 hours). It continues next weekend with the API and README.</p>
 <p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
@@ -15,10 +15,10 @@
 
 <h2>Part A · Week 2 recap</h2>
 <p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 7–11 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
-<div data-recap data-from="2026-11-23" data-to="2026-11-27" data-n="8"></div>
+<div data-recap data-from="2026-12-27" data-to="2026-12-31" data-n="8"></div>
 
 <h2>Part B · Project 1: Structured Extraction</h2>
-<div class="box key"><b>Goal.</b> A small tool that takes a messy receipt text such as “paid 480 rs at paradise biryani, 12/11” and returns clean, checked data: merchant, date, amount and category. It uses Day 10 (schemas and validation), Day 9 (API calls) and Day 7 (testing for failures), and it is the second repo on your portfolio.</div>
+<div class="box key"><b>Goal.</b> A small tool that takes a messy receipt text such as “paid 480 rs at paradise biryani, 12/11” and returns <mark>clean, checked data</mark>: merchant, date, amount and category. It uses Day 10 (<mark>schemas and validation</mark>), Day 9 (API calls) and Day 7 (<mark>testing for failures</mark>), and it is the second repo on your portfolio.</div>
 
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: messy text in, ask for the schema, validate, retry with the error, return data or a clear error">
@@ -99,6 +99,20 @@ def ask(text, errors):
 
 <h2>Coding question: the extract loop</h2>
 <p class="mut">Medium · 25 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Bounded State Retry Loop &amp; Callables (Python)</b><br>
+<b>What is a callable dependency?</b> Passing a function <code>ask(text, errors)</code> as an argument lets you swap a real LLM client for a scripted fake function in unit tests—zero mocks needed.<br>
+<b>Python operations:</b><br>
+• Guard: <code>if max_tries &lt; 1: raise ValueError(...)</code><br>
+• Bounded loop: <code>for attempt in range(1, max_tries + 1):</code><br>
+• Early return on success: <code>if not errors: return {"ok": True, ...}</code><br>
+<b>Interview Pattern — <i>Bounded Retry with State Carry-Over</i>:</b> Never write <code>while True:</code> around external calls—cap iterations and carry the previous failure state into the next try.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bounded retry loop with error feedback">
+<defs><marker id="ad12p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad12p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard max_tries &lt; 1 → ValueError</text><text x="185" y="50" text-anchor="middle" font-size="11.5">errors = [] on attempt 1</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② reply = ask(text, errors); errors = validate(reply)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if not errors: return {"ok": True, ...}</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Cap reached? Return {"ok": False, ...}</text><text x="185" y="202" text-anchor="middle" font-size="11.5">never loop forever; surface last_errors</text>
+</svg>
 <div class="box key"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
 <pre><code>good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
 bad  = dict(good, paid_on="12 Nov 2026")
@@ -246,6 +260,13 @@ def extract(text, ask, max_tries=2):
 <li><b>Edge cases.</b> A reply that is not a dict is just invalid, because <code>validate</code> reports it. A <code>max_tries</code> below 1 raises <code>ValueError</code> instead of silently doing nothing.</li>
 <li><b>Cost:</b> at most <code>max_tries</code> model calls, and each <code>validate</code> does a fixed amount of work. The model calls are the real cost (tokens and time), which is why the cap matters.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: extract loop with retry">
+<defs><marker id="ad12t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad12t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Try 1: ask(text, []) → paid_on="12 Nov 2026"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">validate → ["paid_on: expected YYYY-MM-DD"]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Try 2: ask(text, errors) → paid_on="2026-11-12"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">validate → [] (valid!)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return early: {"ok": True, "data": ..., "tries": 2}</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(if Try 2 also failed, return ok: False + errors)</text>
+</svg>
 <div class="box why"><b>Next weekend:</b> the FastAPI endpoint calls <code>extract</code> and turns <code>ok: False</code> into a clear error response, so this function will not change.</div>
 </details>
 
@@ -260,6 +281,6 @@ def extract(text, ask, max_tries=2):
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>A text-to-JSON extractor: schema, validation, retry loop, tests and a README someone can run in 2 minutes.</li><li>Pass the model in as a function so a fake one can test the failure paths (STEP).</li><li>Measure valid against correct on 10 messy receipts.</li></ol></div>
-<p class="mut">Tomorrow (Day 13, Sun 29 Nov): the Month 1 recap (quiz and flip cards for Days 1 to 12) and a weekend review. Project 1 continues next weekend with the FastAPI endpoint, tests and README.</p>
+<p class="mut">Tomorrow (Day 13, Sat 2 Jan): the Month 1 recap (quiz and flip cards for Days 1 to 12) and a weekend review. Project 1 continues next weekend with the FastAPI endpoint, tests and README.</p>
 <div class="nav"><a href="../day-011-tool-calling-by-hand/">← Day 11</a><span class="mut">Next day coming soon</span></div>
 </main></body></html>

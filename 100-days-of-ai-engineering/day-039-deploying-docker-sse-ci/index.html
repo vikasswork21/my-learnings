@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 39 · Deploying AI Services: Docker, Streaming SSE and CI Eval Gates</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d39" data-date="2027-01-28"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 39 of 100 · Thu 28 Jan 2027</p>
+<h1>Deploying AI Services: Docker, Streaming SSE and CI Eval Gates</h1>
+<p class="mut">Unit 6.5 · packaging AI backends in slim multi-stage Docker images, streaming tokens via Server-Sent Events (SSE), and blocking bad prompt/code deploys with CI eval gates. Today’s DSA: queue using two stacks.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Stream LLM tokens to the browser using <mark>Server-Sent Events (SSE)</mark> via FastAPI <code>StreamingResponse</code> (<code>data: ...\n\n</code>) with <code>X-Accel-Buffering: no</code> behind Nginx.</li><li>Build <mark>slim multi-stage Docker images</mark> running as a non-root user, injecting API keys at runtime—never baked into <code>Dockerfile</code> or layers.</li><li>Wire <mark>CI eval gates</mark> (unit tests with fake models + golden regression set) on every pull request so broken prompts never reach production.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 38’s <b>COHF</b> acronym and explain why an OPEN circuit breaker fails over in 0 ms. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Shipping an AI service means three things: <mark>streamed UX</mark> over SSE so users see words in under 1 second, a <mark>secure slim container</mark> that starts fast without leaked secrets, and <mark>automated CI evals</mark> that stop regressions before merge.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>SSE: <code>text/event-stream</code>, each event ends with <code>\n\n</code>.</td><td>Why Nginx buffering makes SSE look broken unless disabled: ________</td></tr>
+<tr><td>Docker: multi-stage slim image + non-root user + runtime env vars.</td><td>Why <code>ENV OPENAI_API_KEY=...</code> in a Dockerfile is a security bug: ________</td></tr>
+<tr><td>CI gate: pytest (fake models) + prompt/RAG eval threshold check.</td><td>Two checks my GitHub Actions workflow runs on every PR: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: CI eval gate to Docker container and SSE streaming deploy">
+<defs><marker id="a39" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a39)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pull Request → CI Tests</text><text x="165" y="58" text-anchor="middle" font-size="12">pytest + fake-model regression evals</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build slim Docker image</text><text x="165" y="148" text-anchor="middle" font-size="12">multi-stage · non-root · no secrets</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Deploy + /healthz check</text><text x="165" y="238" text-anchor="middle" font-size="12">inject API keys via runtime secrets</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE chunks</text><text x="165" y="328" text-anchor="middle" font-size="12">data: {token}\n\n · no proxy buffering</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">zero-downtime rollback if needed</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>SSE streaming vs. buffered proxy = live cricket commentary vs. waiting for the newspaper.</b> Streaming sends every ball live (<code>data: ...\n\n</code>). If a reverse proxy (Nginx) buffers responses until full, it’s like holding all commentary until the match ends—defeating streaming completely!</div>
+<div class="box ana"><b>Multi-stage Docker build = cooking vs. plating.</b> You don’t ship the whole messy prep counter, peelings, and compiler tools to the dining table—you prep in stage 1 and copy only the finished dish (<code>.venv</code> / wheels) into the clean slim stage 2 container.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>SSE (Server-Sent Events)</b><br>Standard one-way HTTP stream (<code>text/event-stream</code>) where the server pushes chunks formatted as <code>data: payload\n\n</code>.</div>
+<div class="box def"><b>Multi-stage Dockerfile</b><br>Building dependencies in a temporary builder image, then copying only the runtime artifacts into a tiny <code>python:3.12-slim</code> image.</div>
+<div class="box def"><b>CI Eval Gate</b><br>Automated GitHub Actions job that runs unit tests + regression evals on every PR and blocks merge if scores drop.</div>
+<div class="box def"><b><code>/healthz</code> endpoint</b><br>A fast, dependency-light route (no LLM call!) used by load balancers to check if the container is alive.</div>
+</div>
+<pre><code>from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+import json
+
+app = FastAPI()
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+@app.post("/stream")
+async def stream_chat(prompt: str):
+    async def event_gen():
+        async for chunk in model.astream(prompt):
+            yield f"data: {json.dumps({'token': chunk.content})}\n\n"
+        yield "data: [DONE]\n\n"
+    return StreamingResponse(event_gen(), media_type="text/event-stream",
+                             headers={"X-Accel-Buffering": "no"})</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why use SSE instead of WebSockets for standard LLM token streaming?</b><br>Token streaming is one-way (server → browser). <mark>SSE</mark> works over plain HTTP/2 with automatic browser reconnects and zero WebSocket state-management overhead.</div>
+<div class="box why"><b>Why set <code>X-Accel-Buffering: no</code> on SSE responses?</b><br>Reverse proxies like Nginx buffer small responses by default, holding all tokens until the stream finishes. That header tells proxies to flush every chunk immediately.</div>
+<div class="box why"><b>Why must <code>/healthz</code> NEVER call the LLM?</b><br>Load balancers ping <code>/healthz</code> every few seconds—calling an LLM there would burn money and cause cascading restarts if the LLM provider hiccups.</div>
+<div class="box why"><b>Why never put secrets in <code>Dockerfile</code> <code>ENV</code> or <code>ARG</code>?</b><br>Anyone who runs <code>docker history</code> can read <code>ENV</code>/<code>ARG</code> values baked into image layers. Always pass secrets at runtime via environment/secret managers.</div>
+<div class="box why"><b>Why run containers as a non-root user (<code>USER appuser</code>)?</b><br>If an attacker exploits a dependency or prompt-injected tool, running non-root limits what they can touch inside the container.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Calling an LLM inside <code>/healthz</code> · Baking API keys into Docker layers · Forgetting <code>X-Accel-Buffering: no</code> on SSE · Merging prompt edits without running CI eval gates.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — SDHC:</b> <i>Deploy AI services cleanly with SDHC.</i><br><b>S</b>SE stream (no proxy buffer) · <b>D</b>ocker slim non-root · <b>H</b>ealthz without LLM · <b>C</b>I eval gate.</div>
+<div class="box ana" data-palace data-e="📡,🐳,🔑,💓,🚦"><b>Memory palace: five stops at a shipping dock</b>
+<ol><li><b>Radio tower:</b> Broadcasts live commentary line by line — <i>SSE StreamingResponse</i>.</li>
+<li><b>Slim container:</b> Packed tight without heavy kitchen tools — <i>Multi-stage slim Docker</i>.</li>
+<li><b>Padlock:</b> Keys handed over at runtime, never painted on the crate — <i>Runtime secrets</i>.</li>
+<li><b>Pulse check:</b> Quick green light without waking the LLM — <i>/healthz</i>.</li>
+<li><b>Harbor gate:</b> Blocks any ship that fails inspection — <i>CI eval gate</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Check your latest project repo against this 4-item production readiness checklist:</p>
+<div class="scroll"><table>
+<tr><th>Check</th><th>Done?</th><th>Fix if missing</th></tr>
+<tr><td><code>/healthz</code> returns 200 without calling LLM</td><td>Yes / No</td><td>Add lightweight route</td></tr>
+<tr><td><code>.dockerignore</code> excludes <code>.env</code> and <code>.venv</code></td><td>Yes / No</td><td>Create <code>.dockerignore</code></td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: queue using two stacks)</h2>
+<p class="mut">Easy–medium · 20 min · skills: LIFO stacks simulating a FIFO queue in amortized O(1). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Implementing a FIFO Queue Using Two LIFO Stacks</b><br>
+<b>The classic interview puzzle:</b> You only have Python <code>list</code> stacks (<code>append</code> and <code>pop()</code> from the end—no <code>popleft()</code>!). How do you build a FIFO queue where every operation is <b>amortized O(1)</b>?<br>
+<b>The Two-Stack Trick (<code>in_stack</code> + <code>out_stack</code>):</b><br>
+• <code>enqueue(x)</code>: always <code>in_stack.append(x)</code> in <b>O(1)</b>.<br>
+• <code>dequeue()</code>: if <code>out_stack</code> is empty, pour <i>all</i> items from <code>in_stack</code> into <code>out_stack</code> (reversing their order so the oldest item is now on top of <code>out_stack</code>!). Then <code>out_stack.pop()</code>!<br>
+<b>Why amortized O(1)?</b> Each element moves from <code>in_stack</code> to <code>out_stack</code> <b>at most once</b> in its lifetime!<br>
+<b>Interview trigger:</b> “Implement Queue using Stacks” → <code>in_stack</code> + lazy pour into <code>out_stack</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Two-stack FIFO queue">
+<defs><marker id="ad39p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad39p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Enqueue: in_stack.append(x) (always O(1))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">newest arrives on top of in_stack</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Dequeue: if not out_stack, pour in → out</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reverses order so oldest sits on top of out_stack</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop out_stack.pop() (amortized O(1))</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each item poured at most once</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>run_queue_ops(ops)</code> simulating a FIFO queue using only two Python list stacks (<code>in_s</code> and <code>out_s</code>, using only <code>append</code> and <code>pop()</code>—no <code>pop(0)</code> or <code>deque</code>). Each op in <code>ops</code> is either <code>("push", x)</code> or <code>("pop",)</code>. Return a list of popped values (if <code>"pop"</code> is called on an empty queue, append <code>None</code>).</div>
+<pre><code>run_queue_ops([("push", 1), ("push", 2), ("pop",), ("push", 3), ("pop",), ("pop",)])
+# [1, 2, 3]
+
+run_queue_ops([("pop",), ("push", "a"), ("pop",)])
+# [None, "a"]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def run_queue_ops(ops):
+    pass</script>
+<script type="text/plain" class="tests">assert run_queue_ops([("push", 1), ("push", 2), ("pop",), ("push", 3), ("pop",), ("pop",)]) == [1, 2, 3], "FIFO order"
+assert run_queue_ops([("pop",), ("push", "a"), ("pop",)]) == [None, "a"], "empty pop gives None"
+assert run_queue_ops([("push", 10), ("push", 20)]) == [], "no pops"
+assert run_queue_ops([]) == [], "empty ops"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>in_s, out_s, out = [], [], []</code>. On <code>"push"</code>, <code>in_s.append(op[1])</code>. On <code>"pop"</code>, if <code>not out_s</code>, loop <code>while in_s: out_s.append(in_s.pop())</code>; then append <code>out_s.pop() if out_s else None</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def run_queue_ops(ops):
+    in_s, out_s, out = [], [], []
+    for op in ops:
+        if op[0] == "push":
+            in_s.append(op[1])
+        else:
+            if not out_s:
+                while in_s:
+                    out_s.append(in_s.pop())
+            out.append(out_s.pop() if out_s else None)
+    return out</code></pre>
+<ol>
+<li><b>Lazy pour only when <code>out_s</code> is empty.</b> Never pour while <code>out_s</code> still has older items!</li>
+<li><b>Amortized O(1):</b> each pushed element is appended to <code>in_s</code> once, popped from <code>in_s</code> once, appended to <code>out_s</code> once, and popped from <code>out_s</code> once.</li>
+<li><b>Cost:</b> O(n) total time for <code>n</code> operations, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: run_queue_ops two stacks">
+<defs><marker id="ad39t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad39t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">push 1, push 2 → in_s=[1, 2], out_s=[]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop → pour in_s to out_s → out_s=[2, 1] → pop 1!</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">push 3 → in_s=[3], out_s=[2] (no pour!)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pop → out_s not empty → pop 2!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop → out_s empty → pour [3] → pop 3!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [1, 2, 3]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why add X-Accel-Buffering: no to a FastAPI SSE StreamingResponse?","o":["To compress JSON","To stop reverse proxies like Nginx from buffering tokens until the stream ends","To enable WebSockets","To cache prompts"],"a":1,"e":"Without disabling proxy buffering, users see a blank screen until the full reply completes."},{"q":"Why should /healthz never call an LLM?","o":["Load balancers ping it every few seconds—calling an LLM wastes money and causes false restarts","FastAPI forbids async in /healthz","Docker blocks HTTP","It disables OpenTelemetry"],"a":0,"e":"Keep /healthz fast, free, and dependency-light."},{"q":"Where should API keys be supplied to a Dockerized AI service?","o":["Hardcoded in Dockerfile ENV","Injected at runtime via environment/secret manager","Committed in config.py","Inside the system prompt"],"a":1,"e":"Secrets baked into Dockerfile layers can be read from image history."},{"q":"Why is a two-stack FIFO queue amortized O(1) per operation?","o":["Python lists pop(0) in O(1)","Each element is poured from in_stack to out_stack at most once","It uses binary search","It skips empty checks"],"a":1,"e":"Every item moves at most once between stacks, averaging O(1) per op."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through deploying a production AI API: CI gates, Docker security, and SSE streaming. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Every PR runs unit tests with fake models and regression evals as a CI gate. Approved builds package into a slim multi-stage Docker image running as a non-root user with runtime-injected secrets and a cheap /healthz route. Tokens stream over SSE (data: ...\n\n) with proxy buffering disabled, while traces monitor p95 latency.</details>
+<div data-teach data-prompt="Explain to someone how SSE streaming works behind a reverse proxy and why multi-stage Docker builds matter."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Stream via SSE (<code>X-Accel-Buffering: no</code>) with a cheap <code>/healthz</code>.</li><li>Slim multi-stage Docker, non-root user, runtime secrets only.</li><li>Enforce CI eval gates on every PR before deploy.</li></ol></div>
+<p class="mut">Tomorrow (Day 40, Fri 29 Jan): Week 6 Recap + Project 5: Production MCP Server + Observable Gateway.</p>
+<div class="nav"><a href="../day-038-gateways-fallbacks-circuit-breakers/">← Day 38</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

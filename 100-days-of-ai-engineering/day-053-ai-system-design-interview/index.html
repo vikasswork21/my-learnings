@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 53 · End-to-End AI System Design Interview Mastery</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d53" data-date="2027-02-11"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 53 of 100 · Thu 11 Feb 2027</p>
+<h1>End-to-End AI System Design Interview Mastery</h1>
+<p class="mut">Unit 8.5 · a repeatable 45-minute blueprint for any AI System Design interview (RAG copilot, multi-agent workflow, or voice agent): clarify SLAs, back-of-the-envelope math, end-to-end architecture, deep-dives, and trade-offs. Today’s DSA: LRU Cache.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Never jump straight into drawing boxes: spend the first <mark>5 minutes clarifying</mark> scale (QPS), latency SLA (TTFT &amp; p95), accuracy bar, and compliance (PII/ACLs).</li><li>Do quick <mark>back-of-the-envelope math</mark> (peak QPS, tokens/day, monthly API/GPU cost, vector index RAM) so every architectural choice has numbers behind it.</li><li>Cover the <mark>full production loop</mark>: Gateway (DLP + Cache + Router) → Retrieval/Agent + Circuit Breaker → Streaming SSE/WebRTC → Evals + Flywheel.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 52’s <b>ORCB</b> acronym and explain why a 5-turn agent costs much more than 5× a single call. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">In a 45-minute AI System Design interview, interviewers test whether you think like a <mark>production engineer</mark>, not just a prompt writer. Follow the <mark>5-phase clock</mark>: (1) Clarify &amp; SLAs (0–5m), (2) Envelope Math (5–10m), (3) High-Level Architecture (10–22m), (4) Deep Dives on 2 bottlenecks (22–38m), and (5) Evals, Security &amp; Flywheel (38–45m).</div>
+<div class="scroll"><table>
+<tr><th>✍️ Phase &amp; Clock</th><th>💭 What you say aloud</th></tr>
+<tr><td>0–5m: Clarify scope &amp; SLAs</td><td>DAU, peak QPS, TTFT target (&lt;500 ms), PII/ACL rules, budget: ________</td></tr>
+<tr><td>5–10m: Envelope math</td><td>100k req/day ≈ 1.2 avg QPS (×5 peak = 6 QPS); tokens/mo × $/1M: ________</td></tr>
+<tr><td>10–45m: Boxes + Deep Dives</td><td>Gateway/DLP + Cache + Hybrid RAG/Agent + Breaker + Online Evals: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 45-minute AI System Design interview blueprint">
+<defs><marker id="a53" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a53)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify SLAs &amp; Compliance</text><text x="165" y="58" text-anchor="middle" font-size="12">QPS · TTFT · p95 · PII · ACLs</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Back-of-the-Envelope Math</text><text x="165" y="148" text-anchor="middle" font-size="12">peak QPS · token $/mo · vector RAM</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ End-to-End Architecture</text><text x="165" y="238" text-anchor="middle" font-size="12">DLP → Cache → RAG/Agent → Breaker</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ 2 Deep Dives + Trade-offs</text><text x="165" y="328" text-anchor="middle" font-size="12">tail latency, chunking/ACLs, or vLLM</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Evals, Red Team &amp; Flywheel</text><text x="165" y="418" text-anchor="middle" font-size="12">CI gates + 5% online judge + DR</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>System design interview = an architect’s blueprint review, not interior decorating.</b> Before picking paint colors (which LLM prompt), an architect asks how many people live there (QPS), checks earthquake codes (PII/ACLs), calculates steel load (envelope math), and draws plumbing + fire exits (fallbacks &amp; DR).</div>
+<div class="box ana"><b>Two deep dives = zooming in with a microscope after showing the map.</b> Show the full end-to-end map in 12 minutes so the interviewer sees the whole system, then ask which 2 hotspots they want to zoom into.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Back-of-the-envelope math</b><br>Rough 30-second sizing: <code>1M vectors × 1536 dims × 4 bytes ≈ 6 GB RAM</code>; <code>86,400 sec/day ≈ 10⁵ sec</code> so <code>100k req/day ≈ 1 avg QPS</code> (×5 peak).</div>
+<div class="box def"><b>Functional vs. Non-Functional Reqs</b><br><b>Functional:</b> what it does (cite docs, call tools). <b>Non-functional:</b> TTFT &lt; 400 ms, 99.9% uptime, GDPR PII masking, cost &lt; \$0.01/task.</div>
+<div class="box def"><b>Trade-off articulation</b><br>Always state <i>why</i> you picked option A over B and what breaks if traffic grows 10× (e.g., “BM25 + dense + reranker boosts recall, costing +80 ms p95”).</div>
+<div class="box def"><b>Production feedback loop</b><br>Closing the diagram with CI eval gates, sampled online judges, active learning, and circuit-breaker alerts—the #1 differentiator for senior candidates.</div>
+</div>
+<pre><code># Official Pydantic v2 sizing helper for AI System Design envelope math
+from pydantic import BaseModel
+
+class SystemSizing(BaseModel):
+    daily_requests: int
+    peak_multiplier: float = 5.0
+    avg_tokens_per_req: int
+    price_per_1m_tokens: float
+
+    def summary(self) -&gt; dict:
+        avg_qps = self.daily_requests / 86_400
+        monthly_cost = (self.daily_requests * 30 * self.avg_tokens_per_req / 1_000_000) * self.price_per_1m_tokens
+        return {"avg_qps": round(avg_qps, 2), "peak_qps": round(avg_qps * self.peak_multiplier, 2), "monthly_usd": round(monthly_cost, 2)}</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why spend the first 5 minutes asking clarifying questions instead of drawing?</b><br>A 10 QPS internal tool needs a totally different architecture than a 1,000 QPS HIPAA-regulated voice agent. Clarifying avoids solving the wrong problem!</div>
+<div class="box why"><b>Why memorize a few anchor numbers (86,400 s/day, 1536d × 4B ≈ 6 KB/vector)?</b><br>Instant math lets you estimate vector RAM, GPU VRAM, and monthly token spend in 20 seconds without freezing.</div>
+<div class="box why"><b>Why explicitly name failure modes (429s, stale index, prompt injection) in your design?</b><br>Senior interviews grade how your system behaves when things go wrong—circuit breakers, pre-RAG ACL filters, and dead-letter queues prove production readiness.</div>
+<div class="box why"><b>Why ask the interviewer “Which component should we deep-dive first?”</b><br>It keeps you aligned on what they care most about (e.g., hybrid retrieval vs. vLLM scaling vs. agent safety) instead of lecturing on a solved piece.</div>
+<div class="box why"><b>Why always reserve 5 minutes at the end for Evals &amp; Observability?</b><br>Without golden evals, OTEL spans, and online drift checks, you cannot safely iterate on prompts or swap models after launch.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Drawing boxes silently for 20 minutes without checking in · Saying “use a vector DB” without discussing chunking, ACLs, or hybrid search · Skipping cost, latency, and failure-handling trade-offs.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — CMADF:</b> <i>Ace any AI System Design interview with CMADF.</i><br><b>C</b>larify SLAs · <b>M</b>ath (QPS/RAM/\$) · <b>A</b>rchitecture map · <b>D</b>eep-dive trade-offs · <b>F</b>lywheel, Evals &amp; Security.</div>
+<div class="box ana" data-palace data-e="❓,🧮,🗺️,🔬,🔁"><b>Memory palace: five stops in an interview room</b>
+<ol><li><b>Checklist pad:</b> Clarifies QPS, TTFT, and PII rules — <i>Clarify SLAs</i>.</li>
+<li><b>Pocket calculator:</b> Computes peak QPS &amp; GB RAM in 20 s — <i>Envelope Math</i>.</li>
+<li><b>Whiteboard map:</b> Draws Gateway → RAG/Agent → Breaker — <i>Architecture</i>.</li>
+<li><b>Zoom lens:</b> Debates 2 trade-offs with numbers — <i>Deep Dives</i>.</li>
+<li><b>Quality loop:</b> Closes with CI evals, red-teaming &amp; flywheel — <i>Flywheel &amp; Evals</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Practice 30-second envelope math for an enterprise RAG assistant with <b>432,000 requests/day</b> and <b>500,000 vectors (1536 dims, float32)</b>:</p>
+<div class="scroll"><table>
+<tr><th>Metric</th><th>Quick Formula</th><th>Result</th></tr>
+<tr><td>Average QPS</td><td>432,000 / 86,400</td><td>________ QPS</td></tr>
+<tr><td>Peak QPS (5×)</td><td>avg_qps × 5</td><td>________ QPS</td></tr>
+<tr><td>Raw Vector RAM</td><td>500,000 × 1536 × 4 bytes</td><td>________ GB</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: LRU Cache)</h2>
+<p class="mut">Medium · 20 min · skills: <code>OrderedDict</code> / hash map + doubly linked list, O(1) get &amp; put. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — LRU Cache (Hash Map + Doubly Linked List / <code>OrderedDict</code>)</b><br>
+<b>How does an LRU (Least Recently Used) Cache run in O(1)?</b><br>
+In an AI gateway prompt/embedding cache of capacity <code>C</code>, we need:<br>
+• <code>get(key)</code>: return value (or <code>-1</code>) and mark <code>key</code> as <b>most recently used</b> in <b>O(1)</b>.<br>
+• <code>put(key, val)</code>: insert/update <code>key</code> as most recently used; if full, evict the <b>least recently used</b> key in <b>O(1)</b>.<br>
+Python’s <code>collections.OrderedDict</code> is a hash map + doubly linked list under the hood: <code>move_to_end(k)</code> and <code>popitem(last=False)</code> are both <b>O(1)</b>!<br>
+<b>Interview trigger:</b> “Design an O(1) LRU Cache / bounded prompt cache with eviction” → <code>OrderedDict</code> (or Dict + Doubly Linked List)!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: O(1) LRU Cache with OrderedDict">
+<defs><marker id="ad53p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad53p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① get(k): if k in cache → move_to_end(k)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">return val (or -1 if missing) in O(1)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(k, v): set cache[k] = v + move_to_end(k)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">updates position to MRU end</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(cache) &gt; cap: popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts LRU head in O(1)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>simulate_lru(capacity, ops)</code> where <code>ops</code> is a list of operations: <code>("get", key)</code> or <code>("put", key, val)</code>. Return a list containing the integer result of every <code>"get"</code> operation (<code>-1</code> if not found).</div>
+<pre><code>simulate_lru(2, [("put",1,10), ("put",2,20), ("get",1), ("put",3,30), ("get",2), ("get",3)])
+# get(1)->10 makes 1 MRU (2 is LRU); put(3,30) evicts 2; get(2)->-1; get(3)->30 => [10, -1, 30]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import OrderedDict
+
+def simulate_lru(capacity, ops):
+    pass</script>
+<script type="text/plain" class="tests">assert simulate_lru(2, [("put",1,10), ("put",2,20), ("get",1), ("put",3,30), ("get",2), ("get",3)]) == [10, -1, 30], "evicts LRU"
+assert simulate_lru(2, [("put",1,1), ("put",1,9), ("get",1)]) == [9], "overwrite updates value"
+assert simulate_lru(1, [("put",1,5), ("put",2,6), ("get",1), ("get",2)]) == [-1, 6], "capacity 1"
+assert simulate_lru(0, [("put",1,5), ("get",1)]) == [-1], "capacity 0"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Use <code>cache = OrderedDict()</code>. On <code>("get", k)</code>: if <code>k in cache</code>, call <code>cache.move_to_end(k)</code> and append <code>cache[k]</code>, else append <code>-1</code>. On <code>("put", k, v)</code>: if <code>capacity &lt;= 0</code> ignore; else set <code>cache[k] = v</code>, <code>cache.move_to_end(k)</code>, and if <code>len(cache) &gt; capacity</code>, call <code>cache.popitem(last=False)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import OrderedDict
+
+def simulate_lru(capacity, ops):
+    cache = OrderedDict()
+    out = []
+    for op in ops:
+        if op[0] == "get":
+            _, k = op
+            if k in cache:
+                cache.move_to_end(k)
+                out.append(cache[k])
+            else:
+                out.append(-1)
+        elif op[0] == "put" and capacity &gt; 0:
+            _, k, v = op
+            cache[k] = v
+            cache.move_to_end(k)
+            if len(cache) &gt; capacity:
+                cache.popitem(last=False)
+    return out</code></pre>
+<ol>
+<li><b><code>OrderedDict</code></b> gives O(1) hash lookup plus O(1) linked-list reordering.</li>
+<li><b><code>capacity &lt;= 0</code> guard</b> safely handles zero-sized caches without raising on <code>popitem</code>.</li>
+<li><b>Cost:</b> O(1) per operation, O(capacity) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_lru(2, ops)">
+<defs><marker id="ad53t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad53t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">put(1,10), put(2,20) → order [1, 2]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">get(1) → 10, move_to_end(1) → [2, 1]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">put(3,30): len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">evicts key 2! order is now [1, 3]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get(2) → -1, get(3) → 30</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [10, -1, 30] in O(1)/op</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What should you do in the first 5 minutes of an AI System Design interview?","o":["Draw boxes immediately","Clarify scale (QPS), latency SLAs (TTFT/p95), accuracy bar, and PII/ACL rules","Write Python code","Pick a CSS framework"],"a":1,"e":"Clarifying constraints prevents designing the wrong architecture."},{"q":"Roughly how much RAM do 1 million 1536-dim float32 vectors take?","o":["~60 MB","~6 GB (1M × 1536 × 4 bytes)","~600 GB","~6 KB"],"a":1,"e":"1536 × 4 bytes ≈ 6 KB per vector; × 1M ≈ 6 GB before index overhead."},{"q":"Why reserve the last 5 minutes for Evals, Security & Flywheel?","o":["It proves you know how to keep quality high and safe after launch","It fills leftover time","Interviewers dislike architecture diagrams","It replaces envelope math"],"a":0,"e":"Senior engineers design the full closed-loop production lifecycle."},{"q":"Which Python data structure gives O(1) get, O(1) move_to_end, and O(1) LRU eviction?","o":["list","collections.OrderedDict","set","heapq"],"a":1,"e":"OrderedDict combines a hash map with a doubly linked list."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Deliver a 45-second overview of how you structure any 45-minute AI System Design interview.</b></p>
+<details><summary>Model answer</summary>I follow a 5-phase clock: spend 5 minutes clarifying QPS, TTFT/p95 SLAs, and PII/ACL constraints; 5 minutes on back-of-the-envelope QPS, token cost, and vector RAM math; 12 minutes drawing the end-to-end architecture (DLP gateway, cache/router, hybrid RAG or agent with circuit breakers); 16 minutes deep-diving two bottlenecks with concrete trade-offs; and 7 minutes closing the loop with CI evals, red teaming, and the online feedback flywheel.</details>
+<div data-teach data-prompt="Walk through the CMADF 5-phase interview clock on a whiteboard problem like 'Design a multi-tenant enterprise RAG copilot.'"></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Clarify SLAs &amp; compliance before drawing boxes.</li><li>Anchor every choice with quick QPS, RAM, and token-$ math.</li><li>Close every design with failure modes, evals, security, and the data flywheel.</li></ol></div>
+<p class="mut">Tomorrow (Day 54, Fri 12 Feb): Week 8 Recap + Project 7: Production-Hardened Capstone Architecture. DSA: Topological Sort (Kahn’s Algorithm).</p>
+<div class="nav"><a href="../day-052-ai-economics-build-vs-buy/">← Day 52</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

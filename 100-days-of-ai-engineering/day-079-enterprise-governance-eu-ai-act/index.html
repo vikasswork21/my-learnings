@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 79 · Enterprise Governance: Model Risk, EU AI Act and Provenance</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d79" data-date="2027-03-09"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 79 of 100 · Tue 9 Mar 2027</p>
+<h1>Enterprise Governance: Model Risk, EU AI Act and Provenance</h1>
+<p class="mut">Unit 12.3 · risk-based AI regulation (EU AI Act tiers), model lineage &amp; System Cards, human oversight controls, and cryptographic content provenance (C2PA / SynthID). Today’s DSA: Product of Array Except Self.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>The <mark>EU AI Act</mark> classifies systems by <mark>risk tier</mark> (Unacceptable/Banned → High-Risk → Transparency/Limited → Minimal)—high-risk apps (hiring, credit, healthcare) require risk management, logging, and human oversight.</li><li>Maintain <mark>end-to-end lineage</mark>: link every production response to exact model snapshot ID, prompt version, eval scorecard, and training-data provenance.</li><li>Use <mark>C2PA manifests &amp; watermarking (SynthID)</mark> for generated media/audio and clear <mark>AI disclosure</mark> in user interfaces.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 78’s <b>RSPC</b> acronym and explain the difference between <code>pass@k</code> and <code>pass^k</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Shipping AI into regulated enterprises (finance, healthcare, HR, public sector) requires <mark>AI Governance</mark>: classifying use-case risk, documenting model limitations in <mark>Model/System Cards</mark>, enforcing <mark>human-in-the-loop oversight</mark>, and attaching <mark>provenance metadata</mark> to outputs and datasets.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>High-Risk AI (hiring, credit scoring, medical) needs audit logs &amp; HITL.</td><td>Why an AI resume screener is High-Risk while a spam filter is Minimal Risk: ________</td></tr>
+<tr><td>Lineage: trace any decision back to (prompt_ver, model_id, corpus_ver).</td><td>Why lineage matters when a regulator audits a 6-month-old loan decision: ________</td></tr>
+<tr><td>Provenance: C2PA cryptographically signs media origin; SynthID watermarks.</td><td>Why simple visible watermarks can be cropped out, unlike imperceptible signals: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Enterprise AI Governance and Risk Pipeline">
+<defs><marker id="a79" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a79)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Classify Risk Tier</text><text x="165" y="58" text-anchor="middle" font-size="12">Minimal / Limited / High / Prohibited</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Document Model &amp; Data Card</text><text x="165" y="148" text-anchor="middle" font-size="12">intended use, bias evals &amp; limits</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Enforce HITL &amp; Transparency</text><text x="165" y="238" text-anchor="middle" font-size="12">AI disclosure + human override</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sign Provenance &amp; Lineage</text><text x="165" y="328" text-anchor="middle" font-size="12">C2PA / SynthID + prompt/model ID</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Continuous Post-Market Audit</text><text x="165" y="418" text-anchor="middle" font-size="12">bias/drift monitoring + incident log</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>EU AI Act risk tiers = medical device classes.</b> A Band-Aid (spam filter) needs minimal paperwork; a pacemaker (hiring/credit/medical AI) requires rigorous clinical testing, serial-number traceability, and doctor oversight.</div>
+<div class="box ana"><b>Lineage &amp; C2PA = a food batch code + tamper-evident seal.</b> If a batch causes an issue, you can trace the exact farm, factory, and timestamp—and verify the label wasn’t forged.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>EU AI Act Risk Tiers</b><br>Regulatory framework categorizing AI into Prohibited (e.g., social scoring), High-Risk (hiring, credit, biometrics), Transparency-obligated (chatbots/deepfakes), and Minimal Risk.</div>
+<div class="box def"><b>Model Lineage</b><br>Immutable record linking each production output to exact <code>model_snapshot</code>, <code>prompt_hash</code>, <code>index_version</code>, and CI eval run.</div>
+<div class="box def"><b>C2PA Content Credentials</b><br>Open cryptographic standard embedding signed provenance manifests into images, audio, and video to show how/when media was created or edited.</div>
+<div class="box def"><b>Model Risk Management (MRM)</b><br>Enterprise governance practice (e.g. NIST AI RMF / SR 11-7) testing fairness, robustness, explainability, and fallback controls before launch.</div>
+</div>
+<pre><code># Official Pydantic v2 immutable lineage record attached to every regulated AI decision
+from datetime import datetime, timezone
+from pydantic import BaseModel, Field
+
+class DecisionLineage(BaseModel):
+    decision_id: str
+    model_snapshot: str
+    prompt_sha256: str
+    eval_suite_version: str
+    human_reviewer_id: str | None = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does “we used GPT/Gemini” fail an enterprise compliance audit?</b><br>Auditors require exact pinned snapshot IDs, prompt hashes, eval pass rates, and human-override logs for every high-risk decision.</div>
+<div class="box why"><b>Why must High-Risk AI systems include meaningful human oversight (not rubber-stamping)?</b><br>If a reviewer just clicks “Approve” 500 times/hour without seeing confidence/citations, oversight fails legally and practically.</div>
+<div class="box why"><b>Why test for demographic bias and disparate impact before deploying HR/lending AI?</b><br>Historical training data often encodes past bias; pre-launch fairness slices catch disparate error rates across protected groups.</div>
+<div class="box why"><b>Why label AI-generated chatbots and synthetic media clearly to users?</b><br>Transparency rules (and basic user trust) require users to know when they are interacting with an AI or viewing synthetic media.</div>
+<div class="box why"><b>Why combine NIST AI RMF / EU AI Act checklists with automated CI gates?</b><br>Paper checklists go stale; tying Model Card updates and bias evals to release tags keeps governance accurate automatically.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Deploying high-risk AI with floating model aliases and no lineage · Treating human oversight as a rubber stamp · Ignoring bias/fairness eval slices on regulated workflows.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RLHP:</b> <i>Ship compliant enterprise AI with RLHP.</i><br><b>R</b>isk tiering · <b>L</b>ineage (pinned IDs) · <b>H</b>ITL oversight · <b>P</b>rovenance (C2PA / disclosure).</div>
+<div class="box ana" data-palace data-e="🚦,🔖,🧑‍⚖️,🔏,📋"><b>Memory palace: five stops at a regulatory review board</b>
+<ol><li><b>Traffic light:</b> Sorts Minimal vs. High-Risk vs. Banned — <i>Risk tier</i>.</li>
+<li><b>Serial stamp:</b> Logs <code>model_snapshot + prompt_sha256</code> — <i>Lineage</i>.</li>
+<li><b>Judge’s gavel:</b> Real human review with citations — <i>HITL oversight</i>.</li>
+<li><b>Wax seal:</b> Signs synthetic media with C2PA — <i>Provenance</i>.</li>
+<li><b>Audit binder:</b> Stores fairness &amp; incident logs — <i>Post-market audit</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Classify each AI application under EU AI Act risk tiers (<b>Minimal</b>, <b>Transparency</b>, or <b>High-Risk</b>):</p>
+<div class="scroll"><table>
+<tr><th>AI Application</th><th>Risk Tier</th></tr>
+<tr><td>Email spam classifier</td><td>________</td></tr>
+<tr><td>Customer support chatbot</td><td>________</td></tr>
+<tr><td>Automated job candidate ranking &amp; rejection</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Product of Array Except Self)</h2>
+<p class="mut">Medium · 20 min · skills: prefix &amp; suffix products, <code>O(n)</code> without division. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Product of Array Except Self (Prefix × Suffix)</b><br>
+<b>How do you compute <code>prod(all elements except nums[i])</code> in <code>O(n)</code> WITHOUT using division (which fails on zeros)?</b><br>
+Every answer is simply: <code>(product of everything to the LEFT of i) × (product of everything to the RIGHT of i)</code>!<br>
+1. Left-to-right pass: store running left product in <code>out[i]</code>.<br>
+2. Right-to-left pass: keep running <code>right = 1</code>, multiply <code>out[i] *= right</code>, then <code>right *= nums[i]</code>!<br>
+<b>Interview trigger:</b> “Product of array except self without division in O(n)” → Left Prefix × Right Suffix!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Product of Array Except Self">
+<defs><marker id="ad79p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad79p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Left pass: out[i] = product of nums[0..i-1]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">left = 1; out[i] = left; left *= nums[i]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Right pass: multiply out[i] *= right</text><text x="185" y="126" text-anchor="middle" font-size="11.5">right *= nums[i] moving i from n-1 to 0</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Handles zeros cleanly without division</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) extra space (excl. output)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>product_except_self(nums)</code> returning a list where <code>out[i]</code> equals the product of all elements of <code>nums</code> except <code>nums[i]</code>, without using division.</div>
+<pre><code>product_except_self([1, 2, 3, 4])      # [24, 12, 8, 6]
+product_except_self([-1, 1, 0, -3, 3]) # [0, 0, 9, 0, 0]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def product_except_self(nums):
+    pass</script>
+<script type="text/plain" class="tests">assert product_except_self([1, 2, 3, 4]) == [24, 12, 8, 6], "standard"
+assert product_except_self([-1, 1, 0, -3, 3]) == [0, 0, 9, 0, 0], "single zero"
+assert product_except_self([0, 0, 5]) == [0, 0, 0], "two zeros"
+assert product_except_self([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>out = [1] * len(nums)</code>. Loop forward keeping <code>left = 1</code>: <code>out[i] = left; left *= nums[i]</code>. Then loop backward keeping <code>right = 1</code>: <code>out[i] *= right; right *= nums[i]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def product_except_self(nums):
+    n = len(nums)
+    out = [1] * n
+    left = 1
+    for i in range(n):
+        out[i] = left
+        left *= nums[i]
+    right = 1
+    for i in range(n - 1, -1, -1):
+        out[i] *= right
+        right *= nums[i]
+    return out</code></pre>
+<ol>
+<li><b>Zero-safe:</b> works with 0, 1, or multiple zeros because it never divides.</li>
+<li><b>In-place output array</b> uses <code>O(1)</code> extra memory beyond the returned list.</li>
+<li><b>Cost:</b> O(n) time, O(1) extra space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: product_except_self([1,2,3,4])">
+<defs><marker id="ad79t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad79t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Left pass: out = [1, 1, 2, 6]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">products strictly to the left</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Right pass: right = 1, 4, 12, 24</text><text x="185" y="114" text-anchor="middle" font-size="11.5">multiply element-wise from right to left</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Result: [24, 12, 8, 6]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) without division</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"How does the EU AI Act classify AI systems like automated hiring or credit scoring?","o":["High-Risk, requiring risk management, audit logs, and human oversight","Minimal Risk","Exempt from all rules","Only transparency"],"a":0,"e":"Decisions impacting livelihoods and access to services fall under High-Risk obligations."},{"q":"What belongs in an immutable AI DecisionLineage record?","o":["model_snapshot, prompt_sha256, eval_suite_version, and human_reviewer_id","Only the user’s first name","Raw API keys","Only CSS styles"],"a":0,"e":"Full lineage lets auditors reproduce and inspect historical decisions."},{"q":"What problem do C2PA and SynthID address?","o":["Cryptographic provenance and imperceptible watermarking for AI-generated media","Faster GPU matrix multiply","Database indexing","Prompt compression"],"a":0,"e":"Provenance standards help verify origin and detect synthetic media."},{"q":"Why does Product of Array Except Self avoid division?","o":["Division fails on zeros (ZeroDivisionError) and breaks when multiple zeros exist","Python has no / operator","Multiplication is O(n²)","Division is illegal in DP"],"a":0,"e":"Left prefix × right suffix handles zeros naturally in O(n)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how you prepare an AI system for enterprise governance, EU AI Act compliance, and auditability. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Classify the use case’s risk tier first—if High-Risk (like HR or credit), implement Model/Data Cards, fairness eval slices, meaningful human-in-the-loop oversight, and immutable <code>DecisionLineage</code> logs pinning exact model snapshots, prompt hashes, and eval versions. Add clear AI transparency disclosures and C2PA/watermarking for generated media.</details>
+<div data-teach data-prompt="Explain to a PM why immutable lineage (model snapshot + prompt hash + eval version) is mandatory for regulated AI apps."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Classify AI systems by risk tier (Minimal, Transparency, High-Risk).</li><li>Log immutable lineage (<code>model_snapshot</code>, <code>prompt_sha256</code>, <code>eval_version</code>).</li><li>Enforce meaningful HITL oversight, fairness slices, and C2PA provenance.</li></ol></div>
+<p class="mut">Tomorrow (Day 80, Wed 10 Mar): AI Coding Interview Sprint 1 — Arrays, Hashing &amp; Sliding Window Mastery. DSA: Longest Substring Without Repeating Characters.</p>
+<div class="nav"><a href="../day-078-agentic-evals-tau-swebench/">← Day 78</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

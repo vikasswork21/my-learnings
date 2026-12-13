@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 48 · Project 6 Day 2: Ship Tuned Model + Week 7 Interview Prep</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d48" data-date="2027-02-06"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 48 of 100 · Sat 6 Feb 2027 · Project day</p>
+<h1>Project 6 Day 2: Ship Tuned Model + Week 7 Interview Prep</h1>
+<p class="mut">Day 2 of Project 6: quantize your merged domain model, serve it via vLLM’s OpenAI-compatible <code>/v1</code> API, verify post-quantization evals, and master Week 7 Interview + HR Prep (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Always run your <mark>post-quantization eval</mark> after converting to 4-bit AWQ/GGUF—never assume 4-bit keeps 100% of BF16 accuracy.</li><li>Publish a <mark>3-row comparison table</mark> in your README: Base Model vs. Merged LoRA/DPO (BF16) vs. 4-bit vLLM (accuracy, TTFT, tokens/sec, VRAM).</li><li>Point your existing OpenAI/LangChain client at <mark><code>http://localhost:8000/v1</code></mark> and tag <mark><code>v0.1</code></mark> with model card + reproducible training config.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Open yesterday’s Project 6 repo. Check your untuned baseline score vs. your merged QLoRA+DPO score.</div>
+
+<h2>1 · Build &amp; ship steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Quantize merged model to 4-bit (AWQ for vLLM GPU or GGUF Q4_K_M for local) (25 min)</li>
+<li>Serve the quantized model via <code>vllm serve</code> (or <code>llama-server</code>) on <code>/v1</code> (20 min)</li>
+<li>Re-run <code>eval.py</code> + a 20-request throughput benchmark (tokens/sec &amp; p95 latency) (25 min)</li>
+<li>Write a clean <b>Model Card + README</b> with Base vs. Tuned vs. Quantized metrics &amp; tag <code>v0.1</code> (25 min)</li>
+</ul>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 6 tuned model">
+<defs><marker id="a48" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a48)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Quantize merged weights</text><text x="165" y="58" text-anchor="middle" font-size="12">4-bit AWQ / FP8 or GGUF Q4_K_M</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Launch vLLM /v1 server</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention + continuous batching</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Re-run holdout evals</text><text x="165" y="238" text-anchor="middle" font-size="12">verify 4-bit didn’t break JSON/logic</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Benchmark tokens/sec</text><text x="165" y="328" text-anchor="middle" font-size="12">compare VRAM, TTFT &amp; p95</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Publish Model Card &amp; v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible config + eval table</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Post-quantization eval = test-driving after swapping to lighter tires.</b> Lighter 4-bit weights make the car faster and burn less fuel (VRAM), but you still run a braking test to make sure handling didn’t degrade.</div>
+<div class="box ana"><b>Model Card = nutrition label for your fine-tuned model.</b> It tells teammates what data went in, what evals it passed, and known limitations before anyone deploys it to production.</div>
+</div>
+
+<h2>4 · Definitions &amp; benchmark snippet</h2>
+<div class="grid">
+<div class="box def"><b>Model Card</b><br>Structured documentation next to model weights: base model, training dataset summary, LoRA/DPO hyperparameters, eval scores, and out-of-scope warnings.</div>
+<div class="box def"><b>Quantization degradation</b><br>Any drop in task accuracy or structured-output validity caused by compressing 16-bit weights to 4-bit—caught only by re-running evals after quantization.</div>
+</div>
+<pre><code># Official OpenAI-compatible client benchmark against local vLLM server
+import time
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:8000/v1", api_key="EMPTY")
+t0 = time.perf_counter()
+resp = client.chat.completions.create(
+    model="domain-merged-awq",
+    messages=[{"role": "user", "content": "Extract invoice fields as JSON."}],
+)
+print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.completion_tokens}")</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why compare Base vs. Merged BF16 vs. 4-bit AWQ in one table?</b><br>It isolates two separate effects: how much accuracy came from fine-tuning, and how much speed/VRAM came from quantization (with any accuracy trade-off).</div>
+<div class="box why"><b>Why save the exact LoRA config + random seed in your repo?</b><br>Reproducibility lets you or a teammate re-train on fresher data next month without guessing which rank, alpha, or learning rate produced <code>v0.1</code>.</div>
+<div class="box why"><b>Why test structured JSON output specifically after 4-bit quantization?</b><br>Aggressive quantization can occasionally hurt rare syntax tokens or strict formatting before hurting general prose.</div>
+<div class="box why"><b>Why check VRAM headroom during concurrent vLLM benchmarking?</b><br>Leaving enough free VRAM for the PagedAttention KV cache lets continuous batching handle 10–30 concurrent users without OOM errors.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Publishing accuracy numbers without stating the sample size · Forgetting to benchmark concurrent requests · Leaving training scripts without pinned library versions.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — QSEM:</b> <i>Ship Project 6 cleanly with QSEM.</i><br><b>Q</b>uantize to 4-bit · <b>S</b>erve on vLLM <code>/v1</code> · <b>E</b>val + benchmark · <b>M</b>odel Card + tag <code>v0.1</code>.</div>
+<div class="box ana" data-palace data-e="🗜️,🔌,🧪,📋,🏷️"><b>Memory palace: five stops at a model release bay</b>
+<ol><li><b>Shrink press:</b> Compresses merged weights to 4-bit AWQ — <i>Quantize</i>.</li>
+<li><b>Standard socket:</b> Plugs into <code>/v1/chat/completions</code> — <i>vLLM serve</i>.</li>
+<li><b>Dyno test:</b> Measures accuracy + tokens/sec together — <i>Eval + benchmark</i>.</li>
+<li><b>Nutrition label:</b> Prints base, data, and limits — <i>Model Card</i>.</li>
+<li><b>Release stamp:</b> Tags <code>v0.1</code> on GitHub — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Module 7 (Fine-Tuning, LoRA/QLoRA, DPO, vLLM, Realtime Voice)? (2) Which ML or DSA pattern needs another rep? (3) One goal for Module 8 (Production Scaling, Security, Career &amp; System Design).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 8 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 7 Feb</td><td>Production Architecture: Scaling, Multi-Region &amp; Disaster Recovery</td></tr>
+<tr><td>Mon 8 Feb</td><td>AI Security, Red Teaming, PII &amp; Compliance (OWASP LLM Top 10)</td></tr>
+<tr><td>Tue 9 Feb</td><td>Data &amp; Feedback Flywheels: Online Evals, Active Learning &amp; Drift</td></tr>
+<tr><td>Wed 10 Feb</td><td>AI Engineering Economics: Unit Economics, Build vs. Buy &amp; ROI</td></tr>
+<tr><td>Thu 11 Feb</td><td>End-to-End AI System Design Interview Mastery</td></tr>
+</table></div>
+
+<h3>🎤 Week 7 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete numbers and trade-offs from Project 6.</div>
+<details><summary>1. When do you choose Prompting vs. RAG vs. Fine-Tuning vs. Distillation?</summary>
+<b>Answer:</b> Start with prompting. Add <b>RAG</b> when the model needs fresh, private, or cited facts. Choose <b>Fine-Tuning</b> when you need consistent behavior, strict schema adherence, domain style, or tool-calling habits that prompting fails to stabilize. Use <b>Distillation</b> to train a smaller, cheaper student model (3B–8B) on curated teacher (70B+) traces for high-volume production.
+</details>
+<details><summary>2. Explain how LoRA and QLoRA work mathematically and why they save so much memory.</summary>
+<b>Answer:</b> Instead of updating the full weight matrix <code>W0</code> (<code>d×k</code>), LoRA freezes <code>W0</code> and learns a low-rank update <code>ΔW = (α/r) · B · A</code> where <code>r ≪ d,k</code>, training &lt;1% of parameters. <b>QLoRA</b> goes further by quantizing the frozen base weights <code>W0</code> to 4-bit NormalFloat (NF4) with double quantization and paged optimizers, letting you fine-tune an 8B model on a single 16–24 GB GPU.
+</details>
+<details><summary>3. Why do dataset deduplication and decontamination matter, and how does DPO differ from SFT?</summary>
+<b>Answer:</b> Duplicates cause memorization and wasted compute, while benchmark contamination inflates eval scores falsely—so you run exact + MinHash deduplication and n-gram overlap checks against your held-out eval set. <b>SFT</b> imitates a single gold response via cross-entropy; <b>DPO</b> trains directly on <code>(prompt, chosen, rejected)</code> preference pairs with a KL penalty against a reference model, sharpening style and safety without PPO’s separate reward model.
+</details>
+<details><summary>4. How do vLLM’s PagedAttention and Continuous Batching increase serving throughput?</summary>
+<b>Answer:</b> Static batching idles GPU cores waiting for the longest sequence in a batch, and naive KV caches pre-allocate contiguous <code>max_model_len</code> buffers (wasting 60–80% VRAM). <b>Continuous batching</b> schedules requests per token step so finished slots are reused immediately, while <b>PagedAttention</b> stores KV cache in fixed-size non-contiguous pages via a block table, packing far more concurrent requests onto the same GPU.
+</details>
+<details><summary>5. Compare cascaded voice pipelines (STT → LLM → TTS) with native realtime multimodal streaming.</summary>
+<b>Answer:</b> Cascaded pipelines stack three sequential latencies (~1.5–3 s) and lose vocal prosody, though they allow deterministic text guardrails before TTS. Native realtime models (e.g., Gemini Live) stream audio-in to audio-out in one model (~350 ms) over WebSockets/WebRTC, pairing Voice Activity Detection (VAD) with immediate barge-in buffer flushing and async tool calls.
+</details>
+<div class="box ana"><b>🤝 Week 7 HR Question: “Tell me about a time you had to make a trade-off between quality, speed, and cost.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> Calling a frontier model for high-volume domain extraction met accuracy targets but blew past our latency and unit-cost budget. <b>Task:</b> Cut inference cost and latency by at least 5× while keeping schema accuracy above our eval threshold. <b>Action:</b> Distilled 800 verified teacher examples, fine-tuned a compact 7B QLoRA+DPO adapter, quantized to 4-bit AWQ on vLLM, and verified every stage against a locked decontaminated eval suite. <b>Result:</b> Cut per-request cost and p95 latency dramatically while matching the frontier baseline on domain accuracy.</details></div>
+
+<h2>9 · Coding question (with today’s DSA: Binary Search on Answer)</h2>
+<p class="mut">Medium · 20 min · skills: monotonic predicate + binary search on capacity. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Binary Search on Answer (Monotonic Capacity Search)</b><br>
+<b>When do we Binary Search on an answer instead of an array?</b> Whenever a feasibility check <code>can_finish(cap)</code> is <b>monotonic</b>: if capacity <code>cap</code> works, every larger capacity <code>cap + 1</code> also works! (Think: minimum GPU throughput, Koko eating bananas, minimum servers needed).<br>
+<b>How it works in O(n log M):</b><br>
+1. Set <code>lo = 1</code>, <code>hi = max(workloads)</code> (or total sum).<br>
+2. At <code>mid = (lo + hi) // 2</code>, check <code>can_finish(mid)</code>. If True, try smaller (<code>hi = mid</code>); else raise lower bound (<code>lo = mid + 1</code>).<br>
+<b>Interview trigger:</b> “Find the minimum speed / capacity / batch rate to finish within H hours” → Binary Search on Answer!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search on answer">
+<defs><marker id="ad48p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad48p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range lo = 1, hi = max(jobs)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">at rate=max(jobs), each job takes 1 hour</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② hours(mid) = sum((x + mid - 1) // mid)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ceil division per batch job</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If hours(mid) &lt;= H: hi = mid else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log M) time, O(1) space</text>
+</svg>
+<div class="box key"><b>Task.</b> You have <code>jobs</code> (each entry is tokens/1000 in a batch) and <code>max_hours</code> hours to finish all batches sequentially (each batch rounds up to whole hours: <code>ceil(job / rate)</code>). Write <code>min_rate(jobs, max_hours)</code> returning the minimum integer rate <code>rate &gt;= 1</code> needed to finish within <code>max_hours</code>. Return <code>0</code> if <code>jobs</code> is empty.</div>
+<pre><code>min_rate([3, 6, 7, 11], 8)   # 4  (ceil: 1+2+2+3 = 8 hours)
+min_rate([30, 11, 23, 4, 20], 5)  # 30</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def min_rate(jobs, max_hours):
+    pass</script>
+<script type="text/plain" class="tests">assert min_rate([3, 6, 7, 11], 8) == 4, "standard"
+assert min_rate([30, 11, 23, 4, 20], 5) == 30, "one per hour"
+assert min_rate([30, 11, 23, 4, 20], 6) == 23, "tight margin"
+assert min_rate([], 5) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Use <code>lo, hi = 1, max(jobs)</code>. Compute total hours at <code>mid</code> using integer ceiling division <code>(j + mid - 1) // mid</code>. If <code>hours &lt;= max_hours</code>, set <code>hi = mid</code>; otherwise <code>lo = mid + 1</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def min_rate(jobs, max_hours):
+    if not jobs:
+        return 0
+    lo, hi = 1, max(jobs)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        hours = sum((j + mid - 1) // mid for j in jobs)
+        if hours &lt;= max_hours:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo</code></pre>
+<ol>
+<li><b>Integer ceil division</b> <code>(j + mid - 1) // mid</code> avoids floating-point rounding bugs.</li>
+<li><b>Monotonicity:</b> higher <code>mid</code> never increases total hours, so binary search finds the exact minimum feasible rate.</li>
+<li><b>Cost:</b> O(n log max(jobs)) time, O(1) extra space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_rate([3,6,7,11], 8)">
+<defs><marker id="ad48t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad48t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=11 → mid=6: hours=1+1+2+2=6 ≤ 8</text><text x="185" y="46" text-anchor="middle" font-size="11.5">feasible! shrink hi = 6</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=6 → mid=3: hours=1+2+3+4=10 &gt; 8</text><text x="185" y="114" text-anchor="middle" font-size="11.5">too slow! raise lo = 4</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Converges to lo = hi = 4 (1+2+2+3 = 8 ≤ 8)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 4 in O(n log M)</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must you re-run eval.py AFTER 4-bit AWQ quantization?","o":["Quantization can subtly degrade strict JSON or domain logic","Quantization always improves accuracy","vLLM requires eval.py to boot","To reset the tokenizer"],"a":0,"e":"Compressing weights from 16-bit to 4-bit must be verified on your held-out eval suite."},{"q":"What belongs in your Project 6 README benchmark table?","o":["Only the final 4-bit score","Base Model vs. Merged LoRA/DPO vs. 4-bit vLLM (accuracy, TTFT, tokens/sec, VRAM)","Only training loss","Raw training data"],"a":1,"e":"Comparing all three rows isolates the gain from tuning vs. the speed/VRAM gain from quantization."},{"q":"Why include a Model Card with Project 6?","o":["It documents base model, data, hyperparameters, evals, and limits for teammates","It speeds up CUDA kernels","It replaces unit tests","It disables quantization"],"a":0,"e":"A Model Card makes fine-tuned artifacts auditable and reproducible."},{"q":"When can you use Binary Search on Answer (min_rate)?","o":["Whenever the feasibility check is monotonic in the candidate value","Only on sorted input arrays","Only when k=1","Only on graphs"],"a":0,"e":"If rate r works and every rate > r also works, binary search finds the minimum feasible rate in O(n log M)."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Deliver a 45-second pitch for Project 6 as if an interviewer asked “Walk me through a model you fine-tuned and deployed.”</b></p>
+<details><summary>Model answer</summary>I started by locking a decontaminated 100-item eval set and measuring the untuned 3B/7B base model. I curated and deduplicated ~500 SFT pairs plus 200 DPO preference pairs, trained a 4-bit QLoRA adapter, merged it back into the base weights, quantized to 4-bit AWQ, and served it via vLLM’s OpenAI-compatible <code>/v1</code> endpoint—improving domain accuracy while cutting cost and latency.</details>
+<div data-teach data-prompt="Practice your 45-second Project 6 walkthrough aloud and explain why you tested both before and after quantization."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Always re-eval after 4-bit quantization.</li><li>Publish Base vs. Tuned vs. Quantized metrics in your README.</li><li>Lock in Week 7 Interview + HR stories before starting Week 8.</li></ol></div>
+<p class="mut">Tomorrow (Day 49, Sun 7 Feb): Week 8 · Production Architecture: Scaling, Multi-Region &amp; Disaster Recovery. DSA: Consistent Hashing Ring.</p>
+<div class="nav"><a href="../day-047-project-finetuned-model/">← Day 47</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

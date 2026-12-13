@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 76 · Project 10 Day 2: Ship GRPO Reasoning Model and Week 11 Interview Prep</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d76" data-date="2027-03-06"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 76 of 100 · Sat 6 Mar 2027 · Project day</p>
+<h1>Project 10 Day 2: Ship GRPO Reasoning Model and Week 11 Interview Prep</h1>
+<p class="mut">Day 2 of Project 10: compare Base vs. SFT vs. GRPO on holdout accuracy &amp; thinking tokens, serve the reasoning model via vLLM with reasoning parser, ship <code>v0.1</code>, and complete Week 11 Interview + HR Prep (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Publish a <mark>3-way comparison</mark> (Untuned Base vs. SFT-only vs. GRPO) showing both <code>pass@1</code> accuracy and average thinking-token length.</li><li>Serve your merged GRPO model behind <mark>vLLM with a reasoning parser</mark> (splitting <code>&lt;think&gt;</code> trace from final <code>&lt;answer&gt;</code>) and a max thinking-token budget.</li><li>Lock in Week 11’s <mark>5 Technical Q&amp;As + 1 HR story</mark> covering Vision RAG, Code Sandboxes, Edge SLMs, Personalization, and Streaming UX.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Open yesterday’s Project 10 repo. Check your unit-tested <code>rewards.py</code> and GRPO checkpoint accuracy.</div>
+
+<h2>1 · Build &amp; ship steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Merge GRPO LoRA adapter and evaluate Base vs. SFT vs. GRPO on the 100-item holdout (25 min)</li>
+<li>Serve the merged checkpoint on vLLM with <code>max_tokens</code> budget and parse <code>&lt;think&gt;</code> vs <code>&lt;answer&gt;</code> (25 min)</li>
+<li>Plot or tabulate reward curve + accuracy-per-token efficiency in README (20 min)</li>
+<li>Add Model Card, offline reward CI tests (<code>pytest</code>), and tag <code>v0.1</code> (20 min)</li>
+</ul>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 10 GRPO Reasoning Model">
+<defs><marker id="a76" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a76)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Merge &amp; 3-Way Holdout Eval</text><text x="165" y="58" text-anchor="middle" font-size="12">Base vs. SFT vs. GRPO pass@1</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Parse &lt;think&gt; vs &lt;answer&gt;</text><text x="165" y="148" text-anchor="middle" font-size="12">clean UX separation on vLLM /v1</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Cap Thinking Token Budget</text><text x="165" y="238" text-anchor="middle" font-size="12">bound p95 latency &amp; cost</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Reward CI + Model Card</text><text x="165" y="328" text-anchor="middle" font-size="12">offline pytest on rewards.py</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Case Study</text><text x="165" y="418" text-anchor="middle" font-size="12">RLVR portfolio proof shipped</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Parsing <code>&lt;think&gt;</code> vs. <code>&lt;answer&gt;</code> = hiding kitchen prep behind swinging doors.</b> Customers want the plated dish (<code>&lt;answer&gt;</code>) upfront and can peek into the kitchen (<code>&lt;think&gt;</code>) via a collapsible toggle if they want to verify the steps.</div>
+<div class="box ana"><b>Base vs. SFT vs. GRPO table = a before/during/after fitness chart.</b> It proves how much lift came from supervised format imitation (SFT) vs. verifiable reinforcement learning (GRPO).</div>
+</div>
+
+<h2>4 · Definitions &amp; reasoning parser snippet</h2>
+<div class="grid">
+<div class="box def"><b>Reasoning Trace Separation</b><br>Splitting internal <code>&lt;think&gt;...&lt;/think&gt;</code> tokens from the user-facing <code>&lt;answer&gt;</code> so UIs can show progressive disclosure cleanly.</div>
+<div class="box def"><b>Accuracy-per-Token Efficiency</b><br>Measuring both <code>pass@1</code> gain and token overhead so you don’t accidentally triple latency for a 1% accuracy bump.</div>
+</div>
+<pre><code># Official Python parser splitting &lt;think&gt; reasoning from final &lt;answer&gt;
+import re
+
+def split_reasoning(text: str) -&gt; dict[str, str]:
+    think = re.search(r"&lt;think&gt;(.*?)&lt;/think&gt;", text, re.S)
+    ans = re.search(r"&lt;answer&gt;(.*?)&lt;/answer&gt;", text, re.S)
+    return {
+        "thinking": think.group(1).strip() if think else "",
+        "answer": ans.group(1).strip() if ans else text.strip(),
+    }</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why compare SFT-only vs. GRPO on the exact same holdout set?</b><br>SFT teaches the <code>&lt;think&gt;</code> format, while GRPO teaches self-correction and verification—comparing both proves RLVR added real reasoning lift.</div>
+<div class="box why"><b>Why separate <code>thinking</code> and <code>answer</code> fields in your API response?</b><br>Downstream JSON consumers and UIs only want the clean answer, while debugging/audit logs can inspect the thinking trace separately.</div>
+<div class="box why"><b>Why set a fallback when <code>&lt;answer&gt;</code> tags are truncated by <code>max_tokens</code>?</b><br>If a model hits the token cap mid-thought, graceful fallback handling avoids crashing your parser in production.</div>
+<div class="box why"><b>Why include <code>pytest</code> unit tests for <code>rewards.py</code> in CI?</b><br>Verifying reward edge cases in CI proves your RLVR harness is deterministic and bug-free even without running a GPU in GitHub Actions.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Publishing GRPO scores without an SFT/Base comparison · Letting uncapped <code>&lt;think&gt;</code> blocks exhaust <code>max_tokens</code> before emitting <code>&lt;answer&gt;</code> · Returning raw unparsed <code>&lt;think&gt;</code> tags to end users.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — MPBC:</b> <i>Ship Project 10 cleanly with MPBC.</i><br><b>M</b>erge + 3-way eval · <b>P</b>arse <code>&lt;think&gt;/&lt;answer&gt;</code> · <b>B</b>udget tokens · <b>C</b>I rewards + <code>v0.1</code>.</div>
+<div class="box ana" data-palace data-e="📊,✂️,⏱️,🧪,🏷️"><b>Memory palace: five stops at a reasoning lab</b>
+<ol><li><b>3-lane scoreboard:</b> Base vs. SFT vs. GRPO — <i>3-way eval</i>.</li>
+<li><b>Swinging kitchen door:</b> Splits <code>&lt;think&gt;</code> from <code>&lt;answer&gt;</code> — <i>Parser</i>.</li>
+<li><b>Sand timer:</b> Caps max thinking tokens — <i>Token budget</i>.</li>
+<li><b>Green CI badge:</b> Tests <code>rewards.py</code> offline — <i>CI gate</i>.</li>
+<li><b>Release tag:</b> Tags <code>v0.1</code> with Model Card — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Week 11 (Vision RAG, Code Sandboxes, Edge SLMs, Personalization, Streaming UX, GRPO)? (2) Which stack/heap/DP pattern needs another rep? (3) One goal for Week 12 (Distributed Training/Inference, Agentic Evals, Governance &amp; Coding Sprints).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 12 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 7 Mar</td><td>Distributed Training &amp; Inference: DDP, FSDP &amp; Tensor Parallelism</td></tr>
+<tr><td>Mon 8 Mar</td><td>Tool-Use Benchmarks &amp; Agentic Evals (TAU-bench / SWE-bench)</td></tr>
+<tr><td>Tue 9 Mar</td><td>Enterprise Governance: Model Risk, EU AI Act &amp; Provenance</td></tr>
+<tr><td>Wed 10 Mar</td><td>AI Coding Interview Sprint 1: Arrays, Hashing &amp; Sliding Window</td></tr>
+<tr><td>Thu 11 Mar</td><td>AI Coding Interview Sprint 2: Trees, Graphs, Heaps &amp; DP</td></tr>
+</table></div>
+
+<h3>🎤 Week 11 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete architectures and trade-offs from Week 11.</div>
+<details><summary>1. When does Vision-Language RAG (ColPali) beat traditional OCR + text chunking?</summary>
+<b>Answer:</b> On PDFs rich in charts, schematics, scans, and multi-column tables where OCR scrambles reading order. ColPali embeds rendered page images into visual patch vectors, scores them with MaxSim (compressed via binary quantization), and feeds the top 3–5 page PNGs straight to a multimodal VLM.
+</details>
+<details><summary>2. How do you design a safe, high-accuracy SWE-Bench-style coding agent?</summary>
+<b>Answer:</b> Localize target files via AST symbols and <code>rg</code>, run repro tests inside an ephemeral <code>network_disabled=True</code> container/microVM, apply surgical search-replace diffs rather than full-file rewrites, and verify both FAIL-to-PASS and PASS-to-PASS regression tests within a strict step cap.
+</details>
+<details><summary>3. How do you architect a hybrid on-device + cloud AI app?</summary>
+<b>Answer:</b> Run a quantized 1B–4B SLM (GGUF Q4_K_M on <code>llama.cpp</code>, MLX on Apple Silicon, or WebGPU in-browser) for zero-cost offline tasks and local PII scrubbing, leaving OS + KV-cache RAM headroom, and escalate only complex reasoning over a unified OpenAI-compatible <code>base_url</code>.
+</details>
+<details><summary>4. Walk through a real-time personalized retrieval funnel and trustworthy streaming UX.</summary>
+<b>Answer:</b> Use Two-Tower ANN to narrow millions of items to 200 in ~10 ms using exponentially time-decayed user history + session intent, rerank with MMR diversity, and stream responses via typed SSE events (<code>status</code>, <code>token</code>, <code>citation</code>) with clickable source excerpts and Undo/Diff previews.
+</details>
+<details><summary>5. How do you verify that GRPO post-training genuinely improved your reasoning SLM?</summary>
+<b>Answer:</b> Unit-test the deterministic format and execution rewards first, compare Untuned Base vs. SFT-only vs. GRPO on the exact same held-out test split, track both <code>pass@1</code> and completion-token length, and parse <code>&lt;think&gt;</code> vs. <code>&lt;answer&gt;</code> cleanly behind a capped token budget.
+</details>
+<div class="box ana"><b>🤝 Week 11 HR Question: “Tell me about a time you solved an ambiguous technical problem with measurable metrics.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our 1.5B–3B small language model struggled on multi-step structured reasoning tasks, but upgrading to a 70B API blew latency and cost budgets. <b>Task:</b> Improve reasoning accuracy on a compact model with objective proof. <b>Action:</b> Built a pure-Python unit-tested verifiable reward harness, ran <code>trl.GRPOTrainer</code> with LoRA, and benchmarked Base vs. SFT vs. GRPO on a 100-item holdout while tracking token length and parsing <code>&lt;think&gt;/&lt;answer&gt;</code> cleanly. <b>Result:</b> Achieved a clear <code>pass@1</code> jump on a single GPU with bounded inference latency.</details></div>
+
+<h2>9 · Coding question (with today’s DSA: House Robber 1D DP)</h2>
+<p class="mut">Medium · 15 min · skills: O(1)-space linear DP, non-adjacent max sum. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — House Robber (O(1)-Space Linear DP)</b><br>
+<b>Problem:</b> Given non-negative values <code>nums</code>, pick a subset with <b>no two adjacent indices</b> to maximize total sum.<br>
+At index <code>i</code>, you have two choices:<br>
+• Skip <code>nums[i]</code> → keep <code>prev1</code> (best up to <code>i - 1</code>).<br>
+• Take <code>nums[i]</code> → <code>prev2 + nums[i]</code> (best up to <code>i - 2</code> plus current).<br>
+Update <code>prev2, prev1 = prev1, max(prev1, prev2 + x)</code> in <b>O(n)</b> time and <b>O(1)</b> space!<br>
+<b>Interview trigger:</b> “Max sum with no two adjacent elements” → Two-Variable Rolling DP!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: House Robber O(1) DP">
+<defs><marker id="ad76p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad76p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init prev2 = 0, prev1 = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">rolling window of last 2 DP states</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each x: cur = max(prev1, prev2 + x)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">skip x vs. take x + non-adjacent best</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Shift prev2, prev1 = prev1, cur</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return prev1 in O(n) time, O(1) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>max_non_adjacent(nums)</code> returning the maximum sum of non-adjacent elements in <code>nums</code>. Return <code>0</code> if empty.</div>
+<pre><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)
+max_non_adjacent([2, 1, 1, 2])     # 4   (2 + 2)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def max_non_adjacent(nums):
+    pass</script>
+<script type="text/plain" class="tests">assert max_non_adjacent([2, 7, 9, 3, 1]) == 12, "2+9+1"
+assert max_non_adjacent([2, 1, 1, 2]) == 4, "skip two middle"
+assert max_non_adjacent([5]) == 5, "single"
+assert max_non_adjacent([]) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>prev2 = prev1 = 0</code>. For <code>x in nums</code>, compute <code>prev2, prev1 = prev1, max(prev1, prev2 + x)</code> and return <code>prev1</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def max_non_adjacent(nums):
+    prev2 = prev1 = 0
+    for x in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + x)
+    return prev1</code></pre>
+<ol>
+<li><b>Tuple swap</b> updates both rolling states simultaneously without a temporary variable.</li>
+<li><b>Handles <code>[]</code></b> cleanly by returning <code>0</code>.</li>
+<li><b>Cost:</b> O(n) time, O(1) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_non_adjacent([2,7,9,3,1])">
+<defs><marker id="ad76t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad76t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">x=2 → (0, 2); x=7 → (2, 7)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">x=9 → max(7, 2+9) = 11 → (7, 11)</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">x=3 → max(11, 7+3) = 11 → (11, 11)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">skips 3 to keep 11</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">x=1 → max(11, 11+1) = 12 → returns 12</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why publish Base vs. SFT vs. GRPO side by side in Project 10?","o":["It isolates how much lift came from format SFT vs. verifiable RLVR reasoning","It hides training time","It disables vLLM","To skip holdout evals"],"a":0,"e":"3-way evaluation proves GRPO’s reasoning improvement objectively."},{"q":"Why parse <think>...</think> separately from <answer>...</answer> in serving?","o":["So APIs/UIs show clean answers upfront while keeping reasoning collapsible","Because JSON forbids XML","To double token count","To disable streaming"],"a":0,"e":"Progressive disclosure keeps UX clean without hiding reasoning traces."},{"q":"Why keep offline pytest tests for rewards.py in CI?","o":["They verify your reward logic deterministically without needing a GPU runner","GitHub Actions requires GPUs","To skip Model Cards","To disable LoRA"],"a":0,"e":"Pure-Python reward tests catch scoring bugs on every commit."},{"q":"What space complexity does House Robber DP achieve with prev2, prev1?","o":["O(1)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Only the last two states are needed at each step."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Deliver a 45-second pitch for Project 10 covering verifiable rewards, GRPO, and serving.</b></p>
+<details><summary>Model answer</summary>I built a verifiable reward harness in Python—unit-tested in CI for both <code>&lt;think&gt;/&lt;answer&gt;</code> formatting and deterministic execution correctness—and trained a 1.5B/3B SLM using <code>trl.GRPOTrainer</code> with LoRA on a single GPU. Comparing Base vs. SFT vs. GRPO on a 100-item holdout showed a clear <code>pass@1</code> gain, served cleanly via vLLM with reasoning-trace parsing and a capped thinking budget.</details>
+<div data-teach data-prompt="Practice your 45-second Project 10 pitch aloud, highlighting Base vs. SFT vs. GRPO and thinking-token budgets."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Benchmark Base vs. SFT vs. GRPO on accuracy AND token length.</li><li>Parse <code>&lt;think&gt;</code> vs. <code>&lt;answer&gt;</code> behind a capped token budget.</li><li>Master Week 11’s Vision RAG, Code Agents, Edge AI, Personalization &amp; UX Q&amp;As.</li></ol></div>
+<p class="mut">Tomorrow (Day 77, Sun 7 Mar): Week 12 · Distributed Training &amp; Inference (DDP, FSDP &amp; Tensor Parallelism). DSA: Subarray Sum Equals K.</p>
+<div class="nav"><a href="../day-075-project-grpo-reasoning-slm/">← Day 75</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

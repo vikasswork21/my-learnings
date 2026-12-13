@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 22 · Chunking Strategies and Metadata Filtering</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d22" data-date="2027-01-11"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 22 of 100 · Mon 11 Jan 2027</p>
+<h1>Chunking Strategies and Metadata Filtering</h1>
+<p class="mut">Unit 4.2 · how to split long documents without cutting sentences in half, why chunk overlap matters, and how metadata filters prevent cross-tenant leaks. Today’s DSA: binary search on answer.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Chunk size</mark> trades precision for context: too large blurs the embedding; too small loses surrounding facts.</li><li>Use <mark>recursive splitting + overlap</mark> (e.g., 10–15% overlap on paragraph/sentence boundaries) so key facts aren’t sliced in half.</li><li>Attach <mark>metadata</mark> (<code>doc_id</code>, <code>tenant_id</code>, <code>date</code>, <code>page</code>) and filter <i>before</i> or <i>during</i> vector search for speed and access control.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 21’s <b>SCAN</b> acronym and explain why you cannot mix vectors from two different embedding models. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Embedding a 40-page PDF into one vector averages all its topics into mush. <mark>Chunking</mark> breaks documents into focused pieces (often 300–800 tokens) with a small <mark>overlap</mark> at boundaries, while <mark>metadata filtering</mark> narrows search to the right user, date, or product before scoring similarity.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Chunk size: ~300–800 tokens; overlap: ~10–15%.</td><td>What happens if my chunks are 20 tokens vs. 5,000 tokens: ________</td></tr>
+<tr><td>Recursive splitting tries headings → paragraphs → sentences → words.</td><td>Which document structure I should split on in my data: ________</td></tr>
+<tr><td>Metadata filter (tenant, date, access) narrows search safely.</td><td>Three metadata fields I must store with every chunk: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: recursive chunking with overlap and metadata">
+<defs><marker id="a22" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a22)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Raw document + source info</text><text x="165" y="58" text-anchor="middle" font-size="12">PDF, Markdown, or HTML</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Split on natural boundaries</text><text x="165" y="148" text-anchor="middle" font-size="12">headings → paragraphs → sentences</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add 10–15% overlap</text><text x="165" y="238" text-anchor="middle" font-size="12">keeps boundary context intact</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attach metadata</text><text x="165" y="328" text-anchor="middle" font-size="12">tenant_id, doc_id, page, updated_at</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Filter + embed + store</text><text x="165" y="418" text-anchor="middle" font-size="12">enforces permissions &amp; freshness</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Chunking = slicing a textbook into index cards.</b> An entire chapter on one card is too blurry; one word per card makes no sense. A focused paragraph per card—with the last sentence repeated at the top of the next card (overlap)—keeps every idea readable.</div>
+<div class="box ana"><b>Metadata filtering = checking the file cabinet label first.</b> Before reading 10,000 HR folders, filter to <code>department="engineering"</code> and <code>year=2026</code> so you never accidentally show Intern A’s offer letter to Manager B.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Fixed-size chunking</b><br>Splitting text every <i>N</i> characters/tokens regardless of sentence breaks—fast, but often cuts ideas mid-sentence.</div>
+<div class="box def"><b>Recursive splitting</b><br>Trying larger separators first (<code>\n\n</code>, <code>\n</code>, <code>. </code>, space) so chunks respect paragraphs and sentences whenever possible.</div>
+<div class="box def"><b>Chunk overlap</b><br>Repeating the last 10–15% of one chunk at the start of the next so facts spanning a split aren’t lost.</div>
+<div class="box def"><b>Metadata pre-filtering</b><br>Restricting vector search to chunks matching exact attributes (<code>tenant_id</code>, <code>role</code>, <code>date</code>) before/during similarity ranking.</div>
+</div>
+<pre><code>from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=800,
+    chunk_overlap=100,
+    separators=["\n\n", "\n", ". ", " ", ""],
+)
+docs = splitter.create_documents(
+    [policy_text],
+    metadatas=[{"doc_id": "refund-v2", "tenant": "acme"}],
+)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does a 5,000-token chunk hurt retrieval quality?</b><br>A giant chunk mixes 10 unrelated topics into one averaged vector, diluting similarity—and wastes context budget when stuffed into the prompt.</div>
+<div class="box why"><b>Why add 10–15% overlap between adjacent chunks?</b><br>If a rule says “Refunds are allowed within 30 days” right at a boundary, overlap ensures at least one chunk keeps the full sentence intact.</div>
+<div class="box why"><b>Why enforce tenant/permission checks in metadata filtering rather than in the LLM prompt?</b><br>Never rely on the LLM to “ignore” another customer’s retrieved chunk—<mark>metadata filtering</mark> guarantees unauthorized chunks never enter the prompt at all.</div>
+<div class="box why"><b>Why store <code>doc_id</code> and <code>page</code> in metadata?</b><br>Citations! Without source IDs and page numbers in metadata, your RAG app cannot link answers back to verifiable evidence.</div>
+<div class="box why"><b>Why does post-filtering (search top-5 first, then filter) fail?</b><br>If the top-5 vector matches all belong to Tenant B, filtering afterwards leaves Tenant A with <b>0 results</b>! Always pre-filter or single-stage filter inside the vector DB.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Splitting mid-sentence with naive character slices · Post-filtering instead of pre-filtering (returns 0 results + leaks) · Zero overlap on dense technical docs · Missing source IDs in metadata.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RAMP:</b> <i>Good chunking gives your RAG a smooth RAMP.</i><br><b>R</b>ecursive boundaries · <b>A</b>dd 10–15% overlap · <b>M</b>etadata pre-filter · <b>P</b>reserve citations (<code>doc_id</code>, <code>page</code>).</div>
+<div class="box ana" data-palace data-e="📑,✂️,🔗,🏷️,🛡️"><b>Memory palace: five stops at a print shop</b>
+<ol><li><b>Paper stack:</b> A thick 50-page manual sits on the table — <i>Raw document</i>.</li>
+<li><b>Smart cutter:</b> Cuts only between paragraphs, never mid-word — <i>Recursive splitting</i>.</li>
+<li><b>Scotch tape:</b> Repeats the last line onto the next card — <i>10–15% overlap</i>.</li>
+<li><b>Colored sticker:</b> Stamps <code>tenant_id</code> and <code>page</code> on every card — <i>Metadata</i>.</li>
+<li><b>Locked drawer:</b> Only opens Tenant A’s drawer before searching — <i>Pre-filtering</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Split one 1,500-word article two ways: (1) naive 400-char slices, (2) recursive 800-char chunks with 100-char overlap. Inspect 3 chunk boundaries:</p>
+<div class="scroll"><table>
+<tr><th>Splitter</th><th>Broken sentences at edges</th><th>Missing context?</th></tr>
+<tr><td>Naive fixed-size</td><td>___ / 3</td><td>________</td></tr>
+<tr><td>Recursive + overlap</td><td>___ / 3</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: binary search on answer)</h2>
+<p class="mut">Medium · 20 min · skills: binary search on an answer range (parametric search). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Binary Search on the Answer Space (Python)</b><br>
+<b>What is “Binary Search on Answer”?</b> Sometimes you aren’t searching a list of numbers—you are searching for the <b>smallest valid capacity/size</b> <code>cap</code> between <code>lo</code> and <code>hi</code>! If capacity <code>mid</code> works, any larger capacity also works (monotonicity), so you can binary-search for the minimum valid <code>cap</code> in <b>O(n log M)</b>.<br>
+<b>Python recipe:</b><br>
+• Set <code>lo = max(sizes)</code> (must fit largest item) and <code>hi = sum(sizes)</code> (all in 1 chunk).<br>
+• Write <code>can_fit(cap)</code>: greedily pack items into ≤ <code>max_chunks</code>.<br>
+• If <code>can_fit(mid)</code>: save <code>ans = mid</code> and try smaller (<code>hi = mid - 1</code>); else <code>lo = mid + 1</code>.<br>
+<b>Interview trigger:</b> “Minimize the maximum capacity / chunk size / speed to finish within K groups or H hours” → Binary Search on Answer!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search on minimum chunk capacity">
+<defs><marker id="ad22p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad22p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range: lo = max(paras), hi = sum(paras)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">answer must lie between largest para and total</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Test mid: greedy pack into chunks ≤ mid</text><text x="185" y="126" text-anchor="middle" font-size="11.5">chunks_used &lt;= max_chunks?</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Fits → ans = mid, hi = mid − 1; else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log(sum)) total time</text>
+</svg>
+<div class="box key"><b>Task.</b> You have paragraph token lengths <code>paras</code> in order, and want to pack them into at most <code>max_chunks</code> contiguous chunks (without splitting any paragraph). Write <code>min_chunk_cap(paras, max_chunks)</code> returning the smallest chunk capacity <code>cap</code> that fits all paragraphs in <code>&lt;= max_chunks</code>. Return <code>0</code> if <code>paras</code> is empty.</div>
+<pre><code>min_chunk_cap([100, 200, 300, 400], 2)  # 600  ([100,200,300]=600, [400]=400)
+min_chunk_cap([50, 50, 50], 3)          # 50
+min_chunk_cap([], 2)                    # 0</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def min_chunk_cap(paras, max_chunks):
+    pass</script>
+<script type="text/plain" class="tests">assert min_chunk_cap([100, 200, 300, 400], 2) == 600, "split into 2 chunks"
+assert min_chunk_cap([50, 50, 50], 3) == 50, "exact fit"
+assert min_chunk_cap([10, 20, 30], 1) == 60, "single chunk"
+assert min_chunk_cap([], 2) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Set <code>lo = max(paras)</code> and <code>hi = sum(paras)</code>. Write a helper <code>chunks_needed(cap)</code> that counts chunks greedily, then binary-search for the smallest <code>mid</code> where <code>chunks_needed(mid) &lt;= max_chunks</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def min_chunk_cap(paras, max_chunks):
+    if not paras:
+        return 0
+    def fits(cap):
+        chunks, cur = 1, 0
+        for p in paras:
+            if cur + p &gt; cap:
+                chunks += 1
+                cur = p
+            else:
+                cur += p
+        return chunks &lt;= max_chunks
+
+    lo, hi = max(paras), sum(paras)
+    ans = hi
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if fits(mid):
+            ans = mid
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    return ans</code></pre>
+<ol>
+<li><b>Monotonicity.</b> If capacity <code>mid</code> fits in ≤ <code>max_chunks</code>, every larger capacity also fits—so we can safely discard the right half.</li>
+<li><b>Bounds.</b> No chunk can be smaller than <code>max(paras)</code>, and <code>sum(paras)</code> always fits in 1 chunk.</li>
+<li><b>Cost:</b> O(n log(sum(paras))) time and O(1) extra space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_chunk_cap([100, 200, 300, 400], 2)">
+<defs><marker id="ad22t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad22t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=400, hi=1000 → mid=700</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[100,200,300]=600, [400] → 2 chunks ≤ 2 → ans=700, hi=699</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">mid=549 → needs 3 chunks &gt; 2 → lo=550</text><text x="185" y="114" text-anchor="middle" font-size="11.5">converges at mid=600 → fits in 2 chunks!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">599 needs 3 chunks → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return ans = 600</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why add 10–15% overlap between chunks?","o":["To double database storage","So facts spanning a split boundary stay intact in at least one chunk","To make embeddings random","To skip metadata"],"a":1,"e":"Overlap prevents cutting a key sentence or rule across two disconnected chunks."},{"q":"Why prefer recursive splitting over fixed character splitting?","o":["It avoids cutting mid-sentence by splitting on paragraphs and sentences first","It removes all punctuation","It avoids using an embedding model","It encrypts metadata"],"a":0,"e":"Recursive splitting respects natural document boundaries whenever possible."},{"q":"What goes wrong with post-filtering (top-5 vector search first, then filter tenant_id)?","o":["Nothing","You can get 0 results if the top-5 belonged to other tenants","It makes vectors 2D","It skips cosine similarity"],"a":1,"e":"Always pre-filter or single-stage filter inside the vector DB."},{"q":"When should you use Binary Search on Answer?","o":["Only on unsorted linked lists","When finding the minimum/maximum valid capacity where feasibility is monotonic","When counting word frequencies","When reversing a string"],"a":1,"e":"If capacity mid works and anything larger also works, binary search finds the minimum in O(n log M)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do you choose chunk size, overlap, and metadata filtering for a multi-tenant RAG app? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Use a recursive splitter (~300–800 tokens) with 10–15% overlap on paragraph and sentence boundaries so ideas aren’t cut in half. Attach metadata like tenant_id, doc_id, and page to every chunk for citations, and always pre-filter on tenant_id inside the vector search so unauthorized docs never enter context and never cause 0-result post-filtering bugs.</details>
+<div data-teach data-prompt="Explain to someone why chunk size is a trade-off, why overlap helps, and why metadata pre-filtering matters."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Chunk size balances focused embeddings against sufficient context.</li><li>Recursive boundaries + 10–15% overlap keep sentences intact.</li><li>Metadata pre-filtering enforces access control and citations.</li></ol></div>
+<p class="mut">Tomorrow (Day 23, Tue 12 Jan): Vector databases and hybrid search (BM25 + dense). DSA: heaps (<code>heapq</code> top-K).</p>
+<div class="nav"><a href="../day-021-embeddings-and-vector-similarity/">← Day 21</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

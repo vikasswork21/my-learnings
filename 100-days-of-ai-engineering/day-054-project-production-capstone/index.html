@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 54 · Week 8 Recap + Project 7: Production-Hardened Capstone Architecture</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d54" data-date="2027-02-12"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 54 of 100 · Fri 12 Feb 2027 · Project day</p>
+<h1>Week 8 Recap + Project 7: Production-Hardened Capstone Architecture</h1>
+<p class="mut">Part A: recap Days 49–53 (about 40 min). Part B: start your eighth portfolio project—harden an end-to-end AI service with DLP/PII scrubbing, bounded 429 backpressure, multi-region fallback, feedback flywheel logging, and red-team tests (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 8 integrates <mark>Scaling &amp; DR</mark> (stateless + backpressure + failover), <mark>Security</mark> (DLP/ACLs + red team), <mark>Data Flywheels</mark>, and <mark>Unit Economics</mark>.</li><li>Keep your <mark>DLP scrubber, cost ledger, and backpressure guard</mark> in clean, unit-tested middleware before wiring live model keys.</li><li>Expose a <mark><code>/feedback</code> flywheel endpoint</mark> and an automated <mark>red-team pytest suite</mark> so security and quality regressions fail CI automatically.</li></ol></div>
+
+<h2>Part A · Week 8 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 49–53. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-02-07" data-to="2027-02-11" data-n="8"></div>
+
+<h2>Part B · Project 7: Production-Hardened Capstone Architecture</h2>
+<div class="box key"><b>Goal.</b> Assemble an enterprise-grade AI gateway service featuring: (1) pre-egress PII/DLP scrubbing, (2) bounded concurrency backpressure (<code>429 Retry-After</code>), (3) primary → backup region model failover, (4) per-request unit-cost logging + <code>/feedback</code> flywheel capture, and (5) a red-team attack suite.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 7 Production-Hardened AI Capstone">
+<defs><marker id="a54" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a54)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① DLP + Backpressure Guard</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII · reject excess with 429</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache + Scoped Retrieval</text><text x="165" y="148" text-anchor="middle" font-size="12">LRU/prefix cache · per-tenant ACLs</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Multi-Region Breaker Route</text><text x="165" y="238" text-anchor="middle" font-size="12">us-east primary → eu/us-west backup</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Cost Ledger + /feedback</text><text x="165" y="328" text-anchor="middle" font-size="12">log $/task + implicit/explicit signals</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Red-Team + Chaos CI Gate</text><text x="165" y="418" text-anchor="middle" font-size="12">measure ASR &amp; failover recovery</text>
+</svg>
+
+<div class="box ana"><b>Analogy: outfitting an armored ambulance.</b> The engine is fast (caching + routing), seatbelts and airlocks keep patient records private (DLP + ACLs), spare tires swap in automatically if a tire blows (multi-region failover), and a black-box recorder logs every trip for review (cost ledger + flywheel).</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>ai-prod-capstone</code> with <code>dlp.py</code>, <code>gateway.py</code>, <code>flywheel.py</code>, <code>cost.py</code>, <code>tests/</code> (20 min)</li>
+<li>Implement pre-egress PII/secret redaction in <code>dlp.py</code> + bounded <code>asyncio.Semaphore</code> 429 guard (25 min)</li>
+<li>Add primary → secondary region model failover + per-request token/USD cost ledger (30 min)</li>
+<li>Build <code>POST /feedback</code> endpoint storing scrubbed traces + implicit/explicit signals for golden export (25 min)</li>
+<li>Write pytest unit + red-team tests (injection, secret leak, 429 backpressure, failover) (25 min)</li>
+</ul>
+
+<pre><code># Official FastAPI middleware/dependency pattern: enforce bounded backpressure + PII scrub
+from fastapi import FastAPI, HTTPException
+import asyncio, re
+
+app = FastAPI()
+INFLIGHT = asyncio.Semaphore(32)
+
+def scrub_pii(text: str) -&gt; str:
+    return re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "&lt;EMAIL&gt;", text)
+
+@app.post("/v1/chat")
+async def chat(prompt: str):
+    if INFLIGHT.locked():
+        raise HTTPException(429, "Overloaded", headers={"Retry-After": "3"})
+    async with INFLIGHT:
+        clean = scrub_pii(prompt)
+        return {"scrubbed_chars": len(clean)}</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why run DLP scrubbing BEFORE logging traces or calling external LLMs?</b><br>Telemetry stores and third-party model logs are common leak vectors; scrubbing at ingress keeps raw PII out of both external APIs and internal spans.</div>
+<div class="box why"><b>Why log exact token/USD cost per tenant on every request?</b><br>When one tenant or prompt template suddenly spikes 10× in token spend, per-tenant cost attribution lets you catch runaway loops the same hour.</div>
+<div class="box why"><b>Why test simulated region failure in pytest instead of waiting for a real AWS/GCP outage?</b><br>Injecting a 503/timeout on Primary in unit tests verifies your circuit breaker, fallback region, and latency budget deterministically in 50 ms.</div>
+<div class="box why"><b>Why pair functional evals with a red-team attack suite in one CI pipeline?</b><br>Security fixes can break helpfulness, and prompt upgrades can reopen jailbreaks—running both together guarantees neither regresses.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Logging unmasked request bodies on 500 error handlers · Hardcoding fallback URLs without testing them in CI · Ignoring retry cost multipliers in your cost ledger.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — DBCFR:</b> <i>Harden your capstone with DBCFR.</i><br><b>D</b>LP scrub · <b>B</b>ackpressure (429) · <b>C</b>ost ledger · <b>F</b>lywheel (<code>/feedback</code>) · <b>R</b>ed-team CI.</div>
+<div class="box ana" data-palace data-e="🧼,🚧,🧾,🔁,🥊"><b>Memory palace: five stops in a fortified control room</b>
+<ol><li><b>Airlock wash:</b> Scrubs emails &amp; keys at entry — <i>DLP scrub</i>.</li>
+<li><b>Turnstile lock:</b> Returns 429 when 32 slots fill — <i>Backpressure</i>.</li>
+<li><b>Metered ledger:</b> Stamps exact USD on every call — <i>Cost ledger</i>.</li>
+<li><b>Feedback chute:</b> Sends failures to golden evals — <i>Flywheel</i>.</li>
+<li><b>Red-team gauntlet:</b> Attacks every PR automatically — <i>Red-team CI</i>.</li></ol></div>
+
+<h2>Coding question (with today’s DSA: Topological Sort / Kahn’s Algorithm)</h2>
+<p class="mut">Medium · 25 min · skills: DAG in-degree counting, BFS queue, cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Topological Sort (Kahn’s Algorithm)</b><br>
+<b>When do you use Topological Sort?</b> Whenever tasks have prerequisite dependencies (e.g., <code>[DLP, Cache, Retrieval, LLM, Audit]</code> or LangGraph/Airflow DAG steps) and you need a valid execution order—or to detect a dependency cycle!<br>
+<b>How Kahn’s Algorithm works in O(V + E):</b><br>
+1. Build adjacency list <code>adj[u]</code> and <code>indegree[v]</code> count for every task.<br>
+2. Push all tasks with <code>indegree == 0</code> (no unmet prerequisites) into a <code>deque</code>.<br>
+3. Pop <code>u</code>, append to <code>order</code>, and decrement <code>indegree[v]</code> for each neighbor <code>v</code>; whenever <code>indegree[v] == 0</code>, push <code>v</code>.<br>
+If <code>len(order) &lt; n</code>, a cycle exists (impossible)!<br>
+<b>Interview trigger:</b> “Schedule tasks with prerequisites / detect cycle in DAG” → Kahn’s Topological Sort!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Kahn's topological sort">
+<defs><marker id="ad54p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad54p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build adj + indegree[0..n-1]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">edge (pre → task) increments indegree[task]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Enqueue all tasks with indegree == 0</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ready to run immediately</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop u → decrement neighbor indegrees</text><text x="185" y="202" text-anchor="middle" font-size="11.5">if len(order) &lt; n → cycle → return []</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>execution_order(num_tasks, deps)</code> where tasks are <code>0 .. num_tasks - 1</code> and each pair <code>[a, b]</code> in <code>deps</code> means task <code>a</code> must run <b>before</b> task <code>b</code>. Return a valid topological order list (break ties by smallest task ID using a min-heap or sorted queue for determinism, or standard BFS when unique). Return <code>[]</code> if a cycle makes completion impossible.</div>
+<pre><code>execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # [0, 1, 2, 3]
+execution_order(2, [[0, 1], [1, 0]])                  # [] (cycle!)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import heapq
+
+def execution_order(num_tasks, deps):
+    pass</script>
+<script type="text/plain" class="tests">assert execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]]) == [0, 1, 2, 3], "diamond DAG"
+assert execution_order(2, [[0, 1], [1, 0]]) == [], "cycle returns empty"
+assert execution_order(3, []) == [0, 1, 2], "no deps"
+assert execution_order(0, []) == [], "zero tasks"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build <code>adj = [[] for _ in range(num_tasks)]</code> and <code>indeg = [0] * num_tasks</code>. For each <code>a, b</code> in <code>deps</code>, append <code>b</code> to <code>adj[a]</code> and increment <code>indeg[b]</code>. Push all <code>i</code> with <code>indeg[i] == 0</code> into a min-heap <code>h</code>, pop smallest, decrement neighbors, and push newly-zero neighbors.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import heapq
+
+def execution_order(num_tasks, deps):
+    adj = [[] for _ in range(num_tasks)]
+    indeg = [0] * num_tasks
+    for a, b in deps:
+        adj[a].append(b)
+        indeg[b] += 1
+
+    heap = [i for i in range(num_tasks) if indeg[i] == 0]
+    heapq.heapify(heap)
+    order = []
+    while heap:
+        u = heapq.heappop(heap)
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                heapq.heappush(heap, v)
+    return order if len(order) == num_tasks else []</code></pre>
+<ol>
+<li><b>Min-heap tie-breaking</b> ensures deterministic lexicographically smallest topological order.</li>
+<li><b>Cycle check</b> <code>len(order) == num_tasks</code> catches deadlocks automatically.</li>
+<li><b>Cost:</b> O((V + E) log V) time (or O(V + E) with a plain <code>deque</code>), O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: Kahn's algorithm">
+<defs><marker id="ad54t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad54t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">indeg = [0, 1, 1, 2] → heap = [0]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop 0 → unlock 1 and 2 → heap = [1, 2]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pop 1 → indeg[3]=1; pop 2 → indeg[3]=0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">push 3 onto heap</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop 3 → order = [0, 1, 2, 3]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(order) == 4 → valid DAG!</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why run DLP/PII redaction before both external LLM calls AND trace logging?","o":["So sensitive user data never leaks into third-party APIs or internal telemetry logs","To double token counts","To disable caching","To skip authentication"],"a":0,"e":"Scrubbing at ingress protects both external egress and internal observability stores."},{"q":"What HTTP status and header should bounded backpressure return when overloaded?","o":["200 OK","429 Too Many Requests with Retry-After","301 Redirect","404 Not Found"],"a":1,"e":"429 + Retry-After tells clients to back off cleanly instead of crashing workers."},{"q":"Why test region failover and red-team attacks in pytest/CI?","o":["To verify resilience and Attack Success Rate deterministically before deploying","Because production never fails","To avoid writing unit tests","To disable circuit breakers"],"a":0,"e":"Simulated outages and attack suites catch regressions on every PR."},{"q":"In Kahn’s topological sort, how do you detect a dependency cycle?","o":["indegree starts at 1","len(order) < num_tasks when the queue/heap empties","The graph has > 2 edges","The heap overflows"],"a":1,"e":"Nodes inside a cycle never reach indegree 0, leaving fewer than num_tasks in order."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Describe the five production hardening layers you are building into Project 7. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First, ingress DLP/PII scrubbing and a bounded concurrency guard returning <code>429 Retry-After</code>. Second, caching and tenant-ACL-filtered retrieval. Third, a multi-region model router with circuit-breaker failover. Fourth, a per-request token/USD cost ledger paired with a <code>/feedback</code> flywheel endpoint. Fifth, an automated red-team and chaos-failover suite in CI.</details>
+<div data-teach data-prompt="Explain to a teammate how Project 7’s DLP guard, 429 backpressure, failover router, and /feedback flywheel fit together."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Scrub PII at ingress before LLM calls and trace logs.</li><li>Protect workers with bounded 429 backpressure and tested multi-region failover.</li><li>Track unit costs and run red-team + chaos suites in CI.</li></ol></div>
+<p class="mut">Tomorrow (Day 55, Sat 13 Feb): Project 7 Day 2 — Ship Hardened Capstone + Week 8 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-053-ai-system-design-interview/">← Day 53</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

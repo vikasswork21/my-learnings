@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 77 · Distributed Training and Inference: DDP, FSDP and Tensor Parallelism</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d77" data-date="2027-03-07"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 77 of 100 · Sun 7 Mar 2027</p>
+<h1>Distributed Training and Inference: DDP, FSDP and Tensor Parallelism</h1>
+<p class="mut">Unit 12.1 · scaling models beyond one GPU: Data Parallelism (DDP), Fully Sharded Data Parallel (FSDP / ZeRO), Tensor Parallelism (TP) over NVLink, and Pipeline Parallelism (PP). Today’s DSA: Subarray Sum Equals K (Prefix Sum + Hash Map).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>DDP (Data Parallelism)</mark> replicates the full model on every GPU to train faster on bigger batches—great when the model fits on 1 GPU.</li><li><mark>FSDP / ZeRO-3</mark> shards weights, gradients, and optimizer states across GPUs so huge models fit in aggregate VRAM during training.</li><li>For <mark>inference serving</mark> (e.g., 70B on 4× GPUs in vLLM), use <mark>Tensor Parallelism (<code>--tensor-parallel-size 4</code>)</mark> inside a single NVLink node to split every layer’s matrix multiplies for lowest latency!</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 76’s <b>MPBC</b> acronym and explain why Project 10 compares Base vs. SFT vs. GRPO. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When a 70B model (~140 GB FP16) won’t fit on a single 80 GB GPU—or training takes weeks—you split work across GPUs. <mark>DDP</mark> splits data batches, <mark>FSDP</mark> shards model states across GPUs, <mark>Tensor Parallelism</mark> splits individual weight matrices across fast NVLink GPUs, and <mark>Pipeline Parallelism</mark> splits layers across nodes.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>DDP: full model per GPU, all-reduce gradients after backward pass.</td><td>Why DDP fails with OOM if 1 GPU cannot hold the model + optimizer: ________</td></tr>
+<tr><td>FSDP: shards params/grads/optimizer; all-gathers layer just in time.</td><td>Why FSDP lets an 8×80GB node train a model that exceeds 80 GB: ________</td></tr>
+<tr><td>Tensor Parallelism splits matrices within each layer (needs NVLink!).</td><td>Why TP across slow Ethernet between servers kills inference speed: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing DDP, FSDP, Tensor Parallelism, or Pipeline Parallelism">
+<defs><marker id="a77" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a77)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Fits on 1 GPU? → DDP</text><text x="165" y="58" text-anchor="middle" font-size="12">replicate model · split data batch</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Training OOM? → FSDP / ZeRO</text><text x="165" y="148" text-anchor="middle" font-size="12">shard params, grads &amp; AdamW states</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Serving 70B Fast? → Tensor (TP)</text><text x="165" y="238" text-anchor="middle" font-size="12">split matrices inside 1 NVLink node</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Node? → Pipeline (PP)</text><text x="165" y="328" text-anchor="middle" font-size="12">layers 0–39 on Node A, 40–79 on Node B</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Combine 3D Parallelism</text><text x="165" y="418" text-anchor="middle" font-size="12">TP intra-node + PP/FSDP inter-node</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>DDP vs. FSDP = 4 chefs each owning a full cookbook vs. sharing 1 giant cookbook split by chapter.</b> In DDP, every chef keeps a full copy of the book (fast, but tiny kitchens run out of shelf space). In FSDP, each chef holds 1/4 of the chapters and borrows pages only while cooking that course.</div>
+<div class="box ana"><b>Tensor Parallelism = 4 people lifting one heavy piano together.</b> Every step requires instant coordination (NVLink), so you must be in the same room (node)—unlike Pipeline Parallelism (an assembly line passing boxes between rooms).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>DDP (DistributedDataParallel)</b><br>Each GPU holds a full model replica, processes a different micro-batch, and averages gradients via All-Reduce.</div>
+<div class="box def"><b>FSDP (Fully Sharded Data Parallel)</b><br>Shards model parameters, gradients, and optimizer states across GPUs (like DeepSpeed ZeRO-3), all-gathering a layer’s weights only during its forward/backward step.</div>
+<div class="box def"><b>Tensor Parallelism (TP)</b><br>Splitting individual linear/attention weight matrices column-wise and row-wise across GPUs on the same node, syncing activations via NVLink All-Reduce.</div>
+<div class="box def"><b>Pipeline Parallelism (PP)</b><br>Assigning contiguous groups of transformer layers to different GPUs/nodes and streaming micro-batches to minimize pipeline bubble idle time.</div>
+</div>
+<pre><code># Official vLLM multi-GPU serving command &amp; PyTorch DistributedDataParallel init
+# vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 4
+
+import torch.distributed as dist
+# Launch with: torchrun --nproc_per_node=4 train.py
+def init_ddp():
+    dist.init_process_group(backend="nccl")</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does AdamW training need ~4× more VRAM per parameter than inference?</b><br>Mixed-precision training stores FP16 weights (2B), gradients (2B), plus FP32 master weights (4B) and AdamW momentum/variance (8B) = ~16 bytes/param before activations!</div>
+<div class="box why"><b>Why is Tensor Parallelism (TP) preferred over Pipeline Parallelism (PP) inside a single 4–8 GPU node?</b><br>TP keeps all GPUs busy on every token (lowest latency!), whereas PP leaves GPUs idle during pipeline warm-up/cool-down bubbles.</div>
+<div class="box why"><b>Why should TP never span across slow network links between separate servers?</b><br>TP runs two All-Reduce syncs per transformer layer (80+ times per token!); slow inter-node networking stalls every single token.</div>
+<div class="box why"><b>Why use <code>nccl</code> instead of <code>gloo</code> for multi-GPU PyTorch collectives?</b><br>NVIDIA NCCL uses GPU-Direct / NVLink hardware paths directly, running orders of magnitude faster than CPU-routed collectives.</div>
+<div class="box why"><b>Why pair FSDP with activation checkpointing on long-context fine-tuning?</b><br>FSDP shards weights/optimizers, while activation checkpointing recomputes activations during backward pass—cutting activation VRAM dramatically.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Running Tensor Parallelism across slow inter-node Ethernet · Forgetting <code>torchrun</code> / <code>nccl</code> initialization · Confusing data-parallel replica scaling (throughput) with tensor parallelism (latency &amp; model size).</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — DFTP:</b> <i>Pick the right parallelism with DFTP.</i><br><b>D</b>DP (split data) · <b>F</b>SDP (shard optimizer/weights) · <b>T</b>ensor Parallel (split matrices on NVLink) · <b>P</b>ipeline Parallel (split layers across nodes).</div>
+<div class="box ana" data-palace data-e="📚,🧩,🎹,🏭,⚡"><b>Memory palace: five stops in a GPU data center</b>
+<ol><li><b>Twin desks:</b> Each GPU has the full book, different pages — <i>DDP</i>.</li>
+<li><b>Shared binder:</b> Each GPU holds 1/4 of weights &amp; Adam states — <i>FSDP</i>.</li>
+<li><b>4-person piano lift:</b> Splits every matrix over NVLink — <i>Tensor Parallel</i>.</li>
+<li><b>Assembly belt:</b> Layers 0–39 pass to 40–79 — <i>Pipeline Parallel</i>.</li>
+<li><b>NCCL expressway:</b> GPU-to-GPU direct lane — <i>NCCL backend</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Pick <b>DDP</b>, <b>FSDP</b>, or <b>Tensor Parallelism (TP)</b> for each workload:</p>
+<div class="scroll"><table>
+<tr><th>Workload</th><th>Best Parallelism</th></tr>
+<tr><td>Serving Llama-3.1-70B (140 GB) on 4× 48 GB GPUs in one NVLink server</td><td>________</td></tr>
+<tr><td>Training a 3B model (fits on 1 GPU) 4× faster across 4 GPUs</td><td>________</td></tr>
+<tr><td>Full fine-tuning a 32B model where weights + AdamW exceed 1 GPU</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Subarray Sum Equals K)</h2>
+<p class="mut">Medium · 20 min · skills: prefix sum + frequency hash map, <code>O(n)</code> subarray counting. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Prefix Sum + Hash Map (Subarray Sum Equals K)</b><br>
+<b>Why doesn’t Sliding Window work when arrays have negative numbers?</b> With negatives, expanding or shrinking the window isn’t monotonic!<br>
+Instead, use <b>Prefix Sums + Hash Map</b>:<br>
+Let <code>pref</code> be the running sum up to index <code>i</code>. Any earlier prefix <code>pref - k</code> means the subarray between them sums to <code>k</code>!<br>
+Initialize <code>seen = {0: 1}</code> (empty prefix sum 0 occurs once!), then at each <code>x</code>:<br>
+<code>pref += x</code> → <code>ans += seen.get(pref - k, 0)</code> → <code>seen[pref] = seen.get(pref, 0) + 1</code>.<br>
+<b>Interview trigger:</b> “Count contiguous subarrays summing to K (with negatives allowed)” → Prefix Sum + Hash Map!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Subarray Sum Equals K">
+<defs><marker id="ad77p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad77p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init seen = {0: 1}, pref = 0, ans = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">{0: 1} handles subarrays starting at index 0</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② pref += x; ans += seen.get(pref - k, 0)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">check BEFORE adding current pref to seen</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ seen[pref] = seen.get(pref, 0) + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>subarray_sum_k(nums, k)</code> returning the total number of continuous subarrays whose sum equals <code>k</code> (array may contain negative numbers and zeros).</div>
+<pre><code>subarray_sum_k([1, 1, 1], 2)     # 2
+subarray_sum_k([1, -1, 0], 0)    # 3  ([1,-1], [0], [1,-1,0])</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def subarray_sum_k(nums, k):
+    pass</script>
+<script type="text/plain" class="tests">assert subarray_sum_k([1, 1, 1], 2) == 2, "two windows"
+assert subarray_sum_k([1, -1, 0], 0) == 3, "negatives and zero"
+assert subarray_sum_k([3, 4, 7, 2, -3, 1, 4, 2], 7) == 4, "mixed"
+assert subarray_sum_k([], 0) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>seen = {0: 1}</code>, <code>pref = 0</code>, <code>ans = 0</code>. For <code>x in nums</code>: <code>pref += x</code>, <code>ans += seen.get(pref - k, 0)</code>, <code>seen[pref] = seen.get(pref, 0) + 1</code>. Return <code>ans</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def subarray_sum_k(nums, k):
+    seen = {0: 1}
+    pref = ans = 0
+    for x in nums:
+        pref += x
+        ans += seen.get(pref - k, 0)
+        seen[pref] = seen.get(pref, 0) + 1
+    return ans</code></pre>
+<ol>
+<li><b><code>seen = {0: 1}</code></b> counts subarrays starting at index 0 where <code>pref == k</code>.</li>
+<li><b>Lookup before insert</b> prevents empty subarrays from matching when <code>k == 0</code>.</li>
+<li><b>Cost:</b> O(n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: subarray_sum_k([1,-1,0], 0)">
+<defs><marker id="ad77t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad77t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">x=1: pref=1, seen[1]=0 → ans=0, seen={0:1,1:1}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">x=-1: pref=0 → seen[0]=1 → ans=1, seen[0]=2</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">x=0: pref=0 → seen[0]=2 → ans=1+2=3!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">counts [1,-1], [0], and [1,-1,0]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns 3 in O(n)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">works with negatives &amp; zeros</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Which parallelism strategy should you use in vLLM to serve a 70B model on 4× GPUs in one NVLink node?","o":["Tensor Parallelism (--tensor-parallel-size 4)","DDP only","CPU offloading only","Single-GPU FP32"],"a":0,"e":"TP splits weight matrices across NVLink GPUs for low-latency serving."},{"q":"How does FSDP let you train models larger than a single GPU’s VRAM?","o":["It shards parameters, gradients, and optimizer states across GPUs","It deletes the optimizer","It skips backward pass","It forces batch size 1 on CPU"],"a":0,"e":"FSDP all-gathers layer weights on demand and discards them right after."},{"q":"Why must Tensor Parallelism stay within a single NVLink node?","o":["TP syncs activations via All-Reduce twice per transformer layer, stalling over slow Ethernet","Ethernet blocks PyTorch","NVLink is only for storage","GPUs cannot talk over TCP"],"a":0,"e":"High-frequency All-Reduce requires ultra-fast intra-node interconnects."},{"q":"Why does Sliding Window fail on Subarray Sum Equals K when negative numbers exist?","o":["Adding elements can decrease the sum, breaking window monotonicity","Python lists forbid negatives","Prefix sums are O(n²)","Hash maps cannot store 0"],"a":0,"e":"Prefix Sum + Hash Map handles positives, negatives, and zeros in O(n)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Contrast DDP, FSDP, Tensor Parallelism, and Pipeline Parallelism in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Use DDP when the model fits on 1 GPU and you want to scale batch throughput across GPUs. Use FSDP/ZeRO when training weights + AdamW states exceed 1 GPU’s VRAM by sharding them across GPUs. For low-latency inference of a large model inside one NVLink node, use Tensor Parallelism to split every layer’s matrices; across multiple nodes, add Pipeline Parallelism.</details>
+<div data-teach data-prompt="Explain to a peer why AdamW training takes ~16 bytes/param and how FSDP vs. Tensor Parallelism solve different scaling limits."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>DDP replicates models to split data; FSDP shards weights, grads, and optimizer states.</li><li>Use Tensor Parallelism intra-node over NVLink for low-latency large-model serving.</li><li>Use NCCL collectives and activation checkpointing for multi-GPU efficiency.</li></ol></div>
+<p class="mut">Tomorrow (Day 78, Mon 8 Mar): Tool-Use Benchmarks &amp; Agentic Evals (TAU-bench / SWE-bench / pass^k). DSA: Group Anagrams.</p>
+<div class="nav"><a href="../day-076-ship-grpo-reasoning-model/">← Day 76</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

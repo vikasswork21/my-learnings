@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 56 · Reading and Implementing AI Research Papers</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d56" data-date="2027-02-14"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 56 of 100 · Sun 14 Feb 2027</p>
+<h1>Reading and Implementing AI Research Papers</h1>
+<p class="mut">Unit 9.1 · Keshav’s 3-pass paper reading method, translating Transformer/LoRA/DPO equations into clean PyTorch modules, and running toy-scale ablations to verify every claim. Today’s DSA: Edit Distance (Levenshtein DP).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Use the <mark>3-pass reading method</mark>: Pass 1 (10 min: title, abstract, figures, conclusion), Pass 2 (45 min: methods + equations, skip proofs), Pass 3 (deep re-implementation).</li><li>Always verify <mark>tensor shapes and dimension contracts</mark> (<code>(B, T, D)</code>) on paper before writing a single line of PyTorch.</li><li>Prove understanding by writing a <mark>minimal PyTorch reproduction</mark> (e.g., 40-line LoRA layer or Scaled Dot-Product Attention) and checking gradient flow + loss drop on a toy dataset.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 55’s <b>CRUT</b> acronym and explain why chaos failover drills belong in CI. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">AI moves fast—new techniques (LoRA, DPO, FlashAttention, GRPO) appear in arXiv papers months before clean tutorials exist. Reading papers efficiently with the <mark>3-pass method</mark> and translating math notation directly into <mark>shape-checked PyTorch modules</mark> turns research into production superpowers.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Pass 1: Abstract + Figures + Conclusion (decide if worth Pass 2).</td><td>Why reading page 1 to page 20 linearly wastes hours on weak papers: ________</td></tr>
+<tr><td>Shape tracking: write (B, T, D) beside every matrix multiply.</td><td>What breaks silently in PyTorch if you forget to scale QKᵀ by 1/√d_k: ________</td></tr>
+<tr><td>Toy ablation: overfit 1 tiny batch to confirm gradients flow.</td><td>Why overfitting 1 batch is the fastest sanity check for a new paper impl: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 3-pass AI paper reading and PyTorch implementation">
+<defs><marker id="a56" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a56)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pass 1: 10-min Skim</text><text x="165" y="58" text-anchor="middle" font-size="12">abstract, architecture fig, ablation table</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Pass 2: Method &amp; Equations</text><text x="165" y="148" text-anchor="middle" font-size="12">annotate tensor shapes (B, H, T, d)</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Pass 3: Minimal PyTorch</text><text x="165" y="238" text-anchor="middle" font-size="12">code core nn.Module in &lt;60 lines</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Overfit 1 Toy Batch</text><text x="165" y="328" text-anchor="middle" font-size="12">verify loss → 0 &amp; grad norms ≠ 0</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Reproduce Key Ablation</text><text x="165" y="418" text-anchor="middle" font-size="12">compare baseline vs paper delta</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>3-Pass Reading = house hunting before renovating.</b> Pass 1 walks past the curb and checks the floor plan (10 min). Pass 2 inspects the plumbing and wiring (45 min). Pass 3 draws your own blueprint and builds a scale model from scratch.</div>
+<div class="box ana"><b>Overfitting 1 batch = turning the ignition key before a road trip.</b> Before renting a multi-GPU cluster for 12 hours, make sure the loss drops to zero on 4 examples—if it doesn’t, a bug is hiding in your shapes or loss sign!</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Three-Pass Method (S. Keshav)</b><br>Structured reading loop: Pass 1 (bird’s-eye skim), Pass 2 (grasp core content &amp; figures), Pass 3 (virtually re-implement and check every assumption).</div>
+<div class="box def"><b>Ablation Study</b><br>Removing or swapping one component at a time (e.g., LoRA rank <code>r=4</code> vs <code>r=16</code>) to prove which piece actually drives the accuracy gain.</div>
+<div class="box def"><b>Shape Contract</b><br>Explicitly annotating tensor dimensions on every line (e.g. <code># x: (B, T, D)</code>) so broadcasting bugs cannot sneak past.</div>
+<div class="box def"><b>Official Reference Sanity Check</b><br>Comparing your minimal PyTorch layer output against <code>torch.nn.functional</code> (e.g., <code>scaled_dot_product_attention</code>) within <code>1e-5</code> tolerance.</div>
+</div>
+<pre><code># Official PyTorch nn.Module pattern: minimal LoRA linear layer from the Hu et al. paper
+import math, torch
+import torch.nn as nn
+
+class LoRALinear(nn.Module):
+    def __init__(self, base: nn.Linear, r: int = 8, alpha: float = 16.0):
+        super().__init__()
+        self.base = base.requires_grad_(False)
+        self.A = nn.Parameter(torch.randn(base.in_features, r) * (1.0 / math.sqrt(r)))
+        self.B = nn.Parameter(torch.zeros(r, base.out_features))
+        self.scale = alpha / r
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:  # x: (B, T, D_in)
+        return self.base(x) + (x @ self.A @ self.B) * self.scale</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why skip Pass 3 on 80% of papers you open?</b><br>Pass 1 filters out incremental papers in 10 minutes so you invest deep implementation hours only in foundational, high-leverage ideas.</div>
+<div class="box why"><b>Why are the ablation tables often the most informative part of a paper?</b><br>Headline benchmarks compare whole systems, while ablations isolate exactly how much each hyperparameter or trick actually helped (and what barely mattered).</div>
+<div class="box why"><b>Why annotate tensor shapes like <code>(B, H, T, d)</code> in comments?</b><br>PyTorch silently broadcasts mismatched tensors instead of crashing, producing plausible-looking garbage losses.</div>
+<div class="box why"><b>Why check <code>torch.allclose(yours, official, atol=1e-5)</code> against an official op?</b><br>Testing your custom layer against a trusted reference on random inputs proves your math and masking match down to floating-point precision.</div>
+<div class="box why"><b>Why publish clean minimal paper implementations on GitHub?</b><br>A 100-line documented reproduction with a working toy notebook demonstrates deep technical command to AI research &amp; engineering teams.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Reading every equation sequentially on Pass 1 · Launching full training runs without overfitting 1 tiny batch first · Ignoring implicit broadcasting in PyTorch.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — SSOB:</b> <i>Master any AI paper with SSOB.</i><br><b>S</b>kim 3-pass · <b>S</b>hape-annotate tensors · <b>O</b>verfit 1 batch · <b>B</b>enchmark ablation.</div>
+<div class="box ana" data-palace data-e="🦅,📐,🔥,🧪,📊"><b>Memory palace: five stops in an AI lab</b>
+<ol><li><b>Balcony view:</b> 10-min skim of figures &amp; abstract — <i>Pass 1 Skim</i>.</li>
+<li><b>Ruler &amp; chalk:</b> Writes <code>(B, T, D)</code> on every line — <i>Shape annotations</i>.</li>
+<li><b>Spark plug:</b> Overfits 4 examples to test gradients — <i>Overfit 1 batch</i>.</li>
+<li><b>Scale test:</b> Matches reference within <code>1e-5</code> — <i>Sanity check</i>.</li>
+<li><b>Scoreboard:</b> Compares baseline vs. paper trick — <i>Ablation</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Given a LoRA adapter on a linear layer with <code>in_features = 4096</code>, <code>out_features = 4096</code>, and rank <code>r = 8</code>, fill in the parameter counts:</p>
+<div class="scroll"><table>
+<tr><th>Matrix</th><th>Shape</th><th>Parameter Count</th></tr>
+<tr><td>Frozen base <code>W0</code></td><td>4096 × 4096</td><td>16,777,216</td></tr>
+<tr><td>Trainable <code>A</code></td><td>4096 × 8</td><td>________</td></tr>
+<tr><td>Trainable <code>B</code></td><td>8 × 4096</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Edit Distance / Levenshtein DP)</h2>
+<p class="mut">Medium · 25 min · skills: 2D/1D Dynamic Programming, string alignment &amp; eval metrics. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Edit Distance (Levenshtein 2D DP)</b><br>
+<b>Where does Edit Distance show up in AI?</b> Measuring how much a user edited an AI draft (implicit feedback!), fuzzy deduplication, and OCR/ASR Word Error Rate!<br>
+<b>How it works in O(m · n):</b><br>
+Define <code>dp[i][j]</code> = min edits (insert, delete, replace) to turn <code>a[:i]</code> into <code>b[:j]</code>:<br>
+• Base cases: <code>dp[i][0] = i</code>, <code>dp[0][j] = j</code>.<br>
+• If <code>a[i-1] == b[j-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code> (free match!).<br>
+• Else: <code>1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])</code> (delete, insert, replace).<br>
+<b>Interview trigger:</b> “Minimum operations (insert/delete/replace) to transform string A into B” → Edit Distance DP!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Edit Distance 2D DP">
+<defs><marker id="ad56p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad56p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init row 0 = [0..n], col 0 = [0..m]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">cost of transforming empty prefix</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Equal chars? copy diagonal dp[i-1][j-1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">zero cost when a[i-1] == b[j-1]</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else 1 + min(top, left, diag)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[m][n] in O(m · n)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>edit_distance(a, b)</code> returning the minimum number of single-character insertions, deletions, or substitutions required to transform string <code>a</code> into string <code>b</code>.</div>
+<pre><code>edit_distance("lora", "dora")    # 1 (replace 'l' -> 'd')
+edit_distance("kitten", "sitting") # 3</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def edit_distance(a, b):
+    pass</script>
+<script type="text/plain" class="tests">assert edit_distance("lora", "dora") == 1, "single replace"
+assert edit_distance("kitten", "sitting") == 3, "classic example"
+assert edit_distance("", "abc") == 3, "empty source"
+assert edit_distance("same", "same") == 0, "identical"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep a 1D row <code>dp = list(range(len(b) + 1))</code>. For each char <code>ca</code> in <code>a</code>, build <code>ndp = [dp[0] + 1]</code> and for <code>j, cb</code> in <code>enumerate(b, 1)</code>, append <code>dp[j - 1]</code> if <code>ca == cb</code> else <code>1 + min(dp[j], ndp[-1], dp[j - 1])</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def edit_distance(a, b):
+    dp = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        ndp = [i]
+        for j, cb in enumerate(b, 1):
+            if ca == cb:
+                ndp.append(dp[j - 1])
+            else:
+                ndp.append(1 + min(dp[j], ndp[-1], dp[j - 1]))
+        dp = ndp
+    return dp[-1]</code></pre>
+<ol>
+<li><b>Rolling 1D row</b> cuts memory from <code>O(m · n)</code> down to <code>O(n)</code> while keeping the exact transitions.</li>
+<li><b>Three operations:</b> <code>dp[j]</code> = delete, <code>ndp[-1]</code> = insert, <code>dp[j-1]</code> = replace.</li>
+<li><b>Cost:</b> O(m · n) time, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: edit_distance('lora', 'dora')">
+<defs><marker id="ad56t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad56t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init dp = [0, 1, 2, 3, 4] for "dora"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">prefix "" → "dora" costs 0..4</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">ca='l' ≠ 'd': ndp = [1, 1, 2, 3, 4]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">1 replace turns "l" into "d"</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">'o', 'r', 'a' match diagonally → +0 cost</text><text x="185" y="184" text-anchor="middle" font-size="11.5">final dp[-1] = 1</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What is the goal of Pass 1 in Keshav’s 3-pass paper reading method?","o":["Verify every mathematical proof","Decide in ~10 minutes whether the paper is relevant and worth deeper passes","Run a 100-epoch GPU training job","Memorize all references"],"a":1,"e":"Pass 1 reads title, abstract, figures, and conclusion to filter papers fast."},{"q":"Why overfit 1 tiny batch before launching a full training run?","o":["It verifies forward shapes, loss sign, and gradient flow in seconds","It prevents overfitting on test data","It replaces validation sets","It disables CUDA"],"a":0,"e":"If loss cannot drop on 4 examples, there is a bug in your implementation."},{"q":"Why annotate tensor shapes like (B, T, D) beside PyTorch operations?","o":["PyTorch silently broadcasts mismatched shapes instead of raising an error","Python requires shape comments to compile","It speeds up matmul 2×","It shrinks VRAM"],"a":0,"e":"Explicit shape contracts catch subtle broadcasting bugs early."},{"q":"What is the time complexity of Levenshtein Edit Distance DP on strings of length m and n?","o":["O(m + n)","O(m · n)","O(2^n)","O(1)"],"a":1,"e":"We fill an m × n DP grid (using O(n) rolling space)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how you go from an arXiv PDF to a verified minimal PyTorch implementation in one afternoon. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Start with a 10-minute Pass 1 skim of the abstract, architecture diagram, and ablation table. On Pass 2, trace every equation and annotate exact tensor shapes like <code>(B, T, D)</code>. Then write a minimal PyTorch <code>nn.Module</code>, overfit 1 tiny batch to confirm gradient flow, compare outputs against an official reference within <code>1e-5</code>, and reproduce the paper’s core ablation.</details>
+<div data-teach data-prompt="Explain to a peer why reading ablations and overfitting 1 toy batch save hours when implementing a research paper."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use the 3-pass method so you only deep-dive high-leverage papers.</li><li>Annotate tensor shapes and overfit 1 tiny batch first.</li><li>Verify against official ops and reproduce key ablations.</li></ol></div>
+<p class="mut">Tomorrow (Day 57, Mon 15 Feb): Speculative Decoding, KV Compression &amp; Inference Frontier. DSA: Longest Increasing Subsequence (LIS).</p>
+<div class="nav"><a href="../day-055-ship-production-capstone/">← Day 55</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

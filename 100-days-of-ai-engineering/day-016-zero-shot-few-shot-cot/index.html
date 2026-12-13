@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 16 · Zero-Shot, Few-Shot and Chain-of-Thought Prompting</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d16" data-date="2027-01-05"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 16 of 100 · Tue 5 Jan 2027</p>
+<h1>Zero-Shot, Few-Shot and Chain-of-Thought Prompting</h1>
+<p class="mut">Unit 3.2 · when to give zero examples, when to show a few, and when to ask the model to think step by step. Today’s DSA: queue, deque and BFS prep.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Start with zero-shot: give a clear instruction and output format with no examples. It is the cheapest and fastest baseline when the task is common.</li><li>Move to few-shot (2–5 diverse, balanced examples) when zero-shot misses your exact format, tone, or edge-case rules—showing beats explaining.</li><li>Use Chain-of-Thought (ask the model to write intermediate reasoning steps before the final answer) for multi-step math, logic, or tricky classification—paying extra output tokens and latency for higher accuracy.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Redraw Day 15’s five-step prompt layout (system rules, context, instruction, input in delimiters, output format) and recite ICDO and LST. Then peek. Struggling first is the point.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When a clean template still gives shaky answers, you climb a three-rung ladder. First try <mark>zero-shot</mark> (just the task). If the style or edge cases drift, add <mark>few-shot</mark> examples so the model copies the pattern. If the model jumps to wrong conclusions on multi-step logic, add <mark>Chain-of-Thought</mark> so it writes its working out before giving the final answer.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Zero-shot: clear instruction, 0 examples.</td><td>A task in my project where zero-shot already works: ________</td></tr>
+<tr><td>Few-shot: 2–5 input/output examples inside the prompt.</td><td>A tricky format or edge case I would pin down with 3 examples: ________</td></tr>
+<tr><td>Chain-of-Thought: write reasoning steps before the final answer.</td><td>A multi-step check where jumping straight to the answer fails: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: prompting escalation ladder from zero-shot to few-shot to chain-of-thought">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Try zero-shot first</text><text x="165" y="58" text-anchor="middle" font-size="12">clear instruction + format, 0 examples</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Format or tone drifting?</text><text x="165" y="148" text-anchor="middle" font-size="12">add 2–5 balanced few-shot examples</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Logic or math failing?</text><text x="165" y="238" text-anchor="middle" font-size="12">ask for step-by-step CoT before answer</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Separate working &amp; answer</text><text x="165" y="328" text-anchor="middle" font-size="12">put final field last (or in JSON)</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Measure cost vs. accuracy</text><text x="165" y="418" text-anchor="middle" font-size="12">keep the simplest rung that passes</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Zero-shot = ordering a standard Irani chai.</b> Every chaiwala in Hyderabad already knows what a cup of Irani chai looks like. You just state the order clearly and skip the explanation.</div>
+<div class="box ana"><b>Few-shot = showing three sample plates to a new cook.</b> Instead of writing a long essay about “not too spicy, garnish on the side”, you set down three finished plates—mild, medium, and hot—and say “like these”. The cook matches the pattern at once.</div>
+<div class="box ana"><b>Chain-of-Thought = writing the auto bill line by line.</b> If someone shouts one total in their head, they easily miss a waiting charge. Writing base fare + extra km + night charge step by step catches the mistake before the final total.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Zero-shot prompting</b><br>Asking the model to complete a task using only instructions and format rules, with zero worked examples in the prompt.</div>
+<div class="box def"><b>Few-shot prompting</b><br>Including a handful (typically 2 to 5) of input-and-output pairs inside the prompt so the model learns the exact pattern in context without changing its weights.</div>
+<div class="box def"><b>Shot (exemplar)</b><br>One input/output example pair inside a few-shot prompt. Diverse, clean shots teach boundaries better than repeated easy ones.</div>
+<div class="box def"><b>Chain-of-Thought (CoT)</b><br>Prompting the model to write intermediate reasoning steps before stating its final answer, giving it a “scratchpad” of tokens to compute with.</div>
+<div class="box def"><b>Zero-shot CoT</b><br>Triggering step-by-step reasoning with a short cue such as “Think step by step before answering” without supplying worked reasoning examples.</div>
+<div class="box def"><b>Self-consistency</b><br>Running the same CoT prompt several times at non-zero temperature and taking the majority-vote final answer to reduce random slips.</div>
+</div>
+<pre><code>from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+
+model = init_chat_model("openai:gpt-4o", temperature=0)
+
+# Few-shot: pass input/output example turns before the real input
+msgs = [
+    SystemMessage("Classify ticket as refund, billing, or shipping."),
+    HumanMessage("Parcel stuck in transit"), AIMessage("shipping"),
+    HumanMessage("Charged twice on card"),   AIMessage("billing"),
+    HumanMessage("Card charged twice after I cancelled"),
+]
+print(model.invoke(msgs).content)</code></pre>
+
+<h2>5 · Try it live: prompting strategy simulator (illustrative)</h2>
+<div class="demo" id="pm">
+<p class="mut"><b>Task:</b> Classify a messy customer message into <code>refund</code>, <code>billing</code>, or <code>shipping</code>, and handle edge cases (illustrative numbers).</p>
+<div class="ctl">
+<button data-m="z">Zero-shot (0 examples)</button>
+<button data-m="f">Few-shot (3 examples)</button>
+<button data-m="c">Chain-of-Thought</button>
+</div>
+<pre id="pm-out" style="margin-top:10px;white-space:pre-wrap"></pre>
+<p id="pm-stat" class="mut" style="margin-top:6px"></p>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+const D={
+z:{p:'Instruction: Classify the ticket as refund, billing, or shipping.\nTicket: "My card was charged twice after I cancelled, and the parcel never left."',a:'Reply: shipping  (missed the double-charge priority)',s:'Illustrative: ~38 input tokens · ~2 output tokens · Fast & cheap, but misses your tie-break rule.'},
+f:{p:'Examples:\n"Parcel stuck in transit" -> shipping\n"Charged twice on card" -> billing\n"Cancelled order, want money back" -> refund\n\nTicket: "My card was charged twice after I cancelled, and the parcel never left."',a:'Reply: billing  (matched your examples)',s:'Illustrative: ~95 input tokens · ~2 output tokens · Higher input cost, steady label & format.'},
+c:{p:'Instruction: Think step by step about the primary issue, then output Category: <label>.\nTicket: "My card was charged twice after I cancelled, and the parcel never left."',a:'Steps: 1) Order was cancelled so parcel not leaving is expected. 2) Double charge is an active money error -> billing.\nCategory: billing',s:'Illustrative: ~52 input tokens · ~32 output tokens · Highest accuracy on tricky cases, more output tokens & latency.'}
+};
+const out=document.getElementById('pm-out'),st=document.getElementById('pm-stat');
+const show=k=>{const x=D[k];out.textContent=x.p+'\n\n'+x.a;st.textContent=x.s;if(window.ML)ML.award('demo-d16',3,'Prompting demo tried')};
+document.getElementById('pm').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)show(m)});
+show('z');
+});</script>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why start with zero-shot instead of jumping straight to few-shot?</b><br>Modern instruction-tuned models already handle common tasks well with zero examples. Starting with zero-shot saves input tokens, lowers latency, and gives you a clean baseline so you only add complexity if measurements show a gap.</div>
+<div class="box why"><b>Why do 2–5 diverse examples beat 20 near-identical ones?</b><br>Each extra example costs input tokens and attention budget. A few well-chosen examples that cover your real edge cases teach the decision boundary cleanly, while 20 repetitive examples bloat cost and can drown out your instructions.</div>
+<div class="box why"><b>Why does writing steps out loud (CoT) improve accuracy on an LLM?</b><br>An LLM generates one token at a time with fixed compute per token. When it writes intermediate steps, those tokens become visible context for the next token—effectively giving the model a working scratchpad instead of forcing a multi-step jump in one pass.</div>
+<div class="box why"><b>Why shouldn’t you use Chain-of-Thought on every simple API call?</b><br>Output tokens are usually several times more expensive and slower than input tokens. Asking for 100 words of reasoning on a simple sentiment label or JSON lookup wastes money and adds seconds of latency for zero gain.</div>
+<div class="box why"><b>Why can few-shot examples accidentally bias the model?</b><br>If 4 out of 5 examples have the same label (or the last example always uses one format), the model tends to over-predict that label or copy the final example’s quirk. Always balance labels and vary order across your shots.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Imbalanced labels in few-shot examples · Putting the final answer <i>before</i> the reasoning (the model commits to a guess, then rationalizes it) · Paying CoT output-token cost on trivial tasks · Adding manual “think step by step” prompts to dedicated reasoning models that already think internally.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ZFC:</b> <i>Zebras Fry Chapatis.</i><br><b>Z</b>ero-shot first · <b>F</b>ew-shot for format and edge cases · <b>C</b>hain-of-Thought for multi-step logic.</div>
+<div class="box ana" data-palace data-e="🦓,🍽️,⚖️,🧾,⏱️"><b>Memory palace: five stops from your front door to the chai stall</b>
+<ol>
+<li><b>Front gate:</b> A zebra in an apron hands you a plain cup of tea with zero fuss — <i>Zero-shot first (cheap baseline, no examples)</i>.</li>
+<li><b>Kitchen counter:</b> Three sample plates sit side-by-side showing mild, medium, and hot — <i>Few-shot (2–5 exemplars pin down format and edge cases)</i>.</li>
+<li><b>Weighing scale:</b> Every plate on the left is balanced by an equal plate on the right — <i>Balanced shots (avoid label and recency bias)</i>.</li>
+<li><b>Auto stand:</b> The driver scribbles base fare + km + waiting charge on a pad before naming the total — <i>Chain-of-Thought (write steps before the final answer)</i>.</li>
+<li><b>Metro turnstile:</b> A giant stopwatch ticks faster for each extra line on the ticket — <i>Cost vs. accuracy (only pay for CoT tokens when logic needs it)</i>.</li>
+</ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Pick one messy task (for example, classifying 8 tricky support messages or extracting discount totals with tax). Run the exact same 8 inputs three ways: <b>zero-shot</b>, <b>3-shot</b>, and <b>CoT</b>. Fill in what you observe:</p>
+<div class="scroll"><table>
+<tr><th>Strategy</th><th>Correct out of 8</th><th>Format errors</th><th>Approx. output length</th></tr>
+<tr><td>Zero-shot</td><td>___ / 8</td><td>___</td><td>___ words</td></tr>
+<tr><td>Few-shot (3 examples)</td><td>___ / 8</td><td>___</td><td>___ words</td></tr>
+<tr><td>Chain-of-Thought</td><td>___ / 8</td><td>___</td><td>___ words</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: queue, deque &amp; BFS prep)</h2>
+<p class="mut">15–20 min · Skills: <code>collections.deque</code>, breadth-first traversal, visited set.</p>
+<div class="box def"><b>DSA Primer — Graphs, <code>collections.deque</code> &amp; Breadth-First Search (BFS)</b><br>
+<b>1. What is a Graph?</b> A collection of <b>nodes</b> (vertices, like prompt steps) connected by <b>edges</b> (arrows/links). Unlike a list, a graph can branch, merge (diamonds), or loop (cycles).<br>
+<b>How we write a Graph in Python (Adjacency List):</b> A <code>dict</code> mapping each node to a <code>list</code> of its neighbors:<br>
+<code>deps = {"system": ["context", "format"], "context": ["shots"], "format": ["shots"], "shots": []}</code><br>
+<b>2. What is a Queue (<code>deque</code>)?</b> A First-In, First-Out (FIFO) line—like a chai queue. Never use <code>list.pop(0)</code> (shifts every item in <b>O(n)</b>). Use <code>from collections import deque</code> for <b>O(1)</b> <code>q.append(x)</code> and <code>q.popleft()</code>.<br>
+<b>3. Interview Pattern — <i>BFS (Level-by-Level Wave) + Visited-on-Enqueue</i>:</b><br>
+Start with <code>q = deque([start])</code> and <code>seen = {start}</code>. Pop from the front, visit it, and enqueue unseen neighbors—marking them in <code>seen</code> <i>immediately when enqueueing</i> so diamonds and cycles never queue a node twice!</div>
+<svg data-steps viewBox="0 0 370 295" role="img" aria-label="Animated graph and BFS queue pattern">
+<defs><marker id="ad16p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad16p)"><path d="M185 52 L105 92"/><path d="M185 52 L265 92"/><path d="M105 138 L185 178"/><path d="M265 138 L185 178"/><path d="M185 224 V246"/></g>
+<rect class="s1" x="125" y="10" width="120" height="42" rx="10"/><text x="185" y="36" text-anchor="middle" font-size="13" font-weight="700">① "system" (L0)</text>
+<rect class="s2" x="30" y="94" width="140" height="44" rx="10"/><text x="100" y="120" text-anchor="middle" font-size="12.5" font-weight="700">② "context" (L1)</text>
+<rect class="s2" x="200" y="94" width="140" height="44" rx="10"/><text x="270" y="120" text-anchor="middle" font-size="12.5" font-weight="700">② "format" (L1)</text>
+<rect class="s3" x="115" y="180" width="140" height="44" rx="10"/><text x="185" y="206" text-anchor="middle" font-size="12.5" font-weight="700">③ "shots" (L2)</text>
+<rect class="s4" x="85" y="248" width="200" height="38" rx="10"/><text x="185" y="271" text-anchor="middle" font-size="12" font-weight="700">④ "cot" (L3) · seen blocks dupes</text>
+</svg>
+<div class="box key"><b>Task:</b> Suppose a prompt workflow is a directed graph <code>deps</code> mapping each step name to a list of next steps. Write <code>prompt_eval_order(deps, start)</code> using <code>collections.deque</code> to return the steps in <b>breadth-first order</b> starting from <code>start</code>. Visit each reachable step at most once (even if there are cycles or shared branches), preserving neighbor list order. If <code>start</code> is not in <code>deps</code>, raise <code>KeyError</code>.</div>
+<pre>deps = {
+    "system": ["context", "format"],
+    "context": ["shots"],
+    "format": ["shots"],
+    "shots": ["cot"],
+    "cot": []
+}
+prompt_eval_order(deps, "system")
+# -&gt; ["system", "context", "format", "shots", "cot"]
+
+prompt_eval_order({"a": ["b"], "b": ["a"]}, "a")
+# -&gt; ["a", "b"]   (cycle handled safely)
+
+prompt_eval_order(deps, "missing")
+# -&gt; raises KeyError</pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def prompt_eval_order(deps, start):
+    pass</script>
+<script type="text/plain" class="tests">g1 = {
+    "system": ["context", "format"],
+    "context": ["shots"],
+    "format": ["shots"],
+    "shots": ["cot"],
+    "cot": []
+}
+assert prompt_eval_order(g1, "system") == ["system", "context", "format", "shots", "cot"], "basic DAG"
+assert prompt_eval_order({"a": ["b"], "b": ["a"]}, "a") == ["a", "b"], "cycle should not loop"
+assert prompt_eval_order({"only": []}, "only") == ["only"], "single node"
+try:
+    prompt_eval_order(g1, "missing")
+    assert False, "expected KeyError for missing start"
+except KeyError:
+    pass</script>
+</div>
+
+<details><summary>Hint</summary>Check <code>if start not in deps: raise KeyError(start)</code> first. Put <code>start</code> in both a <code>deque([start])</code> and a <code>seen = {start}</code> set <i>when enqueueing</i>, so the same node is never queued twice.</details>
+
+<details><summary>Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def prompt_eval_order(deps, start):
+    if start not in deps:
+        raise KeyError(start)
+    q = deque([start])
+    seen = {start}
+    order = []
+    while q:
+        node = q.popleft()
+        order.append(node)
+        for nxt in deps.get(node, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                q.append(nxt)
+    return order</code></pre>
+<ol>
+<li><b>Validate first.</b> Raising <code>KeyError(start)</code> immediately when <code>start</code> is missing avoids silently returning <code>[start]</code> for an unknown step.</li>
+<li><b>Mark seen on enqueue, not on pop.</b> Adding <code>nxt</code> to <code>seen</code> right before <code>q.append(nxt)</code> prevents diamond graphs (like <code>"shots"</code> reachable from both <code>"context"</code> and <code>"format"</code>) from queueing the same step twice.</li>
+<li><b>Use <code>deque.popleft()</code>.</b> A plain Python list’s <code>pop(0)</code> shifts every element and is O(n); <code>deque.popleft()</code> is O(1).</li>
+<li><b>Edge cases.</b> Cycles (<code>a -&gt; b -&gt; a</code>) stop cleanly because <code>seen</code> blocks re-enqueueing; missing neighbor keys fall back to <code>deps.get(node, [])</code>.</li>
+<li><b>Cost:</b> O(V + E) time and O(V) space for <code>V</code> steps and <code>E</code> edges.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: prompt_eval_order BFS">
+<defs><marker id="ad16t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad16t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Pop "system" → order=["system"]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">enqueue "context", "format" · seen={"system","context","format"}</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Pop "context" → enqueue "shots"</text><text x="185" y="119" text-anchor="middle" font-size="11.5">seen adds "shots" · q=["format","shots"]</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Pop "format" → "shots" already in seen (skip!)</text><text x="185" y="189" text-anchor="middle" font-size="11.5">Pop "shots" → enqueue "cot"</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Pop "cot" → return ["system","context","format","shots","cot"]</text>
+</svg>
+<div class="box why"><b>In production prompt pipelines:</b> DAG runners (like LangGraph or workflow orchestrators) use topological / BFS scheduling to run independent prompt branches in parallel and track which nodes have already completed.</div>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"When should you reach for few-shot prompting instead of zero-shot?","o":["Whenever you want the cheapest possible call","When zero-shot drifts on your exact output format, tone, or edge-case rules","Only after fine-tuning fails","To make the model ignore the system prompt"],"a":1,"e":"Zero-shot is the cheap baseline; 2–5 diverse few-shot examples pin down format, style, and edge cases without fine-tuning."},{"q":"Why does Chain-of-Thought improve accuracy on multi-step logic or math?","o":["It increases the model’s temperature","It gives the model intermediate output tokens to use as a working scratchpad","It reduces the total token count","It bypasses the context window limit"],"a":1,"e":"Writing intermediate steps puts working calculations into context so the next token can build on them."},{"q":"In a Chain-of-Thought prompt, where should the final answer appear?","o":["First, followed by the explanation","Last, after the reasoning steps","Inside the system prompt","It does not matter"],"a":1,"e":"If the final answer comes first, the model commits to a guess and then rationalizes it; putting it last lets reasoning guide the answer."},{"q":"What happens if 4 out of 5 examples in a few-shot prompt share the same label?","o":["The model becomes faster","The model is biased toward over-predicting that majority label","The API rejects the prompt","The model automatically balances them"],"a":1,"e":"Imbalanced shots skew the model’s prior toward the frequent label (and toward the last example’s format)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>A teammate’s zero-shot classifier is 95% accurate on easy tickets, fails on 20% of tricky multi-condition refund tickets, and they want to add Chain-of-Thought to every single request. What would you advise? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>I would not pay CoT output-token cost and latency on all tickets. First I would test adding 3–5 balanced few-shot examples covering those tricky refund edge cases, because few-shot only adds a small fixed input cost and keeps replies short. If multi-step logic still fails, I would either add Chain-of-Thought with the final category placed last, or route only the low-confidence or tricky cases to a CoT or reasoning call.</details>
+<div data-teach data-prompt="Explain to someone, or to a mirror, the difference between zero-shot, few-shot, and Chain-of-Thought, and when you would stop at each rung."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Zero-shot first: clear instruction + format, 0 examples (fastest, cheapest baseline).</li><li>Few-shot (2–5 balanced examples) when format, tone, or edge cases drift.</li><li>Chain-of-Thought for multi-step logic—put the final answer last and weigh the extra output-token cost.</li></ol></div>
+<p class="mut">Tomorrow (Day 17, Wed 6 Jan): system prompts, personas, and prompt debugging. DSA: BFS &amp; shortest path.</p>
+<div class="nav"><a href="../day-015-prompt-templates-four-pillars/">← Day 15</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

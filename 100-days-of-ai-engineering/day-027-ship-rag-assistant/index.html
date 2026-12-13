@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 27 · Project 3 Day 2: Ship the RAG Assistant</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d27" data-date="2027-01-16"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 27 of 100 · Sat 16 Jan 2027 · Project day</p>
+<h1>Project 3 Day 2: Ship the RAG Assistant</h1>
+<p class="mut">Run the RAG Triad evals on your assistant, wrap it in a FastAPI <code>POST /ask</code> endpoint, ship v0.1 with measured Context Recall &amp; Faithfulness, and practice Week 4 Interview + HR questions.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Measure your RAG assistant’s <mark>Context Recall</mark> and <mark>Faithfulness</mark> before shipping—put the real numbers in your README.</li><li>Add an <mark>LRU cache</mark> for repeated identical queries to cut embedding + LLM latency and cost to near zero.</li><li>Expose <code>POST /ask</code> via FastAPI returning <code>{answer, citations, grounded}</code> so UIs can render verifiable links.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 26’s <b>CHRG</b> acronym and explain how an inverted index works. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">A RAG demo only becomes portfolio-grade when you <mark>measure its retrieval &amp; faithfulness</mark>, cache frequent queries, and expose a clean <mark>FastAPI endpoint</mark> with verified citations.</div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Shipping RAG Assistant v0.1 with cache and evals">
+<defs><marker id="a27" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a27)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run 15-case RAG eval</text><text x="165" y="58" text-anchor="middle" font-size="12">log Context Recall &amp; Faithfulness</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Fix weakest stage</text><text x="165" y="148" text-anchor="middle" font-size="12">chunking/BM25 or prompt grounding</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add LRU query cache</text><text x="165" y="238" text-anchor="middle" font-size="12">instant hits on repeated FAQs</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wrap in FastAPI</text><text x="165" y="328" text-anchor="middle" font-size="12">POST /ask → {answer, citations}</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 4</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>LRU cache = the FAQ sticky note on a receptionist’s monitor.</b> The 50 most-asked questions (“Wi-Fi password?”, “Office hours?”) stay pinned on top in O(1); rare questions go to the archive, and stale notes get evicted when the board is full.</div>
+</div>
+
+<h2>4 · Build steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Run 15-case eval set and record Context Recall &amp; Faithfulness baseline (30 min)</li>
+<li>Fix top bottleneck (chunk overlap, BM25 weight, or citation prompt) and re-score (30 min)</li>
+<li>Add FastAPI <code>POST /ask</code> returning <code>answer</code>, <code>citations</code>, and <code>cached</code> flag (25 min)</li>
+<li>Add <code>TestClient</code> API tests + README with architecture diagram &amp; eval table (25 min)</li>
+<li>Tag <code>v0.1</code>, push, and complete Week 4 Interview + HR Prep below (20 min)</li>
+</ul>
+
+<h2>5 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>LRU Cache</b><br>Least Recently Used cache: keeps up to <i>N</i> recent items in O(1), evicting the oldest-unused item when full.</div>
+<div class="box def"><b>Citation payload</b><br>Returning structured <code>{"answer": ..., "citations": [{"doc_id": ..., "page": ...}]}</code> alongside the prose reply.</div>
+</div>
+<pre><code>from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class AskReq(BaseModel):
+    question: str
+    tenant: str
+
+@app.post("/ask")
+def ask(req: AskReq):
+    return answer_with_rag(req.question, tenant=req.tenant)</code></pre>
+
+<h2>6 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why key an LRU cache by <code>(tenant, normalized_question)</code> instead of just <code>question</code>?</b><br>Without <code>tenant</code> in the cache key, Tenant B could receive Tenant A’s cached private answer—a severe data leak!</div>
+<div class="box why"><b>Why return citations as a structured list in the API response?</b><br>Frontend apps can render clickable source chips and page previews without fragile regex parsing.</div>
+<div class="box why"><b>Why put real Context Recall and Faithfulness numbers in your README?</b><br>Anyone can wire up a RAG tutorial; showing “Context Recall: 0.93, Faithfulness: 0.96 on 15 cases” proves engineering rigor.</div>
+<div class="box why"><b>Why invalidate the cache whenever documents are re-indexed?</b><br>Stale cached answers from yesterday’s deleted policy cause silent accuracy bugs.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> Caching across tenants without <code>tenant</code> in the key · Serving stale cache after doc updates · Returning plain strings with no citation IDs.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — CAFE:</b> <i>Serve fast RAG from your CAFE.</i><br><b>C</b>ache by <code>(tenant, query)</code> · <b>A</b>PI <code>POST /ask</code> · <b>F</b>aithfulness + Recall in README · <b>E</b>vict stale entries on re-index.</div>
+<div class="box ana" data-palace data-e="📌,🔑,🌐,📊,🚀"><b>Memory palace: five stops at an Irani café</b>
+<ol><li><b>Counter board:</b> Top-5 frequent orders stay pinned — <i>LRU cache</i>.</li>
+<li><b>Table number:</b> Every order is tagged with table/tenant ID — <i>Tenant-scoped cache key</i>.</li>
+<li><b>Service window:</b> Passes plate + receipt slip — <i>FastAPI POST /ask + citations</i>.</li>
+<li><b>Quality board:</b> Shows 95% fresh &amp; accurate score — <i>RAG Triad metrics in README</i>.</li>
+<li><b>Open sign:</b> Flip to v0.1 Open — <i>Tag and ship</i>.</li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Module 4 (RAG)? (2) Which retrieval or DSA pattern needs another rep? (3) One goal for Module 5 (Agents &amp; LangGraph).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 5 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 17 Jan</td><td>AI Agents: the ReAct loop &amp; <code>create_agent</code> (Module 5)</td></tr>
+<tr><td>Mon 18 Jan</td><td>LangGraph <code>StateGraph</code>, memory &amp; checkpointing</td></tr>
+<tr><td>Tue 19 Jan</td><td>Multi-step tool agents, HITL &amp; error recovery</td></tr>
+<tr><td>Wed 20 Jan</td><td>Multi-agent patterns: supervisor &amp; handoffs</td></tr>
+<tr><td>Thu 21 Jan</td><td>Evaluating agents (trajectory &amp; tool-call accuracy)</td></tr>
+</table></div>
+
+<h3>🎤 Week 4 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer each question in 30–60 seconds using concrete numbers and trade-offs from your RAG Assistant.</div>
+<details><summary>1. Why use cosine similarity for text embeddings, and when do dense vectors fail?</summary>
+<b>Answer:</b> Cosine similarity measures the angle between vectors, ignoring length differences between a short query and a longer chunk. Dense embeddings excel at synonyms (“money back” ≈ “refund”) but struggle with exact codes, SKUs, or rare IDs like <code>ERR-4092</code>—which is why production RAG pairs dense vectors with BM25.
+</details>
+<details><summary>2. How do you choose chunk size, overlap, and metadata filtering in production?</summary>
+<b>Answer:</b> Use recursive splitting on natural boundaries (<code>\n\n</code>, <code>\n</code>, <code>. </code>) targeting ~300–800 tokens with 10–15% overlap so facts aren’t sliced in half. Store <code>tenant_id</code>, <code>doc_id</code>, and <code>page</code> in metadata, and always <b>pre-filter</b> inside the vector search—post-filtering risks 0 results and leaks.
+</details>
+<details><summary>3. Explain HNSW and Reciprocal Rank Fusion (RRF) in hybrid search.</summary>
+<b>Answer:</b> HNSW builds a multi-layer proximity graph so ANN search runs in milliseconds instead of O(n) brute-force. Hybrid search runs HNSW (semantic) + BM25 (exact keywords) and merges them using RRF (<code>1 / (60 + rank)</code>), which avoids raw score-scale mismatch.
+</details>
+<details><summary>4. Why use a two-stage retrieve-then-rerank funnel (bi-encoder → cross-encoder)?</summary>
+<b>Answer:</b> A bi-encoder embeds docs offline and retrieves top-30 candidates in milliseconds, but encodes query and doc separately. A cross-encoder feeds <code>[query + chunk]</code> together for much higher precision, reranking top-30 down to top-5 without blowing up latency.
+</details>
+<details><summary>5. How do you debug a RAG system giving wrong answers using the RAG Triad?</summary>
+<b>Answer:</b> Separate <b>Retriever</b> metrics (Context Recall, Context Precision) from <b>Generator</b> metrics (Faithfulness, Answer Relevance). If Context Recall is low, fix chunking, BM25, or reranking; if Recall is high but Faithfulness is low, fix the grounding prompt, set <code>T=0</code>, and enforce verified citations.
+</details>
+<div class="box ana"><b>🤝 Week 4 HR Question: “Describe a time you had to explain a complex technical trade-off to a non-technical stakeholder.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> Stakeholder wanted 100% accuracy and instant speed on a RAG assistant over 50-page PDFs. <b>Task:</b> Explain why stuffing entire PDFs or running heavy rerankers on everything hurts speed and accuracy. <b>Action:</b> Used a clear analogy (reading the table of contents + index cards before answering) and showed measured latency vs. accuracy numbers from the eval suite. <b>Result:</b> Aligned on a two-stage hybrid retriever + LRU cache that hit sub-2s replies with 95% faithfulness.</details></div>
+
+<h2>9 · Coding question: LRU cache for RAG queries</h2>
+<p class="mut">Medium · 20 min · skills: <code>collections.OrderedDict</code>, O(1) LRU eviction. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python <code>collections.OrderedDict</code> (O(1) LRU Cache)</b><br>
+<b>What is an LRU Cache?</b> A fixed-capacity key-value store that evicts the <b>Least Recently Used</b> item when full. Both <code>get(key)</code> and <code>put(key, val)</code> must run in <b>O(1)</b>.<br>
+<b>How Python’s <code>OrderedDict</code> makes it clean:</b><br>
+• <code>od.move_to_end(key)</code> marks <code>key</code> as most-recently-used in <b>O(1)</b>.<br>
+• <code>od.popitem(last=False)</code> evicts the oldest (front) item in <b>O(1)</b>.<br>
+<b>Interview trigger:</b> “Design an LRU Cache with O(1) get and put” → <code>OrderedDict</code> (or HashMap + Doubly Linked List).</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: OrderedDict LRU cache">
+<defs><marker id="ad27p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad27p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① get(key): miss → return None</text><text x="185" y="50" text-anchor="middle" font-size="11.5">hit → od.move_to_end(key); return od[key]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(key, val): set od[key] &amp; move_to_end</text><text x="185" y="126" text-anchor="middle" font-size="11.5">refreshes recency even on key update</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(od) &gt; capacity? popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts oldest unused entry in O(1)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write a class <code>QueryCache(capacity)</code> using <code>OrderedDict</code> with <code>get(key)</code> (returns value or <code>None</code> if missing, marking hit as most recently used) and <code>put(key, value)</code> (inserts/updates and evicts the least recently used entry if over <code>capacity</code>). If <code>capacity &lt;= 0</code>, store nothing.</div>
+<pre><code>c = QueryCache(2)
+c.put("a", 1); c.put("b", 2)
+c.get("a")       # 1  ("a" is now most recent, "b" is oldest)
+c.put("c", 3)    # evicts "b"!
+c.get("b")       # None</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import OrderedDict
+
+class QueryCache:
+    def __init__(self, capacity):
+        pass
+
+    def get(self, key):
+        pass
+
+    def put(self, key, value):
+        pass</script>
+<script type="text/plain" class="tests">c = QueryCache(2)
+c.put("a", 1); c.put("b", 2)
+assert c.get("a") == 1, "hit a"
+c.put("c", 3)
+assert c.get("b") is None, "b evicted"
+assert c.get("a") == 1 and c.get("c") == 3, "a and c kept"
+c.put("a", 10)
+assert c.get("a") == 10, "updated a"
+z = QueryCache(0); z.put("x", 1)
+assert z.get("x") is None, "zero capacity"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Store <code>self.cap = capacity</code> and <code>self.od = OrderedDict()</code>. On <code>get</code>, if present call <code>self.od.move_to_end(key)</code>. On <code>put</code>, if <code>self.cap &lt;= 0: return</code>, set and move to end, then if <code>len(self.od) &gt; self.cap</code> call <code>self.od.popitem(last=False)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import OrderedDict
+
+class QueryCache:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.od = OrderedDict()
+
+    def get(self, key):
+        if key not in self.od:
+            return None
+        self.od.move_to_end(key)
+        return self.od[key]
+
+    def put(self, key, value):
+        if self.cap &lt;= 0:
+            return
+        self.od[key] = value
+        self.od.move_to_end(key)
+        if len(self.od) &gt; self.cap:
+            self.od.popitem(last=False)</code></pre>
+<ol>
+<li><b><code>move_to_end(key)</code></b> keeps the most recently accessed key at the tail in O(1).</li>
+<li><b><code>popitem(last=False)</code></b> pops from the head (oldest unused key) in O(1).</li>
+<li><b>Cost:</b> O(1) time per <code>get</code>/<code>put</code>, O(capacity) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: QueryCache(2)">
+<defs><marker id="ad27t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad27t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">put("a",1), put("b",2) → order: ["a", "b"]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"a" is oldest (head), "b" is newest (tail)</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("a") → moves "a" to end → ["b", "a"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">now "b" is the least recently used!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">put("c",3) → len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">evicts "b" → order: ["a", "c"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why must tenant_id be part of the RAG query cache key?","o":["To use more RAM","So Tenant B never receives Tenant A’s cached private answer","OrderedDict requires tuples","To disable BM25"],"a":1,"e":"Tenant-scoped keys prevent cross-tenant data leaks."},{"q":"What happens if you re-index updated documents without clearing the query cache?","o":["Queries run faster and stay accurate","Users receive stale answers from deleted or outdated docs","FastAPI crashes","HNSW stops working"],"a":1,"e":"Always invalidate or version-tag cache keys when the document index updates."},{"q":"Why return citations as a structured list in POST /ask?","o":["So frontends can render clickable source links without regex hacks","It reduces JSON size","It skips Pydantic","It eliminates retrieval"],"a":0,"e":"Structured citations make answers verifiable in the UI."},{"q":"What is the time complexity of OrderedDict.move_to_end and popitem(last=False)?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":2,"e":"OrderedDict uses a doubly linked list + dict under the hood for O(1) LRU ops."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>What did you ship in Project 3, and how did you verify its quality? Answer in 25 seconds.</b></p>
+<details><summary>Model answer</summary>I shipped a grounded RAG Q&amp;A assistant behind a FastAPI POST /ask endpoint with tenant-scoped pre-filtering, hybrid dense+BM25 retrieval, verified inline citations, and an O(1) tenant-scoped LRU cache—backed by a 15-case RAG Triad eval measuring Context Recall and Faithfulness.</details>
+<div data-teach data-prompt="Explain to someone how an LRU cache works in O(1) and why RAG APIs need tenant-scoped cache keys."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Measure Context Recall &amp; Faithfulness and publish them in your README.</li><li>Tenant-scope your O(1) LRU cache and invalidate on re-index.</li><li>Expose structured <code>{answer, citations}</code> via FastAPI.</li></ol></div>
+<p class="mut">Tomorrow (Day 28, Sun 17 Jan): Module 5 opens — AI Agents, the ReAct loop &amp; <code>create_agent</code>. DSA: graph cycle detection (3-color DFS).</p>
+<div class="nav"><a href="../day-026-project-rag-assistant/">← Day 26</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

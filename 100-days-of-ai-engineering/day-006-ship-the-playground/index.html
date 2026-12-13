@@ -2,12 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 6 · Ship the Playground</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d6" data-date="2026-11-22"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d6" data-date="2026-12-26"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 6 of 100 · Sun 22 Nov 2026 · Project day</p>
+<p class="tag">AI Engineer Prep · Day 6 of 100 · Sat 26 Dec 2026 · Project day</p>
 <h1>Project Day 2: Ship the Playground</h1>
 <p class="mut">Finish the LLM playground: add a small API, polish the README, push and pin it. About 2.5 hours, then a 10-minute week review.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
 <div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>One core, two doors: the CLI and the API both call the same functions.</li><li>Validate input at the edge (Pydantic) and return clear errors.</li><li>A project is finished when it is pushed, documented and pinned.</li></ol></div>
@@ -116,15 +117,48 @@ uvicorn app:app --reload      # API docs at /docs
 <div data-teach data-prompt="Write 3 lines: what I learned this week, what was hardest, and one thing I will do differently next week."></div>
 <div class="scroll"><table>
 <tr><th>Next week</th><th>Topic</th></tr>
-<tr><td>Mon 23 Nov</td><td>Where LLMs fail: hallucination, and a failure test set</td></tr>
-<tr><td>Tue 24 Nov</td><td>Choosing a model; pre-training, SFT and RLHF</td></tr>
-<tr><td>Wed 25 Nov</td><td>LLM API basics: messages, roles, SDK</td></tr>
-<tr><td>Thu 26 Nov</td><td>Structured output with Pydantic</td></tr>
-<tr><td>Fri 27 Nov</td><td>Tool and function calling by hand</td></tr>
+<tr><td>Sun 27 Dec</td><td>Where LLMs fail: hallucination, and a failure test set</td></tr>
+<tr><td>Mon 28 Dec</td><td>Choosing a model; pre-training, SFT and RLHF</td></tr>
+<tr><td>Tue 29 Dec</td><td>LLM API basics: messages, roles, SDK</td></tr>
+<tr><td>Wed 30 Dec</td><td>Structured output with Pydantic</td></tr>
+<tr><td>Thu 31 Dec</td><td>Tool and function calling by hand</td></tr>
 </table></div>
+
+<h3>🎤 Week 1 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Say your answer in 30–60 seconds before opening each model answer.</div>
+<details><summary>1. What is a token, and why do token economics matter in production?</summary>
+<b>Answer:</b> Tokens are sub-word chunks (roughly ¾ of an English word, or ~4 chars) produced by a tokenizer like BPE. Non-English scripts (e.g., Hindi/Telugu) and code split into more tokens per word. Token counts directly govern <b>API cost</b> (output tokens usually cost 3–5× input), <b>latency</b> (generation time scales with output tokens), and <b>context window limits</b> (input + output must fit).
+</details>
+<details><summary>2. Explain Self-Attention (Q, K, V) and its main computational bottleneck.</summary>
+<b>Answer:</b> Each token produces a Query (what it needs), Key (what it advertises), and Value (what it shares). Attention computes <code>softmax(Q·Kᵀ / √d) · V</code>. Because every token compares against every other token, compute and memory scale as <b>O(N²)</b> with sequence length <i>N</i>—doubling context quadruples attention work. During generation, <b>KV caching</b> stores past Keys and Values so they aren’t recomputed per token.
+</details>
+<details><summary>3. What happens when you exceed or nearly fill a model’s context window?</summary>
+<b>Answer:</b> Requests either fail or truncate older turns (losing system/early context), and even within the limit, models suffer from <b>“lost in the middle”</b>—lower recall for facts buried in the middle of huge prompts. Production apps fix this by trimming/summarizing chat history and using retrieval (RAG) to pass only relevant chunks.
+</details>
+<details><summary>4. What is the difference between Temperature and Top-p, and how do you set them in production?</summary>
+<b>Answer:</b> <b>Temperature (T)</b> divides logits before softmax: low T (0–0.2) sharpens the distribution for deterministic tasks (JSON extraction, SQL, factual RAG); high T (0.7–1.0) flattens it for brainstorming. <b>Top-p (nucleus sampling)</b> keeps the smallest set of top tokens whose cumulative probability reaches <i>p</i> (e.g., 0.9), dynamically shrinking when confident and expanding when uncertain.
+</details>
+<details><summary>5. What are reasoning models, and how do they change system design?</summary>
+<b>Answer:</b> Reasoning models spend extra <b>test-time compute</b> generating hidden Chain-of-Thought tokens to verify logic before answering. They boost accuracy on math, code, and multi-step planning, but increase <b>latency</b> (seconds to tens of seconds) and <b>cost</b> (hidden thinking tokens are billed as output), and often work best with direct goals rather than complex “think step by step” prompt hacks.
+</details>
+<div class="box ana"><b>🤝 Week 1 HR Question: “Tell me about yourself and why you are transitioning into AI Engineering.”</b>
+<details><summary>Model structure (60-second pitch)</summary><b>Present → Past → Future:</b> Start with your current software/engineering background and what you build today (e.g., backend/WMS/APIs), highlight concrete projects you’ve shipped (like your LLM Playground CLI + FastAPI cost estimator with automated tests), and connect to why this role excites you: bringing software engineering rigor—testing, cost control, and reliability—to LLM applications. Keep it grounded in shipped work, not buzzwords.</details></div>
 
 <h2>9 · Coding question: pick the cheapest models</h2>
 <p class="mut">Easy–medium · 15–20 min · skills: dicts, sorting, reusing a function. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Python Tuple-Key Sorting (<code>sorted(..., key=...)</code>)</b><br>
+<b>How does Python sort tuples?</b> Python’s built-in <code>sorted()</code> uses Timsort (<b>O(m log m)</b>, stable) and compares tuples left-to-right: first element first, then second element on a tie.<br>
+<b>Python operations:</b><br>
+• Sort by <code>(cost, name)</code>: <code>rows.sort(key=lambda r: (r[1], r[0]))</code><br>
+• Slice safely: <code>rows[:top_n]</code> never raises an error even if <code>top_n &gt; len(rows)</code><br>
+<b>Interview Pattern — <i>Map → Tuple-Sort → Slice Top-K</i>:</b> Whenever a problem asks for “top K items with tie-breaking rules”, build <code>(primary_key, tie_breaker)</code> tuples, sort once, and slice <code>[:k]</code>.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Map, tuple-sort, slice top_n">
+<defs><marker id="ad6p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad6p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Score each model via estimate_cost</text><text x="185" y="50" text-anchor="middle" font-size="11.5">[(name, total_cost) for name, p in prices.items()]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort by (cost, name) ascending</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cheapest first; ties break alphabetically</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Slice [:top_n]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">safe even when top_n &gt; len(prices)</text>
+</svg>
 <div class="box key"><b>Task.</b> <code>estimate_cost</code> is already written for you (it is yesterday’s function). Write <code>cheapest_models(text, expected_output_tokens, prices, top_n=2)</code>. <code>prices</code> maps a model name to <code>{"in": ..., "out": ...}</code> (per million tokens). Return the <code>top_n</code> cheapest models as a list of <code>(name, total_cost)</code> tuples, cheapest first. If two models cost the same, order them by name.</div>
 <pre><code>prices = {
   "small":  {"in": 0.5, "out": 1.5},
@@ -169,6 +203,13 @@ assert [n for n, _ in cheapest_models("hello", 10, tie, top_n=2)] == ["a", "b"],
 <li><b>Cost:</b> m models means m calls plus an O(m log m) sort.</li>
 <li><b>Real-world catch:</b> cheapest is not best. Later you will also weigh quality and speed when choosing a model.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: cheapest_models with top_n=2">
+<defs><marker id="ad6t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad6t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: compute costs for all models</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042), ("large", 0.015)]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: sorted(..., key=lambda x: (x[1], x[0]))</text><text x="185" y="114" text-anchor="middle" font-size="11.5">small &lt; medium &lt; large</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: slice [:2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042)]</text>
+</svg>
 </details>
 
 <h2>⚡ Quick quiz</h2>

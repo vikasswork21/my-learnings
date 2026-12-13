@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 82 · Week 12 Recap + Project 11: Self-Correcting Browser and Vision Agent</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d82" data-date="2027-03-12"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 82 of 100 · Fri 12 Mar 2027 · Project day</p>
+<h1>Week 12 Recap + Project 11: Self-Correcting Browser and Vision Agent</h1>
+<p class="mut">Part A: recap Days 77–81 (about 40 min). Part B: start your twelfth portfolio project—build a sandboxed Playwright + VLM/Accessibility-tree browser agent with a self-correction retry loop and domain allowlist (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 12 unites <mark>Distributed GPUs</mark> (DDP/FSDP/TP), <mark>Agentic Evals</mark> (<code>pass^k</code>), <mark>Enterprise Governance</mark>, and <mark>Coding Sprints</mark>.</li><li>Build your browser agent around a <mark>deterministic state-machine loop</mark> (Observe Accessibility Tree + Screenshot → Typed Pydantic Action → Verify State → Self-Correct on error).</li><li>Enforce <mark>domain allowlists, <code>max_steps</code>, and HITL gates</mark> in pure Python guardrails before touching live pages.</li></ol></div>
+
+<h2>Part A · Week 12 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 77–81. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-03-07" data-to="2027-03-11" data-n="8"></div>
+
+<h2>Part B · Project 11: Self-Correcting Browser + Vision Agent</h2>
+<div class="box key"><b>Goal.</b> Build an autonomous Playwright web agent that extracts numbered interactive elements (Set-of-Mark / Accessibility Tree), emits typed <code>BrowserAction</code> steps, catches selector/timeout failures to self-correct, and enforces domain allowlists + HITL confirmation on risky submits.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 11 Self-Correcting Browser Agent">
+<defs><marker id="a82" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a82)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Domain Allowlist Check</text><text x="165" y="58" text-anchor="middle" font-size="12">block unapproved navigation URLs</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Extract A11y Tree + SoM</text><text x="165" y="148" text-anchor="middle" font-size="12">numbered elements + viewport PNG</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Plan Typed Action + HITL</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic BrowserAction · confirm submit</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Verify DOM Diff</text><text x="165" y="328" text-anchor="middle" font-size="12">did URL/DOM change? else log error</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Self-Correct (≤ max_steps)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-observe error &amp; pick alternate path</text>
+</svg>
+
+<div class="box ana"><b>Analogy: a delivery drone with obstacle avoidance.</b> If a door is locked (selector timeout), the drone doesn’t keep ramming the door—it takes a fresh photo, spots the side entrance, and updates its flight plan within a strict battery budget (<code>max_steps</code>).</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>browser-vision-agent</code> with <code>guardrails.py</code>, <code>dom_observer.py</code>, <code>agent.py</code>, <code>tests/</code> (20 min)</li>
+<li>Implement URL domain allowlist + risky-action HITL detector in pure Python <code>guardrails.py</code> (25 min)</li>
+<li>Build Playwright Accessibility-tree / interactive-element extractor + screenshot capture (30 min)</li>
+<li>Wire LangGraph/loop planner with error feedback + repeated-state loop detection (30 min)</li>
+<li>Write offline pytest tests against local fixture HTML pages (including broken-button recovery) (20 min)</li>
+</ul>
+
+<pre><code># Official Playwright + Python guardrail pattern: allowlist + bounded click recovery
+from urllib.parse import urlparse
+
+ALLOWED_HOSTS = {"example.com", "books.toscrape.com", "localhost"}
+
+def check_url_allowed(url: str) -&gt; None:
+    host = urlparse(url).hostname or ""
+    if host not in ALLOWED_HOSTS:
+        raise PermissionError(f"Blocked navigation to untrusted host: {host}")</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why test your browser agent against local HTML fixture pages in pytest?</b><br>Live external websites change daily and rate-limit CI runners; local HTML fixtures let you test selector recovery and HITL pauses deterministically in 1 second!</div>
+<div class="box why"><b>Why track a hash of recent <code>(url, action)</code> pairs in the agent loop?</b><br>If the agent clicks the exact same element twice with zero DOM change, loop detection immediately nudges it to scroll, dismiss a modal, or abort.</div>
+<div class="box why"><b>Why inspect <code>urlparse(url).hostname</code> instead of <code>"example.com" in url</code>?</b><br>Substring checks are bypassed by URLs like <code>https://evil.com/?q=example.com</code>! Always parse the exact hostname.</div>
+<div class="box why"><b>Why keep <code>guardrails.py</code> independent of Playwright?</b><br>Pure-Python URL allowlist and HITL keyword checks run in 1 ms without launching a headless browser.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Checking domain allowlists with naive string <code>in</code> instead of <code>urlparse().hostname</code> · Testing only on live external sites in CI · Allowing infinite retry loops on disabled buttons.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — ADVR:</b> <i>Build Project 11 safely with ADVR.</i><br><b>A</b>llowlist (<code>urlparse</code>) · <b>D</b>OM + SoM observe · <b>V</b>erify state change · <b>R</b>ecover / loop-detect.</div>
+<div class="box ana" data-palace data-e="🚧,🏷️,🛑,🔍,🔄"><b>Memory palace: five stops at a web-testing track</b>
+<ol><li><b>Host gate:</b> Checks <code>urlparse().hostname</code> — <i>Allowlist</i>.</li>
+<li><b>Element tags:</b> Labels A11y tree + screenshot — <i>Observe</i>.</li>
+<li><b>Pause switch:</b> Stops before “Submit/Pay” — <i>HITL gate</i>.</li>
+<li><b>Diff camera:</b> Checks if DOM actually changed — <i>Verify</i>.</li>
+<li><b>Detour sign:</b> Breaks loops and retries — <i>Self-correct</i>.</li></ol></div>
+
+<h2>Coding question (with today’s DSA: Word Ladder Shortest Path BFS)</h2>
+<p class="mut">Hard-Medium · 25 min · skills: BFS shortest transformation, wildcard pattern buckets. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Word Ladder (Shortest Transformation BFS)</b><br>
+<b>How do you find the shortest sequence of 1-letter edits from <code>begin</code> to <code>end</code> using <code>word_list</code>?</b><br>
+Model each word as a node; two words have an edge if they differ by 1 letter. Since every edit has cost 1, <b>BFS</b> guarantees the shortest path!<br>
+To avoid <code>O(N²)</code> pairwise comparisons, try changing each position <code>i</code> to <code>'a'..'z'</code> (26 × L checks) and look up in <code>word_set</code> in O(1)!<br>
+<b>Interview trigger:</b> “Minimum 1-step transformations from start word/state to end word/state” → State-Space BFS!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Word Ladder BFS">
+<defs><marker id="ad82p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad82p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① words = set(word_list); if end not in words: 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">q = deque([(begin, 1)])</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Mutate each index i to 'a'..'z'</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if nxt == end: return steps + 1</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If nxt in words: words.remove(nxt)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">removing acts as visited set in O(1)</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>ladder_length(begin, end, word_list)</code> returning the number of words in the shortest transformation sequence from <code>begin</code> to <code>end</code> (changing 1 letter per step, every intermediate word in <code>word_list</code>), or <code>0</code> if impossible.</div>
+<pre><code>ladder_length("hit", "cog", ["hot","dot","dog","lot","log","cog"])  # 5 ("hit"-&gt;"hot"-&gt;"dot"-&gt;"dog"-&gt;"cog")
+ladder_length("hit", "cog", ["hot","dot","dog","lot","log"])        # 0</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def ladder_length(begin, end, word_list):
+    pass</script>
+<script type="text/plain" class="tests">assert ladder_length("hit", "cog", ["hot","dot","dog","lot","log","cog"]) == 5, "5 words"
+assert ladder_length("hit", "cog", ["hot","dot","dog","lot","log"]) == 0, "end missing"
+assert ladder_length("a", "c", ["a","b","c"]) == 2, "1 edit"
+assert ladder_length("hit", "hot", ["hot"]) == 2, "direct"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Put <code>words = set(word_list)</code>; if <code>end not in words: return 0</code>. Run BFS with <code>q = deque([(begin, 1)])</code>. For each word <code>w, d</code>, try replacing each char <code>w[i]</code> with <code>'a'..'z'</code>; if <code>nxt == end: return d + 1</code>; if <code>nxt in words</code>, <code>words.remove(nxt)</code> and enqueue <code>(nxt, d + 1)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def ladder_length(begin, end, word_list):
+    words = set(word_list)
+    if end not in words:
+        return 0
+    q = deque([(begin, 1)])
+    words.discard(begin)
+    while q:
+        w, d = q.popleft()
+        for i in range(len(w)):
+            for ch in "abcdefghijklmnopqrstuvwxyz":
+                nxt = w[:i] + ch + w[i + 1:]
+                if nxt == end:
+                    return d + 1
+                if nxt in words:
+                    words.remove(nxt)
+                    q.append((nxt, d + 1))
+    return 0</code></pre>
+<ol>
+<li><b><code>words.remove(nxt)</code></b> marks visited in O(1) so no word is ever revisited.</li>
+<li><b>Early exit</b> on <code>nxt == end</code> returns immediately on the shortest path.</li>
+<li><b>Cost:</b> O(N · L² · 26) time, O(N · L) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: ladder_length('hit','cog')">
+<defs><marker id="ad82t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad82t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">("hit", 1) → finds "hot" (len 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">removes "hot" from words</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">("hot", 2) → finds "dot", "lot" (len 3)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">("dot",3) → ("dog",4)</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">("dog", 4) → mutates 'd'→'c' == "cog"!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 5</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why use urlparse(url).hostname instead of checking 'example.com' in url?","o":["Substring checks are trivially bypassed by evil.com/?q=example.com","urlparse is faster than 'in'","Playwright requires urlparse","Strings cannot contain dots"],"a":0,"e":"Always parse and compare the exact hostname."},{"q":"Why test browser agents against local HTML fixture pages in pytest?","o":["Live websites change and rate-limit CI; local fixtures test error recovery deterministically","Playwright cannot open HTTPS","HTML fixtures skip Python","To avoid assertions"],"a":0,"e":"Deterministic local fixtures catch regressions fast without flaky network calls."},{"q":"How do you stop a browser agent from clicking a disabled button 50 times?","o":["Track recent (url, action) pairs + DOM state hashes to detect loops and trigger re-planning","Increase timeout to 60s","Disable screenshots","Remove max_steps"],"a":0,"e":"Loop detection + max_steps halt stuck retries."},{"q":"In Word Ladder BFS, why remove words from word_set as soon as they are enqueued?","o":["Removing acts as an O(1) visited set so no word is enqueued multiple times","To sort words","To allow cycles","To reduce word length"],"a":0,"e":"Single-visit BFS guarantees shortest path in optimal time."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Walk through Project 11’s safety guards and self-correction loop. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Before navigating, <code>guardrails.py</code> checks <code>urlparse(url).hostname</code> against an allowlist and flags irreversible submits for HITL. At each step, the agent extracts a compact Accessibility Tree + screenshot, emits a typed <code>BrowserAction</code>, verifies whether the DOM/URL changed, and feeds any timeout or repeated-state loop back to the planner within a strict <code>max_steps</code> cap.</details>
+<div data-teach data-prompt="Explain to a peer why urlparse allowlists, local HTML fixture tests, and loop detection are essential for browser agents."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Validate exact <code>urlparse().hostname</code> allowlists and gate risky submits with HITL.</li><li>Detect repeated-state loops and feed DOM errors back for self-correction.</li><li>Test recovery deterministically against local HTML fixtures in pytest.</li></ol></div>
+<p class="mut">Tomorrow (Day 83, Sat 13 Mar): Project 11 Day 2 — Ship Browser Agent + Week 12 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-081-coding-sprint-2-trees-graphs-dp/">← Day 81</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 42 · Fine-Tuning vs. Prompting vs. RAG and Distillation</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d42" data-date="2027-01-31"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 42 of 100 · Sun 31 Jan 2027</p>
+<h1>Fine-Tuning vs. Prompting vs. RAG and Distillation</h1>
+<p class="mut">Unit 7.1 (opens Module 7: Fine-Tuning &amp; Open-Weights Serving) · when fine-tuning actually helps, why RAG wins for fresh facts, and how knowledge distillation shrinks frontier quality into fast 8B models. Today’s DSA: backtracking (subsets).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Always climb the ladder: <mark>Prompting first → RAG for knowledge → Fine-tuning last</mark> (for style, format, latency, or cost).</li><li><mark>Fine-tuning teaches form &amp; behavior</mark>, NOT reliable up-to-date facts—never fine-tune to replace RAG on changing documents.</li><li><mark>Knowledge distillation</mark> uses a strong teacher model to label clean examples for fine-tuning a cheap, fast student model (e.g., 8B).</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 41’s <b>DBLC</b> acronym and explain why half-open sweep-line sorts <code>-1</code> before <code>+1</code> at equal timestamps. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Teams often jump to fine-tuning expecting the model to “memorize company docs”—and get hallucinations instead. Use <mark>RAG</mark> when the model needs <b>external or changing knowledge</b>, and use <mark>fine-tuning</mark> when you want a smaller model to master a <b>specific format, domain tone, or tool-calling pattern</b> at 10× lower cost.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Prompting = fastest iteration; RAG = fresh/cited facts; Fine-tuning = style/cost/speed.</td><td>A problem in my work suited for RAG vs. fine-tuning: ________</td></tr>
+<tr><td>Distillation: Teacher (frontier) generates → human/eval filters → Student (8B) trains.</td><td>Why filtering teacher outputs before training is mandatory: ________</td></tr>
+<tr><td>Chat SFT format: JSONL rows of <code>{"messages": [...]}</code>.</td><td>Minimum clean examples to start an SFT experiment (hundreds–thousands): ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing between Prompting, RAG, and Fine-Tuning">
+<defs><marker id="a42" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a42)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Try Prompting + Evals first</text><text x="165" y="58" text-anchor="middle" font-size="12">zero/few-shot + structured output</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Missing facts or stale data?</text><text x="165" y="148" text-anchor="middle" font-size="12">add RAG (hybrid search + citations)</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Need style, speed, or lower $?</text><text x="165" y="238" text-anchor="middle" font-size="12">fine-tune small student model (SFT)</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Curate / distill JSONL dataset</text><text x="165" y="328" text-anchor="middle" font-size="12">teacher outputs filtered by evals</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare vs. prompt baseline</text><text x="165" y="418" text-anchor="middle" font-size="12">only ship if student beats cost/quality</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>RAG vs. Fine-tuning = open-book exam vs. muscle memory.</b> Giving a chef today’s new menu prices on a printed sheet is <b>RAG</b> (fast to update, citable). Training an apprentice for 3 months to plate biryani in your exact style without a 2-page instruction sheet is <b>Fine-tuning</b>.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Fine-tuning (SFT)</b><br>Updating model weights on curated <code>(prompt, ideal_response)</code> pairs so the model internalizes a format, domain jargon, or skill.</div>
+<div class="box def"><b>Knowledge distillation</b><br>Using a large frontier teacher model to generate training examples, filtering them for quality, and fine-tuning a small student model.</div>
+<div class="box def"><b>JSONL training format</b><br>Newline-delimited JSON where each line is one chat example: <code>{"messages": [{"role": "user", ...}, {"role": "assistant", ...}]}</code>.</div>
+<div class="box def"><b>Catastrophic forgetting</b><br>When fine-tuning on a narrow dataset makes the model forget general skills it previously knew.</div>
+</div>
+<pre><code>import json
+
+# Standard chat SFT JSONL row (used by OpenAI, Hugging Face TRL, Together, etc.)
+row = {
+    "messages": [
+        {"role": "system", "content": "Extract receipt JSON."},
+        {"role": "user", "content": "Paid ₹480 at Paradise Biryani on 2026-11-12"},
+        {"role": "assistant", "content": '{"merchant":"Paradise Biryani","amount":480}'},
+    ]
+}
+print(json.dumps(row))</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why is RAG better than fine-tuning for teaching a model company policies?</b><br>Policies change every month, require exact citations, and must respect tenant permissions. RAG updates in seconds by re-indexing a chunk; fine-tuning requires retraining and still hallucinates dates/numbers.</div>
+<div class="box why"><b>Why fine-tune a small 8B model if a 70B/frontier prompt already works?</b><br>Replacing a 2,000-token few-shot frontier prompt with a fine-tuned 8B model (needing only a 20-token prompt) can slash cost and latency by 10× at high volume!</div>
+<div class="box why"><b>Why do you need a strong eval baseline <i>before</i> fine-tuning?</b><br>Without a baseline score from prompting + RAG, you cannot tell whether fine-tuning actually improved anything or just wasted GPU hours.</div>
+<div class="box why"><b>Why filter teacher-generated synthetic data before training a student?</b><br>If 15% of teacher outputs have subtle errors, training on raw outputs teaches the student to copy those mistakes.</div>
+<div class="box why"><b>Can you combine RAG and Fine-Tuning?</b><br>Yes! Fine-tune the model to follow strict citation rules and refuse ungrounded queries, while using RAG to supply the live documents at runtime.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Fine-tuning as a substitute for RAG on changing facts · Fine-tuning before building an eval set · Training on unverified synthetic teacher outputs · Overfitting on 20 examples and causing catastrophic forgetting.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — PRF-D:</b> <i>Climb the adaptation ladder with PRF-D.</i><br><b>P</b>rompt first · <b>R</b>AG for facts · <b>F</b>ine-tune for form/speed · <b>D</b>istill teacher → student.</div>
+<div class="box ana" data-palace data-e="📝,📖,🥋,👨‍🏫,📉"><b>Memory palace: five stops at a culinary school</b>
+<ol><li><b>Sticky note:</b> Quick recipe tweak — <i>Prompt engineering first</i>.</li>
+<li><b>Open cookbook:</b> Fresh daily prices &amp; citations — <i>RAG for knowledge</i>.</li>
+<li><b>Knife skills:</b> Practiced 1,000 times until automatic — <i>Fine-tuning for form/style</i>.</li>
+<li><b>Master chef:</b> Writes clean recipes for the apprentice — <i>Knowledge distillation</i>.</li>
+<li><b>Tasting judge:</b> Apprentice must beat the baseline score — <i>Compare to baseline</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Classify 3 tasks into <b>Prompting</b>, <b>RAG</b>, or <b>Fine-Tuning</b> and explain why:</p>
+<div class="scroll"><table>
+<tr><th>Task</th><th>Best choice</th><th>Why?</th></tr>
+<tr><td>Q&amp;A over daily changing HR policies</td><td>RAG</td><td>Fresh facts + citations</td></tr>
+<tr><td>High-volume 8B classifier matching custom JSON</td><td>________</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: backtracking — subsets)</h2>
+<p class="mut">Medium · 20 min · skills: recursion, backtracking decision tree (include vs. skip). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Backtracking (Subsets / Decision Tree in Python)</b><br>
+<b>What is Backtracking?</b> Exploring all valid combinations by making a choice at index <code>i</code> (e.g., <b>include</b> <code>items[i]</code> or <b>skip</b> <code>items[i]</code>), recursing deeper, and <b>undoing</b> the choice (<code>path.pop()</code>) when returning!<br>
+<b>How Subsets works in O(n · 2ⁿ):</b><br>
+• At index <code>i == len(items)</code>: append a <i>copy</i> <code>list(path)</code> to <code>res</code>!<br>
+• Branch 1 (skip): <code>dfs(i + 1)</code>.<br>
+• Branch 2 (pick): <code>path.append(items[i]); dfs(i + 1); path.pop()</code>.<br>
+<b>Interview trigger:</b> “Generate all subsets / combinations / permutations / feature ablations” → Backtracking!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Backtracking include vs skip tree">
+<defs><marker id="ad42p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad42p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Base case: i == len(items)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">append path[:] copy (never append path directly!)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Branch 1 (skip items[i]): dfs(i + 1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">explores all combinations without items[i]</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Branch 2 (pick): append → dfs(i+1) → pop()</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop() undoes the pick cleanly (backtracks)</text>
+</svg>
+<div class="box key"><b>Task.</b> To run an ablation study over prompt/RAG features <code>features</code> (a list of distinct strings), write <code>all_feature_sets(features)</code> using backtracking to return all <code>2ⁿ</code> subsets. Return them sorted by length first, then lexicographically (e.g., <code>[]</code> first, then 1-element subsets, etc.).</div>
+<pre><code>all_feature_sets(["rag", "cot"])
+# [[], ["cot"], ["rag"], ["cot", "rag"]]  (each inner subset sorted, then sorted by (len, items))</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def all_feature_sets(features):
+    pass</script>
+<script type="text/plain" class="tests">assert all_feature_sets(["rag", "cot"]) == [[], ["cot"], ["rag"], ["cot", "rag"]], "2 features -> 4 subsets"
+assert all_feature_sets(["a"]) == [[], ["a"]], "1 feature"
+assert all_feature_sets([]) == [[]], "empty -> [ [] ]"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Sort <code>items = sorted(features)</code> first so every subset built in order is already sorted. Run backtracking <code>dfs(i, path)</code>, then return <code>sorted(res, key=lambda s: (len(s), s))</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def all_feature_sets(features):
+    items = sorted(features)
+    res, path = [], []
+
+    def dfs(i):
+        if i == len(items):
+            res.append(path[:])
+            return
+        dfs(i + 1)          # skip items[i]
+        path.append(items[i])
+        dfs(i + 1)          # pick items[i]
+        path.pop()          # backtrack
+
+    dfs(0)
+    return sorted(res, key=lambda s: (len(s), s))</code></pre>
+<ol>
+<li><b>Always append a copy (<code>path[:]</code>)</b>—appending <code>path</code> directly would leave every entry pointing to the same mutated empty list!</li>
+<li><b>Cost:</b> O(n · 2ⁿ) time and space (there are <code>2ⁿ</code> subsets of average length <code>n/2</code>).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: all_feature_sets(['rag','cot'])">
+<defs><marker id="ad42t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad42t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">items = ["cot", "rag"] · skip both → []</text><text x="185" y="46" text-anchor="middle" font-size="11.5">skip "cot", pick "rag" → ["rag"]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pick "cot", skip "rag" → ["cot"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pick both → ["cot", "rag"]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Sort by (len(s), s)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[[], ["cot"], ["rag"], ["cot", "rag"]]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"When should you choose RAG instead of fine-tuning?","o":["When you need a shorter prompt","When the model needs fresh, changing, or citable external facts","When you want a specific JSON tone only","Never"],"a":1,"e":"RAG handles changing facts and citations; fine-tuning teaches style, format, and behavior."},{"q":"What is knowledge distillation?","o":["Deleting old model weights","Training a fast small student model on filtered outputs from a strong teacher model","Using 4-bit quantization only","Running binary search"],"a":1,"e":"Distillation transfers frontier quality into a cheaper, faster student model."},{"q":"Why must you filter teacher-generated synthetic examples before SFT?","o":["To make the file bigger","So the student model does not learn the teacher’s occasional mistakes","Python requires sorted JSONL","To disable evals"],"a":1,"e":"Clean, eval-filtered training data is essential for SFT quality."},{"q":"Why append path[:] instead of path in backtracking?","o":["path[:] is faster","Without copying, every entry in res points to the same list that ends up empty after pop()","Python forbids append(path)","To sort automatically"],"a":1,"e":"Lists are mutable references; always snapshot with path[:] or list(path)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>When do you use Prompting vs. RAG vs. Fine-Tuning, and how does distillation fit in? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Start with prompting and evals as your baseline. Add RAG whenever the model needs fresh, private, or citable knowledge. Reach for fine-tuning last—when you need strict format/style adherence or want to distill a frontier teacher model’s behavior into a fast, cheap 8B student model.</details>
+<div data-teach data-prompt="Explain to someone using the open-book exam vs. muscle memory analogy when to use RAG vs. fine-tuning."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Ladder: Prompting → RAG (facts) → Fine-tuning (form/speed/cost).</li><li>Never fine-tune to replace RAG on changing facts.</li><li>Distill clean, eval-filtered teacher outputs into fast student models.</li></ol></div>
+<p class="mut">Tomorrow (Day 43, Mon 1 Feb): LoRA, QLoRA &amp; Parameter-Efficient Fine-Tuning (PEFT). DSA: low-rank matrix addition.</p>
+<div class="nav"><a href="../day-041-ship-mcp-gateway/">← Day 41</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

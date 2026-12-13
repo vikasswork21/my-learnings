@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 67 · Synthetic Data Generation, Verifiable Rewards and Self-Play</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d67" data-date="2027-02-25"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 67 of 100 · Thu 25 Feb 2027</p>
+<h1>Synthetic Data Generation, Verifiable Rewards and Self-Play</h1>
+<p class="mut">Unit 10.5 · scaling high-signal training &amp; eval datasets without violating privacy: rejection sampling against verifiable unit tests, diversity stratification, and avoiding model collapse. Today’s DSA: Generate Parentheses (Backtracking).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Synthetic data only works when filtered by ground-truth verifiers</mark> (compilers, unit tests, SQL engines, schema validators)—unfiltered LLM-on-LLM training causes <mark>model collapse</mark>.</li><li>Use <mark>Rejection Sampling Fine-Tuning (RFT)</mark>: generate <code>N</code> diverse solutions per problem, execute them in a sandbox, and keep only verified passing traces.</li><li>Prevent repetitive synthetic datasets by <mark>seeding with real-world taxonomy/personas</mark> + MinHash deduplication + decontamination against held-out evals.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 66’s <b>ASHS</b> acronym and explain why browser agents prefer Accessibility Trees over raw HTML. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Real production logs are often scarce, noisy, or locked behind PII compliance. <mark>Synthetic data pipelines</mark> seed diverse problem specs, use a strong teacher model to generate candidate traces, filter them through <mark>deterministic execution/verification</mark>, and deduplicate—producing clean SFT, DPO, and eval corpora at scale.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Model collapse: training on unverified LLM outputs erodes tail diversity.</td><td>Why filtering synthetic outputs with a Python/SQL verifier stops collapse: ________</td></tr>
+<tr><td>Rejection sampling: keep passing trace as chosen, failing trace as rejected!</td><td>How 1 failed + 1 passed attempt gives you a free DPO preference pair: ________</td></tr>
+<tr><td>Seed diversity: vary domain, difficulty, persona, and edge cases.</td><td>What happens if you prompt “generate 500 coding questions” with no seed taxonomy: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Verified synthetic data generation pipeline">
+<defs><marker id="a67" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a67)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Diverse Seed Taxonomy</text><text x="165" y="58" text-anchor="middle" font-size="12">topics × personas × edge-case constraints</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Teacher Samples N Traces</text><text x="165" y="148" text-anchor="middle" font-size="12">generate varied reasoning attempts</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sandbox Verifier Filter</text><text x="165" y="238" text-anchor="middle" font-size="12">run pytest / SQL / Pydantic · reject fails</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dedup &amp; Decontaminate</text><text x="165" y="328" text-anchor="middle" font-size="12">MinHash + strip eval benchmark leaks</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export SFT + DPO Pairs</text><text x="165" y="418" text-anchor="middle" font-size="12">verified pass = chosen · failed = rejected</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Model collapse = photocopying a photocopy.</b> If a model trains on its own unverified outputs generation after generation, rare idioms and edge cases blur away until only repetitive clichés remain. Adding a real compiler/verifier is like redrawing from the original blueprint!</div>
+<div class="box ana"><b>Rejection sampling = panning for gold with a sieve.</b> You scoop 10 attempts per prompt, shake them through a deterministic unit-test sieve, keep the shiny passing nuggets for SFT, and pair nuggets vs. gravel for DPO.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Model Collapse</b><br>Progressive loss of output diversity and accuracy when models are repeatedly trained on unverified synthetic outputs from prior models.</div>
+<div class="box def"><b>Rejection Sampling Fine-Tuning (RFT)</b><br>Generating multiple candidate completions per prompt, verifying them with an oracle/executor, and fine-tuning only on verified passing traces.</div>
+<div class="box def"><b>Self-Play / Iterative Improvement</b><br>A generator proposes harder tasks or solutions while a verifier/adversary scores them, creating a curriculum of verified training pairs.</div>
+<div class="box def"><b>Seed Stratification</b><br>Sampling across explicit axes (topic, difficulty, tool type, language) before prompting synthesis so datasets don’t cluster around 3 cliché examples.</div>
+</div>
+<pre><code># Official Pydantic + execution-verifier pattern for synthetic RFT filtering
+from pydantic import BaseModel, ValidationError
+
+class Invoice(BaseModel):
+    vendor: str
+    total_cents: int
+
+def filter_verified(candidates: list[str]) -&gt; list[str]:
+    return [c for c in candidates if _is_valid_json(c)]
+
+def _is_valid_json(raw: str) -&gt; bool:
+    try:
+        Invoice.model_validate_json(raw)
+        return True
+    except ValidationError:
+        return False</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does prompting “generate 1,000 examples” without seeds produce repetitive junk?</b><br>LLMs have strong mode bias—without varied seed topics, personas, and constraints, they repeat the same ~15 phrasing templates endlessly.</div>
+<div class="box why"><b>Why can one problem yield BOTH an SFT example and a DPO pair during rejection sampling?</b><br>When a model generates 8 attempts and 3 pass tests while 5 fail, a passing trace becomes <code>chosen</code> and a failing trace becomes <code>rejected</code> for DPO!</div>
+<div class="box why"><b>Why must synthetic data still be checked against real human-written evals?</b><br>Never evaluate a model solely on synthetic tests from the same teacher—real user queries contain messy phrasing and domain quirks synthetic generators miss.</div>
+<div class="box why"><b>Why execute generated code/SQL inside an isolated container/sandbox during filtering?</b><br>Synthetic code candidates can contain infinite loops or destructive commands; run verifiers with strict timeouts and zero network/host access.</div>
+<div class="box why"><b>Why deduplicate synthetic datasets with MinHash even after seeded generation?</b><br>Different seeds still occasionally produce near-identical solutions; deduplicating keeps training balanced and prevents memorizing one template.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Training on unverified synthetic text (model collapse) · Evaluating on synthetic data from the same generator (circular eval) · Running untrusted generated code outside a sandbox.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — TSVP:</b> <i>Generate high-signal synthetic data with TSVP.</i><br><b>T</b>axonomy seeds · <b>S</b>ample N candidates · <b>V</b>erify in sandbox · <b>P</b>air (SFT + DPO) &amp; dedup.</div>
+<div class="box ana" data-palace data-e="🌱,🎲,🧪,🧹,🏆"><b>Memory palace: five stops at a seed refinery</b>
+<ol><li><b>Seed vault:</b> Picks diverse topics &amp; personas — <i>Seed taxonomy</i>.</li>
+<li><b>8-lane chute:</b> Samples multiple teacher attempts — <i>Sampling N</i>.</li>
+<li><b>Acid test sieve:</b> Keeps only code/JSON that executes — <i>Verifier filter</i>.</li>
+<li><b>Duplicate magnet:</b> Strips near-clones &amp; eval leaks — <i>Dedup &amp; clean</i>.</li>
+<li><b>Gold &amp; gravel bins:</b> Packs passing SFT + pass/fail DPO pairs — <i>Export</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Match each synthetic-data problem to the engineering fix:</p>
+<div class="scroll"><table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Generated dataset repeats the same 10 phrasing templates</td><td>________</td></tr>
+<tr><td>Student model picks up teacher’s subtle math hallucinations</td><td>________</td></tr>
+<tr><td>Synthetic-tuned model scores 98% on synthetic test but 60% in prod</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Generate Parentheses)</h2>
+<p class="mut">Medium · 20 min · skills: constrained backtracking, valid state pruning. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Constrained Backtracking (Generate Valid Sequences)</b><br>
+<b>How do you generate all valid combinations of <code>n</code> pairs of parentheses without generating invalid ones?</b><br>
+Track two counts: <code>open_used</code> and <code>close_used</code>:<br>
+1. You can add <code>"("</code> whenever <code>open_used &lt; n</code>.<br>
+2. You can add <code>")"</code> whenever <code>close_used &lt; open_used</code> (never close more than opened!).<br>
+3. When <code>len(cur) == 2 * n</code>, append <code>"".join(cur)</code>!<br>
+<b>Interview trigger:</b> “Generate all valid balanced strings / constrained combinatorial sequences” → Backtracking with Invariant Pruning!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Generate Parentheses backtracking">
+<defs><marker id="ad67p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad67p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Track (open_used, close_used, path)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">base case: len == 2*n → record string</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If open_used &lt; n: try "("</text><text x="185" y="126" text-anchor="middle" font-size="11.5">recurse then pop()</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If close_used &lt; open_used: try ")"</text><text x="185" y="202" text-anchor="middle" font-size="11.5">prunes all invalid prefixes early!</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>gen_parens(n)</code> returning a sorted list of all well-formed combinations of <code>n</code> pairs of parentheses. Return <code>[""]</code> if <code>n == 0</code>.</div>
+<pre><code>gen_parens(2)  # ["(())", "()()"]
+gen_parens(3)  # ["((()))", "(()())", "(())()", "()(())", "()()()"]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def gen_parens(n):
+    pass</script>
+<script type="text/plain" class="tests">assert gen_parens(2) == ["(())", "()()"], "n=2"
+assert gen_parens(3) == ["((()))", "(()())", "(())()", "()(())", "()()()"], "n=3"
+assert gen_parens(1) == ["()"], "n=1"
+assert gen_parens(0) == [""], "n=0"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Write <code>bt(o, c, path)</code>: if <code>len(path) == 2 * n</code>, <code>out.append("".join(path)); return</code>. If <code>o &lt; n</code>: append <code>"("</code>, recurse <code>(o+1, c)</code>, pop. If <code>c &lt; o</code>: append <code>")"</code>, recurse <code>(o, c+1)</code>, pop.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def gen_parens(n):
+    out, path = [], []
+
+    def bt(o, c):
+        if len(path) == 2 * n:
+            out.append("".join(path))
+            return
+        if o &lt; n:
+            path.append("(")
+            bt(o + 1, c)
+            path.pop()
+        if c &lt; o:
+            path.append(")")
+            bt(o, c + 1)
+            path.pop()
+
+    bt(0, 0)
+    return out</code></pre>
+<ol>
+<li><b>Lexicographic order</b> comes automatically because we try <code>"("</code> before <code>")"</code>.</li>
+<li><b>Invariant pruning</b> (<code>c &lt; o</code>) ensures we only ever visit valid partial prefixes (Catalan number count).</li>
+<li><b>Cost:</b> O(4ⁿ / √n) time &amp; space (Catalan bound).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: gen_parens(2)">
+<defs><marker id="ad67t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad67t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">bt(0,0) → "(" → "((" → "(()" → "(())"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">first valid leaf recorded</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Backtrack to "(" → "()" → "()(" → "()()"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">second valid leaf recorded</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns ["(())", "()()"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">zero invalid strings ever built</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What causes model collapse in synthetic data pipelines?","o":["Repeatedly training models on unfiltered, unverified LLM outputs","Using Pydantic schemas","Running unit tests","Deduplicating rows"],"a":0,"e":"Without ground-truth verifiers, synthetic loops lose tail diversity and amplify errors."},{"q":"How does Rejection Sampling Fine-Tuning (RFT) build clean datasets?","o":["Generates N candidates, runs deterministic verifiers, and keeps only passing traces","Keeps all outputs randomly","Deletes hard prompts","Skips seed taxonomies"],"a":0,"e":"Execution/schema verifiers filter out hallucinated or broken traces."},{"q":"Why must you still evaluate on real human-written holdout benchmarks?","o":["Synthetic evals from the same teacher hide real-world phrasing and edge-case gaps","Real evals are always smaller","Synthetic data cannot be JSON","Python forbids synthetic evals"],"a":0,"e":"Evaluating on the same generator’s distribution is circular."},{"q":"In Generate Parentheses, why check `close_used < open_used` before adding `)`?","o":["It prunes invalid prefixes immediately so every leaf is guaranteed balanced","To double recursion depth","To sort in reverse","To allow `)(`"],"a":0,"e":"You can only close a parenthesis that is currently open."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how to build a verified synthetic data pipeline that avoids model collapse and produces both SFT and DPO data. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Start from a diverse stratified seed taxonomy so prompts don’t collapse to clichés. Sample multiple teacher completions per seed and run deterministic verifiers (unit tests, SQL execution, Pydantic schemas) inside a sandbox. Keep verified passing traces for SFT, pair passing vs. failing traces for DPO, MinHash-deduplicate, decontaminate against real human evals, and benchmark on real holdout data.</details>
+<div data-teach data-prompt="Explain to a peer why 'photocopying a photocopy' causes model collapse and how deterministic verifiers prevent it."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Filter synthetic traces through deterministic verifiers to stop model collapse.</li><li>Seed across diverse axes and MinHash-deduplicate before training.</li><li>Always validate against real human holdout benchmarks.</li></ol></div>
+<p class="mut">Tomorrow (Day 68, Fri 26 Feb): Week 10 Recap + Project 9: Hybrid GraphRAG + A2A Research Mesh. DSA: Bipartite Graph Check.</p>
+<div class="nav"><a href="../day-066-browser-computer-use-agents/">← Day 66</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

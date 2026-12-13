@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 63 · Knowledge Graphs and GraphRAG Architectures</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d63" data-date="2027-02-21"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 63 of 100 · Sun 21 Feb 2027</p>
+<h1>Knowledge Graphs and GraphRAG Architectures</h1>
+<p class="mut">Unit 10.1 · scaling GraphRAG beyond toy demos: entity resolution, local k-hop search vs. global Leiden community summaries, and Neo4j/Cypher hybrid retrieval. Today’s DSA: BFS shortest path in unweighted graphs.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Entity Resolution</mark> (merging <code>"MSFT"</code>, <code>"Microsoft"</code>, <code>"Microsoft Corp"</code>) is the #1 factor separating a clean knowledge graph from a disconnected mess.</li><li>Use <mark>Local GraphRAG</mark> (seed entity → 2-hop neighborhood) for specific entity questions, and <mark>Global GraphRAG</mark> (community summaries) for dataset-wide sensemaking (“What are the top 5 themes across 10,000 docs?”).</li><li>Store <mark>provenance chunk IDs</mark> on every graph edge so answers still cite exact source paragraphs.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 62’s <b>ESRC</b> acronym and explain why GraphRAG caps expansion at 2 hops. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Vector RAG struggles on both <mark>multi-hop queries</mark> and <mark>global sensemaking</mark> (“Summarize all recurring risks across 5,000 contracts”). Production <mark>GraphRAG</mark> solves both by extracting resolved entities into a graph DB (Neo4j), clustering dense neighborhoods into <mark>community summaries</mark>, and combining graph + vector signals.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Entity resolution merges aliases using string + embedding similarity.</td><td>What happens to 2-hop traversal if "AWS" and "Amazon Web Services" are separate nodes: ________</td></tr>
+<tr><td>Local search = entity → neighbors; Global search = community summaries.</td><td>Which mode answers “What are the main themes across all support tickets?”: ________</td></tr>
+<tr><td>Edge provenance: store chunk_id + timestamp on every relationship.</td><td>Why temporal edges (valid_from / valid_to) matter for changing facts: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production GraphRAG Local and Global Search">
+<defs><marker id="a63" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a63)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Extract + Resolve Entities</text><text x="165" y="58" text-anchor="middle" font-size="12">merge aliases · attach chunk_id</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Detect Graph Communities</text><text x="165" y="148" text-anchor="middle" font-size="12">Leiden clustering → precompute summaries</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Route: Local vs. Global</text><text x="165" y="238" text-anchor="middle" font-size="12">specific entity vs. corpus-wide theme</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fetch Subgraph + Chunks</text><text x="165" y="328" text-anchor="middle" font-size="12">2-hop Neo4j/Cypher + vector rerank</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Synthesize Cited Answer</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded in both graph &amp; source text</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Local vs. Global GraphRAG = street directions vs. a city’s neighborhood guide.</b> Local search zooms into one intersection and checks 2 blocks around it. Global search reads pre-written summaries of every district to answer “What is the city’s economy like?”</div>
+<div class="box ana"><b>Entity resolution = merging duplicate contacts in your phone.</b> If “Mom”, “Jane Doe”, and “J. Doe” are 3 separate entries, your call history is fragmented. Merging them into one canonical node connects all their messages!</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Entity Resolution</b><br>Deduplicating and canonicalizing extracted graph nodes (using embedding similarity + alias rules) so identical real-world entities share one node ID.</div>
+<div class="box def"><b>Community Summaries (Leiden)</b><br>Hierarchical graph clustering that groups densely connected entities and pre-summarizes each cluster offline for fast Global GraphRAG queries.</div>
+<div class="box def"><b>Local vs. Global Search</b><br><b>Local:</b> vector-match seed entities → expand 1–2 hops. <b>Global:</b> map-reduce across precomputed community summaries for corpus-level questions.</div>
+<div class="box def"><b>Temporal Knowledge Graph</b><br>Attaching <code>valid_from</code> / <code>valid_to</code> timestamps to edges so historical facts (e.g., “CEO in 2023 vs. 2026”) don’t contradict each other.</div>
+</div>
+<pre><code># Official Neo4j Python driver pattern: parameterized 2-hop GraphRAG Cypher query
+from neo4j import GraphDatabase
+
+def fetch_two_hop(driver, entity_name: str):
+    cypher = """
+    MATCH (e:Entity {name: $name})-[r1]-(n1)-[r2]-(n2)
+    RETURN e.name AS src, type(r1) AS rel1, n1.name AS mid, type(r2) AS rel2, n2.name AS dst
+    LIMIT 25
+    """
+    records, _, _ = driver.execute_query(cypher, name=entity_name)
+    return [r.data() for r in records]</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does naive top-k vector RAG fail completely on “What are the top themes across all 10,000 docs?”</b><br>Top-k=10 only reads 0.1% of the corpus! Global GraphRAG’s precomputed community summaries let the LLM synthesize across 100% of the dataset.</div>
+<div class="box why"><b>Why is indexing GraphRAG much more expensive than indexing standard Vector RAG?</b><br>Extracting entities/relations and summarizing communities requires LLM calls per chunk at ingest time—so reserve GraphRAG for high-value corpora where multi-hop or global queries matter.</div>
+<div class="box why"><b>Why always use parameterized Cypher queries (<code>$name</code>) instead of f-strings?</b><br>F-strings expose your graph database to Cypher injection when user-controlled entity names are queried.</div>
+<div class="box why"><b>Why store <code>chunk_id</code> on graph edges?</b><br>Without provenance links back to source chunks, you cannot verify whether an extracted relation was hallucinated or show citations to the user.</div>
+<div class="box why"><b>Why combine vector search with GraphRAG rather than replacing vector search?</b><br>Vector search handles fuzzy natural-language phrasing and exact quote lookup, while the graph handles structural multi-hop links—together they cover both modes.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Running expensive LLM entity extraction on every trivial FAQ doc · Skipping entity resolution (creating fractured graphs) · Interpolating user strings directly into Cypher queries.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ELGP:</b> <i>Scale GraphRAG cleanly with ELGP.</i><br><b>E</b>ntity resolution · <b>L</b>ocal (2-hop) vs. <b>G</b>lobal (communities) · <b>P</b>rovenance (<code>chunk_id</code> + timestamps).</div>
+<div class="box ana" data-palace data-e="🔗,🏘️,🔍,🌍,📌"><b>Memory palace: five stops in a city archive</b>
+<ol><li><b>Name desk:</b> Merges “MSFT” and “Microsoft” — <i>Entity resolution</i>.</li>
+<li><b>District map:</b> Summarizes each neighborhood — <i>Leiden communities</i>.</li>
+<li><b>Street zoom:</b> Walks 2 blocks from a seed — <i>Local search</i>.</li>
+<li><b>City hall report:</b> Reads all district summaries — <i>Global search</i>.</li>
+<li><b>Receipt pin:</b> Stamps <code>chunk_id</code> on every edge — <i>Provenance</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Route each user question to <b>Vector-Only</b>, <b>Local GraphRAG</b>, or <b>Global GraphRAG</b>:</p>
+<div class="scroll"><table>
+<tr><th>User Query</th><th>Best Mode</th></tr>
+<tr><td>“What is our exact refund deadline in policy section 4?”</td><td>________</td></tr>
+<tr><td>“Which products depend on a component made by Supplier X?”</td><td>________</td></tr>
+<tr><td>“What are the 5 biggest recurring compliance risks across all 2,000 audits?”</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: BFS Shortest Path)</h2>
+<p class="mut">Medium · 20 min · skills: unweighted graph shortest hops, <code>deque</code> BFS. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — BFS Shortest Path (Unweighted Graph)</b><br>
+<b>How do you find the minimum number of hops between two entities in a Knowledge Graph?</b><br>
+When all edges have weight <code>1</code> (1 hop), <b>Breadth-First Search (BFS)</b> explores nodes level by level (distance 0, 1, 2, ...), so the very first time BFS reaches <code>dst</code>, it is guaranteed to be the shortest hop path in <b>O(V + E)</b>!<br>
+<b>Interview trigger:</b> “Minimum hops / fewest edges between node A and node B” → Unweighted BFS!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: BFS shortest hop distance">
+<defs><marker id="ad63p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad63p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① q = deque([(src, 0)]), seen = {src}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">mark seen on enqueue (not pop!) to avoid dupes</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop (u, dist); if u == dst: return dist</text><text x="185" y="126" text-anchor="middle" font-size="11.5">first visit is always shortest</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Enqueue unseen neighbors with dist + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return -1 if queue empties</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>n</code> nodes (<code>0 .. n - 1</code>) and undirected edges <code>edges = [[u, v], ...]</code>, write <code>shortest_hops(n, edges, src, dst)</code> returning the minimum number of edges from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
+<pre><code>shortest_hops(4, [[0,1], [1,2], [2,3], [0,3]], 0, 3)  # 1 (direct edge 0-3)
+shortest_hops(3, [[0,1]], 0, 2)                       # -1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def shortest_hops(n, edges, src, dst):
+    pass</script>
+<script type="text/plain" class="tests">assert shortest_hops(4, [[0,1], [1,2], [2,3], [0,3]], 0, 3) == 1, "direct edge"
+assert shortest_hops(4, [[0,1], [1,2], [2,3]], 0, 3) == 3, "3 hops"
+assert shortest_hops(3, [[0,1]], 0, 2) == -1, "unreachable"
+assert shortest_hops(2, [], 1, 1) == 0, "same node"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build undirected adjacency list <code>adj</code>. If <code>src == dst</code> return <code>0</code>. Use <code>q = deque([(src, 0)])</code> and <code>seen = {src}</code>; when popping <code>u, d</code>, return <code>d + 1</code> as soon as a neighbor <code>v == dst</code> (or when popping <code>dst</code>).</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def shortest_hops(n, edges, src, dst):
+    if src == dst:
+        return 0
+    adj = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    q = deque([(src, 0)])
+    seen = {src}
+    while q:
+        u, d = q.popleft()
+        for v in adj[u]:
+            if v == dst:
+                return d + 1
+            if v not in seen:
+                seen.add(v)
+                q.append((v, d + 1))
+    return -1</code></pre>
+<ol>
+<li><b>Mark <code>seen.add(v)</code> at enqueue time</b> so no node is pushed into the queue multiple times.</li>
+<li><b>Early exit</b> on <code>v == dst</code> returns <code>d + 1</code> immediately.</li>
+<li><b>Cost:</b> O(V + E) time, O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: shortest_hops">
+<defs><marker id="ad63t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad63t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Start: q=[(0,0)], seen={0}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">level 0</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop (0,0): neighbors 1 and 3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">3 == dst! returns d + 1 = 1 immediately</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Never explores longer 0→1→2→3 path</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(V + E) optimal hop distance</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why is Entity Resolution critical in GraphRAG?","o":["Without merging aliases like MSFT and Microsoft, multi-hop paths break into disconnected islands","It reduces vector dimensions","It disables Neo4j","It skips chunking"],"a":0,"e":"Canonicalizing entities ensures relationships connect across documents."},{"q":"When should you use Global GraphRAG (community summaries) instead of Local GraphRAG?","o":["For corpus-wide thematic questions across thousands of documents","For looking up one phone number","For 1-sentence translations","To skip indexing"],"a":0,"e":"Precomputed community summaries synthesize global themes across the entire dataset."},{"q":"Why store chunk_id on graph edges?","o":["To preserve source provenance and citations for every extracted relation","To encrypt passwords","To speed up Python imports","To avoid Pydantic"],"a":0,"e":"Provenance links let you verify facts and cite exact source paragraphs."},{"q":"In unweighted BFS shortest path, when should you mark a node as seen?","o":["When enqueuing it, so it is never pushed multiple times","Never","Only after sorting","At the end of the program"],"a":0,"e":"Marking seen on enqueue keeps BFS strictly O(V + E)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Contrast Local GraphRAG, Global GraphRAG, and Vector-Only RAG, and explain why Entity Resolution is required. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Vector-only RAG excels at direct passage lookups. Local GraphRAG expands 1–2 hops from seed entities to answer multi-hop relational questions, while Global GraphRAG queries precomputed Leiden community summaries for corpus-wide themes. Both require Entity Resolution so aliases like “AWS” and “Amazon Web Services” merge into one connected node, plus <code>chunk_id</code> provenance on edges for citations.</details>
+<div data-teach data-prompt="Explain to a peer why Global GraphRAG solves 'top themes across 10,000 docs' while top-k vector search fails."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Merge aliases via Entity Resolution so graph paths stay connected.</li><li>Pick Local GraphRAG for multi-hop entities and Global GraphRAG for corpus themes.</li><li>Attach <code>chunk_id</code> provenance and parameterize every Cypher query.</li></ol></div>
+<p class="mut">Tomorrow (Day 64, Mon 22 Feb): Agent-to-Agent (A2A) Protocol &amp; Multi-Agent Interoperability. DSA: Clone Adjacency Graph.</p>
+<div class="nav"><a href="../day-062-ship-paper-graphrag/">← Day 62</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

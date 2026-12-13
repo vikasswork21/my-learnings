@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 86 · System Design Deep Dive 3: Low-Latency Voice and Multimodal Copilot</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d86" data-date="2027-03-16"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 86 of 100 · Tue 16 Mar 2027</p>
+<h1>System Design Deep Dive 3: Low-Latency Voice and Multimodal Copilot</h1>
+<p class="mut">Unit 13.3 · architecting a global sub-400ms Voice &amp; Screen Copilot: regional WebRTC edge POPs (LiveKit/SFU), jitter buffering, server-side turn detection, async tool acks, and cost-capped 1-fps vision streams. Today’s DSA: Trapping Rain Water.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Keep <mark>voice-to-voice latency under 400 ms</mark> by terminating <mark>WebRTC</mark> at the nearest regional Edge POP / SFU before bridging over private backbone to your model region.</li><li>Use <mark>non-blocking async tool execution</mark> + spoken filler acks (“Checking your calendar now…”) so a 2-second DB query never creates awkward dead air.</li><li>Send screen/camera frames at <mark>1 fps (or on-change keyframe diff)</mark> instead of 30 fps to slash multimodal token burn by 30×.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 85’s <b>IQFW</b> acronym and explain why multi-tenant gateways enforce both RPM and TPM. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Designing a global <mark>Voice &amp; Screen-Sharing Copilot</mark> is an exercise in strict millisecond budgeting: 50 ms WebRTC edge hop + 40 ms VAD/endpointing + 200 ms native multimodal TTFT + 30 ms jitter buffer. Every extra TCP hop, blocking tool call, or 30-fps video stream breaks conversational flow.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Latency / Cost Budget</th><th>💭 Architectural Choice</th></tr>
+<tr><td>User in Tokyo talking to us-east model server (+180 ms RTT).</td><td>Regional WebRTC Edge POP / SFU + nearest model region: ________</td></tr>
+<tr><td>Tool lookup takes 1,800 ms mid-conversation.</td><td>Async tool call + immediate filler ack: ________</td></tr>
+<tr><td>User shares 1080p 60Hz screen during a 10-minute call.</td><td>Send 720p keyframes at 1 fps (or on DOM/pixel diff): ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Global Low-Latency Voice Copilot Architecture">
+<defs><marker id="a86" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a86)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Nearest WebRTC Edge POP</text><text x="165" y="58" text-anchor="middle" font-size="12">Opus UDP + AEC + 1fps screen diff</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Semantic Turn / VAD Engine</text><text x="165" y="148" text-anchor="middle" font-size="12">barge-in cancel + flush playback</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Native Multimodal Session</text><text x="165" y="238" text-anchor="middle" font-size="12">audio+image in → audio out (~200ms)</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async Tool Worker Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">non-blocking DB/API + spoken ack</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Transcript + Latency Telemetry</text><text x="165" y="418" text-anchor="middle" font-size="12">log TTFA (time-to-first-audio) p95</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>WebRTC Edge POP = a local cell tower connecting to fiber optic backbone.</b> Instead of yelling across the ocean over choppy Wi-Fi, your browser connects via UDP to a tower 20 ms away, which forwards audio cleanly over dedicated fiber.</div>
+<div class="box ana"><b>Semantic turn detection vs. fixed silence timer = a human listener vs. a stopwatch.</b> If someone pauses for 400 ms after saying “Um, let me check…”, a dumb 300 ms silence timer interrupts them! Semantic VAD waits when the sentence is clearly incomplete and responds fast when it’s done.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>SFU (Selective Forwarding Unit)</b><br>Media server (e.g. LiveKit) routing low-latency WebRTC audio/video streams between clients and backend AI workers at regional edge POPs.</div>
+<div class="box def"><b>TTFA (Time to First Audio)</b><br>Voice equivalent of TTFT: milliseconds from the user finishing their utterance until the first synthesized/native audio chunk plays in their speaker.</div>
+<div class="box def"><b>Semantic Endpointing</b><br>Combining acoustic silence (VAD) with lightweight prosody/text cues so the AI doesn’t cut off users mid-thought during natural “um…” pauses.</div>
+<div class="box def"><b>Adaptive Jitter Buffer</b><br>Small client-side audio buffer (20–60 ms) smoothing out UDP packet arrival variance without adding noticeable lag.</div>
+</div>
+<pre><code># Official LiveKit Agents / async voice worker pattern: non-blocking tool ack
+import asyncio
+
+async def run_voice_tool(session, tool_fn, *args):
+    task = asyncio.create_task(tool_fn(*args))
+    await session.say("Checking that for you now.")
+    return await task</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why track TTFA (Time to First Audio) p95 instead of just average LLM latency?</b><br>Average latency hides 1.5-second tail spikes caused by cold connections, long tool calls, or aggressive jitter buffers that ruin conversation feel.</div>
+<div class="box why"><b>Why use keyframe diffing (send screen frame only when pixels change &gt; threshold) for screen-share copilots?</b><br>When a user reads a static page for 30 seconds, sending 30 identical frames wastes vision tokens and triggers redundant prefill compute.</div>
+<div class="box why"><b>Why terminate WebRTC at a regional Edge SFU instead of one central datacenter?</b><br>UDP packet loss and jitter grow rapidly over long public-internet distances; terminating close to the user keeps audio crisp.</div>
+<div class="box why"><b>Why pair acoustic VAD with semantic turn detection?</b><br>Pure silence thresholds (e.g., 300 ms) constantly interrupt slow speakers, while 1,500 ms thresholds feel sluggish—semantic cues balance both!</div>
+<div class="box why"><b>Why store voice transcripts + tool calls separately from raw audio blobs?</b><br>Text transcripts enable cheap search, redaction, and LLM-as-judge evals, while raw audio sits in short-retention encrypted object storage if needed for QA.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Streaming 30 fps raw screen video into a VLM · Blocking the audio loop on synchronous HTTP tool calls · Using a rigid 300 ms silence timer that interrupts users mid-sentence.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ESKA:</b> <i>Design sub-400ms voice copilots with ESKA.</i><br><b>E</b>dge WebRTC SFU · <b>S</b>emantic turn + barge-in · <b>K</b>eyframe 1-fps diff · <b>A</b>sync tool acks.</div>
+<div class="box ana" data-palace data-e="📡,🧠,🖼️,⚡,⏱️"><b>Memory palace: five stops at an air-traffic radio tower</b>
+<ol><li><b>Local tower:</b> Closest WebRTC Edge SFU — <i>Edge POP</i>.</li>
+<li><b>Smart listener:</b> Knows “um…” isn’t end of turn — <i>Semantic VAD</i>.</li>
+<li><b>Still-frame camera:</b> Sends screen only on change — <i>Keyframe diff</i>.</li>
+<li><b>Co-pilot runner:</b> Fetches DB data while pilot speaks — <i>Async tool</i>.</li>
+<li><b>TTFA gauge:</b> Keeps p95 under 400 ms — <i>TTFA telemetry</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Budget a <b>400 ms TTFA</b> voice pipeline by assigning realistic target ms to each stage:</p>
+<div class="scroll"><table>
+<tr><th>Stage</th><th>Target Budget (ms)</th></tr>
+<tr><td>Browser → Regional WebRTC Edge + VAD</td><td>________ ms (~70 ms)</td></tr>
+<tr><td>Native Multimodal Model TTFA</td><td>________ ms (~220 ms)</td></tr>
+<tr><td>Return Audio + Jitter Buffer</td><td>________ ms (~80 ms)</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Trapping Rain Water)</h2>
+<p class="mut">Hard · 25 min · skills: Two Pointers with running <code>left_max</code> / <code>right_max</code>, <code>O(n)</code> time &amp; <code>O(1)</code> space. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Trapping Rain Water (Two Pointers O(1) Space)</b><br>
+Water trapped above bar <code>i</code> equals <code>min(left_max[i], right_max[i]) - height[i]</code>.<br>
+With Two Pointers <code>l = 0, r = n - 1</code> and <code>l_max = r_max = 0</code>:<br>
+Whichever side is <b>shorter</b> (<code>height[l] &lt;= height[r]</code>) has its water level <b>completely determined</b> by its own running max (<code>l_max</code>), because the other side already guarantees a wall at least as tall!<br>
+• If <code>height[l] &lt;= height[r]</code>: update <code>l_max = max(l_max, height[l])</code>, add <code>l_max - height[l]</code>, <code>l += 1</code>.<br>
+• Else: update <code>r_max = max(r_max, height[r])</code>, add <code>r_max - height[r]</code>, <code>r -= 1</code>!<br>
+<b>Interview trigger:</b> “Trapping rain water / elevation map capacity in O(n) time, O(1) space” → Two Pointers!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Trapping Rain Water Two Pointers">
+<defs><marker id="ad86p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad86p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init l = 0, r = n-1, l_max = r_max = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">advance the shorter wall inward</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If h[l] ≤ h[r]: l_max = max(l_max, h[l])</text><text x="185" y="126" text-anchor="middle" font-size="11.5">water += l_max - h[l]; l += 1</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else update r_max, add r_max - h[r], r -= 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>trap_water(height)</code> returning total units of rainwater trapped after raining for an elevation array <code>height</code>. Return <code>0</code> if fewer than 3 bars.</div>
+<pre><code>trap_water([0,1,0,2,1,0,1,3,2,1,2,1])  # 6
+trap_water([4,2,0,3,2,5])              # 9</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def trap_water(height):
+    pass</script>
+<script type="text/plain" class="tests">assert trap_water([0,1,0,2,1,0,1,3,2,1,2,1]) == 6, "classic"
+assert trap_water([4,2,0,3,2,5]) == 9, "deep basin"
+assert trap_water([1, 2]) == 0, "too short"
+assert trap_water([]) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>l, r = 0, len(height) - 1</code>, <code>lm = rm = ans = 0</code>. While <code>l &lt; r</code>: if <code>height[l] &lt;= height[r]</code>, <code>lm = max(lm, height[l]); ans += lm - height[l]; l += 1</code>; else <code>rm = max(rm, height[r]); ans += rm - height[r]; r -= 1</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def trap_water(height):
+    l, r = 0, len(height) - 1
+    lm = rm = ans = 0
+    while l &lt; r:
+        if height[l] &lt;= height[r]:
+            lm = max(lm, height[l])
+            ans += lm - height[l]
+            l += 1
+        else:
+            rm = max(rm, height[r])
+            ans += rm - height[r]
+            r -= 1
+    return ans</code></pre>
+<ol>
+<li><b>Shorter-side invariant:</b> when <code>height[l] &lt;= height[r]</code>, the right side is guaranteed to hold at least <code>height[r] &gt;= lm</code> (or we would have moved <code>r</code> earlier).</li>
+<li><b>Zero extra arrays:</b> achieves <code>O(1)</code> space instead of <code>O(n)</code> prefix/suffix arrays.</li>
+<li><b>Cost:</b> O(n) time, O(1) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: trap_water([4,2,0,3,2,5])">
+<defs><marker id="ad86t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad86t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">h[0]=4 ≤ h[5]=5 → lm=4, +0; h[1]=2 → +(4-2)=2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">h[2]=0 → +(4-0)=4 (ans=6)</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">h[3]=3 → +(4-3)=1; h[4]=2 → +(4-2)=2</text><text x="185" y="114" text-anchor="middle" font-size="11.5">ans = 6 + 1 + 2 = 9</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">l == r == 5 → loop ends, returns 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why terminate WebRTC at a regional Edge SFU rather than one central datacenter?","o":["It minimizes UDP packet loss and jitter over the public internet before bridging on fiber","WebRTC only works in 1 region","It disables audio","It skips VAD"],"a":0,"e":"Close edge POPs keep audio crisp and TTFA low globally."},{"q":"How should a screen-sharing copilot avoid burning 30× extra vision tokens?","o":["Send frames at 1 fps or only when pixels/DOM change above a diff threshold","Send 60 fps 4K PNGs","Disable screenshots completely","Convert images to MP3"],"a":0,"e":"Keyframe diffing eliminates redundant static frames."},{"q":"Why combine acoustic VAD with semantic turn detection?","o":["So the AI doesn’t interrupt natural 'um...' pauses while still replying fast at true turn ends","To increase latency to 5 seconds","To disable barge-in","To skip Opus encoding"],"a":0,"e":"Semantic cues distinguish mid-thought pauses from completed turns."},{"q":"In Trapping Rain Water Two Pointers, why can we compute water on the shorter side immediately?","o":["The taller wall on the opposite side guarantees water won’t spill out that way","Because arrays are sorted","Both sides are always equal","To use O(n) extra arrays"],"a":0,"e":"Water level at the shorter side is bounded by its own side’s running max."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Design a global sub-400ms Voice &amp; Screen-Sharing Copilot and budget its latency &amp; vision token cost. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Terminate WebRTC (Opus + AEC) at regional Edge SFUs and send screen updates only at 1 fps or on visual diff. Pair acoustic VAD with semantic turn detection and instant barge-in buffer flushing into a native multimodal session (~220 ms TTFA). Run tool calls asynchronously with spoken filler acks, and track p95 TTFA alongside text transcripts.</details>
+<div data-teach data-prompt="Explain to a peer how Edge SFUs, semantic turn detection, and 1-fps keyframe diffs keep a voice copilot fast and affordable."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Terminate WebRTC at regional Edge SFUs for low-jitter global TTFA.</li><li>Pair semantic turn detection with barge-in and non-blocking async tool acks.</li><li>Throttle screen/video frames to 1 fps or visual-change keyframes.</li></ol></div>
+<p class="mut">Tomorrow (Day 87, Wed 17 Mar): Debugging Production AI Incidents — Postmortems, Rollbacks &amp; Canary Deploys. DSA: First Bad Version.</p>
+<div class="nav"><a href="../day-085-system-design-multi-tenant-billing/">← Day 85</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

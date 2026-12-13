@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 89 · Week 13 Recap + Project 12: Multimodal Voice and Vision Copilot</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d89" data-date="2027-03-19"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 89 of 100 · Fri 19 Mar 2027 · Project day</p>
+<h1>Week 13 Recap + Project 12: Multimodal Voice and Vision Copilot</h1>
+<p class="mut">Part A: recap Days 84–88 (about 40 min). Part B: start your thirteenth portfolio project—build a real-time Multimodal Copilot combining Gemini Live audio/image streaming, barge-in buffer control, async tool acks, and TTFA telemetry (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 13 ties together <mark>100M-Doc RAG</mark>, <mark>Multi-Tenant SaaS Platforms</mark>, <mark>Low-Latency Voice Design</mark>, <mark>Canary/Incident Ops</mark>, and <mark>Hiring Funnels</mark>.</li><li>Build a pure-Python <mark>audio buffer + barge-in state machine</mark> and <mark>1-fps frame-diff gate</mark> so you can unit-test interruption and token throttling without live mic hardware.</li><li>Mint <mark>ephemeral session tokens</mark> on your FastAPI backend and measure <mark>TTFA (Time to First Audio)</mark> on every turn.</li></ol></div>
+
+<h2>Part A · Week 13 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 84–88. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-03-14" data-to="2027-03-18" data-n="8"></div>
+
+<h2>Part B · Project 12: End-to-End Multimodal Voice + Vision Copilot</h2>
+<div class="box key"><b>Goal.</b> Build a live Multimodal Copilot using <code>google-genai</code> Live API + FastAPI: (1) backend ephemeral-token / WebSocket bridge, (2) 1-fps visual keyframe-diff filter, (3) barge-in audio queue flush, (4) async non-blocking tool execution, and (5) TTFA latency logger.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 12 Multimodal Voice and Vision Copilot">
+<defs><marker id="a89" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a89)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Audio + Keyframe-Diff In</text><text x="165" y="58" text-anchor="middle" font-size="12">16kHz PCM + send frame only on change</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Gemini Live Bidirectional</text><text x="165" y="148" text-anchor="middle" font-size="12">client.aio.live.connect() session</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Async Tool + Spoken Ack</text><text x="165" y="238" text-anchor="middle" font-size="12">run lookup without blocking audio</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Barge-In Queue Flush</text><text x="165" y="328" text-anchor="middle" font-size="12">clear speaker buffer on interrupted</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Log TTFA + Transcripts</text><text x="165" y="418" text-anchor="middle" font-size="12">track p50/p95 Time-to-First-Audio</text>
+</svg>
+
+<div class="box ana"><b>Analogy: a live TV sports commentator with a stats producer.</b> The commentator (Live model) watches the field (keyframe diffs), stops immediately if the co-host jumps in (barge-in flush), and keeps talking smoothly while the producer (async tool) pulls up player stats!</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>multimodal-voice-copilot</code> with <code>audio_buffer.py</code>, <code>frame_filter.py</code>, <code>live_bridge.py</code>, <code>tests/</code> (20 min)</li>
+<li>Build <code>PlaybackBuffer</code> (enqueue chunks, flush instantly on barge-in) and <code>should_send_frame()</code> diff filter (25 min)</li>
+<li>Wire <code>google-genai</code> <code>client.aio.live.connect</code> with async tool calling &amp; TTFA timer (35 min)</li>
+<li>Add FastAPI WebSocket / ephemeral-token endpoint + minimal browser mic/screen client (25 min)</li>
+<li>Write pytest unit tests verifying barge-in flush, frame throttling, and async tool acks (20 min)</li>
+</ul>
+
+<pre><code># Official pure-Python barge-in audio buffer + 1-fps keyframe-diff gate
+from collections import deque
+
+class PlaybackBuffer:
+    def __init__(self):
+        self.q = deque()
+    def push(self, chunk: bytes): self.q.append(chunk)
+    def flush_on_barge_in(self) -&gt; int:
+        dropped = len(self.q); self.q.clear(); return dropped</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why isolate <code>PlaybackBuffer</code> and <code>should_send_frame()</code> in pure Python modules?</b><br>Live audio hardware and WebSockets are hard to unit-test in CI; isolating buffer flush and frame-throttling logic lets pytest verify both in 5 ms!</div>
+<div class="box why"><b>Why measure TTFA from user speech-end to first audio chunk?</b><br>Total response duration can be 5 seconds for a long reply, while TTFA measures the true “how fast did it start answering?” feel.</div>
+<div class="box why"><b>Why never expose your long-lived Gemini API key in browser JavaScript?</b><br>Minting short-lived session tokens on FastAPI (or proxying via your backend WebSocket) keeps credentials safe.</div>
+<div class="box why"><b>Why throttle screen/camera frames when pixels barely changed?</b><br>Skipping static frames cuts multimodal input tokens by 80–95% during reading pauses without hurting copilot awareness.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Leaving API keys in frontend JS · Forgetting to clear <code>PlaybackBuffer</code> on <code>interrupted</code> · Sending 30 identical screen frames per second.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — KBTF:</b> <i>Build Project 12 cleanly with KBTF.</i><br><b>K</b>eyframe diff · <b>B</b>arge-in buffer flush · <b>T</b>ool async ack · <b>F</b>ast TTFA telemetry.</div>
+<div class="box ana" data-palace data-e="🖼️,🛑,⚡,⏱️,🔐"><b>Memory palace: five stops at a live broadcast booth</b>
+<ol><li><b>Motion sensor:</b> Sends screen only on change — <i>Keyframe diff</i>.</li>
+<li><b>Cut button:</b> Empties speaker queue on interrupt — <i>Barge-in flush</i>.</li>
+<li><b>Producer earpiece:</b> Runs DB lookup asynchronously — <i>Async tool</i>.</li>
+<li><b>TTFA stopwatch:</b> Logs Time-to-First-Audio p95 — <i>TTFA</i>.</li>
+<li><b>Day-pass token:</b> Keeps master API key on server — <i>Auth</i>.</li></ol></div>
+
+<h2>Coding question (with today’s DSA: Container With Most Water)</h2>
+<p class="mut">Medium · 15 min · skills: greedy Two Pointers, area maximization in <code>O(n)</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Container With Most Water (Greedy Two Pointers)</b><br>
+Given vertical lines <code>height[0..n-1]</code>, area between <code>l</code> and <code>r</code> is <code>(r - l) * min(height[l], height[r])</code>.<br>
+Start with widest container <code>l = 0, r = n - 1</code>. As width <code>(r - l)</code> shrinks by 1, the only way to possibly find a larger area is to find a <b>taller</b> limiting wall—so always move the <b>shorter</b> pointer inward!<br>
+<b>Interview trigger:</b> “Maximize area between two vertical lines” → Greedy Two Pointers (move shorter)!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Container With Most Water">
+<defs><marker id="ad89p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad89p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init l = 0, r = n-1, best = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">widest span first</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② area = (r - l) * min(h[l], h[r])</text><text x="185" y="126" text-anchor="middle" font-size="11.5">best = max(best, area)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Move shorter side: if h[l] &lt; h[r]: l+=1 else r-=1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>max_area(height)</code> returning the maximum amount of water a container formed by two lines in <code>height</code> can store. Return <code>0</code> if fewer than 2 lines.</div>
+<pre><code>max_area([1, 8, 6, 2, 5, 4, 8, 3, 7])  # 49 (7 * min(8, 7))
+max_area([1, 1])                       # 1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def max_area(height):
+    pass</script>
+<script type="text/plain" class="tests">assert max_area([1, 8, 6, 2, 5, 4, 8, 3, 7]) == 49, "standard"
+assert max_area([1, 1]) == 1, "two bars"
+assert max_area([4, 3, 2, 1, 4]) == 16, "ends"
+assert max_area([5]) == 0 and max_area([]) == 0, "too short"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Set <code>l, r = 0, len(height) - 1</code> and <code>best = 0</code>. While <code>l &lt; r</code>: update <code>best = max(best, (r - l) * min(height[l], height[r]))</code>, and increment <code>l</code> if <code>height[l] &lt; height[r]</code> else decrement <code>r</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def max_area(height):
+    l, r = 0, len(height) - 1
+    best = 0
+    while l &lt; r:
+        best = max(best, (r - l) * min(height[l], height[r]))
+        if height[l] &lt; height[r]:
+            l += 1
+        else:
+            r -= 1
+    return best</code></pre>
+<ol>
+<li><b>Greedy proof:</b> moving the taller pointer inward can only shrink width without ever raising <code>min(h[l], h[r])</code>.</li>
+<li><b>Handles &lt;2 bars</b> automatically because <code>l &lt; r</code> is False.</li>
+<li><b>Cost:</b> O(n) time, O(1) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_area([1,8,6,2,5,4,8,3,7])">
+<defs><marker id="ad89t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad89t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">l=0(1), r=8(7): area = 8 * 1 = 8 → l=1(8)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">moves shorter left wall</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">l=1(8), r=8(7): area = 7 * 7 = 49!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">best = 49, moves shorter right wall r=7</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Remaining narrower spans ≤ 49</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 49 in O(n)</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why isolate PlaybackBuffer and keyframe diffing in pure Python modules?","o":["So pytest can verify barge-in flush and throttling in 5 ms without live mic/speaker hardware","Because FastAPI cannot import deque","To skip Live API","To disable WebSockets"],"a":0,"e":"Pure logic modules make real-time edge cases testable in CI."},{"q":"What does TTFA measure in a Voice Copilot?","o":["Time from end of user speech to first audio chunk playing back","Total call duration","GPU temperature","Video resolution"],"a":0,"e":"TTFA directly captures conversational responsiveness."},{"q":"Why never put long-lived Gemini API keys in browser JS?","o":["Client JS is public; mint ephemeral tokens on your backend or proxy via WebSocket","Browsers forbid strings","WebSockets encrypt keys poorly","To reduce frame rate"],"a":0,"e":"Keep master credentials strictly server-side."},{"q":"In Container With Most Water, why always move the shorter pointer inward?","o":["Moving the taller pointer can never increase min(h[l], h[r]) while width shrinks","Because height is sorted","To use O(n) space","To find the minimum area"],"a":0,"e":"Only replacing the shorter limiting wall can beat the current area."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Walk through Project 12’s realtime audio/vision pipeline and unit-test strategy. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>My backend proxies or mints ephemeral tokens for a bidirectional <code>google-genai</code> Live session. A 1-fps keyframe-diff gate drops redundant screen frames, async tool tasks speak a quick ack without blocking audio, and a <code>PlaybackBuffer</code> flushes queued chunks instantly on barge-in—all unit-tested offline in pytest alongside p95 TTFA logging.</details>
+<div data-teach data-prompt="Explain to a peer how PlaybackBuffer, keyframe diffing, and async tool acks keep a multimodal copilot responsive."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Unit-test barge-in buffer flush and keyframe diffing in pure Python.</li><li>Keep master API keys on the backend and log p95 TTFA.</li><li>Run tool calls asynchronously so audio never stalls.</li></ol></div>
+<p class="mut">Tomorrow (Day 90, Sat 20 Mar): Project 12 Day 2 — Ship Multimodal Copilot + Week 13 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-088-resume-outreach-hiring-funnel/">← Day 88</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

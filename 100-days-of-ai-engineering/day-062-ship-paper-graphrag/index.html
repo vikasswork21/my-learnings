@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 62 · Project 8 Day 2: Ship Paper + GraphRAG and Week 9 Interview Prep</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d62" data-date="2027-02-20"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 62 of 100 · Sat 20 Feb 2027 · Project day</p>
+<h1>Project 8 Day 2: Ship Paper + GraphRAG and Week 9 Interview Prep</h1>
+<p class="mut">Day 2 of Project 8: add a visual graph-neighborhood export, publish your Vector-Only vs. GraphRAG multi-hop benchmark table, polish the README with Mermaid + 60s demo, and complete Week 9 Interview + HR Prep (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Publish a <mark>side-by-side multi-hop eval table</mark> proving where GraphRAG beats Vector-Only RAG (context recall, answer correctness, and added ms latency).</li><li>Package Project 8 using Day 60’s <mark>DMQP standard</mark>: 60s demo GIF, Mermaid diagram, quantified benchmarks, and offline <code>pytest</code> quickstart.</li><li>Practice explaining <mark>Research → Inference → Context → OSS</mark> fluently in Week 9’s 5 Technical + 1 HR interview drills.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Open yesterday’s Project 8 repo. Run <code>pytest</code> to verify your PyTorch attention test and NetworkX graph extraction pass before polishing.</div>
+
+<h2>1 · Build &amp; ship steps (tick as you go)</h2>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Run 10+ multi-hop eval questions comparing Vector-Only vs. Hybrid GraphRAG (25 min)</li>
+<li>Add an interactive/Mermaid subgraph visualization showing the 2-hop path per answer (20 min)</li>
+<li>Record a 60-second demo GIF/video and write the Case Study README with trade-offs (25 min)</li>
+<li>Add GitHub Actions CI (<code>pytest</code> + <code>ruff</code>), tag <code>v0.1</code>, and pin on GitHub (20 min)</li>
+</ul>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 8 Paper and GraphRAG">
+<defs><marker id="a62" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a62)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Multi-Hop Eval Benchmark</text><text x="165" y="58" text-anchor="middle" font-size="12">Vector-Only vs. GraphRAG recall &amp; ms</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Subgraph Path Visual</text><text x="165" y="148" text-anchor="middle" font-size="12">show A → B → C reasoning trail</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ 60s Demo + Case Study</text><text x="165" y="238" text-anchor="middle" font-size="12">Mermaid diagram + trade-offs</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ CI Gate (pytest + ruff)</text><text x="165" y="328" text-anchor="middle" font-size="12">offline mock mode passes cleanly</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Pin Repo</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for technical screens</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Subgraph path export = showing your work on a math exam.</b> Returning just the final answer feels like magic; displaying <code>Supplier X --supplies--&gt; Part Y --used_in--&gt; Product Z</code> lets users verify the multi-hop chain in two seconds.</div>
+<div class="box ana"><b>Offline pytest CI = a battery-powered demo kit.</b> Even if an interviewer runs your repo without paid API keys, mocked graph + PyTorch tests still pass 100% green.</div>
+</div>
+
+<h2>4 · Definitions &amp; GraphRAG query snippet</h2>
+<div class="grid">
+<div class="box def"><b>2-Hop Ego Subgraph</b><br>All nodes and edges within 2 steps of matched seed entities—compact enough to serialize as readable context without dumping the whole graph.</div>
+<div class="box def"><b>Multi-Hop Recall Delta</b><br>The measurable improvement in context recall on 2–3 hop questions when adding graph traversal on top of dense vector retrieval.</div>
+</div>
+<pre><code># Official NetworkX 2-hop ego-graph extraction for GraphRAG context
+import networkx as nx
+
+def two_hop_triples(g: nx.DiGraph, seed_entity: str) -&gt; list[str]:
+    if seed_entity not in g:
+        return []
+    sub = nx.ego_graph(g, seed_entity, radius=2, undirected=True)
+    return [f"{u} --{d['rel']}--&gt; {v}" for u, v, d in sub.edges(data=True)]</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why cap graph expansion at 2 hops (<code>radius=2</code>) instead of 4–5 hops?</b><br>In dense enterprise graphs, 4+ hops pulls in half the database (context rot + huge token cost); 2 hops captures multi-hop links cleanly.</div>
+<div class="box why"><b>Why show both latency overhead (+ms) and recall gain in your GraphRAG table?</b><br>Every engineering choice has a cost—honestly reporting “+18% recall at +90 ms p95” builds immediate trust with senior reviewers.</div>
+<div class="box why"><b>Why include both a PyTorch paper layer and an applied GraphRAG pipeline in one portfolio?</b><br>Together they prove you can both read low-level ML math/code AND ship production retrieval systems.</div>
+<div class="box why"><b>Why run <code>ruff</code> and <code>pytest</code> in GitHub Actions on every push?</b><br>A green CI badge shows employers you follow real software engineering discipline, not notebook-only hacking.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Expanding unbounded 5-hop subgraphs into the LLM prompt · Leaving API keys required for unit tests · Omitting failure modes (e.g., noisy entity extraction) from the README.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — ESRC:</b> <i>Ship Project 8 cleanly with ESRC.</i><br><b>E</b>val multi-hop delta · <b>S</b>ubgraph path export · <b>R</b>EADME (60s demo + Mermaid) · <b>C</b>I + tag <code>v0.1</code>.</div>
+<div class="box ana" data-palace data-e="📊,🕸️,🎬,🧪,🏷️"><b>Memory palace: five stops at a showcase booth</b>
+<ol><li><b>Comparison chart:</b> Vector vs. GraphRAG recall — <i>Multi-hop eval</i>.</li>
+<li><b>Glowing trail:</b> 2-hop ego subgraph — <i>Subgraph export</i>.</li>
+<li><b>Looping screen:</b> 60s GIF + Mermaid — <i>Case study README</i>.</li>
+<li><b>Green badge:</b> Offline <code>pytest + ruff</code> — <i>CI gate</i>.</li>
+<li><b>Pin badge:</b> Tagged <code>v0.1</code> on GitHub — <i>Shipped!</i></li></ol></div>
+
+<h2>8 · Weekend review (10 min)</h2>
+<p>Three lines in your notes: (1) What clicked in Week 9 (Papers, Speculative Decoding, Context Engineering, OSS, Portfolio)? (2) Which DSA or PyTorch concept needs another rep? (3) One goal for Week 10 (GraphRAG, A2A, GRPO Reasoning &amp; Browser Agents).</p>
+<div class="scroll"><table>
+<tr><th>Day (Week 10 preview)</th><th>Topic</th></tr>
+<tr><td>Sun 21 Feb</td><td>Knowledge Graphs &amp; GraphRAG Architectures</td></tr>
+<tr><td>Mon 22 Feb</td><td>Agent-to-Agent (A2A) Protocol &amp; Multi-Agent Interop</td></tr>
+<tr><td>Tue 23 Feb</td><td>Reasoning Models, Test-Time Compute &amp; GRPO</td></tr>
+<tr><td>Wed 24 Feb</td><td>Autonomous Browser &amp; Computer-Use Agents</td></tr>
+<tr><td>Thu 25 Feb</td><td>Synthetic Data Generation &amp; Verifiable Rewards</td></tr>
+</table></div>
+
+<h3>🎤 Week 9 Interview Prep (5 Technical + 1 HR · answer aloud before peeking)</h3>
+<div class="box why"><b>Practice tip:</b> Answer aloud in 30–60 seconds using concrete numbers and examples from Week 9.</div>
+<details><summary>1. How do you read and implement an unfamiliar AI research paper efficiently?</summary>
+<b>Answer:</b> I use Keshav’s 3-pass method: a 10-minute Pass 1 skim of abstract, figures, and ablations to filter relevance; Pass 2 to trace equations and annotate tensor shapes like <code>(B, H, T, D)</code>; and Pass 3 to write a minimal PyTorch module, verify it against official ops with <code>torch.allclose</code>, and overfit 1 tiny batch to confirm gradient flow.
+</details>
+<details><summary>2. Explain how Speculative Decoding works and why it is lossless.</summary>
+<b>Answer:</b> Autoregressive decode is memory-bandwidth-bound, so verifying <code>K</code> tokens in parallel takes nearly the same time as generating 1 token. Speculative decoding uses a small fast draft model to propose <code>K</code> tokens, verifies all <code>K</code> in one parallel target forward pass, and uses rejection sampling so the output distribution matches the target model identically—delivering 2–3× speedups with zero quality loss.
+</details>
+<details><summary>3. How do GQA and FlashAttention solve different bottlenecks in long-context transformers?</summary>
+<b>Answer:</b> <b>GQA</b> shares Key/Value heads across groups of Query heads, shrinking KV-cache VRAM 4–8× so longer contexts and larger batches fit in memory. <b>FlashAttention</b> tiles Q/K/V into fast on-chip SRAM to compute exact softmax attention without writing quadratic <code>N×N</code> matrices to slow HBM.
+</details>
+<details><summary>4. How do you prevent context rot in a 50-turn coding or research agent?</summary>
+<b>Answer:</b> Treat context like scarce RAM: offload large raw tool outputs (&gt;4 KB) to disk with short pointers, isolate noisy search subtasks inside subagents, and run rolling compaction on older turns while keeping recent turns raw and the static system prefix untouched so prompt caches stay hot.
+</details>
+<details><summary>5. What makes an open-source PR or portfolio repo stand out to Staff AI Engineers?</summary>
+<b>Answer:</b> For OSS PRs: a 15-line MRE, a failing-then-passing regression test, and a minimal lint-clean diff. For portfolio repos: an above-the-fold 60-second demo, Mermaid architecture diagram, quantified before/after evals (accuracy, p95, $/1k, ASR), documented trade-offs, and an offline-testable quickstart.
+</details>
+<div class="box ana"><b>🤝 Week 9 HR Question: “Tell me about a time you quickly learned a complex new technology and applied it.”</b>
+<details><summary>Model structure (STAR method)</summary><b>Situation:</b> Multi-hop enterprise questions were failing in our standard vector RAG pipeline, and I needed to bridge research ideas into working code fast. <b>Task:</b> Reproduce core attention mechanics and build a working GraphRAG prototype in one weekend. <b>Action:</b> Used a 3-pass paper workflow with shape-checked PyTorch + <code>torch.allclose</code> verification, then built a Pydantic-to-NetworkX 2-hop GraphRAG pipeline benchmarked against vector-only retrieval. <b>Result:</b> Shipped a documented, CI-tested repo proving measurable multi-hop recall gains with clear latency trade-offs.</details></div>
+
+<h2>9 · Coding question (with today’s DSA: Connected Components / Number of Islands)</h2>
+<p class="mut">Medium · 20 min · skills: grid DFS/BFS flood-fill, graph components. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Grid Flood-Fill (DFS/BFS Connected Components)</b><br>
+<b>Why Grid Flood-Fill?</b> Finding isolated clusters in a 2D matrix or knowledge-graph adjacency grid uses the same core pattern: scan cells, and whenever you hit an unvisited <code>"1"</code>, increment <code>count += 1</code> and flood-fill all 4-directional neighbors so the entire island isn’t counted twice!<br>
+<b>Interview trigger:</b> “Count islands / connected clusters in a 2D grid” → 4-Directional Flood-Fill DFS/BFS!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Number of Islands flood-fill">
+<defs><marker id="ad62p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad62p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Scan every cell (r, c) in grid</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if grid[r][c] == "1": found new island!</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Increment count += 1 &amp; start BFS/DFS</text><text x="185" y="126" text-anchor="middle" font-size="11.5">mark visited cells as "0" (or in seen set)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Explore 4 neighbors (up, down, left, right)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(R · C) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Given a 2D grid of <code>"1"</code> (land) and <code>"0"</code> (water), write <code>count_islands(grid)</code> returning the number of 4-directionally connected islands (do not mutate the caller’s grid—use a <code>seen</code> set or copy). Return <code>0</code> if empty.</div>
+<pre><code>count_islands([["1","1","0"],["1","0","0"],["0","0","1"]])  # 2</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def count_islands(grid):
+    pass</script>
+<script type="text/plain" class="tests">assert count_islands([["1","1","0"],["1","0","0"],["0","0","1"]]) == 2, "two islands"
+assert count_islands([["1","1","1"],["0","1","0"],["1","1","1"]]) == 1, "one connected"
+assert count_islands([["0","0"],["0","0"]]) == 0, "all water"
+assert count_islands([]) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>seen = set()</code>. Loop over <code>r, c</code>: when <code>grid[r][c] == "1"</code> and <code>(r, c) not in seen</code>, increment <code>islands += 1</code> and run iterative BFS with a <code>deque</code> marking neighbors in <code>seen</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def count_islands(grid):
+    if not grid or not grid[0]:
+        return 0
+    R, C = len(grid), len(grid[0])
+    seen = set()
+    islands = 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] == "1" and (r, c) not in seen:
+                islands += 1
+                seen.add((r, c))
+                q = deque([(r, c)])
+                while q:
+                    cr, cc = q.popleft()
+                    for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):
+                        nr, nc = cr + dr, cc + dc
+                        if 0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C and grid[nr][nc] == "1" and (nr, nc) not in seen:
+                            seen.add((nr, nc))
+                            q.append((nr, nc))
+    return islands</code></pre>
+<ol>
+<li><b>Iterative BFS</b> avoids Python recursion-depth limits on large grids.</li>
+<li><b><code>seen</code> set</b> leaves the input grid unmodified.</li>
+<li><b>Cost:</b> O(R · C) time, O(R · C) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_islands">
+<defs><marker id="ad62t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad62t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">(0,0)="1": islands=1, BFS marks (0,1) &amp; (1,0)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">entire top-left island visited</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Skip "0"s and already-seen (0,1), (1,0)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">no double counting</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(2,2)="1": islands=2 → returns 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(R · C) total work</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why cap GraphRAG ego-graph expansion at 2 hops instead of 5 hops?","o":["5 hops pulls in huge noisy subgraphs, causing context rot and high token cost","NetworkX forbids 3 hops","2 hops is slower","Vector DBs require 2 hops"],"a":0,"e":"2-hop neighborhoods capture multi-hop links without flooding the prompt."},{"q":"What should your Project 8 benchmark table report?","o":["Only GraphRAG recall","Vector-Only vs. GraphRAG recall AND added latency/cost","Only PyTorch tensor shapes","Only training loss"],"a":1,"e":"Reporting both quality gain and latency cost demonstrates senior judgment."},{"q":"Why use iterative BFS/DFS instead of deep recursion on large 2D grids?","o":["Python has a default recursion limit (~1000 frames) that deep grids can hit","Recursion is O(n²)","Deques are sorted","Sets forbid recursion"],"a":0,"e":"Iterative deque BFS never hits RecursionError."},{"q":"Why keep unit tests offline-mocked in GitHub Actions CI?","o":["So CI runs fast and reliably without paid API keys","To skip testing","To disable ruff","To hide bugs"],"a":0,"e":"Mocked offline tests let any reviewer or CI runner verify the repo immediately."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Deliver a 45-second pitch for Project 8 connecting your PyTorch paper reproduction and GraphRAG multi-hop benchmark.</b></p>
+<details><summary>Model answer</summary>I built a two-part repo: first, a minimal shape-annotated PyTorch attention reproduction verified against <code>F.scaled_dot_product_attention</code> with <code>torch.allclose</code>; second, a hybrid GraphRAG pipeline extracting Pydantic triples into NetworkX and expanding 2-hop ego subgraphs alongside vector chunks. On multi-hop benchmarks, it measurably improved recall over vector-only search, packaged with a 60s demo, Mermaid diagram, and offline CI.</details>
+<div data-teach data-prompt="Practice your 45-second Project 8 pitch aloud and explain why you capped graph expansion at 2 hops."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Quantify GraphRAG vs. Vector-Only recall and latency trade-offs.</li><li>Ship Project 8 with a 60s demo, Mermaid diagram, and offline CI.</li><li>Master Week 9’s 5 Technical + 1 HR interview drills.</li></ol></div>
+<p class="mut">Tomorrow (Day 63, Sun 21 Feb): Week 10 · Knowledge Graphs &amp; GraphRAG Architectures (Global Community Summaries + Entity Resolution). DSA: BFS Shortest Path.</p>
+<div class="nav"><a href="../day-061-project-paper-graphrag/">← Day 61</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

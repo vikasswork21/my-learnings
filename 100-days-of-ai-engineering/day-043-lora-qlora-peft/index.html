@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 43 · LoRA, QLoRA and Parameter-Efficient Fine-Tuning (PEFT)</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d43" data-date="2027-02-01"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 43 of 100 · Mon 1 Feb 2027</p>
+<h1>LoRA, QLoRA and Parameter-Efficient Fine-Tuning (PEFT)</h1>
+<p class="mut">Unit 7.2 · why updating all 8B weights blows up GPU memory, how LoRA freezes base weights and trains tiny rank-<i>r</i> matrices (<code>B · A</code>), and how QLoRA adds 4-bit NF4 quantization. Today’s DSA: low-rank matrix math in Python.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Full fine-tuning stores weights + gradients + Adam optimizer states (~16 bytes/param = ~128 GB for 8B!), whereas <mark>LoRA</mark> freezes the base model and trains &lt;1% adapter parameters.</li><li><mark>LoRA</mark> replaces a huge weight update $\Delta W$ ($d \times d$) with two skinny matrices $B \cdot A$ ($d \times r$ and $r \times d$) where rank $r \ll d$ (e.g., $r = 16$).</li><li><mark>QLoRA</mark> loads the frozen base model in <b>4-bit NF4</b> precision while keeping LoRA adapters in 16-bit—fitting 8B–70B fine-tuning onto a single GPU!</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 42’s <b>PRF-D</b> acronym and explain why RAG beats fine-tuning for changing HR policies. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Fine-tuning every parameter of an LLM requires huge multi-GPU clusters. <mark>LoRA</mark> freezes the original weights and bolts on tiny low-rank adapter matrices ($B \cdot A$), and <mark>QLoRA</mark> shrinks the frozen base model to 4-bit—letting you train high-quality adapters on a single 24 GB GPU and swap adapters per customer in milliseconds.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>LoRA: freeze W, train tiny A (r×d) and B (d×r) so W' = W + (α/r)·B·A.</td><td>How many parameters 4096×4096 has vs. two 4096×16 matrices: ________</td></tr>
+<tr><td>QLoRA: 4-bit NF4 frozen base + BF16 LoRA adapters + paged optimizers.</td><td>Why QLoRA doesn’t lose much quality despite 4-bit base weights: ________</td></tr>
+<tr><td>Merged vs. multi-adapter serving: merge for 0 latency overhead, or hot-swap.</td><td>When I would keep adapters unmerged vs. merged: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: LoRA and QLoRA forward pass and adapter merge">
+<defs><marker id="a43" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a43)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Freeze base model W</text><text x="165" y="58" text-anchor="middle" font-size="12">FP16 (LoRA) or 4-bit NF4 (QLoRA)</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Attach skinny A &amp; B</text><text x="165" y="148" text-anchor="middle" font-size="12">rank r=16 · B starts at 0 so ΔW=0 initially</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Train only A &amp; B (BF16)</text><text x="165" y="238" text-anchor="middle" font-size="12">optimizer states drop ~99%!</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Save tiny adapter (~50 MB)</text><text x="165" y="328" text-anchor="middle" font-size="12">instead of copying a 16 GB base model</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Merge or hot-swap</text><text x="165" y="418" text-anchor="middle" font-size="12">W + (α/r)·B·A → zero inference overhead</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>LoRA = a transparent sticky-note overlay on a printed encyclopedia.</b> Instead of reprinting a 1,000-page encyclopedia (full fine-tuning), you freeze the book and write concise corrections on a 10-page transparent overlay (adapters). You can even keep one overlay for Legal and another for Medical on top of the exact same book!</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>LoRA (Low-Rank Adaptation)</b><br>Freezing pretrained weights $W$ and learning two small low-rank matrices $A$ and $B$ such that $\Delta W = \frac{\alpha}{r} B \cdot A$.</div>
+<div class="box def"><b>Rank (<code>r</code>) &amp; Alpha (<code>lora_alpha</code>)</b><br><code>r</code> controls adapter capacity (typically 8–32); <code>alpha</code> scales the adapter’s learning impact relative to <code>r</code>.</div>
+<div class="box def"><b>QLoRA</b><br>Quantized LoRA: stores the frozen base model in 4-bit NormalFloat (NF4) + double quantization while training BF16 LoRA adapters.</div>
+<div class="box def"><b>Adapter merging</b><br>Adding $\frac{\alpha}{r} B \cdot A$ directly back into $W$ after training so inference runs at the exact same speed as the base model.</div>
+</div>
+<pre><code>from peft import LoraConfig
+from trl import SFTTrainer
+
+peft_config = LoraConfig(
+    r=16,
+    lora_alpha=32,
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+    task_type="CAUSAL_LM",
+)
+# trainer = SFTTrainer(model=base_model, train_dataset=ds, peft_config=peft_config)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does full fine-tuning an 8B model need ~128 GB of VRAM even though the weights are only 16 GB?</b><br>Training stores 16-bit weights + 16-bit gradients + 32-bit Adam momentum &amp; variance states (~16 bytes per trainable parameter). Freezing 99% of weights with LoRA eliminates optimizer states for them!</div>
+<div class="box why"><b>Why is matrix $B$ initialized to all zeros and $A$ to random Gaussian noise?</b><br>At step 0, $B \cdot A = 0$, so the model starts with its exact pretrained behavior and doesn’t scramble outputs on the first gradient step.</div>
+<div class="box why"><b>Why does QLoRA use 4-bit NF4 instead of regular 4-bit integers?</b><br>Pretrained neural weights follow a normal (bell-curve) distribution; NF4 spaces quantization bins to match that bell curve, preserving accuracy far better than uniform ints.</div>
+<div class="box why"><b>Why can you serve 50 customers from one GPU using LoRA adapters?</b><br>One 16 GB base model sits in VRAM, and 50 tiny ~50 MB customer adapters can be hot-swapped per request—saving hundreds of gigabytes of VRAM.</div>
+<div class="box why"><b>Why target both attention projections (<code>q/k/v/o</code>) and MLP layers in modern LoRA?</b><br>Adding MLP layers (<code>gate_proj, up_proj, down_proj</code>) alongside attention gives LoRA close to full-fine-tuning accuracy for a tiny extra parameter budget.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Setting <code>r=256</code> when <code>r=16</code> suffices (overfits + wastes VRAM) · Training only on <code>q_proj/v_proj</code> for complex tasks without testing MLP layers · Forgetting to merge adapters before vLLM deployment if you only need one model.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — FBAR:</b> <i>Train huge models on one GPU with FBAR.</i><br><b>F</b>reeze base (4-bit NF4 in QLoRA) · <b>B</b> starts at zero · <b>A</b>dapter rank <i>r</i> · <b>R</b>emerge or hot-swap!</div>
+<div class="box ana" data-palace data-e="🧊,📐,0️⃣,💾,🔀"><b>Memory palace: five stops at a print shop</b>
+<ol><li><b>Ice block:</b> Encyclopedia frozen solid in 4-bit ice — <i>Frozen NF4 base model</i>.</li>
+<li><b>Skinny rulers:</b> Two thin strips (4096×16) instead of a giant square — <i>Low-rank A &amp; B</i>.</li>
+<li><b>Zero stamp:</b> Matrix B starts at 0 so step 0 changes nothing — <i>B=0 initialization</i>.</li>
+<li><b>Pocket disk:</b> Only 50 MB saved for the whole adapter — <i>Tiny adapter checkpoint</i>.</li>
+<li><b>Overlay sheet:</b> Either glue onto book (merge) or swap per client — <i>Merge vs. multi-adapter</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Compute the parameter savings for a single <code>4096 × 4096</code> layer with rank <code>r = 16</code>:</p>
+<div class="scroll"><table>
+<tr><th>Layer type</th><th>Formula</th><th>Parameter count</th></tr>
+<tr><td>Full matrix <code>W</code></td><td><code>4096 × 4096</code></td><td>16,777,216</td></tr>
+<tr><td>LoRA <code>A + B</code> (<code>r=16</code>)</td><td><code>(4096 × 16) + (16 × 4096)</code></td><td>___ (only ~0.78%!)</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: low-rank matrix reconstruction)</h2>
+<p class="mut">Easy–medium · 20 min · skills: 2D nested lists, matrix multiplication + scaling. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — 2D Matrix Multiplication &amp; Low-Rank Update (Python)</b><br>
+<b>What is a Matrix in pure Python?</b> A list of rows: <code>W[i][j]</code> is row <code>i</code>, column <code>j</code>. Multiplying <code>B</code> (<code>m × r</code>) by <code>A</code> (<code>r × n</code>) produces an <code>m × n</code> matrix where entry <code>[i][j] = sum(B[i][k] * A[k][j] for k in range(r))</code>.<br>
+<b>Why does LoRA save memory?</b> Storing <code>B</code> (<code>m×r</code>) and <code>A</code> (<code>r×n</code>) uses <code>r*(m+n)</code> numbers instead of <code>m*n</code>!<br>
+<b>Interview trigger:</b> “Compute 2D matrix product / merge low-rank factors / grid transform” → triple nested loop (<code>i, j, k</code>) or <code>zip(*A)</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Merging LoRA B*A into base matrix W">
+<defs><marker id="ad43p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad43p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute scale = alpha / r</text><text x="185" y="50" text-anchor="middle" font-size="11.5">r = len(A) (inner rank dimension)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each cell (i, j): dot B[i] with col j of A</text><text x="185" y="126" text-anchor="middle" font-size="11.5">delta = sum(B[i][k] * A[k][j] for k in range(r))</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Merged[i][j] = round(W[i][j] + scale * delta, 4)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns new matrix without mutating W</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>merge_lora(W, B, A, alpha)</code> where <code>W</code> is an <code>m × n</code> matrix, <code>B</code> is <code>m × r</code>, and <code>A</code> is <code>r × n</code> (<code>r &gt;= 1</code>). Return a new <code>m × n</code> matrix equal to <code>W + (alpha / r) * (B @ A)</code>, with each entry rounded to 4 decimal places. Do not mutate <code>W</code>.</div>
+<pre><code>W = [[1.0, 2.0], [3.0, 4.0]]
+B = [[1.0], [2.0]]       # 2x1 (r=1)
+A = [[0.5, 1.0]]         # 1x2
+merge_lora(W, B, A, alpha=2)
+# scale = 2/1 = 2; B@A = [[0.5, 1.0], [1.0, 2.0]]
+# result = [[2.0, 4.0], [5.0, 8.0]]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def merge_lora(W, B, A, alpha):
+    pass</script>
+<script type="text/plain" class="tests">W = [[1.0, 2.0], [3.0, 4.0]]
+B = [[1.0], [2.0]]
+A = [[0.5, 1.0]]
+assert merge_lora(W, B, A, 2) == [[2.0, 4.0], [5.0, 8.0]], "rank 1 merge"
+assert W == [[1.0, 2.0], [3.0, 4.0]], "do not mutate W"
+assert merge_lora([[1.0]], [[0.0]], [[5.0]], 4) == [[1.0]], "zero B leaves W unchanged"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Get <code>m, n, r = len(W), len(W[0]), len(A)</code> and <code>scale = alpha / r</code>. Build each row using nested loops: <code>delta = sum(B[i][k] * A[k][j] for k in range(r))</code>, then <code>round(W[i][j] + scale * delta, 4)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def merge_lora(W, B, A, alpha):
+    m, n, r = len(W), len(W[0]), len(A)
+    scale = alpha / r
+    out = []
+    for i in range(m):
+        row = []
+        for j in range(n):
+            delta = sum(B[i][k] * A[k][j] for k in range(r))
+            row.append(round(W[i][j] + scale * delta, 4))
+        out.append(row)
+    return out</code></pre>
+<ol>
+<li><b>Non-mutating output:</b> creating <code>out</code> leaves the original frozen <code>W</code> intact.</li>
+<li><b>Cost:</b> O(m · n · r) time and O(m · n) output space; because <code>r &lt;&lt; m, n</code>, computing <code>B @ A</code> is tiny.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_lora">
+<defs><marker id="ad43t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad43t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">r=1, alpha=2 → scale = 2.0</text><text x="185" y="46" text-anchor="middle" font-size="11.5">(0,0): 1.0 + 2.0*(1.0*0.5) = 2.0</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">(0,1): 2.0 + 2.0*(1.0*1.0) = 4.0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">(1,0): 3.0 + 2.0*(2.0*0.5) = 5.0</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(1,1): 4.0 + 2.0*(2.0*1.0) = 8.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return [[2.0, 4.0], [5.0, 8.0]]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why does LoRA use ~99% less VRAM than full fine-tuning?","o":["It deletes half the layers","It freezes base weights W and only stores gradients & optimizer states for tiny A and B","It turns off attention","It uses string compression"],"a":1,"e":"Optimizer states (Adam) dominate VRAM; freezing W eliminates them for 99%+ of params."},{"q":"Why is LoRA matrix B initialized to zeros?","o":["So ΔW = B·A = 0 at step 0, preserving pretrained behavior at the start","Because Python cannot initialize floats","To force rank 0","To disable backprop"],"a":0,"e":"Starting at ΔW=0 prevents random noise from corrupting the first training step."},{"q":"What does QLoRA add on top of LoRA?","o":["2× more layers","4-bit NF4 quantization of the frozen base model while training BF16 adapters","WebSocket streaming","BM25 keyword search"],"a":1,"e":"4-bit NF4 shrinks the frozen base model so 8B–70B models fit on single GPUs."},{"q":"Why merge LoRA adapters (W + (α/r)·B·A) before deploying a single fine-tuned model?","o":["To eliminate the extra adapter forward pass for zero inference latency overhead","To double VRAM","To delete the tokenizer","To disable batching"],"a":0,"e":"Once merged into W, inference runs at the exact same speed as the base model."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how LoRA and QLoRA work, and why they make fine-tuning 8B–70B models practical on one GPU. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Full fine-tuning needs huge VRAM for gradients and Adam optimizer states across all parameters. LoRA freezes the base weights W and trains only two skinny low-rank matrices A and B (rank r ≪ d), cutting trainable parameters and optimizer memory by ~99%. QLoRA goes further by storing the frozen base model in 4-bit NF4 precision while training adapters in BF16—fitting large models onto a single GPU.</details>
+<div data-teach data-prompt="Explain to someone using the transparent sticky-note overlay analogy how LoRA works and why adapters can be hot-swapped or merged."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>LoRA freezes <i>W</i> and trains tiny low-rank <code>B · A</code> adapters.</li><li>QLoRA stores frozen <i>W</i> in 4-bit NF4 for single-GPU fine-tuning.</li><li>Merge adapters for zero latency overhead, or hot-swap per customer.</li></ol></div>
+<p class="mut">Tomorrow (Day 44, Tue 2 Feb): Dataset curation, decontamination &amp; DPO alignment. DSA: greedy interval scheduling.</p>
+<div class="nav"><a href="../day-042-finetune-vs-rag-distillation/">← Day 42</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

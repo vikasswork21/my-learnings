@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 94 · Take-Home Assignment Playbook: Scope, Evals, Tests and Polish</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d94" data-date="2027-03-24"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 94 of 100 · Wed 24 Mar 2027</p>
+<h1>Take-Home Assignment Playbook: Scope, Evals, Tests and Polish</h1>
+<p class="mut">Unit 14.4 · acing 4–8 hour AI Engineering take-homes without burning 30 hours: strict timeboxing, offline mock mode so reviewers run <code>pytest</code> with zero API keys, mini eval reports, and crisp trade-off READMEs. Today’s DSA: Spiral Matrix.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Timebox strictly: spend <mark>70% on core logic + evals + tests</mark>, <mark>20% on clean README + architecture</mark>, and <mark>0% on fancy custom CSS</mark> unless requested.</li><li>Always ship an <mark>offline mock mode</mark> (<code>--mock</code> or mocked provider in <code>pytest</code>) so reviewers can test your entire pipeline in 10 seconds without needing paid API keys!</li><li>Include a <mark>10-case eval script + “What I’d Do With More Time”</mark> section—this single habit separates Senior submissions from Junior ones.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 93’s <b>MSBT</b> acronym and explain why Token Bucket uses <code>time.monotonic()</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Most candidates fail AI take-homes in two ways: either they burn 25 hours building an over-engineered UI with zero tests, or they submit a fragile script that crashes when the reviewer lacks an API key. A <mark>disciplined 4–6 hour playbook</mark> (Core + Offline Mock + Mini Eval + Trade-off README) wins consistently.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Take-Home Mistake</th><th>💭 Winning Playbook Move</th></tr>
+<tr><td>Hardcoded <code>OPENAI_API_KEY</code> crashes reviewer’s run.</td><td>Protocol/interface + offline deterministic mock mode: ________</td></tr>
+<tr><td>No tests or evals—just “trust me, it works.”</td><td><code>pytest</code> suite + 10-query eval JSON/table: ________</td></tr>
+<tr><td>Spend 4 hours on React styling for a backend RAG prompt.</td><td>Clean CLI/FastAPI + Mermaid + “Next Steps” section: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 4-to-6 Hour Take-Home Assignment Playbook">
+<defs><marker id="a94" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a94)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Scope MVP + Mock Interface (30m)</text><text x="165" y="58" text-anchor="middle" font-size="12">define Protocol so live &amp; mock swap cleanly</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build Core Pipeline (2h)</text><text x="165" y="148" text-anchor="middle" font-size="12">typed Pydantic schemas · clean modules</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add pytest + 10-Case Eval (1h)</text><text x="165" y="238" text-anchor="middle" font-size="12">offline tests + accuracy/latency report</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Makefile / 2-Cmd Quickstart</text><text x="165" y="328" text-anchor="middle" font-size="12">uv sync / pip + pytest works cold</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trade-offs &amp; "Next Steps" (45m)</text><text x="165" y="418" text-anchor="middle" font-size="12">Mermaid diagram + honest scope limits</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Offline mock mode = a demo car with a charged battery in the showroom.</b> Even if the reviewer doesn’t bring their own gas card (API key), they can turn the key (<code>pytest</code> / <code>--mock</code>) and see every gauge and safety system work!</div>
+<div class="box ana"><b>“What I’d Do Next” section = an architect’s Phase 2 blueprint.</b> It lets you stay cleanly within the 4-hour scope while proving you already thought through caching, 100M scaling, and canary rollouts!</div>
+</div>
+
+<h2>4 · Definitions &amp; Protocol mock snippet</h2>
+<div class="grid">
+<div class="box def"><b>Dependency Injection (<code>typing.Protocol</code>)</b><br>Defining a clean interface for the LLM/retriever so production code calls the real API while tests and <code>--mock</code> swap in a deterministic stub.</div>
+<div class="box def"><b>Reviewer Friction</b><br>Any setup hurdle (missing <code>requirements.txt</code>, undocumented env vars, broken relative paths) that makes a busy reviewer close your repo early.</div>
+</div>
+<pre><code># Official Python typing.Protocol pattern for zero-friction offline take-home testing
+from typing import Protocol
+
+class LLMClient(Protocol):
+    def complete(self, prompt: str) -&gt; str: ...
+
+class MockLLM:
+    def complete(self, prompt: str) -&gt; str:
+        return '{"answer": "mocked", "citations": [1]}'</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why include a 10-case eval script even when the take-home prompt didn’t explicitly ask for one?</b><br>In AI engineering, shipping a prompt/RAG workflow with an eval table immediately distinguishes disciplined engineers from tutorial hackers.</div>
+<div class="box why"><b>Why test your repo from a fresh virtual environment / clean directory before submitting?</b><br>Fresh-env testing catches missing imports in <code>requirements.txt</code>, hardcoded local paths, and forgotten <code>.env.example</code> files.</div>
+<div class="box why"><b>Why avoid over-engineering Kubernetes manifests for a 4-hour take-home?</b><br>Reviewers want readable, well-tested Python + a clean <code>Dockerfile</code>/<code>Makefile</code>—not 600 lines of unused Helm boilerplate.</div>
+<div class="box why"><b>Why write a short “Trade-offs &amp; Next Steps” section at the bottom of the README?</b><br>In the follow-up debrief interview, reviewers almost always pull their questions directly from your Trade-offs &amp; Next Steps bullets!</div>
+<div class="box why"><b>Why include <code>.env.example</code> and pin dependency versions?</b><br>Pinned deps prevent “it worked on my machine” library drift 2 weeks later when the hiring team grades your submission.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Submitting without testing in a fresh venv · Requiring paid API keys for unit tests · Spending hours on UI polish while skipping evals and tests.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — METF:</b> <i>Win every AI take-home with METF.</i><br><b>M</b>ock offline mode · <b>E</b>val mini-suite · <b>T</b>ests + 2-cmd quickstart · <b>F</b>resh-venv check + Trade-offs README.</div>
+<div class="box ana" data-palace data-e="🔌,📊,🧪,📦,🗺️"><b>Memory palace: five stops at a take-home workbench</b>
+<ol><li><b>Plug-in stub:</b> Swaps live LLM for <code>MockLLM</code> — <i>Offline mock</i>.</li>
+<li><b>10-case scoreboard:</b> Logs baseline accuracy &amp; latency — <i>Mini eval</i>.</li>
+<li><b>Green pytest:</b> Verifies edge cases in 2 seconds — <i>Tests</i>.</li>
+<li><b>Clean box:</b> Tested in a fresh venv + <code>.env.example</code> — <i>Zero friction</i>.</li>
+<li><b>Phase 2 map:</b> Lists trade-offs &amp; next steps — <i>Debrief prep</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Audit your own take-home checklist before hitting “Submit”:</p>
+<div class="scroll"><table>
+<tr><th>Pre-Submit Check</th><th>Pass?</th></tr>
+<tr><td><code>pytest</code> passes 100% with zero API keys set</td><td>________</td></tr>
+<tr><td>Fresh clone + <code>pip install -r requirements.txt</code> tested</td><td>________</td></tr>
+<tr><td>README has Architecture + Eval Table + “Next Steps”</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Spiral Matrix Traversal)</h2>
+<p class="mut">Medium · 20 min · skills: 4-boundary shrinking simulation, clean off-by-one control. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Spiral Matrix (4 Shrinking Boundaries)</b><br>
+Track 4 inclusive bounds: <code>top = 0, bottom = R - 1, left = 0, right = C - 1</code>.<br>
+While <code>top &lt;= bottom and left &lt;= right</code>:<br>
+1. Walk <code>top</code> row left→right; <code>top += 1</code>.<br>
+2. Walk <code>right</code> col top→bottom; <code>right -= 1</code>.<br>
+3. <b>If <code>top &lt;= bottom</code></b>: walk <code>bottom</code> row right→left; <code>bottom -= 1</code>.<br>
+4. <b>If <code>left &lt;= right</code></b>: walk <code>left</code> col bottom→top; <code>left += 1</code>.<br>
+<b>Interview trigger:</b> “Return elements of 2D matrix in spiral order” → 4 Shrinking Boundaries!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Spiral Matrix 4 boundaries">
+<defs><marker id="ad94p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad94p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Walk top (L→R), top+=1; right (T→B), right-=1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">shrinks outer top &amp; right walls</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check top ≤ bottom before walking bottom (R→L)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">prevents re-reading a 1-row matrix!</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Check left ≤ right before walking left (B→T)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">prevents re-reading a 1-col matrix!</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>spiral_order(matrix)</code> returning all elements of an <code>R × C</code> matrix in clockwise spiral order. Return <code>[]</code> if empty.</div>
+<pre><code>spiral_order([[1,2,3],[4,5,6],[7,8,9]])  # [1, 2, 3, 6, 9, 8, 7, 4, 5]
+spiral_order([[1,2,3,4]])                # [1, 2, 3, 4]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def spiral_order(matrix):
+    pass</script>
+<script type="text/plain" class="tests">assert spiral_order([[1,2,3],[4,5,6],[7,8,9]]) == [1,2,3,6,9,8,7,4,5], "3x3"
+assert spiral_order([[1,2,3,4],[5,6,7,8],[9,10,11,12]]) == [1,2,3,4,8,12,11,10,9,5,6,7], "3x4"
+assert spiral_order([[1,2,3,4]]) == [1,2,3,4], "single row"
+assert spiral_order([]) == [], "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Guard <code>if not matrix or not matrix[0]: return []</code>. Maintain <code>top, bottom = 0, len(matrix) - 1</code> and <code>left, right = 0, len(matrix[0]) - 1</code>. Remember the <code>if top &lt;= bottom:</code> and <code>if left &lt;= right:</code> guards before the 3rd and 4th loops!</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def spiral_order(matrix):
+    if not matrix or not matrix[0]:
+        return []
+    top, bottom = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
+    out = []
+    while top &lt;= bottom and left &lt;= right:
+        for c in range(left, right + 1):
+            out.append(matrix[top][c])
+        top += 1
+        for r in range(top, bottom + 1):
+            out.append(matrix[r][right])
+        right -= 1
+        if top &lt;= bottom:
+            for c in range(right, left - 1, -1):
+                out.append(matrix[bottom][c])
+            bottom -= 1
+        if left &lt;= right:
+            for r in range(bottom, top - 1, -1):
+                out.append(matrix[r][left])
+            left += 1
+    return out</code></pre>
+<ol>
+<li><b>Boundary guards</b> before steps 3 &amp; 4 prevent duplicate reads on rectangular 1-row or 1-col leftovers.</li>
+<li><b>Every cell visited once:</b> strict linear work relative to grid size.</li>
+<li><b>Cost:</b> O(R · C) time, O(1) extra space (excluding output).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: spiral_order([[1,2,3],[4,5,6],[7,8,9]])">
+<defs><marker id="ad94t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad94t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Ring 1: top [1,2,3], right [6,9]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">bottom [8,7], left [4]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Bounds shrink to top=bottom=1, left=right=1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">center element [5] read</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns [1,2,3,6,9,8,7,4,5]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(R · C) time</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why provide an offline mock mode (--mock / Protocol stub) in an AI take-home?","o":["Reviewers can run pytest and verify your whole pipeline in seconds without paid API keys","To fake eval results","To skip writing code","To avoid READMEs"],"a":0,"e":"Zero-friction verification dramatically improves reviewer experience."},{"q":"How should you split your time on a 4–6 hour AI take-home?","o":["~70% core logic + tests + mini eval, ~20% clean README + trade-offs, minimal UI fluff","90% custom CSS","Zero tests","40 hours of Kubernetes"],"a":0,"e":"Focus on engineering rigor, evals, and clarity."},{"q":"Why test your take-home in a fresh virtual environment before submitting?","o":["It catches missing requirements.txt packages, hardcoded local paths, and missing .env.example","To slow down submission","To delete git history","To disable pytest"],"a":0,"e":"Fresh-env testing prevents embarrassing setup failures for reviewers."},{"q":"In Spiral Matrix, why check `if top <= bottom` before traversing the bottom row?","o":["To avoid re-traversing a single remaining row that was already read by the top-row loop","To sort the matrix","To make it O(1)","To skip columns"],"a":0,"e":"Rectangular matrices can finish on a single row or single column."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Describe your 5-step playbook for shipping a standout AI take-home assignment in 4–6 hours. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Start by defining a <code>typing.Protocol</code> interface so live APIs and an offline <code>MockLLM</code> swap cleanly. Spend 70% of time on typed core logic, <code>pytest</code> edge-case tests, and a 10-case eval script. Verify a 2-command quickstart in a fresh virtual environment, and finish with a Mermaid diagram plus a “Trade-offs &amp; Next Steps” section for the debrief.</details>
+<div data-teach data-prompt="Explain to a peer why offline mock mode + 10-case eval + fresh-venv testing win AI take-home assignments."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Ship an offline mock mode so reviewers run <code>pytest</code> with zero API keys.</li><li>Include a 10-case eval script and test setup in a fresh virtual environment.</li><li>Close your README with trade-offs and “What I’d Do Next.”</li></ol></div>
+<p class="mut">Tomorrow (Day 95, Thu 25 Mar): Full-Stack AI Architecture Review — End-to-End Checklist. DSA: Rotate Image (Transpose + Reverse).</p>
+<div class="nav"><a href="../day-093-coding-mock-2-rate-limiters-async/">← Day 93</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

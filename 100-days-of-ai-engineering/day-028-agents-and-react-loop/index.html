@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 28 · AI Agents: The ReAct Loop and create_agent</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d28" data-date="2027-01-17"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 28 of 100 · Sun 17 Jan 2027</p>
+<h1>AI Agents: The ReAct Loop and <code>create_agent</code></h1>
+<p class="mut">Unit 5.1 (opens Module 5: Agents &amp; LangGraph) · how an agent differs from a fixed chain, how the ReAct (Thought → Action → Observation) loop works, and how to build one with LangChain v1’s <code>create_agent</code>. Today’s DSA: directed graph cycle detection.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A <mark>workflow</mark> follows fixed code steps; an <mark>agent</mark> lets the LLM decide which tool to call next and when to stop.</li><li>The <mark>ReAct loop</mark> repeats <b>Reason → Act (tool call) → Observe (tool result)</b> until the task is solved or a step cap hits.</li><li>Use a plain workflow whenever the path is predictable—reach for an agent only when branching decisions depend on runtime results.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 27’s <b>CAFE</b> acronym and explain why <code>tenant_id</code> must be in the RAG cache key. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">In Day 11 you ran a tool call by hand once. An <mark>AI agent</mark> wraps that tool call inside a <mark>while loop</mark>: the model reasons about the goal, calls a tool, reads the observation, and repeats until it has enough evidence to give a final answer.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Workflow = fixed steps; Agent = LLM chooses the next step in a loop.</td><td>A task that needs a fixed workflow vs. a task that needs an agent: ________</td></tr>
+<tr><td>ReAct = Reason → Act (tool) → Observe (result) → repeat.</td><td>Why every agent loop needs a max-steps / budget cap: ________</td></tr>
+<tr><td>LangChain v1: <code>create_agent(model, tools, system_prompt)</code>.</td><td>Two tools I would give an agent in my project: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 500" role="img" aria-label="Flowchart: ReAct agent loop from goal to final answer">
+<defs><marker id="a28" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a28)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M300 312H345V132H306" stroke-dasharray="5 4"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User goal + tool list</text><text x="165" y="58" text-anchor="middle" font-size="12">system prompt + available tools</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reason (LLM decides)</text><text x="165" y="148" text-anchor="middle" font-size="12">need a tool, or ready to answer?</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Act (run tool)</text><text x="165" y="238" text-anchor="middle" font-size="12">your code validates &amp; runs tool</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Observe (tool result)</text><text x="165" y="328" text-anchor="middle" font-size="12">append ToolMessage → loop to ②</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Final answer (or step cap)</text><text x="165" y="418" text-anchor="middle" font-size="12">stop when no tool_calls remain</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Workflow vs. Agent = train track vs. Uber driver.</b> A train follows fixed rails (Step A → B → C). An Uber driver checks live traffic (Observe), picks a detour (Act), and repeats until reaching your destination—with a fare meter cap (<code>max_iterations</code>) so they don’t drive forever.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Agent</b><br>An LLM system that dynamically chooses its own sequence of tool calls in a loop until the goal is complete.</div>
+<div class="box def"><b>ReAct loop</b><br><b>Reason + Act</b>: the model alternates between deciding what tool to call, executing it, and observing the output.</div>
+<div class="box def"><b><code>create_agent</code></b><br>LangChain v1’s standard function (built on LangGraph) that wires an LLM, tools, middleware, and checkpointer into a ReAct loop.</div>
+<div class="box def"><b>Recursion / step limit</b><br>A hard cap on loop iterations (e.g., <code>recursion_limit=10</code>) to stop infinite retry/tool loops before burning your budget.</div>
+</div>
+<pre><code>from langchain.agents import create_agent
+
+def get_order_status(order_id: str) -&gt; str:
+    """Look up shipping status for an order ID."""
+    return f"Order {order_id} is out for delivery."
+
+agent = create_agent(
+    model="openai:gpt-4o",
+    tools=[get_order_status],
+    system_prompt="You are a concise support agent. Always verify order status before answering.",
+)
+result = agent.invoke({"messages": [{"role": "user", "content": "Where is ORD-42?"}]})
+print(result["messages"][-1].content)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why shouldn’t every LLM feature be built as an autonomous agent?</b><br>Agents add latency, token cost, and non-determinism because the model chooses every hop. If the steps are always A → B → C, a deterministic workflow is faster, cheaper, and easier to test.</div>
+<div class="box why"><b>Why is a recursion/step limit mandatory on every agent?</b><br>If a tool returns an unclear error, an uncapped agent can call the same tool 50 times in a row, burning dollars and hitting rate limits.</div>
+<div class="box why"><b>Why do clear tool docstrings and type hints matter even more for agents?</b><br><code>create_agent</code> turns your function’s docstring and type hints into the schema the LLM reads to pick tools—vague docs cause wrong tool picks.</div>
+<div class="box why"><b>Why is returning an error string from a tool often better than crashing the whole agent?</b><br>If a tool returns <code>"Order ID not found; ask user for valid ID"</code> as an observation, the agent can recover gracefully instead of throwing a 500 error.</div>
+<div class="box why"><b>Why does LangChain v1 build <code>create_agent</code> on top of LangGraph?</b><br>LangGraph provides durable state, checkpointing, streaming, and human-in-the-loop pauses out of the box.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Using an agent when a 3-step fixed pipeline would do · Running without a <code>recursion_limit</code> · Giving an agent 25 overlapping tools (overwhelms tool selection) · Crashing on recoverable tool errors.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — RAOUL:</b> <i>Keep your agent under control with RAOUL.</i><br><b>R</b>eason · <b>A</b>ct (tool) · <b>O</b>bserve (result) · <b>U</b>ntil done · <b>L</b>imit steps!</div>
+<div class="box ana" data-palace data-e="🧠,🔧,👀,🔄,🛑"><b>Memory palace: five stops in an auto-rickshaw ride</b>
+<ol><li><b>Driver thinks:</b> Checks destination and traffic — <i>Reason</i>.</li>
+<li><b>Turns steering:</b> Takes the Banjara Hills shortcut — <i>Act (tool call)</i>.</li>
+<li><b>Sees roadblock:</b> Reads “Road Closed” sign — <i>Observe (tool result)</i>.</li>
+<li><b>Reroutes:</b> Picks a new lane until arriving — <i>ReAct loop</i>.</li>
+<li><b>Fare meter cap:</b> Stops at ₹500 max — <i>Recursion / step limit</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>List 3 tasks from your work and decide whether each needs a <b>Fixed Workflow</b> or an <b>Agent</b> (and why):</p>
+<div class="scroll"><table>
+<tr><th>Task</th><th>Workflow or Agent?</th><th>Why?</th></tr>
+<tr><td>Extract 4 fields from a receipt</td><td>________</td><td>________</td></tr>
+<tr><td>Investigate an incident across logs + docs + DB</td><td>________</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: directed graph cycle detection)</h2>
+<p class="mut">Medium · 20 min · skills: directed graph, 3-color DFS cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Directed Graph Cycle Detection (3-Color DFS)</b><br>
+<b>Why isn’t a single <code>seen</code> set enough for directed cycles?</b> In Day 16’s diamond graph (<code>A→B, A→C, B→D, C→D</code>), reaching <code>D</code> twice is <i>not</i> a cycle! A cycle only exists if you reach a node that is <b>currently on your active recursion path</b>.<br>
+<b>How 3-Color DFS solves it in O(V + E):</b><br>
+• <code>0</code> (Unvisited): never seen.<br>
+• <code>1</code> (Visiting / On current path): currently inside DFS stack.<br>
+• <code>2</code> (Done / Safe): finished exploring all descendants; no cycle from here.<br>
+If we see an edge to a <code>1</code> (Visiting) node → <b>Cycle detected!</b><br>
+<b>Interview trigger:</b> “Detect cycle in directed graph / course prerequisites / circular agent transitions” → 3-Color DFS!</div>
+<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: 3-color DFS cycle detection">
+<defs><marker id="ad28p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad28p)"><path d="M185 52 L105 92"/><path d="M105 138 L255 138"/><path d="M265 92 L185 52" stroke-dasharray="4 3"/></g>
+<rect class="s1" x="125" y="10" width="120" height="42" rx="10"/><text x="185" y="36" text-anchor="middle" font-size="12.5" font-weight="700">① A (state=1)</text>
+<rect class="s2" x="30" y="94" width="140" height="44" rx="10"/><text x="100" y="120" text-anchor="middle" font-size="12" font-weight="700">② B (state=1)</text>
+<rect class="s5" x="200" y="94" width="140" height="44" rx="10"/><text x="270" y="120" text-anchor="middle" font-size="12" font-weight="700">③ C → hits A (1)!</text>
+<rect class="s3" x="45" y="176" width="280" height="54" rx="10"/><text x="185" y="198" text-anchor="middle" font-size="12" font-weight="700">Edge to state=1 → Cycle! Return True</text><text x="185" y="216" text-anchor="middle" font-size="11">All neighbors safe → mark state=2 (Done)</text>
+</svg>
+<div class="box key"><b>Task.</b> An agent transition graph <code>transitions</code> maps each node name to a list of next node names. Write <code>has_cycle(transitions)</code> returning <code>True</code> if there is any directed cycle anywhere in the graph, and <code>False</code> if it is a DAG (no cycles). Handle disconnected components and self-loops (<code>"a": ["a"]</code>).</div>
+<pre><code>has_cycle({"plan": ["act"], "act": ["obs"], "obs": ["plan"]})  # True  (loop!)
+has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) # False (diamond DAG)
+has_cycle({"x": ["x"]})                                        # True  (self-loop)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def has_cycle(transitions):
+    pass</script>
+<script type="text/plain" class="tests">assert has_cycle({"plan": ["act"], "act": ["obs"], "obs": ["plan"]}) is True, "3-node cycle"
+assert has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) is False, "diamond DAG"
+assert has_cycle({"x": ["x"]}) is True, "self-loop"
+assert has_cycle({}) is False, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>state = {}</code> (missing = 0 unvisited, 1 = visiting, 2 = done). In <code>dfs(u)</code>, set <code>state[u] = 1</code>, check all neighbors <code>v</code> (if <code>state.get(v) == 1</code> return <code>True</code>; if 0 and <code>dfs(v)</code> return <code>True</code>), then set <code>state[u] = 2</code>. Run <code>dfs</code> from every node in <code>transitions</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def has_cycle(transitions):
+    state = {}  # 0/missing: unvisited, 1: visiting, 2: done
+
+    def dfs(u):
+        state[u] = 1
+        for v in transitions.get(u, []):
+            st = state.get(v, 0)
+            if st == 1:
+                return True
+            if st == 0 and dfs(v):
+                return True
+        state[u] = 2
+        return False
+
+    return any(state.get(node, 0) == 0 and dfs(node) for node in transitions)</code></pre>
+<ol>
+<li><b>State 1 catches back-edges.</b> Only nodes currently in the active recursion call stack have <code>state == 1</code>.</li>
+<li><b>State 2 avoids re-work.</b> Diamond nodes already marked <code>2</code> are skipped in O(1), keeping total time linear.</li>
+<li><b>Cost:</b> O(V + E) time and O(V) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: has_cycle on 3-node loop">
+<defs><marker id="ad28t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad28t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Start "plan": state["plan"] = 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">recurse "act" → state["act"] = 1</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Recurse "obs" → state["obs"] = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">neighbor "plan" has state == 1!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Back-edge found → return True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">agent transition has a cycle</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"When should you choose a fixed workflow instead of an AI agent?","o":["Never","When the sequence of steps is predictable and does not require dynamic branching","When you want higher latency","When you have 25 tools"],"a":1,"e":"Fixed workflows are faster, cheaper, and more predictable when branching is unnecessary."},{"q":"What does the ReAct loop stand for?","o":["Read + Act","Reason + Act (and Observe in a loop)","Retry + Abort","Render + Answer"],"a":1,"e":"The agent alternates between reasoning, calling a tool, and observing the result."},{"q":"Why is a recursion/step limit mandatory on every agent?","o":["To increase token cost","To prevent infinite tool-calling loops when errors or ambiguity occur","Because Python lacks while loops","To disable docstrings"],"a":1,"e":"A step cap protects your budget and latency if an agent gets stuck."},{"q":"In 3-color DFS on a directed graph, what indicates a cycle?","o":["Reaching a node with state 2 (done)","Reaching a node with state 1 (currently on active path)","Visiting an empty list","Having two edges to the same leaf"],"a":1,"e":"A back-edge to a node still on the active recursion stack (state 1) proves a cycle."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain the ReAct loop, how <code>create_agent</code> works, and when NOT to use an agent. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>An agent runs a Reason-Act-Observe loop where the LLM decides which tool to call, your code runs it and returns the observation, and the loop repeats until a final answer or a step limit. LangChain v1’s create_agent wires this up on top of LangGraph. If the steps are always fixed (A to B to C), skip the agent and use a deterministic workflow for better speed, cost, and reliability.</details>
+<div data-teach data-prompt="Explain to someone the difference between a workflow and an agent, and why every agent needs a step limit."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Workflow = fixed rails; Agent = dynamic loop.</li><li>ReAct = Reason → Act → Observe until done.</li><li>Always cap steps and keep workflows simple when fixed.</li></ol></div>
+<p class="mut">Tomorrow (Day 29, Mon 18 Jan): LangGraph StateGraph, short-term memory &amp; checkpointing. DSA: topological sort (Kahn’s BFS).</p>
+<div class="nav"><a href="../day-027-ship-rag-assistant/">← Day 27</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

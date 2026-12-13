@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 35 · Model Context Protocol (MCP): Tools, Resources and Prompts</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d35" data-date="2027-01-24"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 35 of 100 · Sun 24 Jan 2027</p>
+<h1>Model Context Protocol (MCP): Tools, Resources and Prompts</h1>
+<p class="mut">Unit 6.1 (opens Module 6: MCP, Observability &amp; Production) · why N×M custom tool integrations break down, and how MCP standardizes Host, Client, and Server over JSON-RPC. Today’s DSA: Trie (Prefix Tree).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>MCP (Model Context Protocol)</mark> turns an <b>N × M</b> custom connector mess (N apps × M tools) into a single open standard (like USB-C for AI tools).</li><li>An MCP server exposes three primitives: <mark>Tools</mark> (model-controlled actions), <mark>Resources</mark> (read-only data/files), and <mark>Prompts</mark> (user-invoked templates).</li><li>Transports: <mark>stdio</mark> for local subprocess tools and <mark>Streamable HTTP</mark> for remote multi-user servers.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 34’s <b>CARP</b> acronym and explain why <code>POST /approve</code> must be separate from <code>POST /chat</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Without a standard, connecting 5 AI apps to 10 data sources means writing 50 custom adapters. <mark>MCP</mark> defines one JSON-RPC protocol between an <mark>MCP Host/Client</mark> (your IDE or agent) and an <mark>MCP Server</mark> (GitHub, Postgres, Slack) so any client talks to any server out of the box.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>N×M problem → N+M standard via JSON-RPC 2.0.</td><td>Three tools/sources I’d expose as an MCP server: ________</td></tr>
+<tr><td>Tools (execute), Resources (read URI), Prompts (reusable workflows).</td><td>Example of a Resource vs. a Tool in my project: ________</td></tr>
+<tr><td>stdio (local process) vs. Streamable HTTP (remote service).</td><td>When I would deploy Streamable HTTP instead of stdio: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Host, Client, Transport, and Server">
+<defs><marker id="a35" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a35)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① MCP Host (Agent / IDE)</text><text x="165" y="58" text-anchor="middle" font-size="12">manages LLM + user permissions</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② MCP Client (1:1 link)</text><text x="165" y="148" text-anchor="middle" font-size="12">discovers tools/list &amp; resources/list</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ JSON-RPC Transport</text><text x="165" y="238" text-anchor="middle" font-size="12">stdio (local) or Streamable HTTP</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ MCP Server</text><text x="165" y="328" text-anchor="middle" font-size="12">exposes Tools, Resources &amp; Prompts</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return structured result</text><text x="165" y="418" text-anchor="middle" font-size="12">fed back to LLM as observation</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>MCP = USB-C for AI apps.</b> Before USB-C, every phone, camera, and laptop needed its own proprietary charger cable (N × M). With USB-C, any laptop (MCP Host) plugs into any monitor, drive, or mic (MCP Server) using one standard plug.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>MCP Host &amp; Client</b><br>The Host is the AI app (IDE, chatbot, agent); it spawns MCP Clients that each maintain a 1:1 connection to one MCP Server.</div>
+<div class="box def"><b>MCP Tool</b><br>A model-controlled function (<code>tools/call</code>) with a typed JSON Schema—can read, compute, or mutate state.</div>
+<div class="box def"><b>MCP Resource</b><br>A read-only data endpoint identified by URI (e.g., <code>policy://refunds</code>) that injects context without executing side effects.</div>
+<div class="box def"><b>stdio vs. Streamable HTTP</b><br><code>stdio</code> runs a local subprocess over stdin/stdout; <code>Streamable HTTP</code> serves remote multi-tenant clients over HTTP/SSE.</div>
+</div>
+<pre><code>from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("OrderService")
+
+@mcp.tool()
+def get_order_status(order_id: str) -&gt; str:
+    """Look up shipping status for an order ID."""
+    return f"Order {order_id}: Shipped"
+
+@mcp.resource("policy://refunds")
+def refund_policy() -&gt; str:
+    return "Refunds are allowed within 30 days with receipt."</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why distinguish Tools from Resources in MCP?</b><br>Resources are passive, read-only context (safe to inspect or attach), whereas <mark>Tools</mark> execute actions and may have side effects requiring user approval in the Host.</div>
+<div class="box why"><b>Why does MCP use JSON-RPC 2.0 over both stdio and HTTP?</b><br>A single message format works identically whether the server runs as a local CLI subprocess on your laptop or as a remote cloud microservice.</div>
+<div class="box why"><b>Why must an MCP Host still enforce permission/approval gates (Day 30)?</b><br>An MCP server could be third-party or compromised; the Host controls which tools are exposed to the LLM and prompts the user before destructive calls.</div>
+<div class="box why"><b>Why avoid exposing 50 tools from 6 MCP servers into one agent at once?</b><br>Even with MCP, tool bloat (Day 31) still hurts LLM tool selection—discover selectively or route per subagent.</div>
+<div class="box why"><b>Why never write <code>print()</code> debug logs to stdout in a <code>stdio</code> MCP server?</b><br>In <code>stdio</code> transport, <code>stdout</code> carries the JSON-RPC messages! Printing debug text to <code>stdout</code> corrupts the protocol—always log to <code>stderr</code>.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Writing debug <code>print()</code> to <code>stdout</code> in a <code>stdio</code> server · Trusting third-party MCP server outputs without injection/schema checks · Dumping 50 MCP tools into one prompt.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — TRPH:</b> <i>Every MCP setup connects via TRPH.</i><br><b>T</b>ools (actions) · <b>R</b>esources (read URIs) · <b>P</b>rompts (templates) · <b>H</b>ost gates &amp; transports (stdio / HTTP).</div>
+<div class="box ana" data-palace data-e="🔌,🔧,📄,📝,🖥️"><b>Memory palace: five stops at an electronics hub</b>
+<ol><li><b>USB-C port:</b> One universal plug fits every device — <i>MCP open standard</i>.</li>
+<li><b>Power drill:</b> Takes action when triggered — <i>MCP Tool</i>.</li>
+<li><b>Spec sheet:</b> Read-only manual on the table — <i>MCP Resource</i>.</li>
+<li><b>Quick-start card:</b> Pre-written workflow template — <i>MCP Prompt</i>.</li>
+<li><b>Error LED:</b> Logs go to <code>stderr</code>, never corrupting the data cable — <i>stdio transport rule</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Design an MCP Server for your own project. Name 2 <b>Tools</b>, 1 <b>Resource URI</b>, and 1 <b>Prompt</b>:</p>
+<div class="scroll"><table>
+<tr><th>Primitive</th><th>Name / URI</th><th>Purpose</th></tr>
+<tr><td>Tool</td><td><code>________</code></td><td>________</td></tr>
+<tr><td>Resource</td><td><code>________://________</code></td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Trie / Prefix Tree)</h2>
+<p class="mut">Medium · 20–25 min · skills: Trie (prefix tree) with nested dicts. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Trie (Prefix Tree) in Python</b><br>
+<b>What is a Trie?</b> A tree where each edge is one character, so words sharing a prefix (like MCP tool names <code>"git_status"</code>, <code>"git_diff"</code>, <code>"git_log"</code>) share the same path from the root!<br>
+<b>Why use a Trie instead of scanning a list?</b> Checking if a prefix exists or autocompleting takes <b>O(L)</b> where <code>L</code> is the prefix length—independent of how many thousands of words are stored!<br>
+<b>Python representation:</b> Each node is a <code>dict</code> of child characters + an <code>"#"</code> (or <code>is_end</code>) marker.<br>
+<b>Interview trigger:</b> “Autocomplete / prefix search / word dictionary / spell checker” → Trie (Prefix Tree)!</div>
+<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Trie prefix tree for tool names">
+<defs><marker id="ad35p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad35p)"><path d="M185 48 V74"/><path d="M185 114 L105 148"/><path d="M185 114 L265 148"/><path d="M105 190 V206"/></g>
+<rect class="s1" x="125" y="10" width="120" height="38" rx="9"/><text x="185" y="34" text-anchor="middle" font-size="12.5" font-weight="700">① root {}</text>
+<rect class="s2" x="115" y="76" width="140" height="38" rx="9"/><text x="185" y="100" text-anchor="middle" font-size="12.5" font-weight="700">② "g" → "i" → "t_"</text>
+<rect class="s3" x="30" y="150" width="150" height="40" rx="9"/><text x="105" y="175" text-anchor="middle" font-size="12" font-weight="700">③ "diff" (# end)</text>
+<rect class="s3" x="195" y="150" width="150" height="40" rx="9"/><text x="270" y="175" text-anchor="middle" font-size="12" font-weight="700">③ "log" (# end)</text>
+<rect class="s4" x="45" y="208" width="280" height="34" rx="9"/><text x="185" y="229" text-anchor="middle" font-size="11.5" font-weight="700">④ Walk prefix once → DFS subtree for matches!</text>
+</svg>
+<div class="box key"><b>Task.</b> Write a <code>ToolTrie</code> class with <code>insert(word)</code> and <code>starts_with(prefix)</code> returning a <b>sorted</b> list of all inserted tool names starting with <code>prefix</code>. If no tool matches, return <code>[]</code>.</div>
+<pre><code>t = ToolTrie()
+for name in ["git_status", "git_diff", "db_query"]:
+    t.insert(name)
+t.starts_with("git_")  # ["git_diff", "git_status"]
+t.starts_with("mcp_")  # []</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">class ToolTrie:
+    def __init__(self):
+        pass
+
+    def insert(self, word):
+        pass
+
+    def starts_with(self, prefix):
+        pass</script>
+<script type="text/plain" class="tests">t = ToolTrie()
+for name in ["git_status", "git_diff", "db_query", "git"]:
+    t.insert(name)
+assert t.starts_with("git") == ["git", "git_diff", "git_status"], "prefix match sorted"
+assert t.starts_with("db_") == ["db_query"], "single match"
+assert t.starts_with("mcp") == [], "no match"
+assert t.starts_with("") == ["db_query", "git", "git_diff", "git_status"], "empty prefix"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Represent each node as a dict (<code>self.root = {}</code>), using key <code>"#"</code> for end-of-word. Walk <code>prefix</code> down from <code>self.root</code>; if any char is missing return <code>[]</code>. Then DFS from that node collecting all complete words and return <code>sorted(out)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>class ToolTrie:
+    def __init__(self):
+        self.root = {}
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node["#"] = True
+
+    def starts_with(self, prefix):
+        node = self.root
+        for ch in prefix:
+            if ch not in node:
+                return []
+            node = node[ch]
+        out = []
+        def dfs(cur, path):
+            if "#" in cur:
+                out.append(path)
+            for ch, nxt in cur.items():
+                if ch != "#":
+                    dfs(nxt, path + ch)
+        dfs(node, prefix)
+        return sorted(out)</code></pre>
+<ol>
+<li><b><code>node.setdefault(ch, {})</code></b> creates missing child dicts in one clean line.</li>
+<li><b>Walk prefix first in O(L)</b>, then DFS only the matching subtree instead of scanning unrelated words.</li>
+<li><b>Cost:</b> <code>insert</code> is O(L); <code>starts_with</code> is O(L + matched characters).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: ToolTrie starts_with('git')">
+<defs><marker id="ad35t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad35t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Walk "g" → "i" → "t" in 3 steps</text><text x="185" y="46" text-anchor="middle" font-size="11.5">node has "#" ("git") and "_" branch</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">DFS from "git" skips "db_query" completely</text><text x="185" y="114" text-anchor="middle" font-size="11.5">collects "git", "git_diff", "git_status"</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(out)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">["git", "git_diff", "git_status"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What problem does MCP solve?","o":["Slow GPU matrix math","The N×M custom integration problem between N AI apps and M tools/data sources","Tokenization of Hindi text","CSS dark mode"],"a":1,"e":"MCP provides one open JSON-RPC protocol so any host connects to any server."},{"q":"Which MCP primitive is read-only and identified by a URI?","o":["Tool","Resource","Checkpointer","Reducer"],"a":1,"e":"Resources provide read-only context; Tools execute actions."},{"q":"Why must you never print debug logs to stdout in a stdio MCP server?","o":["Python forbids print()","stdout is reserved for JSON-RPC protocol messages—debug logs corrupt it","stdout is slower than disk","It disables HTTP"],"a":1,"e":"Always write debug logs to stderr in stdio MCP servers."},{"q":"What is the time complexity of walking down a Trie for a prefix of length L?","o":["O(N)","O(L)","O(N log N)","O(N²)"],"a":1,"e":"Lookup depends only on the prefix length L, not total words N."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain MCP’s architecture (Host, Client, Server), its three primitives, and its two transports. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>MCP standardizes how AI apps connect to tools and data over JSON-RPC 2.0. The Host app runs MCP Clients that each connect 1:1 to an MCP Server over stdio (local subprocess) or Streamable HTTP (remote). Each server exposes Tools (model-called actions), Resources (read-only URIs), and Prompts (reusable templates), while the Host still enforces user permissions.</details>
+<div data-teach data-prompt="Explain to someone what MCP is using the USB-C analogy and the difference between Tools and Resources."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>MCP turns N×M custom connectors into one open JSON-RPC standard.</li><li>Primitives: Tools (actions), Resources (read-only URIs), Prompts (templates).</li><li>Transports: <code>stdio</code> (log to <code>stderr</code>!) and <code>Streamable HTTP</code>.</li></ol></div>
+<p class="mut">Tomorrow (Day 36, Mon 25 Jan): Observability, tracing &amp; latency budgets (LangSmith / OpenTelemetry). DSA: monotonic stack / sliding window max.</p>
+<div class="nav"><a href="../day-034-ship-support-agent/">← Day 34</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

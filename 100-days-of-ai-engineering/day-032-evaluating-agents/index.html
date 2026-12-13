@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 32 · Evaluating Agents: Trajectory, Tool Accuracy and Cost</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d32" data-date="2027-01-21"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 32 of 100 · Thu 21 Jan 2027</p>
+<h1>Evaluating Agents: Trajectory, Tool Accuracy and Cost</h1>
+<p class="mut">Unit 5.5 · why grading only the final answer misses broken agent loops, how to grade tool trajectories (exact, in-order, superset), and how to track step/token budgets. Today’s DSA: 2D DP (Longest Common Subsequence).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Grade agents on <mark>three axes</mark>: <b>Final Outcome</b> (was it right?), <b>Tool Trajectory</b> (did it call the right tools/args?), and <b>Efficiency</b> (steps &amp; token cost).</li><li>Pick the right <mark>trajectory match mode</mark>: strict exact order, in-order (allowing extra lookups), or unordered superset.</li><li>Run trajectory evals with <mark>mocked/deterministic tools</mark> in CI so agent regressions are caught before production.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 31’s <b>SHIC</b> acronym and explain why wrapping a subagent as a tool isolates context. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">An agent can stumble into the right final answer after calling the wrong tool 6 times and burning 20,000 tokens. <mark>Agent evaluation</mark> inspects the full <mark>tool-call trajectory</mark>, step count, and final state—catching wasteful loops and silent side-effect bugs early.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>3 axes: Outcome, Trajectory (tools + args), Efficiency (steps/cost).</td><td>Why final-answer-only evals miss an agent that charged twice: ________</td></tr>
+<tr><td>Trajectory modes: strict, in-order subset, unordered subset.</td><td>When I would allow extra read calls (in-order) vs. strict exact order: ________</td></tr>
+<tr><td>Mock external tools in CI evals for speed and repeatability.</td><td>One destructive tool I must always mock in evals: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Evaluating an agent's outcome, trajectory, and efficiency">
+<defs><marker id="a32" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a32)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run agent on eval task</text><text x="165" y="58" text-anchor="middle" font-size="12">with deterministic mocked tools</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Capture trace &amp; state</text><text x="165" y="148" text-anchor="middle" font-size="12">tool names, args, steps, tokens</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Grade trajectory</text><text x="165" y="238" text-anchor="middle" font-size="12">strict, in-order, or subset match</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grade final outcome</text><text x="165" y="328" text-anchor="middle" font-size="12">schema + DB state + rubric judge</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Check step &amp; cost budget</text><text x="165" y="418" text-anchor="middle" font-size="12">fail if steps &gt; cap or cost spikes</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Agent eval = a driving test, not just arriving at the destination.</b> If a candidate reaches the office in 45 minutes after running two red lights and making three U-turns (bad trajectory), they still fail the test even though they arrived at the right address (final answer).</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Trajectory</b><br>The ordered sequence of tool names and arguments an agent invoked during one run (e.g., <code>["lookup_order", "issue_refund"]</code>).</div>
+<div class="box def"><b>Strict vs. Superset match</b><br>Strict requires exact sequence equality; Superset checks that all required tools ran (even if the agent made an extra read call).</div>
+<div class="box def"><b>Single-step vs. Full-run eval</b><br>Single-step tests one LLM tool-choice decision; Full-run tests the entire multi-turn ReAct loop end-to-end.</div>
+<div class="box def"><b>Cost / step regression</b><br>When accuracy stays flat but average steps jump from 2 to 6, tripling token spend and latency.</div>
+</div>
+<pre><code>def grade_trajectory(actual: list[str], expected: list[str], mode: str = "in_order") -&gt; bool:
+    if mode == "strict":
+        return actual == expected
+    if mode == "superset":
+        return set(expected) &lt;= set(actual)
+    it = iter(actual)
+    return all(step in it for step in expected)  # in_order subsequence check!</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why isn’t final-answer grading enough for agents?</b><br>An agent might answer “Refund processed” after calling the wrong account, retrying 5 times, or skipping a required verification step. Trajectory evals catch the hidden bugs.</div>
+<div class="box why"><b>Why is <code>in_order</code> often better than <code>strict</code> for trajectory grading?</b><br>If the expected path is <code>["get_order", "refund"]</code> and the agent smartly calls <code>["get_order", "check_policy", "refund"]</code>, <code>strict</code> wrongly fails it, while <code>in_order</code> accepts the extra read step.</div>
+<div class="box why"><b>Why check final mocked-DB state in addition to the agent’s text reply?</b><br>Sometimes an agent hallucinates “Done, I updated your email” without actually calling the update tool. Inspecting the mocked DB state proves the side effect happened.</div>
+<div class="box why"><b>Why track average steps and token cost in every eval run?</b><br>A prompt change that nudges accuracy +2% while doubling average tool hops can break your latency SLA and double your cloud bill.</div>
+<div class="box why"><b>Why pair single-step evals with full-run evals?</b><br>Full-run evals are slow and pricey; single-step evals (“given these messages, which tool should it pick next?”) run in seconds and pinpoint tool-selection bugs fast.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Grading only final prose · Using brittle <code>strict</code> trajectory matching on open-ended tasks · Running evals against live payment/email APIs · Ignoring step-count &amp; cost regressions.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — OTES:</b> <i>Grade every agent with OTES.</i><br><b>O</b>utcome (reply + DB state) · <b>T</b>rajectory (tools &amp; order) · <b>E</b>fficiency (steps &amp; tokens) · <b>S</b>andbox (mocked tools).</div>
+<div class="box ana" data-palace data-e="🚗,🗺️,🧪,💰,🚦"><b>Memory palace: five stops on a driving test</b>
+<ol><li><b>Destination:</b> Arrived at the right address — <i>Final outcome</i>.</li>
+<li><b>Route log:</b> Checked turns &amp; order of stops — <i>Tool trajectory</i>.</li>
+<li><b>Simulator track:</b> Practiced with cone obstacles, not real traffic — <i>Mocked tools in CI</i>.</li>
+<li><b>Fuel gauge:</b> Didn’t burn 3× petrol on detours — <i>Step &amp; token cost budget</i>.</li>
+<li><b>Inspector’s clipboard:</b> Passes only if route, outcome, and fuel all pass — <i>CI gate</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Write 3 agent test cases for a support agent and define the <b>Expected Trajectory</b> and <b>Match Mode</b> for each:</p>
+<div class="scroll"><table>
+<tr><th>User task</th><th>Expected trajectory</th><th>Mode (strict / in_order)</th></tr>
+<tr><td>“Where is ORD-10?”</td><td><code>["get_order"]</code></td><td>________</td></tr>
+<tr><td>“Refund ORD-10 if eligible”</td><td><code>["get_order", "check_policy", "refund"]</code></td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: 2D DP — Longest Common Subsequence)</h2>
+<p class="mut">Medium · 25 min · skills: 2D dynamic programming table, sequence alignment. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — 2D Dynamic Programming: Longest Common Subsequence (LCS)</b><br>
+<b>What is LCS?</b> Given two tool trajectories <code>a</code> and <code>b</code>, find the length of the longest sequence of tools that appears in <b>both</b> in the same relative order (not necessarily contiguous)—a classic similarity score for trajectories!<br>
+<b>How 2D DP solves it in O(m · n):</b><br>
+Create a <code>(m + 1) × (n + 1)</code> table where <code>dp[i][j]</code> = LCS of <code>a[:i]</code> and <code>b[:j]</code>:<br>
+• If <code>a[i - 1] == b[j - 1]</code>: match! <code>dp[i][j] = 1 + dp[i - 1][j - 1]</code>.<br>
+• Else: skip one item from either list → <code>dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])</code>.<br>
+<b>Interview trigger:</b> “Longest common subsequence / edit distance / align two sequences” → 2D DP table!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 2D DP table for LCS">
+<defs><marker id="ad32p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad32p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init (m+1)×(n+1) grid of 0s</text><text x="185" y="50" text-anchor="middle" font-size="11.5">row 0 and col 0 are empty-prefix base cases</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Match? a[i−1] == b[j−1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dp[i][j] = 1 + dp[i−1][j−1] (diagonal + 1)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Mismatch? max(dp[i−1][j], dp[i][j−1])</text><text x="185" y="202" text-anchor="middle" font-size="11.5">answer sits at dp[m][n]</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>lcs_length(actual, expected)</code> returning the length of the longest common subsequence between two lists of tool names <code>actual</code> and <code>expected</code>. Return <code>0</code> if either list is empty.</div>
+<pre><code>lcs_length(["auth", "search", "refund"], ["search", "policy", "refund"])  # 2  (["search", "refund"])
+lcs_length(["a", "b"], ["c", "d"])                                        # 0</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def lcs_length(actual, expected):
+    pass</script>
+<script type="text/plain" class="tests">assert lcs_length(["auth", "search", "refund"], ["search", "policy", "refund"]) == 2, "two common tools"
+assert lcs_length(["a", "b", "c"], ["a", "b", "c"]) == 3, "exact match"
+assert lcs_length(["a", "b"], ["c", "d"]) == 0, "disjoint"
+assert lcs_length([], ["a"]) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build <code>dp = [[0] * (len(expected) + 1) for _ in range(len(actual) + 1)]</code> and fill row by row from <code>i=1..m</code>, <code>j=1..n</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def lcs_length(actual, expected):
+    m, n = len(actual), len(expected)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if actual[i - 1] == expected[j - 1]:
+                dp[i][j] = 1 + dp[i - 1][j - 1]
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp[m][n]</code></pre>
+<ol>
+<li><b>Avoid shallow-row bug:</b> always use <code>[[0] * (n + 1) for _ in range(m + 1)]</code>, never <code>[[0] * (n + 1)] * (m + 1)</code>.</li>
+<li><b>Subproblem reuse.</b> Each cell depends only on top, left, and top-left neighbors.</li>
+<li><b>Cost:</b> O(m · n) time and O(m · n) space (can be reduced to O(min(m, n)) space with two 1D rows).</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: lcs_length">
+<defs><marker id="ad32t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad32t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Row 1 ("auth"): no match → [0, 0, 0, 0]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">Row 2 ("search"): matches col 1 → [0, 1, 1, 1]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Row 3 ("refund"): matches col 3!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp[3][3] = 1 + dp[2][2] = 1 + 1 = 2</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return dp[3][3] = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">common subsequence: ["search", "refund"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why is grading only the final text reply risky for tool-using agents?","o":["Final text is always empty","It misses agents that looped 10 times, called wrong tools, or skipped DB updates","Python cannot compare strings","It disables streaming"],"a":1,"e":"Trajectory and final-state checks catch wasteful loops and hallucinated actions."},{"q":"When is in_order trajectory grading better than strict equality?","o":["When extra helpful read/check calls should still pass","When you want to forbid all tools","When order never matters","When testing empty strings"],"a":0,"e":"in_order checks that required milestones ran in order without penalizing extra reads."},{"q":"Why mock external write tools during CI agent evals?","o":["So tests run deterministically, fast, and without real side effects","To increase API bills","To skip assertions","To disable checkpoints"],"a":0,"e":"Mocked tools prevent sending real emails/refunds in CI and keep runs repeatable."},{"q":"What is the time complexity of 2D DP Longest Common Subsequence for lengths m and n?","o":["O(m + n)","O(m · n)","O(2^m)","O(log n)"],"a":1,"e":"Filling each cell in the (m+1)×(n+1) grid once takes O(m · n) time."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do you evaluate an agent in CI? Name the three axes and two trajectory modes. Answer in 25 seconds.</b></p>
+<details><summary>Model answer</summary>Evaluate on three axes with mocked tools: Final Outcome (answer + mocked DB state), Tool Trajectory (strict exact match, in-order subsequence, or unordered superset), and Efficiency (step count and token cost). Track all three in CI so accuracy gains don’t hide 3× cost spikes or extra loops.</details>
+<div data-teach data-prompt="Explain to someone why agent evals need trajectory grading, not just final-answer grading."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Grade agents on Outcome, Trajectory, and Efficiency.</li><li>Use <code>in_order</code> vs. <code>strict</code> trajectory matching appropriately.</li><li>Run evals with mocked tools and step/cost budgets in CI.</li></ol></div>
+<p class="mut">Tomorrow (Day 33, Fri 22 Jan): Week 5 Recap + Project 4: Stateful Multi-Tool Support Agent.</p>
+<div class="nav"><a href="../day-031-multi-agent-patterns/">← Day 31</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

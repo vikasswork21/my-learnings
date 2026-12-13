@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 40 · Week 6 Recap + Project 5: MCP Server + Observable Gateway</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d40" data-date="2027-01-29"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 40 of 100 · Fri 29 Jan 2027 · Project day</p>
+<h1>Week 6 Recap + Project 5: MCP Server + Observable Gateway</h1>
+<p class="mut">Part A: recap Days 35–39 (about 40 min). Part B: start your sixth portfolio project, combining a FastMCP server with an observable, rate-limited, circuit-breaking FastAPI gateway (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 6 ties together <mark>MCP</mark> (standard tools/resources), <mark>Observability</mark> (spans + p95 + PII scrubbing), and <mark>Resilient Gateways</mark> (caching, rate limits, circuit breakers).</li><li>Keep your gateway’s <mark>circuit breaker + rate limiter</mark> in pure, unit-tested Python before wiring live LLM keys.</li><li>Dockerize with a slim multi-stage build, <code>/healthz</code>, and SSE streaming ready for tomorrow’s ship day.</li></ol></div>
+
+<h2>Part A · Week 6 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 35–39. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-01-24" data-to="2027-01-28" data-n="8"></div>
+
+<h2>Part B · Project 5: MCP Server + Observable Gateway</h2>
+<div class="box key"><b>Goal.</b> Build a two-part production service: (1) a <code>FastMCP</code> server exposing 2 tools + 1 resource (logging to <code>stderr</code>), and (2) a FastAPI gateway with PII-scrubbed tracing spans, a sliding-window rate limiter, a circuit breaker with fallback, and SSE streaming.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Server + Observable Gateway architecture">
+<defs><marker id="a40" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a40)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① FastAPI Gateway entry</text><text x="165" y="58" text-anchor="middle" font-size="12">rate limit + scrub PII + root trace</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; model router</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix first · mini vs. frontier</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Circuit breaker + fallback</text><text x="165" y="238" text-anchor="middle" font-size="12">CLOSED → OPEN → backup provider</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ FastMCP tool/resource</text><text x="165" y="328" text-anchor="middle" font-size="12">JSON-RPC · logs strictly to stderr</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream SSE + export spans</text><text x="165" y="418" text-anchor="middle" font-size="12">track p95 latency &amp; token cost</text>
+</svg>
+
+<div class="box ana"><b>Analogy: an airport control tower + USB-C baggage scanner.</b> The gateway (control tower) meters arrivals (rate limit), diverts flights when Runway A is fogged in (circuit breaker + fallback), and logs every flight leg (spans), while the MCP server plugs in any standardized scanner over USB-C.</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>mcp-gateway</code> with <code>mcp_server.py</code>, <code>gateway.py</code>, <code>resilience.py</code>, <code>tests/</code> (20 min)</li>
+<li>Build <code>FastMCP</code> server with 2 tools + 1 resource and <code>stderr</code> logging (25 min)</li>
+<li>Implement sliding-window rate limiter + 3-state circuit breaker in <code>resilience.py</code> (35 min)</li>
+<li>Add FastAPI <code>/stream</code> (SSE), <code>/healthz</code>, and PII-scrubbed span logger (30 min)</li>
+<li>Write pytest tests verifying rate limits, breaker trips, and MCP tool calls (25 min)</li>
+</ul>
+
+<pre><code>import sys, logging
+from mcp.server.fastmcp import FastMCP
+
+logging.basicConfig(stream=sys.stderr, level=logging.INFO)
+mcp = FastMCP("OrderTools")
+
+@mcp.tool()
+def ping_order(order_id: str) -&gt; str:
+    """Check order health without mutating state."""
+    logging.info("Checking order %s", order_id)
+    return f"{order_id}: ok"</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why keep resilience logic (rate limiter + circuit breaker) in a pure Python module?</b><br>You can unit-test exact failure counts, cooldown timers, and rate-limit bursts in milliseconds without running live HTTP servers.</div>
+<div class="box why"><b>Why log to <code>sys.stderr</code> inside <code>mcp_server.py</code>?</b><br>Any stray log line on <code>stdout</code> breaks JSON-RPC parsing when the server runs over <code>stdio</code>.</div>
+<div class="box why"><b>Why add PII scrubbing inside the gateway’s tracing middleware?</b><br>Centralizing scrubbing at the gateway guarantees every downstream span is masked automatically.</div>
+<div class="box why"><b>Why test circuit-breaker recovery (<code>OPEN → HALF-OPEN → CLOSED</code>) explicitly?</b><br>A breaker that trips OPEN forever without probing recovery leaves you stuck on the backup model permanently.</div>
+</div>
+<div class="box warn"><b>Pitfalls:</b> Logging to <code>stdout</code> in <code>mcp_server.py</code> · Testing only breaker trip without recovery · Leaking raw user emails into spans.</div>
+
+<h2>Memory hooks</h2>
+<div class="box key"><b>Acronym — MGRT:</b> <i>Ship Project 5 with MGRT.</i><br><b>M</b>CP (stderr logs!) · <b>G</b>ateway (rate limit + breaker) · <b>R</b>outing + cache · <b>T</b>racing (PII scrubbed).</div>
+<div class="box ana" data-palace data-e="🔌,🛂,⚡,📡,🐳"><b>Memory palace: five stops at a harbor tower</b>
+<ol><li><b>USB-C crane:</b> Plugs in standardized MCP tools — <i>FastMCP server</i>.</li>
+<li><b>Gatekeeper:</b> Counts requests per window — <i>Rate limiter</i>.</li>
+<li><b>MCB switch:</b> Trips OPEN and probes HALF-OPEN — <i>Circuit breaker</i>.</li>
+<li><b>Live radio:</b> Streams SSE tokens while logging spans — <i>SSE + Tracing</i>.</li>
+<li><b>Slim crate:</b> Ready for Docker tomorrow — <i>Day 41 ship prep</i>.</li></ol></div>
+
+<h2>Coding question: Union-Find (Disjoint Set) cluster counter</h2>
+<p class="mut">Medium · 20–25 min · skills: Disjoint Set Union (Union-Find) with path compression. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Union-Find (Disjoint Set Union) in Python</b><br>
+<b>What is Union-Find?</b> When links arrive dynamically one edge at a time and you want to merge groups or check “are A and B in the same group?” in nearly <b>O(1)</b> time, Union-Find beats re-running BFS from scratch!<br>
+<b>How it works with Path Compression:</b><br>
+• Start with <code>parent = list(range(n))</code> (each node is its own boss) and <code>groups = n</code>.<br>
+• <code>find(x)</code>: follow <code>parent[x]</code> up to the root, flattening the path: <code>parent[x] = find(parent[x])</code>.<br>
+• <code>union(a, b)</code>: find roots <code>ra, rb</code>; if <code>ra != rb</code>, set <code>parent[rb] = ra</code> and decrement <code>groups -= 1</code>!<br>
+<b>Interview trigger:</b> “Dynamic connectivity / number of components as edges stream in / redundant connection” → Union-Find!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Union-Find with path compression">
+<defs><marker id="ad40p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad40p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init parent = [0, 1, ..., n−1], groups = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">every node starts in its own group</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② find(x): flatten path to root boss</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if parent[x] != x: parent[x] = find(parent[x])</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ union(u, v): merge if different roots</text><text x="185" y="202" text-anchor="middle" font-size="11.5">parent[rb] = ra; groups -= 1</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>n</code> gateway services (<code>0 .. n - 1</code>) and a list of bidirectional links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_connected_ds(n, edges)</code> using <b>Union-Find</b> to return the remaining number of disconnected groups after all edges are added. Return <code>0</code> if <code>n == 0</code>.</div>
+<pre><code>count_connected_ds(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})
+count_connected_ds(3, [(0, 1), (1, 2), (0, 2)])  # 1  (redundant edge (0,2) ignored)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def count_connected_ds(n, edges):
+    pass</script>
+<script type="text/plain" class="tests">assert count_connected_ds(5, [(0, 1), (1, 2), (3, 4)]) == 2, "two groups"
+assert count_connected_ds(3, [(0, 1), (1, 2), (0, 2)]) == 1, "redundant edge"
+assert count_connected_ds(4, []) == 4, "no edges"
+assert count_connected_ds(0, []) == 0, "empty"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>parent = list(range(n))</code> and <code>groups = n</code>. Write <code>find(x)</code> with path compression, then for each <code>u, v</code> in <code>edges</code> find <code>ru, rv = find(u), find(v)</code>; if <code>ru != rv</code>, set <code>parent[rv] = ru</code> and decrement <code>groups</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def count_connected_ds(n, edges):
+    parent = list(range(n))
+    groups = n
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]  # path halving
+            x = parent[x]
+        return x
+
+    for u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            parent[rv] = ru
+            groups -= 1
+    return groups</code></pre>
+<ol>
+<li><b>Iterative path halving</b> avoids Python recursion-depth limits on deep chains while staying O(α(n)) ≈ O(1) amortized.</li>
+<li><b>Redundant edges</b> (<code>ru == rv</code>) do not decrement <code>groups</code>.</li>
+<li><b>Cost:</b> O(n + E · α(n)) time and O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_connected_ds(5, [(0,1),(1,2),(3,4)])">
+<defs><marker id="ad40t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad40t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init: parent=[0,1,2,3,4], groups=5</text><text x="185" y="46" text-anchor="middle" font-size="11.5">edge (0,1) → merge → groups=4</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">edge (1,2) → find(1)=0 ≠ 2 → merge → groups=3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">edge (3,4) → merge → groups=2</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All edges processed → return 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">clusters: {0,1,2} and {3,4}</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why log to stderr instead of stdout in a stdio FastMCP server?","o":["stderr is faster","stdout carries JSON-RPC protocol messages; stray prints corrupt it","Python forbids stdout","stderr encrypts logs"],"a":1,"e":"stdio transport uses stdout exclusively for JSON-RPC frames."},{"q":"Why keep rate-limiter and circuit-breaker logic in a pure Python module?","o":["So unit tests can verify exact failure thresholds and recovery in milliseconds","Because FastAPI cannot import classes","To skip typing","To disable tracing"],"a":0,"e":"Pure resilience modules are fast and deterministic to test in CI."},{"q":"Where is the cleanest place to scrub PII from traces in a multi-service setup?","o":["In the browser only","Inside the central gateway’s tracing middleware","Inside the database backup","Nowhere"],"a":1,"e":"Gateway middleware ensures every downstream span is scrubbed automatically."},{"q":"In Union-Find, what happens when an edge connects two nodes that already share the same root?","o":["The group count drops by 1","It is a redundant edge—group count stays unchanged","It raises ValueError","It resets parent"],"a":1,"e":"Only merging two distinct roots reduces the number of disconnected components."}]'></div>
+
+<h2>Outcome check (say it aloud)</h2>
+<p><b>Describe your Project 5 architecture connecting FastMCP and an observable FastAPI gateway. Answer in 25 seconds.</b></p>
+<details><summary>Model answer</summary>The FastAPI gateway enforces sliding-window rate limits, scrubs PII from root trace spans, routes requests with static prefixes first for prompt caching, and wraps providers in a circuit breaker with a backup fallback—while connecting to a FastMCP server (logging to stderr) for standardized tools and resources over JSON-RPC.</details>
+<div data-teach data-prompt="Explain to someone how Union-Find tracks connected components in nearly O(1) and how your Project 5 gateway protects LLM calls."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Combine FastMCP (<code>stderr</code> logs!) with an observable, resilient FastAPI gateway.</li><li>Keep rate limiter &amp; circuit breaker pure and unit-tested.</li><li>Scrub PII at the gateway before exporting spans.</li></ol></div>
+<p class="mut">Tomorrow (Day 41, Sat 30 Jan): Project 5 Day 2 — Dockerize, load test, ship v0.1, and Week 6 Interview + HR Prep.</p>
+<div class="nav"><a href="../day-039-deploying-docker-sse-ci/">← Day 39</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

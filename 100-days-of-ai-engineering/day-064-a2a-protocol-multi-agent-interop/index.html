@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 64 · Agent-to-Agent (A2A) Protocol and Multi-Agent Interop</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d64" data-date="2027-02-22"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 64 of 100 · Mon 22 Feb 2027</p>
+<h1>Agent-to-Agent (A2A) Protocol and Multi-Agent Interop</h1>
+<p class="mut">Unit 10.2 · how MCP (agent ↔ tools) and A2A (agent ↔ agent) complement each other, Agent Cards (<code>/.well-known/agent.json</code>), async Task lifecycles, and typed cross-framework handoffs. Today’s DSA: Clone Adjacency Graph.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>MCP</mark> connects an agent to its <b>tools &amp; data</b> (vertical), while <mark>A2A (Agent-to-Agent)</mark> lets independent agents across teams/frameworks discover and delegate tasks to <b>each other</b> (horizontal).</li><li>Every A2A agent publishes an <mark>Agent Card</mark> at <code>/.well-known/agent.json</code> advertising its skills, auth scheme, and supported modalities.</li><li>A2A models delegation as an <mark>async Task state machine</mark> (<code>submitted → working → input-required → completed/failed</code>) with SSE streaming and artifact parts.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 63’s <b>ELGP</b> acronym and explain the difference between Local and Global GraphRAG. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Inside one codebase, LangGraph subgraphs share Python memory. Across departments or vendors (e.g., a LangGraph Research Agent calling a CrewAI Billing Agent), agents cannot share internal memory—so <mark>A2A</mark> standardizes discovery (<mark>Agent Card</mark>), task negotiation, and <mark>opaque typed handoffs</mark> over HTTP/JSON-RPC + SSE.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>MCP = Agent ↔ Tools/Resources; A2A = Agent ↔ Peer Agent.</td><td>Why you use BOTH MCP and A2A in an enterprise mesh: ________</td></tr>
+<tr><td>Agent Card (/.well-known/agent.json) lists capabilities &amp; auth.</td><td>What a Supervisor agent checks on a remote Agent Card before delegating: ________</td></tr>
+<tr><td>Task states include input-required for HITL / clarification pauses.</td><td>Why long-running A2A tasks use async task IDs + SSE instead of 1 blocking call: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: A2A Agent Card discovery and async Task delegation">
+<defs><marker id="a64" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a64)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Fetch Agent Card</text><text x="165" y="58" text-anchor="middle" font-size="12">GET /.well-known/agent.json</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send Task (tasks/send)</text><text x="165" y="148" text-anchor="middle" font-size="12">typed Message + task_id over JSON-RPC</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Remote Agent uses MCP</text><text x="165" y="238" text-anchor="middle" font-size="12">executes private tools · streams SSE</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Handle input-required</text><text x="165" y="328" text-anchor="middle" font-size="12">optional HITL / clarification round-trip</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return Typed Artifacts</text><text x="165" y="418" text-anchor="middle" font-size="12">completed payload · zero shared memory</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>MCP vs. A2A = USB-C peripherals vs. B2B contracts.</b> A chef (agent) uses USB-C tools (MCP: oven, scale, recipe DB) in their own kitchen. When they need legal review, they don’t hand the lawyer their knife—they send a formal B2B work order (A2A Task) to the Law Firm Agent and get back a signed artifact!</div>
+<div class="box ana"><b>Agent Card = a specialist’s business card + API menu.</b> It tells other agents “Here are my 3 skills, here is the OAuth token I require, and here is whether I support streaming.”</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Agent Card</b><br>JSON metadata served at <code>/.well-known/agent.json</code> describing an A2A agent’s endpoint, capabilities (streaming/push), auth, and skill schemas.</div>
+<div class="box def"><b>A2A Task Lifecycle</b><br>Stateful job unit moving through <code>submitted</code>, <code>working</code>, <code>input-required</code>, <code>completed</code>, <code>failed</code>, or <code>canceled</code>.</div>
+<div class="box def"><b>Opaque Agent Boundary</b><br>Peer agents collaborate via messages and artifacts without exposing internal prompts, private memory, or proprietary MCP tools.</div>
+<div class="box def"><b>Artifacts &amp; Parts</b><br>Structured outputs returned by an A2A task—typed as <code>TextPart</code>, <code>DataPart</code> (JSON), or <code>FilePart</code>.</div>
+</div>
+<pre><code># Official Pydantic v2 schema for an A2A Agent Card (/.well-known/agent.json)
+from pydantic import BaseModel
+
+class Skill(BaseModel):
+    id: str
+    name: str
+    description: str
+
+class AgentCard(BaseModel):
+    name: str
+    url: str
+    version: str = "1.0.0"
+    streaming: bool = True
+    skills: list[Skill]</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why not just expose every remote agent as a simple MCP tool?</b><br>MCP tools are designed for stateless/short tool calls, whereas peer agents run multi-minute workflows, ask clarifying questions (<code>input-required</code>), and stream intermediate artifacts.</div>
+<div class="box why"><b>Why keep internal agent memory opaque across A2A boundaries?</b><br>Sharing raw scratchpads leaks private system prompts and couples two teams’ internal schemas; typed A2A artifacts keep services independently deployable.</div>
+<div class="box why"><b>Why include an explicit <code>input-required</code> state in A2A?</b><br>If a Billing Agent needs user approval or a missing invoice ID, it pauses cleanly instead of hallucinating or failing the entire task.</div>
+<div class="box why"><b>Why enforce max delegation depth / hop limits in A2A meshes?</b><br>Without a <code>max_hops</code> or trace-ID loop guard, Agent A → Agent B → Agent A can trigger an infinite billing loop!</div>
+<div class="box why"><b>When should you use single-process LangGraph vs. A2A?</b><br>Use LangGraph inside one tightly coupled app for speed and shared state; use A2A when integrating autonomous agents across separate services, languages, or organizations.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Infinite A2A ping-pong loops without <code>max_hops</code> · Exposing A2A endpoints without OAuth/mTLS authentication · Using A2A for tiny 10ms local functions where a Python call or MCP tool belongs.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — CATS:</b> <i>Connect autonomous agents safely with CATS.</i><br><b>C</b>ard discovery (<code>agent.json</code>) · <b>A</b>sync Task states · <b>T</b>yped Artifacts (opaque boundary) · <b>S</b>afe auth + hop limits.</div>
+<div class="box ana" data-palace data-e="🪪,📋,🔌,✋,📦"><b>Memory palace: five stops at an inter-company courier</b>
+<ol><li><b>Lobby directory:</b> Reads <code>/.well-known/agent.json</code> — <i>Agent Card</i>.</li>
+<li><b>Work order slip:</b> Assigns a trackable <code>task_id</code> — <i>Async Task</i>.</li>
+<li><b>Private workshop:</b> Partner uses its own MCP tools — <i>Opaque boundary</i>.</li>
+<li><b>Callback buzzer:</b> Pauses at <code>input-required</code> for clarity — <i>HITL state</i>.</li>
+<li><b>Sealed crate:</b> Delivers typed JSON/File artifacts — <i>Artifacts</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Classify each integration as <b>LangGraph Subgraph</b>, <b>MCP</b>, or <b>A2A</b>:</p>
+<div class="scroll"><table>
+<tr><th>Integration Need</th><th>Best Protocol / Pattern</th></tr>
+<tr><td>Agent needs read-only access to Postgres &amp; Slack</td><td>________</td></tr>
+<tr><td>Procurement Agent delegates contract review to Legal Team’s separate agent</td><td>________</td></tr>
+<tr><td>Two nodes inside one Python app share the same typed state dict</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Clone Adjacency Graph)</h2>
+<p class="mut">Medium · 20 min · skills: graph traversal + old-to-new hash map, deep copying cyclic graphs. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Deep-Cloning a Graph (Hash Map + DFS/BFS)</b><br>
+<b>Why can’t you clone a cyclic agent/knowledge graph naively?</b> If Node A points to B and B points to A, naive recursion loops forever! Fix it with a single <code>clones = {}</code> dictionary mapping <code>old_node_id → new_node_copy</code>:<br>
+1. If <code>node</code> is already in <code>clones</code>, return <code>clones[node]</code> immediately.<br>
+2. Otherwise create the new node, store it in <code>clones[node]</code> <b>BEFORE</b> recursing on neighbors, then populate its neighbor list!<br>
+<b>Interview trigger:</b> “Deep copy a cyclic graph / linked list with random pointers” → <code>old → new</code> Hash Map + DFS/BFS!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Deep clone cyclic graph">
+<defs><marker id="ad64p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad64p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init clones = {} (old_id → new_list)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">store copy BEFORE recursing on neighbors</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Neighbor already in clones? reuse it!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">breaks cycles cleanly</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return independent deep-copied graph</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Given an adjacency dictionary <code>adj</code> (e.g. <code>{"A": ["B"], "B": ["A", "C"], "C": []}</code>), write <code>clone_graph(adj)</code> returning a completely independent deep copy (mutating lists in the returned dict must not affect <code>adj</code>).</div>
+<pre><code>g = {"A": ["B"], "B": ["A"]}
+c = clone_graph(g)
+c["A"].append("Z")  # g["A"] must remain ["B"]!</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def clone_graph(adj):
+    pass</script>
+<script type="text/plain" class="tests">g = {"A": ["B"], "B": ["A", "C"], "C": []}
+c = clone_graph(g)
+assert c == g and c is not g, "equal values, distinct dict"
+c["A"].append("Z")
+assert g["A"] == ["B"], "mutating clone does not mutate original"
+assert clone_graph({}) == {}, "empty graph"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Initialize <code>clones = {}</code> and write <code>dfs(u)</code>: if <code>u in clones: return</code>; set <code>clones[u] = []</code>, then for each <code>v in adj.get(u, [])</code> append <code>v</code> to <code>clones[u]</code> and call <code>dfs(v)</code>. Loop over all keys in <code>adj</code> to cover disconnected components.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def clone_graph(adj):
+    clones = {}
+
+    def dfs(u):
+        if u in clones:
+            return
+        clones[u] = []
+        for v in adj.get(u, []):
+            clones[u].append(v)
+            dfs(v)
+
+    for node in adj:
+        dfs(node)
+    return clones</code></pre>
+<ol>
+<li><b><code>clones[u] = []</code> before recursing</b> breaks cycles immediately when <code>v</code> points back to <code>u</code>.</li>
+<li><b>Top-level loop</b> handles disconnected components as well.</li>
+<li><b>Cost:</b> O(V + E) time, O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: clone_graph">
+<defs><marker id="ad64t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad64t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">dfs("A"): clones["A"] = ["B"] → dfs("B")</text><text x="185" y="46" text-anchor="middle" font-size="11.5">new list created before recursing</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">dfs("B"): clones["B"] = ["A", "C"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dfs("A") hits clones → returns immediately!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">dfs("C"): clones["C"] = []</text><text x="185" y="184" text-anchor="middle" font-size="11.5">independent deep copy in O(V + E)</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"How do MCP and A2A differ in an enterprise AI architecture?","o":["MCP connects an agent to tools/data; A2A connects independent peer agents to each other","They are identical","A2A replaces HTTP","MCP is only for GPUs"],"a":0,"e":"MCP is vertical (agent-to-tool); A2A is horizontal (agent-to-agent)."},{"q":"Where does an A2A agent publish its capabilities and auth requirements?","o":["In /.well-known/agent.json (the Agent Card)","Inside stdout logs","In a PNG image","In CSS"],"a":0,"e":"Standard Agent Card discovery lets clients inspect skills before sending tasks."},{"q":"What does the A2A `input-required` task state enable?","o":["Pausing cleanly for human clarification or missing info without failing the task","Deleting the database","Skipping authentication","Disabling SSE"],"a":0,"e":"Long-running tasks can pause for user/caller input and resume cleanly."},{"q":"Why insert `clones[u]` into the map BEFORE recursing on neighbors when cloning a graph?","o":["So cyclic back-edges find `u` in `clones` and terminate instead of looping infinitely","To sort neighbors","To save 1 byte","Python forbids post-insert"],"a":0,"e":"Pre-registration breaks cycles in O(V + E)."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how MCP and A2A work together, and walk through an A2A task lifecycle from discovery to completion. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>MCP connects an agent to its tools and data sources, while A2A connects autonomous peer agents across services without sharing internal memory. A caller fetches the peer’s Agent Card at <code>/.well-known/agent.json</code>, submits a typed task over JSON-RPC, receives SSE updates through <code>working</code> or <code>input-required</code> states while the peer runs its own MCP tools privately, and gets back typed artifacts upon completion.</details>
+<div data-teach data-prompt="Explain to a peer when to use an in-process LangGraph subgraph vs. an A2A boundary vs. an MCP server."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>MCP = agent-to-tool; A2A = agent-to-agent across opaque boundaries.</li><li>Discover skills via <code>/.well-known/agent.json</code> and track async Task states.</li><li>Enforce auth and <code>max_hops</code> guards on every A2A mesh.</li></ol></div>
+<p class="mut">Tomorrow (Day 65, Tue 23 Feb): Reasoning Models, Test-Time Compute &amp; GRPO. DSA: Evaluate Reverse Polish Notation (Stack).</p>
+<div class="nav"><a href="../day-063-knowledge-graphs-graphrag/">← Day 63</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

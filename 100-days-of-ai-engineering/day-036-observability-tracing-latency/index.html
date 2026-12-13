@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 36 · Observability, Tracing and Latency Budgets</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d36" data-date="2027-01-25"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 36 of 100 · Mon 25 Jan 2027</p>
+<h1>Observability, Tracing and Latency Budgets</h1>
+<p class="mut">Unit 6.2 · how traces and spans expose where time and tokens go inside RAG/agent pipelines, how to track p95 latency, and how to scrub PII from logs. Today’s DSA: monotonic deque (sliding window max).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A <mark>trace</mark> records one full user request; <mark>spans</mark> record each child step (retrieval, reranker, LLM call, tool) with exact start/end times and token counts.</li><li>Track <mark>p50 and p95 latency</mark> (not just averages) against a per-step latency budget so slow tail requests don’t hide.</li><li>Always <b>scrub PII and secrets</b> before writing prompts or tool payloads to trace logs.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 35’s <b>TRPH</b> acronym and explain why <code>stdio</code> MCP servers must never <code>print()</code> debug logs to <code>stdout</code>. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">When a multi-step RAG or agent request takes 9 seconds, guessing which step was slow wastes hours. <mark>Distributed tracing</mark> (OpenTelemetry / LangSmith) breaks each request into timed <mark>spans</mark> so you see instantly whether the bottleneck is embedding, reranking, a slow tool, or an LLM call.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Trace = whole request; Span = one timed step inside it.</td><td>The 4 spans inside a RAG or agent request: ________</td></tr>
+<tr><td>p95 latency = 95% of requests are faster than this number.</td><td>Why average latency hides painful user waits: ________</td></tr>
+<tr><td>Scrub emails, phones, and API keys before logging spans.</td><td>One sensitive field in my app that must be masked in logs: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: tracing spans and latency budget across a RAG request">
+<defs><marker id="a36" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a36)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Start root trace (trace_id)</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII from incoming user query</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Span: retrieve (120 ms)</text><text x="165" y="148" text-anchor="middle" font-size="12">log doc_count &amp; cache_hit=False</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Span: rerank (280 ms)</text><text x="165" y="238" text-anchor="middle" font-size="12">top 30 → top 5 chunks</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Span: llm_call (1,450 ms)</text><text x="165" y="328" text-anchor="middle" font-size="12">record TTFT, tokens_in, tokens_out, $</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">flag traces exceeding latency budget</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Trace &amp; spans = a parcel tracking timeline.</b> Knowing “your parcel took 5 days” (average) doesn’t tell you what broke. Seeing “Warehouse scan: 1 hr → Airport customs: 4 days → Local delivery: 3 hrs” (spans) shows customs is the bottleneck.</div>
+<div class="box ana"><b>p95 latency = timing 100 metro commutes.</b> If 95 rides take 25 minutes and 5 take 90 minutes, the average looks okay—but p95 exposes the worst delays your real riders suffer.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Trace</b><br>The complete end-to-end record of one request from API entry to final response, identified by a unique <code>trace_id</code>.</div>
+<div class="box def"><b>Span</b><br>One timed child operation inside a trace (e.g., <code>embed</code>, <code>rerank</code>, <code>llm_call</code>, <code>tool</code>) with metadata and status.</div>
+<div class="box def"><b>p95 latency</b><br>The 95th percentile response time: 95% of requests finish faster than this value, 5% are slower.</div>
+<div class="box def"><b>Latency budget</b><br>A target millisecond limit assigned to each span (e.g., 150 ms retrieve + 300 ms rerank + 1,500 ms LLM).</div>
+</div>
+<pre><code>from opentelemetry import trace
+
+tracer = trace.get_tracer("rag-service")
+
+with tracer.start_as_current_span("rag_request") as root:
+    with tracer.start_as_current_span("retrieve"):
+        docs = retriever.invoke(safe_query)
+    with tracer.start_as_current_span("llm_generate") as span:
+        reply = model.invoke(build_prompt(docs, safe_query))
+        span.set_attribute("llm.tokens_out", reply.usage_metadata["output_tokens"])</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why track p95 and p99 latency instead of just the mean (average)?</b><br>A few 15-second timeouts or 429 retries barely move the mean, yet ruin UX for 1 in 20 users. <mark>Percentiles (p95)</mark> expose tail latency spikes immediately.</div>
+<div class="box why"><b>Why assign a latency budget to each span before optimizing?</b><br>If LLM generation takes 1,800 ms and retrieval takes 40 ms, spending a week optimizing retrieval from 40 ms to 15 ms is invisible to the user.</div>
+<div class="box why"><b>Why scrub PII and secrets before exporting traces?</b><br>Observability platforms store logs for weeks and are shared across engineers; unmasked emails, tokens, or credit cards create compliance and security leaks.</div>
+<div class="box why"><b>Why log <code>tokens_in</code>, <code>tokens_out</code>, and <code>model_id</code> on every LLM span?</b><br>You can slice cloud bills by feature, user tier, or prompt version and spot sudden token bloat after a deployment.</div>
+<div class="box why"><b>Why propagate one <code>trace_id</code> across FastAPI, subagents, and MCP servers?</b><br>A shared <code>trace_id</code> stitches distributed logs together so one click shows the exact tool call that slowed down a chat turn.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Logging raw PII/API keys in trace attributes · Optimizing a 20 ms step when an LLM call takes 3,000 ms · Tracking only average latency · Tracing synchronously on the hot path if export blocks responses.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — TSPL:</b> <i>Debug production fast with TSPL.</i><br><b>T</b>race ID end-to-end · <b>S</b>pans with token/ms tags · <b>P</b>II scrubbed · <b>L</b>atency p95 budgets.</div>
+<div class="box ana" data-palace data-e="📦,⏱️,🧼,📊,🚨"><b>Memory palace: five stops at a courier hub</b>
+<ol><li><b>Barcode sticker:</b> One <code>trace_id</code> tracks the box end-to-end — <i>Root trace</i>.</li>
+<li><b>Checkpoints:</b> Each belt logs exact milliseconds — <i>Timed spans</i>.</li>
+<li><b>Black marker:</b> Blacks out customer phone numbers on the label — <i>PII scrubbing</i>.</li>
+<li><b>Percentile board:</b> Shows p95 delivery time, not just average — <i>p95 latency</i>.</li>
+<li><b>Red siren:</b> Rings when any belt breaks its millisecond budget — <i>Budget alerts</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Break down a request in your own project into 4 spans and assign a realistic <b>latency budget (ms)</b> summing to ≤ 2,500 ms:</p>
+<div class="scroll"><table>
+<tr><th>Span name</th><th>Budget (ms)</th><th>Attributes to log</th></tr>
+<tr><td><code>retrieve</code></td><td>___ ms</td><td><code>doc_count, cache_hit</code></td></tr>
+<tr><td><code>llm_call</code></td><td>___ ms</td><td><code>model, tokens_in, tokens_out</code></td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: monotonic deque / sliding window max)</h2>
+<p class="mut">Medium · 25 min · skills: monotonic decreasing <code>collections.deque</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Monotonic Deque (Sliding Window Maximum in O(n))</b><br>
+<b>Why not call <code>max(window)</code> on every slide?</b> Calling <code>max()</code> on a window of size <code>k</code> takes <b>O(n·k)</b>. A <b>Monotonic Decreasing Deque</b> stores <i>indices</i> of candidates in decreasing value order so the window maximum is always at <code>dq[0]</code> in <b>O(1)</b>!<br>
+<b>How it works in O(n) total:</b><br>
+1. Before pushing index <code>i</code>, pop from the <b>back</b> (<code>dq.pop()</code>) while <code>nums[dq[-1]] &lt;= nums[i]</code> (smaller older values can never be the max while <code>nums[i]</code> is in the window!).<br>
+2. Push <code>i</code> to the back: <code>dq.append(i)</code>.<br>
+3. If the front index fell outside the window (<code>dq[0] &lt;= i - k</code>), pop from the <b>front</b>: <code>dq.popleft()</code>.<br>
+4. Once <code>i &gt;= k - 1</code>, record <code>nums[dq[0]]</code>.<br>
+<b>Interview trigger:</b> “Maximum / minimum in every sliding window of size K in O(n)” → Monotonic Deque!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Monotonic decreasing deque">
+<defs><marker id="ad36p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad36p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Pop smaller tail: while dq and a[dq[-1]] &lt;= a[i]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.pop() · then dq.append(i)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Evict expired head: if dq[0] &lt;= i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dq.popleft() (fell out of left edge)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Front dq[0] is max of window!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each index pushed &amp; popped at most once → O(n)</text>
+</svg>
+<div class="box key"><b>Task.</b> Given a list of request latencies <code>latencies</code> (ms) and window size <code>k</code>, write <code>max_window_latency(latencies, k)</code> returning a list of the maximum latency in each contiguous window of size <code>k</code> in <b>O(n)</b> time. Return <code>[]</code> if <code>k &lt;= 0</code> or <code>k &gt; len(latencies)</code>.</div>
+<pre><code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]
+max_window_latency([10, 20], 3)                   # []</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def max_window_latency(latencies, k):
+    pass</script>
+<script type="text/plain" class="tests">assert max_window_latency([120, 450, 300, 800, 200], 3) == [450, 800, 800], "peaks"
+assert max_window_latency([5, 4, 3, 2, 1], 2) == [5, 4, 3, 2], "strictly decreasing"
+assert max_window_latency([10, 20], 3) == [], "k > n"
+assert max_window_latency([99], 1) == [99], "k=1"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Store <i>indices</i> in <code>dq = deque()</code>. Maintain decreasing values at those indices, drop <code>dq[0]</code> if <code>dq[0] &lt;= i - k</code>, and append <code>latencies[dq[0]]</code> once <code>i &gt;= k - 1</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def max_window_latency(latencies, k):
+    if k &lt;= 0 or k &gt; len(latencies):
+        return []
+    dq, out = deque(), []
+    for i, val in enumerate(latencies):
+        while dq and latencies[dq[-1]] &lt;= val:
+            dq.pop()
+        dq.append(i)
+        if dq[0] &lt;= i - k:
+            dq.popleft()
+        if i &gt;= k - 1:
+            out.append(latencies[dq[0]])
+    return out</code></pre>
+<ol>
+<li><b>Store indices, not values,</b> so you can tell in O(1) when the front element has slid out of the window (<code>dq[0] &lt;= i - k</code>).</li>
+<li><b>Amortized O(1) per step</b> because every index enters and leaves <code>dq</code> at most once.</li>
+<li><b>Cost:</b> O(n) time and O(k) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_window_latency([120,450,300,800,200], 3)">
+<defs><marker id="ad36t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad36t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0(120), i=1(450 pops 120), i=2(300)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dq=[1, 2] → out=[450]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3(800): pops 300 &amp; 450 → dq=[3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">out=[450, 800]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4(200): 3 &gt; 4−3=1 (still valid) → dq=[3, 4]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">out=[450, 800, 800]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"What is the relationship between a Trace and a Span?","o":["They are unrelated","A Trace is the full request; Spans are the timed child steps inside it","A Span contains multiple Traces","Traces only measure GPU RAM"],"a":1,"e":"One trace_id groups all spans (retrieve, rerank, LLM, tool) of a single request."},{"q":"Why monitor p95 latency instead of only mean latency?","o":["Mean is harder to compute","Mean hides slow tail spikes that hurt 1 in 20 real users","p95 is always smaller","p95 ignores timeouts"],"a":1,"e":"Tail percentiles expose slow outliers caused by retries or huge prompts."},{"q":"What must happen before exporting user prompts and tool arguments to trace logs?","o":["Convert to XML","Scrub PII and secrets (emails, phone numbers, API keys)","Increase temperature","Disable spans"],"a":1,"e":"Logs are shared across teams—never leak raw PII or credentials into traces."},{"q":"Why does the monotonic deque store indices instead of raw values?","o":["Python deques only hold ints","Indices let us check in O(1) when the front element has slid past i - k","Values cannot be compared","To use O(n²) space"],"a":1,"e":"Index comparison (dq[0] <= i - k) expires out-of-window elements cleanly."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do you instrument an AI service to spot latency bottlenecks and control cost safely? Answer in 25 seconds.</b></p>
+<details><summary>Model answer</summary>Wrap every request in an OpenTelemetry/LangSmith trace_id with child spans for retrieve, rerank, tool calls, and LLM calls, logging token counts and model IDs. Scrub PII before exporting logs, and alert on p95 latency against per-span budgets so you optimize the actual slowest stage.</details>
+<div data-teach data-prompt="Explain to someone the difference between a trace and a span, and why p95 beats average latency."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>One <code>trace_id</code> end-to-end; timed spans per step with token tags.</li><li>Alert on p95 latency against per-span budgets.</li><li>Scrub PII and secrets before exporting logs.</li></ol></div>
+<p class="mut">Tomorrow (Day 37, Tue 26 Jan): Prompt caching, semantic caching &amp; model routing. DSA: weighted random / prefix sum + binary search.</p>
+<div class="nav"><a href="../day-035-mcp-tools-resources-prompts/">← Day 35</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

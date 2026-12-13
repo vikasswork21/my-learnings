@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 68 · Week 10 Recap + Project 9: Hybrid GraphRAG + A2A Research Mesh</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d68" data-date="2027-02-26"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 68 of 100 · Fri 26 Feb 2027 · Project day</p>
+<h1>Week 10 Recap + Project 9: Hybrid GraphRAG + A2A Research Mesh</h1>
+<p class="mut">Part A: recap Days 63–67 (about 40 min). Part B: start your tenth portfolio project—connect an A2A Coordinator Agent with a GraphRAG Specialist Agent (with Agent Card, async tasks, and hop guards) (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 10 unites <mark>Production GraphRAG</mark> (entity resolution + local/global search), <mark>A2A Interop</mark> (Agent Cards + async tasks), <mark>GRPO Reasoning</mark>, and <mark>Browser/Synthetic Pipelines</mark>.</li><li>Expose your GraphRAG service behind an A2A <mark><code>/.well-known/agent.json</code></mark> Agent Card and <code>tasks/send</code> endpoint so any peer agent can delegate multi-hop research without sharing internal memory.</li><li>Enforce <mark>bearer auth + <code>max_hops</code> loop guards</mark> on every A2A delegation call from day one.</li></ol></div>
+
+<h2>Part A · Week 10 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 63–67. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-02-21" data-to="2027-02-25" data-n="8"></div>
+
+<h2>Part B · Project 9: Hybrid GraphRAG + A2A Research Mesh</h2>
+<div class="box key"><b>Goal.</b> Build a two-service A2A mesh: (1) a <b>GraphRAG Specialist Agent</b> serving <code>/.well-known/agent.json</code> and executing entity-resolved 2-hop + global summary queries, and (2) a <b>Research Coordinator Agent</b> that discovers the specialist dynamically, delegates sub-questions, and merges cited artifacts.</div>
+
+<h3>The picture to remember</h3>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 9 Hybrid GraphRAG + A2A Research Mesh">
+<defs><marker id="a68" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a68)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Coordinator Reads Agent Card</text><text x="165" y="58" text-anchor="middle" font-size="12">discovers GraphRAG skills + auth</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send A2A Task (+ max_hops)</text><text x="165" y="148" text-anchor="middle" font-size="12">tasks/send with bearer token</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Specialist Runs GraphRAG</text><text x="165" y="238" text-anchor="middle" font-size="12">entity resolution + 2-hop + chunks</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE / Return Artifact</text><text x="165" y="328" text-anchor="middle" font-size="12">cited DataPart + TextPart</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Coordinator Synthesizes</text><text x="165" y="418" text-anchor="middle" font-size="12">final report with graph citations</text>
+</svg>
+
+<div class="box ana"><b>Analogy: a lead journalist calling a specialized intelligence desk.</b> The lead journalist (Coordinator) checks the desk’s directory card (Agent Card), sends a formal brief with a tracking ID (A2A Task), and receives a cited dossier (GraphRAG Artifact) without ever stepping inside the desk’s private archive.</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>graphrag-a2a-mesh</code> with <code>graph_agent.py</code>, <code>coordinator.py</code>, <code>schemas.py</code>, <code>tests/</code> (20 min)</li>
+<li>Expose <code>GET /.well-known/agent.json</code> and <code>POST /tasks/send</code> in FastAPI with bearer token check (25 min)</li>
+<li>Add entity-alias resolution + 2-hop GraphRAG retrieval returning typed <code>DataPart</code> citations (30 min)</li>
+<li>Build the Coordinator client with <code>max_hops</code> cycle protection and SSE/async task polling (25 min)</li>
+<li>Write pytest integration tests covering auth rejection, hop-limit enforcement, and multi-hop artifacts (25 min)</li>
+</ul>
+
+<pre><code># Official FastAPI pattern: serve A2A Agent Card + authenticated task endpoint
+from fastapi import FastAPI, Header, HTTPException
+
+app = FastAPI()
+
+@app.get("/.well-known/agent.json")
+def agent_card():
+    return {"name": "GraphRAGSpecialist", "url": "http://localhost:8001", "skills": [{"id": "multihop_qa"}]}
+
+@app.post("/tasks/send")
+def send_task(payload: dict, authorization: str = Header(default="")):
+    if authorization != "Bearer dev-secret":
+        raise HTTPException(401, "Unauthorized A2A caller")
+    return {"task_id": payload.get("id"), "status": "completed", "artifacts": []}</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why keep the GraphRAG index private inside the Specialist Agent behind A2A?</b><br>Other teams can upgrade or query your knowledge graph via a stable Agent Card contract without coupling to your internal Neo4j schema or Cypher queries.</div>
+<div class="box why"><b>Why pass a <code>visited_agents</code> / <code>hops_remaining</code> header on A2A tasks?</b><br>If Agent A delegates to B and B delegates back to A, decrementing <code>hops_remaining</code> guarantees termination before runaway API bills occur.</div>
+<div class="box why"><b>Why return structured <code>DataPart</code> citations alongside <code>TextPart</code> summaries?</b><br>The Coordinator can programmatically verify and deduplicate source chunk IDs across multiple specialist agents before writing the final report.</div>
+<div class="box why"><b>Why test 401 unauthorized callers and hop-limit breaches in pytest?</b><br>Multi-agent meshes widen your attack surface; verifying auth and loop guards in CI keeps delegation boundaries airtight.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Leaving A2A endpoints unauthenticated · Skipping <code>hops_remaining</code> loop guards · Returning plain text without structured source citations.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — CATH:</b> <i>Build a safe A2A + GraphRAG mesh with CATH.</i><br><b>C</b>ard discovery · <b>A</b>uth + <b>T</b>yped artifacts · <b>H</b>op-limit loop guard.</div>
+<div class="box ana" data-palace data-e="🪪,🔐,🕸️,📦,🛑"><b>Memory palace: five stops in an agent mesh</b>
+<ol><li><b>Lobby directory:</b> Serves <code>agent.json</code> — <i>Agent Card</i>.</li>
+<li><b>Badge reader:</b> Checks <code>Bearer</code> header — <i>Auth</i>.</li>
+<li><b>Graph room:</b> Resolves aliases + 2-hop query — <i>GraphRAG</i>.</li>
+<li><b>Typed dossier:</b> Returns <code>DataPart</code> + <code>TextPart</code> — <i>Artifacts</i>.</li>
+<li><b>Turnstile counter:</b> Stops at <code>hops_remaining == 0</code> — <i>Loop guard</i>.</li></ol></div>
+
+<h2>Coding question (with today’s DSA: Bipartite Graph Check)</h2>
+<p class="mut">Medium · 20 min · skills: 2-coloring BFS, graph partitioning. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Bipartite Graph Check (2-Coloring BFS)</b><br>
+<b>When is a graph Bipartite?</b> When you can color every node Red (<code>0</code>) or Blue (<code>1</code>) such that <b>no edge connects two nodes of the same color</b> (equivalently, the graph has no odd-length cycles!). Think: matching Users ↔ Resources or Coordinators ↔ Specialists.<br>
+<b>How it works in O(V + E):</b><br>
+Keep <code>color = [-1] * n</code>. For each uncolored node <code>i</code>, set <code>color[i] = 0</code> and run BFS: for every neighbor <code>v</code> of <code>u</code>, if <code>color[v] == -1</code>, assign <code>1 - color[u]</code> and enqueue; else if <code>color[v] == color[u]</code>, return <code>False</code>!<br>
+<b>Interview trigger:</b> “Can nodes be split into 2 conflict-free groups / is graph bipartite?” → 2-Coloring BFS!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bipartite 2-coloring BFS">
+<defs><marker id="ad68p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad68p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init color = [-1] * n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop over all i to handle disconnected components</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Uncolored neighbor? color[v] = 1 - color[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">alternate 0 and 1 across every edge</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Conflict color[v] == color[u]? False!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Given <code>n</code> nodes and undirected edges <code>edges</code>, write <code>is_bipartite(n, edges)</code> returning <code>True</code> if the graph is 2-colorable (bipartite), else <code>False</code>.</div>
+<pre><code>is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]])  # True (even 4-cycle)
+is_bipartite(3, [[0,1],[1,2],[2,0]])        # False (odd 3-cycle)</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import deque
+
+def is_bipartite(n, edges):
+    pass</script>
+<script type="text/plain" class="tests">assert is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]]) is True, "even cycle"
+assert is_bipartite(3, [[0,1],[1,2],[2,0]]) is False, "triangle odd cycle"
+assert is_bipartite(4, [[0,1],[2,3]]) is True, "disconnected bipartite"
+assert is_bipartite(1, []) is True, "single node"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build undirected <code>adj</code> and <code>color = [-1] * n</code>. For each <code>i</code> with <code>color[i] == -1</code>, set <code>color[i] = 0</code>, run BFS <code>deque([i])</code>, assign <code>1 - color[u]</code> to uncolored neighbors, and return <code>False</code> if any neighbor has <code>color[v] == color[u]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import deque
+
+def is_bipartite(n, edges):
+    adj = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    color = [-1] * n
+    for i in range(n):
+        if color[i] != -1:
+            continue
+        color[i] = 0
+        q = deque([i])
+        while q:
+            u = q.popleft()
+            for v in adj[u]:
+                if color[v] == -1:
+                    color[v] = 1 - color[u]
+                    q.append(v)
+                elif color[v] == color[u]:
+                    return False
+    return True</code></pre>
+<ol>
+<li><b>Outer loop over all <code>n</code> nodes</b> ensures disconnected odd cycles are never missed.</li>
+<li><b><code>1 - color[u]</code></b> flips <code>0 ↔ 1</code> cleanly at each BFS level.</li>
+<li><b>Cost:</b> O(V + E) time, O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: is_bipartite(3, triangle)">
+<defs><marker id="ad68t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad68t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">color[0]=0 → neighbors 1, 2 get color 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">q = [1, 2]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop 1 (color 1): edge 1—2 has color[2]==1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">same color conflict!</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns False in O(V + E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">odd-length cycles are never bipartite</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why expose your GraphRAG specialist behind an A2A Agent Card instead of sharing its DB directly?","o":["It decouples internal Neo4j/NetworkX schemas behind a standard discovery & task contract","Because FastAPI cannot connect to databases","To disable citations","To skip auth"],"a":0,"e":"Opaque A2A boundaries keep specialist services independently deployable."},{"q":"How do you prevent infinite delegation loops in an A2A mesh?","o":["Pass and decrement a max_hops / hops_remaining guard on every task","Disable HTTP timeouts","Use 1-bit weights","Remove Agent Cards"],"a":0,"e":"Bounding delegation depth stops circular A → B → A loops."},{"q":"Why return structured DataPart citations alongside TextPart answers?","o":["So the Coordinator can deduplicate and verify exact source chunk IDs","To increase latency","To avoid JSON","To skip evaluation"],"a":0,"e":"Typed artifacts enable programmatic citation merging."},{"q":"When is an undirected graph bipartite?","o":["When it contains no odd-length cycles (is 2-colorable)","When it is a complete triangle","When all degrees are 2","Only when it is a tree"],"a":0,"e":"2-coloring BFS succeeds if and only if there are no odd cycles."}]'></div>
+
+<h2>Outcome check</h2>
+<p><b>Describe Project 9’s A2A + GraphRAG mesh and the two safety guards you built into it. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>I built a two-service mesh where a GraphRAG Specialist exposes a <code>/.well-known/agent.json</code> Agent Card and a FastAPI <code>/tasks/send</code> endpoint backed by entity resolution and 2-hop graph + vector retrieval. A Coordinator discovers it dynamically, sends typed tasks with bearer authentication and a <code>hops_remaining</code> loop guard, and merges structured <code>DataPart</code> citations into a grounded report.</details>
+<div data-teach data-prompt="Explain to a peer how A2A Agent Cards, bearer auth, and max_hops guards keep a multi-agent GraphRAG mesh safe."></div>
+
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Expose GraphRAG behind an A2A Agent Card and async task endpoint.</li><li>Protect every A2A hop with bearer/OAuth auth and <code>max_hops</code> guards.</li><li>Return structured <code>DataPart</code> citations alongside text summaries.</li></ol></div>
+<p class="mut">Tomorrow (Day 69, Sat 27 Feb): Project 9 Day 2 — Ship GraphRAG + A2A Mesh + Week 10 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-067-synthetic-data-verifiable-rewards/">← Day 67</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 65 · Reasoning Models, Test-Time Compute and GRPO</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d65" data-date="2027-02-23"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 65 of 100 · Tue 23 Feb 2027</p>
+<h1>Reasoning Models, Test-Time Compute and GRPO</h1>
+<p class="mut">Unit 10.3 · shifting compute from pretraining to inference (test-time compute), verifiable rewards in math/code/JSON, and how Group Relative Policy Optimization (GRPO) trains reasoning models without a critic network. Today’s DSA: Evaluate Reverse Polish Notation (Stack).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Test-time compute</mark> scales accuracy by letting the model spend extra thinking tokens (<code>&lt;think&gt;...&lt;/think&gt;</code>) to plan, verify, and backtrack before answering.</li><li><mark>GRPO (Group Relative Policy Optimization)</mark> samples <code>G</code> completions per prompt, scores them with a <mark>verifiable reward</mark> (unit tests, exact math, valid JSON), and normalizes rewards within the group—eliminating PPO’s huge critic model (~50% less VRAM!).</li><li>Reserve reasoning models for <mark>hard planning, code, and multi-step verification</mark>—using them on simple classification wastes latency and reasoning-token budget.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 64’s <b>CATS</b> acronym and explain the difference between MCP and A2A. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Instead of only making models bigger at pretraining, <mark>reasoning models</mark> (like DeepSeek-R1 and Gemini Thinking) learn via reinforcement learning with <mark>verifiable rewards (RLVR)</mark> to search and self-correct at inference time. <mark>GRPO</mark> makes this post-training practical on smaller GPUs by replacing PPO’s value critic with group-mean baselines.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>PPO needs 4 models (policy, ref, reward, critic); GRPO drops the critic.</td><td>Why dropping the critic model makes GRPO much easier to fit on GPUs: ________</td></tr>
+<tr><td>Verifiable rewards = deterministic checks (pytest pass, regex/JSON, math).</td><td>Why verifiable rewards resist “reward hacking” better than LLM judges: ________</td></tr>
+<tr><td>Thinking budget: cap max reasoning tokens to control latency &amp; cost.</td><td>One task where a fast non-reasoning model beats a reasoning model: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: GRPO post-training loop with verifiable rewards">
+<defs><marker id="a65" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a65)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Sample Group of G Outputs</text><text x="165" y="58" text-anchor="middle" font-size="12">e.g., G=8 reasoning traces per prompt</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Score with Verifiable Reward</text><text x="165" y="148" text-anchor="middle" font-size="12">code tests pass? exact answer? format?</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Compute Group Advantage</text><text x="165" y="238" text-anchor="middle" font-size="12">A_i = (r_i − mean(r)) / std(r)</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Update Policy + KL Penalty</text><text x="165" y="328" text-anchor="middle" font-size="12">boost above-average traces · no critic!</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Emergent Self-Correction</text><text x="165" y="418" text-anchor="middle" font-size="12">model learns to verify before answering</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>PPO vs. GRPO = hiring an external judge vs. grading on a curve.</b> PPO trains a whole extra critic network to guess how good a partial answer is. GRPO simply asks the student to write 8 attempts, checks which ones pass the unit tests, and reinforces the attempts that beat the group’s own average!</div>
+<div class="box ana"><b>Test-time compute = scratch paper on an exam.</b> Asking for the answer in 0.1 seconds forces guessing; giving the model scratch paper (thinking tokens) lets it try a path, notice a mistake, and backtrack before writing the final answer.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>GRPO (Group Relative Policy Optimization)</b><br>RL algorithm that estimates advantages by normalizing rewards across a group of <code>G</code> sampled completions for the same prompt, removing PPO’s value critic.</div>
+<div class="box def"><b>Verifiable Rewards (RLVR)</b><br>Deterministic programmatic reward functions (unit test execution, exact numeric/symbolic match, Pydantic schema validation) that cannot be easily gamed.</div>
+<div class="box def"><b>Test-Time Compute</b><br>Trading extra inference tokens/latency (chain-of-thought search, best-of-N verification) for higher accuracy on hard reasoning tasks.</div>
+<div class="box def"><b>Thinking Budget</b><br>API/serving parameter capping maximum internal reasoning tokens so latency and token spend stay bounded in production.</div>
+</div>
+<pre><code># Official Hugging Face TRL pattern: GRPOTrainer with a verifiable reward function
+from trl import GRPOConfig, GRPOTrainer
+
+def format_and_exact_reward(completions, answer, **kwargs):
+    rewards = []
+    for comp, gold in zip(completions, answer):
+        text = comp[0]["content"] if isinstance(comp, list) else comp
+        rewards.append(1.0 if gold.strip() in text else 0.0)
+    return rewards
+
+cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length=512)
+# trainer = GRPOTrainer(model="Qwen/Qwen2.5-3B-Instruct", reward_funcs=format_and_exact_reward, args=cfg, train_dataset=ds)</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does GRPO save ~50% of RL training VRAM compared to PPO?</b><br>PPO maintains a separate trainable Value/Critic model of the same size as the policy; GRPO replaces it with a simple z-score over <code>G</code> sampled rewards.</div>
+<div class="box why"><b>Why do verifiable rewards beat learned reward models on code and math?</b><br>Learned reward models can be “reward-hacked” by confident-sounding gibberish, whereas a Python compiler/unit-test runner is objective.</div>
+<div class="box why"><b>Why do reasoning models bill you for hidden thinking tokens too?</b><br>Even if the user only sees a 50-token final reply, the GPU generated and billed 1,500 internal <code>&lt;think&gt;</code> tokens to reach it.</div>
+<div class="box why"><b>Why pair a fast router with a reasoning model?</b><br>Route 80% of simple lookups to a fast non-thinking model (200 ms) and escalate only complex planning/debugging to the reasoning model.</div>
+<div class="box why"><b>Why include a format reward alongside correctness reward in GRPO?</b><br>Without a format reward (e.g., valid <code>&lt;think&gt;...&lt;/think&gt;</code> + JSON), early RL exploration can forget clean output structure.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Running expensive reasoning models on trivial classification · Leaving thinking budgets uncapped (10× latency/cost spikes) · Using ambiguous non-verifiable rewards in GRPO.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — GVAB:</b> <i>Understand GRPO &amp; reasoning with GVAB.</i><br><b>G</b>roup of G completions · <b>V</b>erifiable rewards · <b>A</b>dvantage without critic · <b>B</b>udgeted test-time compute.</div>
+<div class="box ana" data-palace data-e="🎲,✅,📐,⚖️,⏱️"><b>Memory palace: five stops at a coding olympiad</b>
+<ol><li><b>8 scratchpads:</b> Writes 8 candidate solutions — <i>Group of G samples</i>.</li>
+<li><b>Auto-grader:</b> Runs deterministic unit tests — <i>Verifiable reward</i>.</li>
+<li><b>Class curve:</b> Computes <code>(r - mean) / std</code> — <i>Group advantage</i>.</li>
+<li><b>Empty chair:</b> No critic model needed — <i>50% VRAM saved</i>.</li>
+<li><b>Chess clock:</b> Caps thinking tokens per move — <i>Thinking budget</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Compute the GRPO group advantage <code>(r - mean) / std</code> (where <code>mean = 0.5</code>, <code>std = 0.5</code>) for 4 sampled completions:</p>
+<div class="scroll"><table>
+<tr><th>Completion</th><th>Verifiable Reward</th><th>Advantage</th></tr>
+<tr><td>Attempt 1 (passed tests)</td><td>1.0</td><td>________</td></tr>
+<tr><td>Attempt 2 (failed tests)</td><td>0.0</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Evaluate Reverse Polish Notation)</h2>
+<p class="mut">Medium · 20 min · skills: Stack expression evaluation, integer truncation toward zero. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Expression Evaluation with a Stack (RPN)</b><br>
+<b>Why Reverse Polish Notation (RPN)?</b> In postfix notation (<code>["2", "1", "+", "3", "*"]</code>), operators follow their operands—so no parentheses or precedence rules are needed! Just use a single <b>Stack</b>:<br>
+• Number? Push <code>int(tok)</code> onto <code>stack</code>.<br>
+• Operator? Pop <code>b = stack.pop()</code> then <code>a = stack.pop()</code> (order matters for <code>-</code> and <code>/</code>!), compute <code>a op b</code>, and push the result!<br>
+Note: Python’s <code>//</code> floors toward <code>-inf</code>, whereas RPN division truncates toward zero: use <code>int(a / b)</code>!<br>
+<b>Interview trigger:</b> “Evaluate postfix / RPN / calculator expression” → Stack!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Evaluate RPN with a Stack">
+<defs><marker id="ad65p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad65p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Token is number? push int(tok)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">handles negative numbers like "-11"</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Operator? b = pop(), a = pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">use int(a / b) to truncate toward zero</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push result; return stack[0] at end</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>eval_rpn(tokens)</code> evaluating an arithmetic expression in Reverse Polish Notation (operators <code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"/"</code>, where division truncates toward zero).</div>
+<pre><code>eval_rpn(["2", "1", "+", "3", "*"])            # 9  ((2 + 1) * 3)
+eval_rpn(["4", "13", "5", "/", "+"])          # 6  (4 + int(13 / 5))</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def eval_rpn(tokens):
+    pass</script>
+<script type="text/plain" class="tests">assert eval_rpn(["2", "1", "+", "3", "*"]) == 9, "basic"
+assert eval_rpn(["4", "13", "5", "/", "+"]) == 6, "div trunc"
+assert eval_rpn(["10", "6", "-9", "3", "/", "+", "*"]) == 30, "negative div"
+assert eval_rpn(["42"]) == 42, "single number"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>st = []</code>. If <code>tok in {"+", "-", "*", "/"}</code>, pop <code>b = st.pop()</code> and <code>a = st.pop()</code>, apply the op (using <code>int(a / b)</code> for <code>"/"</code>), and push back. Otherwise push <code>int(tok)</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def eval_rpn(tokens):
+    st = []
+    for tok in tokens:
+        if tok in {"+", "-", "*", "/"}:
+            b, a = st.pop(), st.pop()
+            if tok == "+": st.append(a + b)
+            elif tok == "-": st.append(a - b)
+            elif tok == "*": st.append(a * b)
+            else: st.append(int(a / b))
+        else:
+            st.append(int(tok))
+    return st[0]</code></pre>
+<ol>
+<li><b><code>int(a / b)</code></b> truncates toward zero in Python (e.g. <code>int(-3 / 2) == -1</code>, whereas <code>-3 // 2 == -2</code>).</li>
+<li><b>Pop order:</b> second operand <code>b</code> is popped before first operand <code>a</code>.</li>
+<li><b>Cost:</b> O(n) time, O(n) stack space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: eval_rpn(['2','1','+','3','*'])">
+<defs><marker id="ad65t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad65t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Push 2, Push 1 → st = [2, 1]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">hit "+" → pop 1, 2 → push 3</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Push 3 → st = [3, 3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">hit "*" → pop 3, 3 → push 9</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">End of tokens: return st[0] = 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) single-pass evaluation</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"How does GRPO cut RL training memory compared to PPO?","o":["It drops the separate Value/Critic network and computes advantages from a group of G sampled rewards","It trains on 1 example only","It disables gradients","It uses CPU only"],"a":0,"e":"Group-relative normalization replaces the large trainable critic model."},{"q":"Why are verifiable rewards (unit tests, exact match) ideal for reasoning RL?","o":["They are deterministic and hard to reward-hack compared to subjective judges","They are slower than human labeling","They require no prompts","They remove tokenization"],"a":0,"e":"Objective pass/fail checks reward genuine problem-solving."},{"q":"Why cap thinking budgets or route simple queries away from reasoning models?","o":["Hidden thinking tokens still cost latency and money even when not shown to users","Reasoning models cannot output JSON","Thinking tokens are free","Non-reasoning models are always smarter"],"a":0,"e":"Reserve test-time compute for hard planning/coding/verification tasks."},{"q":"In Python, why use `int(a / b)` instead of `a // b` for RPN division?","o":["`int(a / b)` truncates toward zero, while `//` floors toward negative infinity","`//` fails on positive ints","`int()` is O(n²)","`/` returns a string"],"a":0,"e":"For negative quotients like -3/2, RPN expects -1 rather than -2."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain test-time compute, verifiable rewards, and how GRPO trains reasoning models without a critic. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Test-time compute trades extra inference thinking tokens for higher accuracy on hard problems. GRPO trains this behavior by sampling <code>G</code> completions per prompt, scoring them with deterministic verifiable rewards (like unit tests or exact math), and normalizing each score relative to the group mean—eliminating PPO’s separate critic model and cutting VRAM in half.</details>
+<div data-teach data-prompt="Explain to a peer why PPO needs a critic model, how GRPO removes it, and when to avoid using a reasoning model."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Test-time compute scales accuracy via budgeted thinking tokens.</li><li>GRPO uses group-normalized verifiable rewards with no critic model.</li><li>Route simple queries to fast models; reserve reasoning models for hard tasks.</li></ol></div>
+<p class="mut">Tomorrow (Day 66, Wed 24 Feb): Autonomous Browser &amp; Computer-Use Agents. DSA: Valid Parentheses Stack.</p>
+<div class="nav"><a href="../day-064-a2a-protocol-multi-agent-interop/">← Day 64</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

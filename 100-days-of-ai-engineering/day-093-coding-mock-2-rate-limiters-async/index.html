@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 93 · Live Coding Mock 2: Rate Limiters, Caches and Async Concurrency</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d93" data-date="2027-03-23"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 93 of 100 · Tue 23 Mar 2027</p>
+<h1>Live Coding Mock 2: Rate Limiters, Caches and Async Concurrency</h1>
+<p class="mut">Unit 14.3 · classic AI-infra live coding mocks: sliding-window &amp; token-bucket rate limiters, bounded async concurrency with <code>asyncio.Semaphore</code> + <code>gather</code>, and time-versioned state lookups. Today’s DSA: Time-Based Key-Value Store.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Know both <mark>Sliding Window Log (<code>deque</code>)</mark> and <mark>Token Bucket (<code>tokens + refill_rate * dt</code>)</mark> rate limiters cold—Token Bucket uses <b>O(1) memory per tenant</b>!</li><li>Bound parallel LLM/embedding calls with <mark><code>asyncio.Semaphore(k)</code></mark> inside <code>asyncio.gather()</code> so you saturate throughput without triggering 429 bans.</li><li>For <mark>time-versioned lookups</mark> (prompt/config versions at timestamp <code>t</code>), store sorted <code>(timestamp, val)</code> lists per key and query with <mark><code>bisect_right</code></mark> in <code>O(log n)</code>.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 92’s <b>BNSF</b> acronym and explain why chunked SSE parsers must flush at EOF. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Infrastructure-leaning AI interviews love testing <mark>rate limiters, caches, and bounded async concurrency</mark> because every LLM gateway depends on them. Writing clean, <code>O(1)</code>/<code>O(log n)</code> Python without race conditions or unbounded memory leaks sets you apart immediately.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Infra Mock Prompt</th><th>💭 Optimal Data Structure</th></tr>
+<tr><td>“Allow max N reqs per 60s window per user”</td><td>Sliding Window <code>deque</code> (or Token Bucket O(1)): ________</td></tr>
+<tr><td>“Run 1,000 API calls with max 10 in-flight”</td><td><code>asyncio.Semaphore(10)</code> + <code>gather</code>: ________</td></tr>
+<tr><td>“Get config value active at timestamp T”</td><td><code>dict[key → list[(ts, val)]]</code> + <code>bisect_right</code>: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Token Bucket Rate Limiter and Bounded Async Pool">
+<defs><marker id="a93" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a93)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Refill Bucket by Elapsed dt</text><text x="165" y="58" text-anchor="middle" font-size="12">min(cap, tokens + rate * (now - last))</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Enough Tokens? Allow : 429</text><text x="165" y="148" text-anchor="middle" font-size="12">O(1) time &amp; O(1) memory per tenant</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Acquire asyncio.Semaphore(k)</text><text x="165" y="238" text-anchor="middle" font-size="12">caps concurrent in-flight API calls</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Jittered Backoff</text><text x="165" y="328" text-anchor="middle" font-size="12">retry 429/503 without thundering herd</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Release Slot Cleanly</text><text x="165" y="418" text-anchor="middle" font-size="12">async with sem handles exceptions</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Token Bucket = a self-refilling arcade coin jar.</b> Coins drip in at a steady rate up to the jar’s capacity; if you’re idle for a minute, you save up a burst of coins—unlike a rigid counter that resets harshly at the top of each minute!</div>
+<div class="box ana"><b><code>asyncio.Semaphore(10)</code> = 10 checkout lanes for 1,000 shoppers.</b> Instead of 1,000 shoppers rushing the register at once (429 crash) or waiting 1-by-1 (slow sync loop), 10 lanes stay steadily full!</div>
+</div>
+
+<h2>4 · Definitions &amp; bounded async snippet</h2>
+<div class="grid">
+<div class="box def"><b>Token Bucket</b><br>O(1)-memory rate limiter tracking <code>(tokens, last_ts)</code> per key, refilling continuously by <code>rate * dt</code> capped at <code>capacity</code>.</div>
+<div class="box def"><b>Bounded <code>asyncio.gather</code></b><br>Wrapping async tasks in <code>async with sem:</code> so <code>gather()</code> never opens 10,000 simultaneous sockets.</div>
+</div>
+<pre><code># Official asyncio bounded-concurrency pattern for batch LLM/embedding calls
+import asyncio
+
+async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
+    sem = asyncio.Semaphore(max_concurrency)
+    async def _one(x):
+        async with sem:
+            return await worker_fn(x)
+    return await asyncio.gather(*(_one(x) for x in items))</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does Token Bucket beat Sliding Window Log when limits are 100k RPM?</b><br>A sliding window log stores 100,000 timestamps per user in RAM, whereas Token Bucket stores just 2 floats <code>(tokens, last_ts)</code> in O(1) memory!</div>
+<div class="box why"><b>Why never call bare <code>asyncio.gather(*[call(x) for x in 5000_items])</code>?</b><br>Launching 5,000 concurrent requests at once exhausts OS file descriptors and triggers instant 429 rate-limit bans.</div>
+<div class="box why"><b>Why use <code>bisect_right</code> instead of <code>bisect_left</code> in a Time-Based Key-Value Store?</b><br>We want the largest stored timestamp <code>&lt;= query_timestamp</code>! Placing a tuple <code>(ts, chr(127))</code> or searching <code>timestamps</code> with <code>bisect_right</code> gives index <code>i</code> where <code>i - 1</code> is the exact latest entry <code>&lt;= ts</code>.</div>
+<div class="box why"><b>Why use <code>time.monotonic()</code> instead of <code>time.time()</code> for rate-limiter elapsed time?</b><br><code>time.time()</code> can jump backwards during NTP clock syncs, producing negative <code>dt</code>; <code>time.monotonic()</code> only ever moves forward!</div>
+<div class="box why"><b>Why use <code>async with sem:</code> instead of manual <code>acquire()</code> / <code>release()</code>?</b><br>Context managers guarantee the semaphore slot is released even if an HTTP exception is raised inside <code>worker_fn</code>.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Calling unbounded <code>asyncio.gather</code> over thousands of items · Using <code>time.time()</code> instead of <code>time.monotonic()</code> for rate-limiter deltas · Forgetting <code>i - 1</code> bounds check in <code>bisect_right</code>.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — MSBT:</b> <i>Ace AI infra coding mocks with MSBT.</i><br><b>M</b>onotonic clock (Token Bucket O(1)) · <b>S</b>emaphore bounded <code>gather</code> · <b>B</b>isect_right time-map · <b>T</b>ry/context-manager cleanup.</div>
+<div class="box ana" data-palace data-e="🪙,🚧,⏱️,🔍,🛡️"><b>Memory palace: five stops at a rate-limited gateway</b>
+<ol><li><b>Coin jar:</b> Refills O(1) floats via <code>monotonic()</code> — <i>Token bucket</i>.</li>
+<li><b>10-lane gate:</b> <code>asyncio.Semaphore(10)</code> — <i>Bounded concurrency</i>.</li>
+<li><b>History ledger:</b> <code>bisect_right</code> finds latest version ≤ <code>t</code> — <i>TimeMap</i>.</li>
+<li><b>Safe exit:</b> <code>async with sem</code> releases on error — <i>Context manager</i>.</li>
+<li><b>Jittered bell:</b> Spreads retries smoothly — <i>Backoff</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Given Token Bucket <code>capacity=5, rate=1/sec</code> starting full at <code>t=0</code>: 5 requests arrive at <code>t=0</code>, then 1 at <code>t=0.5</code>, then 1 at <code>t=2.0</code>:</p>
+<div class="scroll"><table>
+<tr><th>Timestamp</th><th>Tokens Before</th><th>Allowed?</th></tr>
+<tr><td>t = 0.0 (5 reqs)</td><td>5.0</td><td>All 5 allowed (0.0 left)</td></tr>
+<tr><td>t = 0.5 (1 req)</td><td>0.5</td><td>________</td></tr>
+<tr><td>t = 2.0 (1 req)</td><td>________</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Time-Based Key-Value Store)</h2>
+<p class="mut">Medium · 20 min · skills: <code>defaultdict(list)</code> + parallel timestamp binary search (<code>bisect_right</code>). <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Time-Based Key-Value Store (<code>bisect_right</code> on Monotonic Timestamps)</b><br>
+When <code>set(key, val, ts)</code> appends timestamps in strictly increasing order per key, maintain two parallel lists per key (or one list of <code>ts</code> and one of <code>val</code>):<br>
+• <code>set(k, v, ts)</code>: append <code>ts</code> to <code>times[k]</code> and <code>v</code> to <code>vals[k]</code> in <b>O(1)</b>.<br>
+• <code>get(k, ts)</code>: run <code>i = bisect_right(times[k], ts)</code>! If <code>i == 0</code>, no entry has <code>t &lt;= ts</code> (return <code>""</code>); else return <code>vals[k][i - 1]</code> in <b>O(log n)</b>!<br>
+<b>Interview trigger:</b> “Store key-value versions by timestamp and query latest value ≤ T” → Parallel Lists + <code>bisect_right</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: TimeMap with bisect_right">
+<defs><marker id="ad93p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad93p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① set(k, v, ts): append to times[k] &amp; vals[k]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(1) append (timestamps are increasing)</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② get(k, ts): i = bisect_right(times[k], ts)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">i is first index &gt; ts</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return "" if i == 0 else vals[k][i - 1]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) per get</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>simulate_timemap(ops)</code> processing <code>("set", key, val, ts)</code> (timestamps strictly increasing per key) and <code>("get", key, ts)</code>, returning a list of strings for every <code>"get"</code> (<code>""</code> if no value exists with timestamp <code>&lt;= ts</code>).</div>
+<pre><code>simulate_timemap([("set","p","v1",1), ("get","p",1), ("get","p",3), ("set","p","v2",4), ("get","p",4), ("get","p",0)])
+# ["v1", "v1", "v2", ""]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">from collections import defaultdict
+from bisect import bisect_right
+
+def simulate_timemap(ops):
+    pass</script>
+<script type="text/plain" class="tests">assert simulate_timemap([("set","p","v1",1), ("get","p",1), ("get","p",3), ("set","p","v2",4), ("get","p",4), ("get","p",0)]) == ["v1", "v1", "v2", ""], "versions"
+assert simulate_timemap([("get","missing",5)]) == [""], "missing key"
+assert simulate_timemap([("set","a","x",2), ("set","a","y",5), ("get","a",4)]) == ["x"], "between timestamps"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Keep <code>times = defaultdict(list)</code> and <code>vals = defaultdict(list)</code>. On <code>"set"</code>, append <code>ts</code> and <code>v</code>. On <code>"get"</code>, <code>i = bisect_right(times[k], ts)</code>; append <code>"" if i == 0 else vals[k][i - 1]</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>from collections import defaultdict
+from bisect import bisect_right
+
+def simulate_timemap(ops):
+    times, vals = defaultdict(list), defaultdict(list)
+    out = []
+    for op in ops:
+        if op[0] == "set":
+            _, k, v, ts = op
+            times[k].append(ts)
+            vals[k].append(v)
+        elif op[0] == "get":
+            _, k, ts = op
+            i = bisect_right(times[k], ts)
+            out.append("" if i == 0 else vals[k][i - 1])
+    return out</code></pre>
+<ol>
+<li><b>Parallel <code>times</code> &amp; <code>vals</code> lists</b> let <code>bisect_right</code> search plain ints cleanly without tuple-comparison quirks.</li>
+<li><b><code>i == 0</code> check</b> handles both missing keys and queries earlier than the first timestamp.</li>
+<li><b>Cost:</b> O(1) per <code>set</code>, O(log n) per <code>get</code>, O(n) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_timemap">
+<defs><marker id="ad93t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad93t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">set("p","v1",1), set("p","v2",4)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">times["p"]=[1, 4], vals["p"]=["v1", "v2"]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 3): bisect_right([1,4], 3) = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">vals["p"][1 - 1] = "v1"</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 0): bisect_right([1,4], 0) = 0 → ""</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) per query</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why does Token Bucket beat Sliding Window Log for high-RPM rate limiters?","o":["Token Bucket uses O(1) memory (2 floats) per tenant instead of storing every timestamp","Sliding Window cannot use deque","Token Bucket skips time checks","Python forbids lists"],"a":0,"e":"Storing (tokens, last_ts) scales to millions of users cleanly."},{"q":"Why use time.monotonic() instead of time.time() for rate-limiter elapsed time?","o":["time.time() can jump backwards on NTP clock syncs, whereas monotonic() never goes backward","monotonic() returns strings","time.time() is O(n)","monotonic() is async-only"],"a":0,"e":"Monotonic clocks prevent negative elapsed-time bugs."},{"q":"Why wrap asyncio.gather() tasks in asyncio.Semaphore(k)?","o":["To cap in-flight concurrency so you don’t exhaust sockets or trigger 429 bans","To run sequentially 1-by-1","To disable async","To sort results"],"a":0,"e":"Bounded concurrency maximizes throughput safely."},{"q":"In TimeMap, why use bisect_right(times[k], ts)?","o":["It finds the first index strictly greater than ts, so i - 1 is the latest timestamp <= ts","It sorts times[k]","It deletes old keys","It is O(1)"],"a":0,"e":"bisect_right gives i such that all elements before i are <= ts."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Compare Token Bucket vs. Sliding Window Log and explain how you bound async LLM batch calls in Python. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>A Sliding Window Log stores exact timestamps in a <code>deque</code> (precise, but O(N) RAM per user), while a Token Bucket stores just <code>(tokens, last_ts)</code> using <code>time.monotonic()</code> in O(1) RAM. For async batch calls, wrap each coroutine in <code>async with asyncio.Semaphore(k):</code> inside <code>asyncio.gather()</code> so concurrency stays bounded and slots always release on exceptions.</details>
+<div data-teach data-prompt="Explain to a peer why Token Bucket + time.monotonic() + asyncio.Semaphore are staple building blocks in AI gateways."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use Token Bucket + <code>time.monotonic()</code> for O(1)-memory rate limiting.</li><li>Bound <code>asyncio.gather()</code> with <code>asyncio.Semaphore(k)</code>.</li><li>Use parallel lists + <code>bisect_right</code> for O(log n) time-versioned lookups.</li></ol></div>
+<p class="mut">Tomorrow (Day 94, Wed 24 Mar): Take-Home Assignment Playbook — Scope, Evals, Tests &amp; 2-Hour Polish. DSA: Spiral Matrix.</p>
+<div class="nav"><a href="../day-092-coding-mock-1-streaming-parsers/">← Day 92</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

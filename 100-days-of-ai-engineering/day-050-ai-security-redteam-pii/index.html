@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 50 · AI Security, Red Teaming, PII and Compliance</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d50" data-date="2027-02-08"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 50 of 100 · Mon 8 Feb 2027</p>
+<h1>AI Security, Red Teaming, PII and Compliance</h1>
+<p class="mut">Unit 8.2 · OWASP Top 10 for LLM Apps (prompt injection, data leakage, excessive agency), automated red teaming, PII/DLP redaction pipelines, and immutable audit trails for SOC 2 / GDPR. Today’s DSA: prefix trie scanner.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Assume the LLM can be tricked: enforce <mark>least-privilege tool scopes</mark> and <mark>deterministic server-side ACLs</mark> (never rely on system-prompt “please don’t” rules for security).</li><li>Run <mark>PII / DLP redaction</mark> (e.g., Microsoft Presidio) at the gateway boundary <b>before</b> prompts hit external LLM APIs or telemetry logs.</li><li>Run <mark>automated red teaming</mark> in CI (jailbreaks, indirect injection, secret extraction) and keep <mark>immutable audit logs</mark> for SOC 2, HIPAA, and GDPR compliance.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 49’s <b>SBMR</b> acronym and explain why GPU workers should autoscale on queue depth rather than CPU%. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Halfway milestone (Day 50)! As AI apps touch real customer data and tools, security shifts from “good prompts” to <mark>defense in depth</mark>: scrub PII before egress, constrain agent tools via <mark>OWASP LLM Top 10</mark> least-privilege boundaries, probe continuously with <mark>automated red teaming</mark>, and record tamper-evident <mark>audit logs</mark>.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>OWASP LLM01 (Prompt Injection) &amp; LLM06 (Excessive Agency).</td><td>One dangerous tool permission an agent should NEVER have without HITL: ________</td></tr>
+<tr><td>DLP / Presidio masks SSNs, emails, keys BEFORE leaving your VPC.</td><td>Why masking PII after the LLM call is already too late for GDPR/HIPAA: ________</td></tr>
+<tr><td>Automated Red Teaming tests adversarial suites on every release.</td><td>Difference between functional evals and security red-team evals: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Defense-in-depth AI security and compliance pipeline">
+<defs><marker id="a50" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a50)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingress Auth + DLP / PII Scrub</text><text x="165" y="58" text-anchor="middle" font-size="12">verify tenant JWT · mask PII before LLM</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Injection &amp; Policy Guardrail</text><text x="165" y="148" text-anchor="middle" font-size="12">screen untrusted docs / indirect attacks</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Least-Privilege Tool Sandbox</text><text x="165" y="238" text-anchor="middle" font-size="12">per-user ACLs + HITL on destructive ops</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Egress Output &amp; Secret Check</text><text x="165" y="328" text-anchor="middle" font-size="12">block leaked keys, URLs &amp; toxic content</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Immutable Audit + Red Team CI</text><text x="165" y="418" text-anchor="middle" font-size="12">append-only compliance log · weekly probes</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Defense in depth = airport security vs. a polite sign.</b> Putting “Please don’t leak secrets” in a system prompt is just a polite sign. Real security uses baggage X-rays (DLP/PII scrubbing), locked cockpit doors (least-privilege tool ACLs), and penetration testers (red teaming).</div>
+<div class="box ana"><b>PII pseudonymization = coat-check tickets.</b> Before your coat (customer name/SSN) enters the third-party venue (external LLM), you swap it at your own desk for ticket <code>&lt;PERSON_1&gt;</code>, then swap back only for the authorized user on return.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>OWASP LLM Top 10</b><br>Industry standard risk list for LLM apps: notably <b>LLM01</b> Prompt Injection, <b>LLM02</b> Sensitive Info Disclosure, <b>LLM06</b> Excessive Agency, and <b>LLM07</b> System Prompt Leakage.</div>
+<div class="box def"><b>Excessive Agency (LLM06)</b><br>Giving an agent overly broad tools (e.g., raw SQL write, unrestricted email/shell) without per-user authorization or human confirmation.</div>
+<div class="box def"><b>PII / DLP Redaction</b><br>Detecting and masking personal or secret data (emails, SSNs, API keys) before sending text to third-party models or writing telemetry logs.</div>
+<div class="box def"><b>Automated Red Teaming</b><br>Running adversarial attack suites (multi-turn jailbreaks, indirect RAG injection, encoding tricks) automatically in CI to measure attack success rate (ASR).</div>
+</div>
+<pre><code># Official Microsoft Presidio pattern: detect &amp; anonymize PII before calling an LLM
+from presidio_analyzer import AnalyzerEngine
+from presidio_anonymizer import AnonymizerEngine
+
+analyzer = AnalyzerEngine()
+anonymizer = AnonymizerEngine()
+
+text = "Contact Alice at alice@example.com about order 991."
+results = analyzer.analyze(text=text, entities=["PERSON", "EMAIL_ADDRESS"], language="en")
+safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
+# -&gt; "Contact &lt;PERSON&gt; at &lt;EMAIL_ADDRESS&gt; about order 991."</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why is “never put secrets in the system prompt” a golden rule?</b><br>System prompts are just tokens in the same context window—creative extraction prompts reliably leak them (OWASP LLM07). Keep secrets and authorization logic in server code!</div>
+<div class="box why"><b>Why must RAG retrieval filter ACLs BEFORE chunks reach the LLM?</b><br>If a confidential HR doc enters the prompt context, a user can extract it even if the system prompt says “only answer public questions”.</div>
+<div class="box why"><b>Why scrub PII BEFORE calling a third-party LLM API?</b><br>Once raw PII crosses the network to an external provider, you may violate GDPR/HIPAA data-residency or zero-retention agreements—and risk cross-user memorization/logging.</div>
+<div class="box why"><b>Why track Attack Success Rate (ASR) in CI just like accuracy?</b><br>A prompt tweak or model upgrade that boosts helpfulness by 2% can accidentally regress jailbreak resistance from 1% ASR to 15% ASR.</div>
+<div class="box why"><b>Why store AI decision audit logs in append-only storage with retention policies?</b><br>SOC 2 and regulated industries require proving <i>who</i> ran <i>which</i> prompt/tool at <i>what</i> time—while still honoring GDPR “right to erasure” via pseudonymized user IDs.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Trusting system-prompt instructions as access control · Logging raw unmasked user prompts in OpenTelemetry/Sentry · Granting agents <code>DROP/DELETE</code> or raw shell tools without HITL.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — DLRA:</b> <i>Lock down production AI with DLRA.</i><br><b>D</b>LP/PII scrub first · <b>L</b>east-privilege tools + ACLs · <b>R</b>ed team in CI · <b>A</b>udit logs (append-only).</div>
+<div class="box ana" data-palace data-e="🧼,🔑,🥊,📜,🛡️"><b>Memory palace: five stops at a bank vault</b>
+<ol><li><b>Clean room:</b> Strips names &amp; SSNs at the door — <i>DLP / Presidio PII scrub</i>.</li>
+<li><b>Badge scanner:</b> Agent only opens drawers the user owns — <i>Least-privilege ACLs</i>.</li>
+<li><b>Sparring ring:</b> Ethical hackers test the locks daily — <i>Automated red teaming</i>.</li>
+<li><b>Stone ledger:</b> Records every tool call in ink — <i>Immutable audit log</i>.</li>
+<li><b>Vault rulebook:</b> Never writes the safe combination on the wall — <i>No secrets in system prompt</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Map each OWASP LLM risk to the concrete engineering defense that stops it:</p>
+<div class="scroll"><table>
+<tr><th>OWASP Risk</th><th>Engineering Defense</th></tr>
+<tr><td>LLM01: Indirect Prompt Injection in retrieved webpage</td><td>________</td></tr>
+<tr><td>LLM02: Sensitive Info Disclosure in logs/prompts</td><td>________</td></tr>
+<tr><td>LLM06: Excessive Agency (agent deletes prod rows)</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Prefix Trie Scanner)</h2>
+<p class="mut">Medium · 20 min · skills: Trie (prefix tree), fast prefix matching. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Prefix Trie (Nested-Dict Prefix Tree)</b><br>
+<b>Why use a Trie for DLP / Guardrails?</b> Suppose your security gateway checks incoming tokens against 10,000 blocked secret prefixes (<code>"sk-live-"</code>, <code>"ghp_"</code>, <code>"AKIA"</code>). Scanning all prefixes per word is <code>O(W · P)</code>. A <b>Trie</b> merges shared prefixes into a tree of nested dicts (<code>node[ch]</code>, with <code>"#"</code> marking end-of-prefix), matching any word in <b>O(len(word))</b>!<br>
+<b>How it works:</b><br>
+1. Insert each prefix character by character into <code>root</code>, marking terminal nodes with <code>node["#"] = True</code>.<br>
+2. To check a word: walk characters in <code>root</code>; if you ever hit <code>"#"</code> in <code>node</code>, that word starts with a blocked prefix!<br>
+<b>Interview trigger:</b> “Autocomplete / prefix matching / dictionary word filter” → Prefix Trie!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Prefix Trie for blocked secret prefixes">
+<defs><marker id="ad50p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad50p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build Trie from blocked_prefixes</text><text x="185" y="50" text-anchor="middle" font-size="11.5">nested dicts + "#" marks prefix end</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Walk each word char-by-char in Trie</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop early if char missing from node</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Hit "#" during walk? Flagged!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(L) check per word regardless of P</text>
+</svg>
+<div class="box key"><b>Task.</b> Write <code>find_flagged_words(blocked_prefixes, words)</code> using a Prefix Trie. Return the list of words (preserving order) in <code>words</code> that <b>start with</b> any prefix in <code>blocked_prefixes</code>. Ignore empty prefixes if none match; an empty prefix <code>""</code> would match all words if present.</div>
+<pre><code>find_flagged_words(["sk-live-", "AKIA"], ["hello", "sk-live-123", "AKIAXYZ", "safe"])
+# ["sk-live-123", "AKIAXYZ"]</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">def find_flagged_words(blocked_prefixes, words):
+    pass</script>
+<script type="text/plain" class="tests">assert find_flagged_words(["sk-live-", "AKIA"], ["hello", "sk-live-123", "AKIAXYZ", "safe"]) == ["sk-live-123", "AKIAXYZ"], "matches prefixes"
+assert find_flagged_words(["ghp_"], ["ghp", "ghp_abc"]) == ["ghp_abc"], "partial prefix no match"
+assert find_flagged_words([], ["a", "b"]) == [], "no prefixes"
+assert find_flagged_words(["sk-"], []) == [], "no words"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Build <code>root = {}</code>. For each <code>p</code> in <code>blocked_prefixes</code>, walk <code>node = node.setdefault(ch, {})</code> and set <code>node["#"] = True</code>. Then for each <code>w</code> in <code>words</code>, walk <code>w</code> in <code>root</code>: if <code>"#" in node</code> at any point, flag <code>w</code>!</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>def find_flagged_words(blocked_prefixes, words):
+    root = {}
+    for p in blocked_prefixes:
+        node = root
+        for ch in p:
+            node = node.setdefault(ch, {})
+        node["#"] = True
+
+    flagged = []
+    for w in words:
+        node = root
+        matched = "#" in node
+        for ch in w:
+            if matched or ch not in node:
+                break
+            node = node[ch]
+            if "#" in node:
+                matched = True
+        if matched:
+            flagged.append(w)
+    return flagged</code></pre>
+<ol>
+<li><b><code>setdefault</code></b> builds the nested-dict Trie concisely in pure Python.</li>
+<li><b>Early exit</b> stops walking as soon as a character isn’t in the Trie or a prefix marker <code>"#"</code> is reached.</li>
+<li><b>Cost:</b> O(sum(len(p)) + sum(len(w))) time, O(sum(len(p))) Trie space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: Prefix Trie scan">
+<defs><marker id="ad50t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad50t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Trie: 'g'→'h'→'p'→'_'→{'#': True}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">built from ["ghp_"]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Word "ghp": ends before '_' → no '#'</text><text x="185" y="114" text-anchor="middle" font-size="11.5">not flagged</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Word "ghp_abc": hits '#' after '_' → Flagged!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["ghp_abc"]</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why is putting “Do not reveal secrets” in a system prompt NOT real security?","o":["System prompts are tokens in the same context and can be extracted via prompt injection (LLM07)","System prompts are not sent to the model","System prompts slow down vLLM","System prompts are encrypted"],"a":0,"e":"Keep secrets and authorization enforcement in server code, never in prompt text."},{"q":"When should PII/DLP redaction (e.g., Presidio) run in an AI gateway?","o":["After sending the prompt to the external LLM","BEFORE the prompt leaves your VPC to external LLMs or telemetry logs","Only once a month","Only on admin accounts"],"a":1,"e":"Masking PII at ingress prevents sensitive data from ever reaching third-party logs or APIs."},{"q":"What is OWASP LLM06 (Excessive Agency)?","o":["Slow token generation","Granting an agent overly broad tools/permissions without per-user ACLs or HITL","Using 4-bit quantization","Missing a README"],"a":1,"e":"Enforce least-privilege tool scopes and human confirmation for destructive actions."},{"q":"Why use a Prefix Trie for matching 10,000 secret prefixes?","o":["It checks each word in O(len(word)) instead of scanning all 10,000 prefixes","Tries require no memory","Tries sort words alphabetically","Python dicts cannot store strings"],"a":0,"e":"Shared prefixes collapse into a tree so lookup time depends only on word length."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Walk through a defense-in-depth security checklist for an enterprise AI agent handling customer PII and internal tools. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First, authenticate the user and run DLP/PII redaction (e.g., Presidio) before any prompt reaches an external LLM or telemetry log. Second, enforce document-level ACLs before RAG chunks enter the context window, and scope tools with least-privilege permissions plus HITL confirmation for destructive actions (preventing OWASP LLM06). Finally, run automated red-team suites in CI and write append-only audit logs.</details>
+<div data-teach data-prompt="Explain to a teammate why system-prompt rules are not access control and how DLP + least-privilege ACLs + red teaming work together."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Enforce security in server ACLs &amp; least-privilege tools, never in system-prompt text.</li><li>Scrub PII/secrets before external LLM calls and telemetry exports.</li><li>Run automated red teaming in CI and maintain immutable audit logs.</li></ol></div>
+<p class="mut">Tomorrow (Day 51, Tue 9 Feb): Data &amp; Feedback Flywheels — Online Evals, Active Learning &amp; Drift. DSA: Reservoir Sampling.</p>
+<div class="nav"><a href="../day-049-scaling-multiregion-dr/">← Day 49</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

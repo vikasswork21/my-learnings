@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 31 · Multi-Agent Patterns: Supervisor, Subagents and Handoffs</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d31" data-date="2027-01-20"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 31 of 100 · Wed 20 Jan 2027</p>
+<h1>Multi-Agent Patterns: Supervisor, Subagents and Handoffs</h1>
+<p class="mut">Unit 5.4 · why one agent with 25 tools struggles, how to split work across specialized subagents (Supervisor vs. Handoffs), and how to isolate noisy context. Today’s DSA: Dijkstra’s weighted shortest path.</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Split into multiple agents only when one agent hits <mark>tool overload</mark> (&gt;10–15 tools), <mark>conflicting instructions</mark>, or <mark>context pollution</mark>.</li><li><b>Supervisor pattern:</b> a central router delegates tasks to focused subagents (each with its own small toolset) and summarizes their clean outputs.</li><li><b>Context isolation</b> is the real superpower: a researcher subagent can read 20 messy pages and return a 5-line summary without bloating the supervisor’s window.</li></ol></div>
+
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 30’s <b>PAIR</b> acronym and explain why write tools need idempotency keys. Then peek.</div>
+
+<h2>1 · The gist</h2>
+<div class="box key">Giving one LLM 30 tools and 5,000 words of instructions causes wrong tool picks and bloated token bills. <mark>Multi-agent architectures</mark> split responsibilities into small specialists—either coordinated by a <mark>Supervisor</mark> or passing control via <mark>Handoffs</mark>—so each model sees only the tools and context it needs.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Capture</th><th>💭 Create (your words)</th></tr>
+<tr><td>Single agent fails at &gt;10–15 tools or conflicting domain rules.</td><td>Two distinct roles in my project that deserve separate subagents: ________</td></tr>
+<tr><td>Supervisor = hub-and-spoke; Handoff = peer-to-peer transfer.</td><td>When I would pick Supervisor vs. Handoffs: ________</td></tr>
+<tr><td>Subagents isolate noisy intermediate tool outputs from main context.</td><td>What a subagent should return to the supervisor: ________</td></tr>
+</table></div>
+
+<h2>2 · The picture to remember</h2>
+<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Supervisor multi-agent delegation with context isolation">
+<defs><marker id="a31" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a31)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User request → Supervisor</text><text x="165" y="58" text-anchor="middle" font-size="12">sees high-level goal + specialist list</text>
+<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Delegate to Subagent A</text><text x="165" y="148" text-anchor="middle" font-size="12">e.g. billing_agent (3 billing tools only)</text>
+<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Subagent runs in isolation</text><text x="165" y="238" text-anchor="middle" font-size="12">noisy logs stay inside subagent thread</text>
+<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Return crisp summary</text><text x="165" y="328" text-anchor="middle" font-size="12">Supervisor gets only the verified result</text>
+<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Synthesize final reply</text><text x="165" y="418" text-anchor="middle" font-size="12">or delegate next step to Subagent B</text>
+</svg>
+
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Supervisor = a hospital triage doctor.</b> You don’t ask one doctor to be cardiologist, radiologist, and pharmacist all at once. The triage doctor routes you to Radiology (subagent), who reads 50 raw X-ray slices (isolated context) and sends back a 3-line report.</div>
+<div class="box ana"><b>Handoff = a customer-support warm transfer.</b> Billing finishes your refund and transfers the live chat directly to Shipping—without bouncing back through the receptionist.</div>
+</div>
+
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Supervisor pattern</b><br>A central coordinator agent that delegates sub-tasks to specialist subagents (exposed as tools) and synthesizes the final answer.</div>
+<div class="box def"><b>Handoff pattern</b><br>Peer agents transfer active conversation control directly to another specialist agent when the topic shifts.</div>
+<div class="box def"><b>Context isolation</b><br>Keeping a subagent’s messy intermediate tool calls inside its own scratchpad so only the final summary enters the parent’s window.</div>
+<div class="box def"><b>Tool bloat</b><br>Performance drop when one agent is given too many overlapping tools, causing wrong tool selection and wasted schema tokens.</div>
+</div>
+<pre><code>from langchain.agents import create_agent
+from langchain_core.tools import tool
+
+billing_agent = create_agent("openai:gpt-4o-mini", tools=[check_invoice, issue_refund])
+
+@tool
+def ask_billing(request: str) -&gt; str:
+    """Delegate billing or refund questions to the billing specialist."""
+    res = billing_agent.invoke({"messages": [{"role": "user", "content": request}]})
+    return res["messages"][-1].content
+
+supervisor = create_agent("openai:gpt-4o", tools=[ask_billing, ask_shipping])</code></pre>
+
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why wrap a subagent as a <code>@tool</code> inside a supervisor?</b><br>Wrapping a subagent as a tool gives you automatic <mark>context isolation</mark>: the supervisor only sees the 1-line request it sent and the clean summary returned, not 15 raw tool traces.</div>
+<div class="box why"><b>Why avoid multi-agent setups when 1 agent with 4 tools works fine?</b><br>Every agent-to-agent hop adds another LLM round-trip (extra latency and cost). Start with 1 agent and split only when evals show tool confusion or context bloat.</div>
+<div class="box why"><b>Why can peer handoffs be faster than a supervisor for multi-turn support?</b><br>Once Billing hands off to Shipping, Shipping talks directly to the user for the next 3 turns without paying a supervisor hop on every message.</div>
+<div class="box why"><b>Why give the supervisor a stronger model while subagents can use smaller models?</b><br>Routing and synthesis need strong reasoning (e.g., <code>gpt-4o</code>), while narrow subagents with 2–3 tools run fast and cheap on smaller models (<code>gpt-4o-mini</code>).</div>
+<div class="box why"><b>Why enforce a global hop/cost budget across all subagents?</b><br>If Agent A delegates to Agent B and Agent B delegates back to A, you get a distributed infinite loop unless one shared budget caps total hops.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Building 5 agents for a 1-agent problem · Letting subagents ping-pong infinitely without a shared hop cap · Passing raw 20k-token tool dumps back to the supervisor instead of concise summaries.</div>
+
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — SHIC:</b> <i>Keep multi-agent systems SHIC.</i><br><b>S</b>plit only on tool/context bloat · <b>H</b>andoff or Supervisor · <b>I</b>solate subagent context · <b>C</b>ap global hops &amp; cost.</div>
+<div class="box ana" data-palace data-e="🏥,🩻,📋,🔀,⏱️"><b>Memory palace: five stops at a clinic</b>
+<ol><li><b>Triage desk:</b> Nurse routes you to the right specialist — <i>Supervisor agent</i>.</li>
+<li><b>X-ray room:</b> Technician inspects 50 raw scans behind closed doors — <i>Context isolation</i>.</li>
+<li><b>Lab slip:</b> Sends back a 2-line summary, not 50 films — <i>Clean subagent return</i>.</li>
+<li><b>Direct door:</b> Dentist walks you straight to the orthodontist — <i>Peer handoff</i>.</li>
+<li><b>Shift bell:</b> Max 5 referrals per visit — <i>Global hop/budget cap</i>.</li></ol></div>
+
+<h2>8 · Try it (15 min)</h2>
+<p>Design a 2-subagent Supervisor for an e-commerce support bot (<code>billing_agent</code> + <code>shipping_agent</code>). List the 2–3 tools each owns and the exact 1-line summary each returns:</p>
+<div class="scroll"><table>
+<tr><th>Subagent</th><th>Owned tools (2–3)</th><th>Summary returned to Supervisor</th></tr>
+<tr><td><code>billing_agent</code></td><td>________</td><td>________</td></tr>
+<tr><td><code>shipping_agent</code></td><td>________</td><td>________</td></tr>
+</table></div>
+
+<h2>9 · Coding question (with today’s DSA: Dijkstra’s weighted shortest path)</h2>
+<p class="mut">Medium · 20–25 min · skills: weighted directed graph, <code>heapq</code> priority queue, Dijkstra’s algorithm. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Dijkstra’s Algorithm (Weighted Shortest Path with <code>heapq</code>)</b><br>
+<b>Why doesn’t Day 17’s BFS work when edges have different costs?</b> BFS assumes every hop costs <code>1</code>. When routing across agents/models has different latency or dollar weights (e.g., hop A costs 2 ms, hop B costs 10 ms), a 2-hop path (cost 4) can beat a 1-hop path (cost 10)!<br>
+<b>How Dijkstra works in O((V + E) log V):</b><br>
+1. Keep <code>dist = {start: 0}</code> and a min-heap <code>pq = [(0, start)]</code>.<br>
+2. Pop the node <code>(d, u)</code> with the <b>smallest</b> known cost.<br>
+3. If <code>d &gt; dist.get(u, inf)</code>, skip this stale heap entry!<br>
+4. For each neighbor <code>(v, w)</code>: if <code>d + w &lt; dist.get(v, inf)</code>, update <code>dist[v] = d + w</code> and push <code>(d + w, v)</code>.<br>
+<b>Interview trigger:</b> “Minimum cost / shortest latency path in a graph with non-negative weights” → Dijkstra with <code>heapq</code>!</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Dijkstra priority queue shortest path">
+<defs><marker id="ad31p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad31p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init pq = [(0, start)], dist = {start: 0}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">pop smallest (d, u) from min-heap</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If u == target: return d (optimal!)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if d &gt; dist[u]: continue (stale entry)</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Relax edges: d + w &lt; dist.get(v, inf)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">update dist[v] and heappush((d + w, v))</text>
+</svg>
+<div class="box key"><b>Task.</b> In a multi-agent network, <code>graph</code> maps each agent to a list of <code>(neighbor, cost)</code> tuples (non-negative integer costs). Write <code>cheapest_route(graph, start, target)</code> using Dijkstra’s algorithm to return the minimum total cost from <code>start</code> to <code>target</code>, or <code>-1</code> if unreachable or <code>start</code> is missing.</div>
+<pre><code>g = {"sup": [("bill", 10), ("triage", 2)], "triage": [("bill", 3)], "bill": []}
+cheapest_route(g, "sup", "bill")    # 5  (sup -&gt; triage -&gt; bill = 2+3 &lt; 10)
+cheapest_route(g, "sup", "sup")     # 0
+cheapest_route(g, "bill", "sup")    # -1</code></pre>
+
+<div data-run>
+<script type="text/plain" class="starter">import heapq
+
+def cheapest_route(graph, start, target):
+    pass</script>
+<script type="text/plain" class="tests">g = {"sup": [("bill", 10), ("triage", 2)], "triage": [("bill", 3)], "bill": []}
+assert cheapest_route(g, "sup", "bill") == 5, "2-hop cheaper than direct"
+assert cheapest_route(g, "sup", "sup") == 0, "same node"
+assert cheapest_route(g, "bill", "sup") == -1, "unreachable"
+assert cheapest_route(g, "missing", "bill") == -1, "missing start"</script>
+</div>
+
+<details><summary>💡 Hint</summary>Check <code>if start not in graph: return -1</code>. Use <code>pq = [(0, start)]</code> and <code>dist = {start: 0}</code>. Pop <code>(d, u)</code>; if <code>u == target: return d</code>; skip if <code>d &gt; dist[u]</code>; otherwise relax all <code>(v, w)</code> in <code>graph.get(u, [])</code>.</details>
+
+<details><summary>✅ Solution + explanation</summary>
+<pre><code>import heapq
+
+def cheapest_route(graph, start, target):
+    if start not in graph:
+        return -1
+    pq = [(0, start)]
+    dist = {start: 0}
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == target:
+            return d
+        if d &gt; dist.get(u, float("inf")):
+            continue
+        for v, w in graph.get(u, []):
+            nd = d + w
+            if nd &lt; dist.get(v, float("inf")):
+                dist[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return -1</code></pre>
+<ol>
+<li><b>Greedy min-heap pop.</b> Because all edge weights are non-negative, the smallest <code>(d, u)</code> popped from <code>pq</code> is guaranteed optimal.</li>
+<li><b>Skip stale entries</b> with <code>if d &gt; dist[u]: continue</code> instead of deleting old entries from the heap.</li>
+<li><b>Cost:</b> O((V + E) log V) time and O(V + E) space.</li>
+</ol>
+<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: cheapest_route">
+<defs><marker id="ad31t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad31t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Pop (0, "sup"): relax "bill"=10, "triage"=2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pq = [(2, "triage"), (10, "bill")]</text>
+<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop (2, "triage"): 2+3=5 &lt; 10!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dist["bill"]=5 → pq = [(5, "bill"), (10, "bill")]</text>
+<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop (5, "bill") == target → return 5!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(10, "bill") is never even needed</text>
+</svg>
+</details>
+
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"When should you split a single agent into multiple subagents?","o":["On day one for every app","When tool overload (&gt;10–15 tools), conflicting rules, or context pollution hurt accuracy","To double latency","Because Python only allows 1 tool per function"],"a":1,"e":"Start with one agent; split only when tool selection or context bloat degrades."},{"q":"What is the main benefit of wrapping a subagent as a tool inside a Supervisor?","o":["Context isolation—noisy tool traces stay inside the subagent","It removes the need for prompts","It eliminates token billing","It disables error handling"],"a":0,"e":"Only the clean summary returns to the supervisor’s context window."},{"q":"When does the peer Handoff pattern beat a central Supervisor?","o":["Never","In multi-turn conversations where a specialist can talk directly to the user without extra supervisor hops","When you have 0 tools","When you want slower responses"],"a":1,"e":"Direct handoffs avoid paying a supervisor routing hop on every follow-up turn."},{"q":"Why doesn’t Dijkstra’s algorithm work with negative edge weights?","o":["Python heapq only stores strings","A later negative edge could make a longer path cheaper after a node was already popped","It uses O(n²) memory","It requires a sorted input list"],"a":1,"e":"Dijkstra relies on non-negative weights so the popped minimum is final."}]'></div>
+
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Compare Supervisor vs. Handoff multi-agent patterns, and explain context isolation. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>A Supervisor delegates sub-tasks to specialist subagents (often wrapped as tools) and synthesizes their outputs, while Handoffs transfer conversation control directly between peer agents. Both exist to fix tool bloat and isolate noisy intermediate tool traces inside each subagent’s scratchpad—so the parent context stays clean. Always start with one agent first and cap global hops.</details>
+<div data-teach data-prompt="Explain to someone when to split into multiple agents, how context isolation works, and Supervisor vs. Handoffs."></div>
+
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Split into subagents only on tool bloat or context pollution.</li><li>Supervisor delegates &amp; synthesizes; Handoffs transfer control directly.</li><li>Isolate noisy tool traces inside subagents and cap global hops.</li></ol></div>
+<p class="mut">Tomorrow (Day 32, Thu 21 Jan): Evaluating agents — trajectory, tool-call accuracy &amp; cost. DSA: 2D DP (Longest Common Subsequence).</p>
+<div class="nav"><a href="../day-030-hitl-and-error-recovery/">← Day 30</a><span class="mut">Next day coming soon</span></div>
+</main></body></html>

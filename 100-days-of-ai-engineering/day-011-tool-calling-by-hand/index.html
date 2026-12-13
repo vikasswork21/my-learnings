@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Day 11 · Tool Calling by Hand</title>
-<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d11" data-date="2026-11-27"><main>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d11" data-date="2026-12-31"><main>
 <div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
 
-<p class="tag">AI Engineer Prep · Day 11 of 100 · Fri 27 Nov 2026</p>
+<p class="tag">AI Engineer Prep · Day 11 of 100 · Thu 31 Dec 2026</p>
 <h1>Tool Calling by Hand</h1>
 <p class="mut">Unit 2.5 · how a model uses tools: it asks, your code acts, and you send the result back. Today’s DSA: sliding window (variable), longest unique substring.</p>
 <p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
@@ -156,6 +156,19 @@ draw()})</script>
 
 <h2>9 · Coding question: longest run without a repeated tool</h2>
 <p class="mut">Medium · 20 min · skills: sliding window (variable size) with a dictionary. <b>Attempt it first</b>, then the hint, then the solution.</p>
+<div class="box def"><b>DSA Primer — Variable Sliding Window + <code>dict</code> Last-Seen Index</b><br>
+<b>What is a Variable Sliding Window?</b> Unlike Day 10’s fixed window, the window <code>[start .. i]</code> grows on the right and shrinks from the left whenever a rule breaks (here: a duplicate appears).<br>
+<b>How Python makes it O(n):</b> Keep <code>last_seen = {}</code> mapping each item to its latest index in <b>O(1)</b>.<br>
+• When <code>name</code> repeats <i>inside</i> the active window (<code>last_seen[name] &gt;= start</code>), jump <code>start = last_seen[name] + 1</code>.<br>
+• Always ignore old copies before <code>start</code> (never jump <code>start</code> backward!).<br>
+<b>Interview trigger:</b> “Longest substring / subarray without repeating elements or with at most K distinct items” → Variable Sliding Window in <b>O(n)</b>.</div>
+<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Variable sliding window with last_seen dict">
+<defs><marker id="ad11p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad11p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Expand right: for i, name in enumerate(calls)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">window spans [start .. i]</text>
+<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Repeat inside window? Jump start!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if name in last_seen and last_seen[name] &gt;= start: start = ... + 1</text>
+<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Record last_seen[name] = i &amp; update best</text><text x="185" y="202" text-anchor="middle" font-size="11.5">best = max(best, i − start + 1)</text>
+</svg>
 <div class="box key"><b>Task.</b> A model keeps calling tools and you log the tool names in order. Write <code>longest_unique_run(calls)</code> that returns the length of the longest stretch of <b>consecutive</b> calls in which no tool name appears twice. A very short run can mean the model is looping on the same tool, so you want to measure this. An empty list returns 0. Use one pass with a window that grows and shrinks, not a check of every stretch.</div>
 <pre><code>longest_unique_run(["weather", "currency", "weather", "search", "currency"])   # 3  (currency, weather, search)
 longest_unique_run(["a", "b", "c", "a", "b"])        # 3
@@ -206,6 +219,14 @@ for n in range(0, 8):
 <li><b>Edge cases.</b> An empty list never enters the loop and returns 0. A list where every call is the same returns 1.</li>
 <li><b>Cost:</b> O(n) time because each index is visited once, and O(k) extra space for k distinct names.</li>
 </ol>
+<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: longest_unique_run">
+<defs><marker id="ad11t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad11t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">i=0,1: "weather", "currency"</text><text x="185" y="48" text-anchor="middle" font-size="11.5">start=0 · window=["weather","currency"] · best=2</text>
+<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">i=2: "weather" repeated (was at 0 ≥ 0)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">start jumps to 0+1 = 1 · window=["currency","weather"]</text>
+<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">i=3: "search" → new! best = 3−1+1 = 3</text><text x="185" y="189" text-anchor="middle" font-size="11.5">window=["currency","weather","search"]</text>
+<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">i=4: "currency" (at 1≥1) → start=2 · return 3</text>
+</svg>
 <div class="box why"><b>Where you will use this.</b> Spotting an agent that is stuck repeating the same tool is a real guard in agent loops (later in the track). The same window idea finds duplicates, rate-limit bursts and longest-streak problems.</div>
 </details>
 
@@ -220,6 +241,6 @@ for n in range(0, 8):
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>The model asks, your code acts: ARRF (ask, run, return, final).</li><li>Every request has an ID and every result goes back with it. A tool needs a name, description and typed inputs (NDI).</li><li>Validate inputs, send errors back, and cap the rounds.</li></ol></div>
-<p class="mut">Tomorrow (Day 12, Sat 28 Nov): Project 1 begins, a structured extraction API (text to JSON with Pydantic), which uses Days 10 and 11.</p>
+<p class="mut">Tomorrow (Day 12, Fri 1 Jan): Project 1 begins, a structured extraction API (text to JSON with Pydantic), which uses Days 10 and 11.</p>
 <div class="nav"><a href="../day-010-structured-output/">← Day 10</a><span class="mut">Next day coming soon</span></div>
 </main></body></html>
