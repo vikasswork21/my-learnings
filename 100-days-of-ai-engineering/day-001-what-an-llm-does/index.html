@@ -99,25 +99,46 @@ const draw=()=>{bars.innerHTML=W.map((w,i)=>'<div class="br"><span>'+w[0]+'</spa
 const spin=()=>{let r=Math.random(),i=0;while(i<W.length-1&&r>W[i][1]){r-=W[i][1];i++}c[i]++;n++;last.textContent='Last pick: “… Hyderabadi '+W[i][0]+'”'};
 box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let k=0;k<20;k++)spin();if(a==='0'){c.fill(0);n=0;last.textContent=''}draw();if(n)ML.award('spin-d1',3,'Wheel spun')};draw()})</script>
 <h2>10 · Coding question: a tiny next-token predictor</h2>
-<p class="mut">Easy–medium · 15–20 min · skills: dict, Counter, loops. <b>Attempt it first</b>, then open the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python <code>dict</code>, <code>defaultdict</code> &amp; <code>Counter</code> (Frequency Table Pattern)</b><br>
-<b>What is a <code>dict</code>?</b> A key → value lookup table (like a phonebook). Looking up, inserting, or updating a key takes <b>O(1)</b> average time.<br>
-<b>Why <code>defaultdict(Counter)</code>?</b> A normal <code>dict</code> crashes with <code>KeyError</code> if a key isn’t there yet. <code>Counter</code> counts occurrences automatically (missing keys default to <code>0</code>), and <code>defaultdict(Counter)</code> creates an empty <code>Counter</code> for any new word.<br>
-<b>Python cheat-sheet:</b><br>
-<code>counts = Counter(["cat", "dog", "cat"])</code> → <code>Counter({"cat": 2, "dog": 1})</code><br>
-<code>model = defaultdict(Counter)</code> · <code>model["the"]["cat"] += 1</code> · <code>"the" in model</code> (O(1))<br>
-<b>Interview Pattern — <i>Frequency Table + Greedy Pick</i>:</b> Whenever a problem asks “most frequent follower / next item / mode”, count pairs in one <b>O(n)</b> pass, then pick <code>max(items, key=...)</code>.</div>
-<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Frequency table lookup and greedy loop">
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency Table (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(u)</span>
+</div>
+<p class="mut">15–20 min · skills: <code>dict</code>, <code>defaultdict</code>, <code>Counter</code>, <code>zip</code>. <b>Attempt it first</b>, then open the hint, then the progressive solutions.</p>
+
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>dict</code>, <code>defaultdict</code> &amp; <code>Counter</code></b><br>
+<b>How Python <code>dict</code> works under the hood:</b> CPython implements <code>dict</code> as a <b>compact hash table with open addressing</b>. When you do <code>model["the"]</code>, Python computes <code>hash("the")</code>, masks it to a table slot, and jumps directly there in <span class="c-ana">O(1) average time</span> (amortized; worst-case <code>O(n)</code> only on pathological hash collisions). Since Python 3.7+, <code>dict</code> also preserves <b>insertion order</b> — which is why <code>max()</code> naturally breaks ties in favor of the word seen first!<br>
+<b>Why <code>defaultdict(Counter)</code>?</b> A plain <code>dict</code> raises <code>KeyError</code> on missing keys. <code>Counter</code> defaults missing counts to <code>0</code>, and <code>defaultdict(Counter)</code> lazily creates an empty <code>Counter</code> the first time a prefix word is seen.<br>
+<b>When to use vs. avoid:</b> Use hash maps for <span class="c-why">O(1) frequency counting, grouping, and complement lookups</span>. Avoid when you need sorted key order or range queries (use <code>bisect</code>/trees instead).<br>
+<b>Python cheat-sheet:</b> <code>counts = Counter(["cat","dog","cat"])</code> · <code>model = defaultdict(Counter)</code> · <code>model[cur][nxt] += 1</code> · <code>"the" in model</code> (O(1))</div>
+
+<svg data-steps viewBox="0 0 380 250" role="img" aria-label="Animated pattern: Frequency table lookup and greedy loop">
 <defs><marker id="ad1p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad1p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
-<rect class="s1" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Pair adjacent words: zip(words, words[1:])</text><text x="185" y="54" text-anchor="middle" font-size="11.5">("the","cat"), ("cat","sat"), ("sat","on")…</text>
-<rect class="s2" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Count followers: model[cur][nxt] += 1</text><text x="185" y="138" text-anchor="middle" font-size="11.5">model["the"] → {"cat": 2, "mat": 1, "fish": 1}</text>
-<rect class="s3" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Loop n times: append max follower</text><text x="185" y="222" text-anchor="middle" font-size="11.5">out = [start] → lookup out[-1] → break if None</text>
+<g stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ad1p)"><path d="M190 68V92"/><path d="M190 152V176"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="330" height="58" rx="10"/><text x="190" y="34" text-anchor="middle" font-size="13" font-weight="700">① Pair adjacent words: zip(words, words[1:])</text><text x="190" y="54" text-anchor="middle" font-size="11.5">("the","cat"), ("cat","sat"), ("sat","on")…</text>
+<rect class="s2 svg-pulse" x="25" y="94" width="330" height="58" rx="10"/><text x="190" y="118" text-anchor="middle" font-size="13" font-weight="700">② Count followers: model[cur][nxt] += 1</text><text x="190" y="138" text-anchor="middle" font-size="11.5">model["the"] → {"cat": 2, "mat": 1, "fish": 1}</text>
+<rect class="s3 svg-pulse" x="25" y="178" width="330" height="58" rx="10"/><text x="190" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Loop n times: append max follower</text><text x="190" y="222" text-anchor="middle" font-size="11.5">out = [start] → lookup out[-1] → break if None</text>
 </svg>
-<div class="box key"><b>Task.</b> Write three functions that mimic an LLM in the simplest possible way (it looks only at the <i>previous word</i>):<br>
-<code>build_model(text)</code> counts, for each word, which words follow it and how often.<br>
-<code>predict_next(model, word)</code> returns the most frequent follower, or <code>None</code> if the word was never followed by anything. On a tie, return the one seen first.<br>
-<code>generate(model, start, n)</code> starts at <code>start</code> and repeatedly appends the predicted next word, up to <code>n</code> times, stopping early if there is no prediction. Return the words joined by spaces.</div>
+
+<div class="box key"><b>Problem Statement.</b> Write three functions that mimic an LLM in the simplest possible way (looking only at the <i>previous word</i>):<br>
+• <code>build_model(text)</code>: count, for each word, which words follow it and how often.<br>
+• <code>predict_next(model, word)</code>: return the most frequent follower, or <code>None</code> if nothing follows <code>word</code>. On a tie, return the follower <b>seen first</b>.<br>
+• <code>generate(model, start, n)</code>: start at <code>start</code> and append up to <code>n</code> predicted next words, stopping early on <code>None</code>. Return words joined by spaces.<br>
+<b>Constraints:</b> <code>1 ≤ len(words) ≤ 10⁵</code> · lowercase/space-separated tokens · tie-break by first appearance.</div>
+
+<div class="tuf-ex"><b>Example 1 (Standard + Tie-break):</b><br>
+<code>text = "the cat sat on the mat the cat ate the fish"</code><br>
+• Followers of <code>"the"</code>: <code>{"cat": 2, "mat": 1, "fish": 1}</code> → max is <code>"cat"</code>.<br>
+• Followers of <code>"cat"</code>: <code>{"sat": 1, "ate": 1}</code> → tie at 1, <code>"sat"</code> was seen first → <code>"sat"</code>.<br>
+• <code>generate(model, "the", 5)</code> → <code>"the" → "cat" → "sat" → "on" → "the" → "cat"</code>.</div>
+
+<div class="tuf-ex"><b>Example 2 (Terminal / Unknown Word):</b><br>
+<code>predict_next(model, "fish")</code> → <code>None</code> (nothing follows <code>"fish"</code>).<br>
+<code>generate(model, "fish", 4)</code> → <code>"fish"</code> (stops immediately after 0 extensions).</div>
+
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>
+If we only stored the raw word list and scanned the entire text every time <code>predict_next</code> is called, generating <code>n</code> tokens would take <span class="c-warn">O(n · W)</span> time. Instead, spot the <span class="c-ana">Frequency Table (Hashing)</span> pattern: do <b>one O(W) pass</b> with <code>zip(words, words[1:])</code> to pre-aggregate counts into <code>model[cur][nxt]</code>. Then every <code>predict_next</code> is a fast lookup over just that word's followers!</div>
 <pre><code>text = "the cat sat on the mat the cat ate the fish"
 model = build_model(text)
 
@@ -140,7 +161,26 @@ assert predict_next(m, "cat") == "sat", "tie: return the one seen first"
 assert predict_next(m, "fish") is None, "unknown follower should be None"
 assert generate(m, "the", 5) == "the cat sat on the cat", "generate output"</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Pair each word with its successor using <code>zip(words, words[1:])</code>. A <code>defaultdict(Counter)</code> saves you the “is the key there yet?” code. <code>max(..., key=...)</code> returns the first maximum it meets.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Rescan per query)</span><span class="pill pill-time">Time: O(n · W)</span><span class="pill pill-space">Space: O(W)</span></div>
+  <p>Store the raw word list; inside <code>predict_next</code>, scan all adjacent pairs from scratch to count followers of <code>word</code>. Simple, but repeats the same scan on every generated token.</p>
+<pre><code>def predict_next_brute(words, word):
+    counts = {}
+    for i in range(len(words) - 1):
+        if words[i] == word:
+            nxt = words[i + 1]
+            counts[nxt] = counts.get(nxt, 0) + 1
+    return max(counts, key=counts.get) if counts else None</code></pre>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Bigram Hash Table)</span><span class="pill pill-time">Time: O(W + n·k)</span><span class="pill pill-space">Space: O(U)</span></div>
+  <p>Precompute <code>model[cur][nxt]</code> in one pass. Insertion order in Python <code>dict</code>/<code>Counter</code> automatically satisfies the "seen first" tie-break rule.</p>
+  <div class="tuf-dry">Dry run on ["the","cat","sat","on","the","mat","the","cat"]:
+  ("the","cat") → model["the"] = {"cat":1}
+  ("cat","sat") → model["cat"] = {"sat":1}
+  ("the","mat") → model["the"] = {"cat":1, "mat":1}
+  ("the","cat") → model["the"] = {"cat":2, "mat":1}  → max = "cat"</div>
 <pre><code>from collections import defaultdict, Counter
 
 def build_model(text):
@@ -163,20 +203,17 @@ def generate(model, start, n):
             break
         out.append(nxt)
     return " ".join(out)</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>build_model</b> pairs every word with the one after it and counts the pairs. That table is the simplest possible “probability of next word given current word”.</li>
-<li><b>predict_next</b> picks the highest count: always taking the top choice is called <i>greedy decoding</i> (like temperature 0). <code>max</code> keeps the first of equal counts, which gives our “seen first” tie rule.</li>
-<li><b>generate</b> feeds each output back in as the next input: that is the <i>autoregressive loop</i> from your flowchart. It stops on <code>None</code> because the model has never seen anything follow that word.</li>
-<li><b>Cost:</b> building is O(n) for n words; each prediction scans the few distinct followers; generating n words is roughly O(n·k).</li>
-</ol>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>
+1. Calling <code>model[word]</code> on a <code>defaultdict</code> before checking <code>if word not in model</code> silently inserts an empty <code>Counter()</code> and crashes <code>max()</code>.<br>
+2. Sorting by <code>(-count, word)</code> breaks the "seen first" tie rule; rely on Python's insertion-ordered <code>max(..., key=...)</code> instead.</div>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: generate(m, 'the', 5)">
 <defs><marker id="ad1t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad1t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: out = ["the"]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">predict("the") → max(cat:2, mat:1, fish:1) = "cat"</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: out = ["the", "cat"]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">predict("cat") → tie (sat:1, ate:1) → first seen "sat"</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Steps 3–4: "sat" → "on" → "the"</text><text x="185" y="189" text-anchor="middle" font-size="11.5">out = ["the", "cat", "sat", "on", "the"]</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Step 5: predict("the") → "cat" · done!</text>
+<g stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ad1t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: out = ["the"]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">predict("the") → max(cat:2, mat:1, fish:1) = "cat"</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: out = ["the", "cat"]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">predict("cat") → tie (sat:1, ate:1) → first seen "sat"</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Steps 3–4: "sat" → "on" → "the"</text><text x="185" y="189" text-anchor="middle" font-size="11.5">out = ["the", "cat", "sat", "on", "the"]</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Step 5: predict("the") → "cat" · done!</text>
 </svg>
 <div class="box why"><b>Why does it say “the cat sat on the cat”?</b> It only remembers one word of context and always takes the top choice, so it drifts and can loop. A real LLM looks at thousands of tokens, learns patterns with layers of numbers instead of a count table, and <i>samples</i> instead of always taking the top. Try next: use <code>random.choices(list(c), weights=c.values())</code> in place of <code>max</code> and run it five times. You have just rebuilt the “different answer each time” effect.</div>
 </details>

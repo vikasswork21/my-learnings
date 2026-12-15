@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Verified synthetic data generation pipeline">
 <defs><marker id="a67" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a67)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Diverse Seed Taxonomy</text><text x="165" y="58" text-anchor="middle" font-size="12">topics × personas × edge-case constraints</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Teacher Samples N Traces</text><text x="165" y="148" text-anchor="middle" font-size="12">generate varied reasoning attempts</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sandbox Verifier Filter</text><text x="165" y="238" text-anchor="middle" font-size="12">run pytest / SQL / Pydantic · reject fails</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dedup &amp; Decontaminate</text><text x="165" y="328" text-anchor="middle" font-size="12">MinHash + strip eval benchmark leaks</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export SFT + DPO Pairs</text><text x="165" y="418" text-anchor="middle" font-size="12">verified pass = chosen · failed = rejected</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a67)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Diverse Seed Taxonomy</text><text x="165" y="58" text-anchor="middle" font-size="12">topics × personas × edge-case constraints</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Teacher Samples N Traces</text><text x="165" y="148" text-anchor="middle" font-size="12">generate varied reasoning attempts</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sandbox Verifier Filter</text><text x="165" y="238" text-anchor="middle" font-size="12">run pytest / SQL / Pydantic · reject fails</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dedup &amp; Decontaminate</text><text x="165" y="328" text-anchor="middle" font-size="12">MinHash + strip eval benchmark leaks</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export SFT + DPO Pairs</text><text x="165" y="418" text-anchor="middle" font-size="12">verified pass = chosen · failed = rejected</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -96,22 +96,31 @@ def _is_valid_json(raw: str) -&gt; bool:
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: Generate Parentheses)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: constrained backtracking, valid state pruning. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Constrained Backtracking (Generate Valid Sequences)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Constrained Backtracking (Generate Valid Sequences)</b><br>
 <b>How do you generate all valid combinations of <code>n</code> pairs of parentheses without generating invalid ones?</b><br>
 Track two counts: <code>open_used</code> and <code>close_used</code>:<br>
 1. You can add <code>"("</code> whenever <code>open_used &lt; n</code>.<br>
 2. You can add <code>")"</code> whenever <code>close_used &lt; open_used</code> (never close more than opened!).<br>
 3. When <code>len(cur) == 2 * n</code>, append <code>"".join(cur)</code>!<br>
-<b>Interview trigger:</b> “Generate all valid balanced strings / constrained combinatorial sequences” → Backtracking with Invariant Pruning!</div>
+<b>Interview trigger:</b> “Generate all valid balanced strings / constrained combinatorial sequences” → Backtracking with Invariant Pruning!<br>
+<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Generate Parentheses backtracking">
 <defs><marker id="ad67p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad67p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Track (open_used, close_used, path)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">base case: len == 2*n → record string</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If open_used &lt; n: try "("</text><text x="185" y="126" text-anchor="middle" font-size="11.5">recurse then pop()</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If close_used &lt; open_used: try ")"</text><text x="185" y="202" text-anchor="middle" font-size="11.5">prunes all invalid prefixes early!</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad67p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Track (open_used, close_used, path)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">base case: len == 2*n → record string</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If open_used &lt; n: try "("</text><text x="185" y="126" text-anchor="middle" font-size="11.5">recurse then pop()</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If close_used &lt; open_used: try ")"</text><text x="185" y="202" text-anchor="middle" font-size="11.5">prunes all invalid prefixes early!</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>gen_parens(n)</code> returning a sorted list of all well-formed combinations of <code>n</code> pairs of parentheses. Return <code>[""]</code> if <code>n == 0</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>gen_parens(2)  # [&quot;(())&quot;, &quot;()()&quot;]</code><br><code>gen_parens(3)  # [&quot;((()))&quot;, &quot;(()())&quot;, &quot;(())()&quot;, &quot;()(())&quot;, &quot;()()()&quot;]</code></div>
 <pre><code>gen_parens(2)  # ["(())", "()()"]
 gen_parens(3)  # ["((()))", "(()())", "(())()", "()(())", "()()()"]</code></pre>
 
@@ -126,7 +135,13 @@ assert gen_parens(0) == [""], "n=0"</script>
 
 <details><summary>💡 Hint</summary>Write <code>bt(o, c, path)</code>: if <code>len(path) == 2 * n</code>, <code>out.append("".join(path)); return</code>. If <code>o &lt; n</code>: append <code>"("</code>, recurse <code>(o+1, c)</code>, pop. If <code>c &lt; o</code>: append <code>")"</code>, recurse <code>(o, c+1)</code>, pop.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def gen_parens(n):
     out, path = [], []
 
@@ -152,11 +167,13 @@ assert gen_parens(0) == [""], "n=0"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: gen_parens(2)">
 <defs><marker id="ad67t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad67t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">bt(0,0) → "(" → "((" → "(()" → "(())"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">first valid leaf recorded</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Backtrack to "(" → "()" → "()(" → "()()"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">second valid leaf recorded</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns ["(())", "()()"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">zero invalid strings ever built</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad67t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">bt(0,0) → "(" → "((" → "(()" → "(())"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">first valid leaf recorded</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Backtrack to "(" → "()" → "()(" → "()()"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">second valid leaf recorded</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns ["(())", "()()"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">zero invalid strings ever built</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

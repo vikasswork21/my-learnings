@@ -22,12 +22,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: FastAPI chat and approve endpoints for HITL agent">
 <defs><marker id="a34" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a34)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① POST /chat {thread_id, msg}</text><text x="165" y="58" text-anchor="middle" font-size="12">invoke graph with recursion_limit</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Interrupted on refund?</text><text x="165" y="148" text-anchor="middle" font-size="12">return status="pending_approval"</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ POST /approve {thread_id, ok}</text><text x="165" y="238" text-anchor="middle" font-size="12">invoke Command(resume={"approved": ok})</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Run trajectory + cost evals</text><text x="165" y="328" text-anchor="middle" font-size="12">record pass rate &amp; avg steps</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 5</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a34)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① POST /chat {thread_id, msg}</text><text x="165" y="58" text-anchor="middle" font-size="12">invoke graph with recursion_limit</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Interrupted on refund?</text><text x="165" y="148" text-anchor="middle" font-size="12">return status="pending_approval"</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ POST /approve {thread_id, ok}</text><text x="165" y="238" text-anchor="middle" font-size="12">invoke Command(resume={"approved": ok})</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Run trajectory + cost evals</text><text x="165" y="328" text-anchor="middle" font-size="12">record pass rate &amp; avg steps</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 5</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -110,23 +110,32 @@ def approve(thread_id: str, approved: bool):
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> A teammate wanted to build an autonomous 5-agent swarm for a straightforward document-extraction task. <b>Task:</b> Steer toward the simplest reliable architecture without dismissing their enthusiasm. <b>Action:</b> I built a small 10-case comparison measuring latency, token cost, and accuracy between a single deterministic workflow and an agent loop. <b>Result:</b> The data showed the workflow was 3× faster and 95% accurate; we shipped the workflow for v0.1 and reserved agents for open-ended triage.</details></div>
 
 <h2>9 · Coding question: pick highest-value eval cases within a token budget</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 25 min · skills: 0/1 Knapsack dynamic programming. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — 0/1 Knapsack Dynamic Programming (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — 0/1 Knapsack Dynamic Programming (Python)</b><br>
 <b>What is 0/1 Knapsack?</b> You have items with <code>(cost, value)</code> and a maximum <code>budget</code>. Each item can be picked at most once (0 or 1). Greedy by value/cost can fail—<b>DP</b> finds the exact maximum value!<br>
 <b>How 1D DP solves it in O(n · budget):</b><br>
 Keep <code>dp = [0] * (budget + 1)</code> where <code>dp[b]</code> = max value using budget <code>b</code>.<br>
 For each <code>(cost, val)</code>, iterate <code>b</code> <b>backward</b> from <code>budget</code> down to <code>cost</code>:<br>
 <code>dp[b] = max(dp[b], dp[b - cost] + val)</code>.<br>
 <i>Why backward?</i> So each item is used at most once (0/1), not reused multiple times in the same row!<br>
-<b>Interview trigger:</b> “Maximize value / subset sum within capacity / budget, each item used once” → 0/1 Knapsack DP!</div>
+<b>Interview trigger:</b> “Maximize value / subset sum within capacity / budget, each item used once” → 0/1 Knapsack DP!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 0/1 Knapsack 1D DP">
 <defs><marker id="ad34p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad34p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dp = [0] * (budget + 1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dp[b] = best value within budget b</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each (cost, val): loop b = budget .. cost</text><text x="185" y="126" text-anchor="middle" font-size="11.5">backward loop ensures each item used ≤ 1 time</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[b] = max(dp[b], dp[b − cost] + val)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[budget]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad34p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dp = [0] * (budget + 1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dp[b] = best value within budget b</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each (cost, val): loop b = budget .. cost</text><text x="185" y="126" text-anchor="middle" font-size="11.5">backward loop ensures each item used ≤ 1 time</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[b] = max(dp[b], dp[b − cost] + val)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[budget]</text>
 </svg>
 <div class="box key"><b>Task.</b> Given <code>cases</code> as a list of <code>(token_cost, impact_value)</code> tuples and an integer <code>budget</code>, write <code>max_eval_value(cases, budget)</code> returning the maximum total impact value achievable with total cost <code>&lt;= budget</code> (each case selected at most once). Return <code>0</code> if <code>budget &lt;= 0</code> or <code>cases</code> is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_eval_value([(3, 4), (4, 5), (2, 3)], 5)  # 7  ((3,4) + (2,3) = cost 5, value 7)</code><br><code>max_eval_value([(6, 10)], 5)                 # 0  (exceeds budget)</code></div>
 <pre><code>max_eval_value([(3, 4), (4, 5), (2, 3)], 5)  # 7  ((3,4) + (2,3) = cost 5, value 7)
 max_eval_value([(6, 10)], 5)                 # 0  (exceeds budget)</code></pre>
 
@@ -141,7 +150,13 @@ assert max_eval_value([], 5) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Initialize <code>dp = [0] * (budget + 1)</code>. For each <code>cost, val</code> in <code>cases</code>, loop <code>for b in range(budget, cost - 1, -1): dp[b] = max(dp[b], dp[b - cost] + val)</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def max_eval_value(cases, budget):
     if budget &lt;= 0 or not cases:
         return 0
@@ -158,11 +173,13 @@ assert max_eval_value([], 5) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_eval_value([(3,4),(4,5),(2,3)], 5)">
 <defs><marker id="ad34t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad34t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Item (3, 4): dp = [0, 0, 0, 4, 4, 4]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">budgets 3..5 can afford value 4</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Item (4, 5): dp = [0, 0, 0, 4, 5, 5]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">at b=4,5 value 5 beats 4</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Item (2, 3): dp[5] = max(5, dp[3]+3 = 7)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return dp[5] = 7</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad34t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Item (3, 4): dp = [0, 0, 0, 4, 4, 4]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">budgets 3..5 can afford value 4</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Item (4, 5): dp = [0, 0, 0, 4, 5, 5]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">at b=4,5 value 5 beats 4</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Item (2, 3): dp[5] = max(5, dp[3]+3 = 7)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return dp[5] = 7</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

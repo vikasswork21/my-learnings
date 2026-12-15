@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last-Minute Notes &amp; Master DSA Patterns · My Learnings</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head><body data-day="notes"><main>
+<div class="nav"><a href="../">🏠 My Learnings</a><a href="../100-days-of-ai-engineering/">📅 100 Days Track</a></div>
+<p class="tag">Last-Minute Revision Hub · AI Engineering + Striver 180 DSA Patterns</p>
+<h1>📝 Last-Minute Notes &amp; DSA Patterns</h1>
+<p class="mut">Every core AI Engineering takeaway (Days 1–100) in crisp bullets + all 17 Master DSA Patterns from Striver's 180 sheet for rapid pre-interview revision.</p>
+
+<div class="legend">
+  <span style="background:var(--def);border-color:var(--defb)">Concept / Pattern</span>
+  <span style="background:var(--key);border-color:var(--keyb)">Key Rule / Complexity</span>
+  <span style="background:var(--ana);border-color:var(--anab)">Template / Intuition</span>
+  <span style="background:var(--warn);border-color:var(--warnb)">Common Trap</span>
+</div>
+
+<div class="notes-filter">
+  <button class="on" data-tab="all">All Notes</button>
+  <button data-tab="ai">🧠 AI Engineering (Days 1–100)</button>
+  <button data-tab="dsa">⚡ Master DSA Patterns (17 Families)</button>
+</div>
+<input id="q" type="search" placeholder="Filter by keyword (e.g., LoRA, RAG, Dijkstra, Sliding Window, Day 16)…" style="width:100%;box-sizing:border-box;padding:.55em .8em;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;margin-bottom:1em">
+
+<section id="sec-dsa">
+<h2>⚡ Striver's 180 — Master DSA Patterns (Quick Cheat-Sheet)</h2>
+<p class="mut">Recognize the <span class="c-def">pattern</span> from constraints first, then apply the <span class="c-ana">Python template</span> and watch out for the <span class="c-warn">trap</span>.</p>
+<svg data-steps viewBox="0 0 420 140" role="img" aria-label="Pattern recognition flow">
+  <defs><marker id="nm" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+  <g stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#nm)">
+    <path d="M126 70H150"/><path d="M270 70H294"/>
+  </g>
+  <rect class="s1 svg-pulse" x="8" y="34" width="118" height="72" rx="10"/><text x="67" y="64" text-anchor="middle" font-size="12" font-weight="700">1. Constraints</text><text x="67" y="84" text-anchor="middle" font-size="10.5">n ≤ 10⁵ → O(n log n)</text>
+  <rect class="s2 svg-pulse" x="152" y="34" width="118" height="72" rx="10"/><text x="211" y="64" text-anchor="middle" font-size="12" font-weight="700">2. Spot Pattern</text><text x="211" y="84" text-anchor="middle" font-size="10.5">Window / Graph / DP</text>
+  <rect class="s3 svg-pulse" x="296" y="34" width="116" height="72" rx="10"/><text x="354" y="64" text-anchor="middle" font-size="12" font-weight="700">3. Code + Dry Run</text><text x="354" y="84" text-anchor="middle" font-size="10.5">Edge cases &amp; Big-O</text>
+</svg>
+
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Arrays</span>
+    <span class="pill pill-easy">12 problems</span>
+    <span class="pill pill-time">Time O(n) · Space O(1)</span>
+    <span class="pill">Days 2, 13, 80, 92</span>
+  </div>
+  <h3>1. Arrays — Prefix Sum, Kadane &amp; Dutch National Flag</h3>
+  <p><span class="c-why">When to spot it:</span> Subarray sums, in-place partitioning (0/1/2), max contiguous sum, or range sum queries.</p>
+  <pre><code>cur = best = nums[0]
+for x in nums[1:]:
+    cur = max(x, cur + x)
+    best = max(best, cur)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Forgetting negative-only arrays in Kadane (init with nums[0], not 0).</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Hashing</span>
+    <span class="pill pill-easy">5 problems</span>
+    <span class="pill pill-time">Time O(n) · Space O(n)</span>
+    <span class="pill">Days 1, 7, 15, 22, 80</span>
+  </div>
+  <h3>2. Hashing — Frequency Table, Complement &amp; Prefix Map</h3>
+  <p><span class="c-why">When to spot it:</span> Count occurrences, find pair/subarray summing to K, or check membership/anagrams in O(1).</p>
+  <pre><code>seen = {}
+for i, x in enumerate(nums):
+    if target - x in seen: return [seen[target - x], i]
+    seen[x] = i</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Mutating a dict while iterating, or forgetting prefix[0] = 1 for subarray-sum-K.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Binary Search</span>
+    <span class="pill pill-easy">13 problems</span>
+    <span class="pill pill-time">Time O(log N) / O(N log R) · Space O(1)</span>
+    <span class="pill">Days 4, 21, 45, 73</span>
+  </div>
+  <h3>3. Binary Search — Classic, Bounds &amp; Search on Answer</h3>
+  <p><span class="c-why">When to spot it:</span> Sorted array lookup, rotated sorted array, or &#x27;minimize the maximum / maximize the minimum&#x27; monotonic answer space.</p>
+  <pre><code>lo, hi = min_ans, max_ans
+while lo &lt; hi:
+    mid = (lo + hi) // 2
+    if feasible(mid): hi = mid
+    else: lo = mid + 1
+return lo</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Off-by-one infinite loops when using lo = mid without +1, or wrong feasibility monotonicity.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Window &amp; 2-Ptr</span>
+    <span class="pill pill-easy">9 problems</span>
+    <span class="pill pill-time">Time O(n) · Space O(k)</span>
+    <span class="pill">Days 2, 3, 22, 58, 80</span>
+  </div>
+  <h3>4. Sliding Window &amp; Two Pointers</h3>
+  <p><span class="c-why">When to spot it:</span> Contiguous subarray/substring with a constraint (at most K distinct, longest without repeats) or sorted pair/triplet.</p>
+  <pre><code>l = 0
+for r, x in enumerate(arr):
+    add(x)
+    while invalid():
+        remove(arr[l]); l += 1
+    ans = max(ans, r - l + 1)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Using if instead of while when shrinking an invalid variable window.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Backtracking</span>
+    <span class="pill pill-easy">10 problems</span>
+    <span class="pill pill-time">Time O(2^n) or O(n!) · Space O(n)</span>
+    <span class="pill">Days 16, 28, 65</span>
+  </div>
+  <h3>5. Recursion &amp; Backtracking — Pick / Not-Pick &amp; Permute</h3>
+  <p><span class="c-why">When to spot it:</span> Generate all subsets, combinations, permutations, N-Queens, or constraint-satisfaction paths.</p>
+  <pre><code>def dfs(i, path):
+    if i == len(nums): res.append(path[:]); return
+    path.append(nums[i]); dfs(i + 1, path); path.pop()
+    dfs(i + 1, path)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Appending path directly instead of path[:] (shallow copy bug) or missing sort+skip for duplicates.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Linked List</span>
+    <span class="pill pill-easy">16 problems</span>
+    <span class="pill pill-time">Time O(n) · Space O(1)</span>
+    <span class="pill">Days 9, 29, 58</span>
+  </div>
+  <h3>6. Linked List — Fast/Slow Pointers &amp; In-Place Reversal</h3>
+  <p><span class="c-why">When to spot it:</span> Cycle detection, middle node, palindrome list, merge K lists, or reversing k-groups in O(1) extra space.</p>
+  <pre><code>prev, cur = None, head
+while cur:
+    nxt = cur.next
+    cur.next = prev
+    prev, cur = cur, nxt
+return prev</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Losing cur.next reference before overwriting it; always use a dummy head for edge-case insertions.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Stack &amp; Queue</span>
+    <span class="pill pill-easy">14 problems</span>
+    <span class="pill pill-time">Time O(n) · Space O(n)</span>
+    <span class="pill">Days 10, 11, 30, 92</span>
+  </div>
+  <h3>7. Stack &amp; Queues — Monotonic Stack &amp; Deque</h3>
+  <p><span class="c-why">When to spot it:</span> Next Greater/Smaller Element, histogram area, valid brackets, or Sliding Window Maximum.</p>
+  <pre><code>st = []
+for i, x in enumerate(nums):
+    while st and nums[st[-1]] &lt; x:
+        ans[st.pop()] = x
+    st.append(i)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Storing values instead of indices in monotonic stack when you need distances/widths.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Greedy</span>
+    <span class="pill pill-easy">8 problems</span>
+    <span class="pill pill-time">Time O(n log n) · Space O(1)</span>
+    <span class="pill">Days 4, 37, 52</span>
+  </div>
+  <h3>8. Greedy — Interval Scheduling &amp; Local Optimum</h3>
+  <p><span class="c-why">When to spot it:</span> Merge intervals, non-overlapping meetings, jump game, or minimum arrows/platforms.</p>
+  <pre><code>intervals.sort(key=lambda x: x[1])
+end, cnt = float(&#x27;-inf&#x27;), 0
+for s, e in intervals:
+    if s &gt;= end: cnt += 1; end = e</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Sorting by start time instead of end time for activity selection / max non-overlapping intervals.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Heaps</span>
+    <span class="pill pill-easy">5 problems</span>
+    <span class="pill pill-time">Time O(n log k) · Space O(k)</span>
+    <span class="pill">Days 23, 24, 36, 81</span>
+  </div>
+  <h3>9. Heaps / Priority Queues — Top-K &amp; Two-Heaps Median</h3>
+  <p><span class="c-why">When to spot it:</span> K largest/smallest elements, K closest points, merge K sorted streams, or running median.</p>
+  <pre><code>import heapq
+h = []
+for x in nums:
+    heapq.heappush(h, x)
+    if len(h) &gt; k: heapq.heappop(h)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Python heapq is min-heap only; negate values (-x) for a max-heap.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Binary Trees</span>
+    <span class="pill pill-easy">15 problems</span>
+    <span class="pill pill-time">Time O(n) · Space O(h)</span>
+    <span class="pill">Days 12, 31, 63, 81</span>
+  </div>
+  <h3>10. Binary Trees — DFS (Pre/In/Post), BFS &amp; LCA</h3>
+  <p><span class="c-why">When to spot it:</span> Height, diameter, path sum, level-order traversal, views (top/right), or Lowest Common Ancestor.</p>
+  <pre><code>def dfs(node):
+    if not node: return 0
+    L, R = dfs(node.left), dfs(node.right)
+    ans = max(ans, L + R)
+    return 1 + max(L, R)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Mixing up return value to parent (height) vs global answer update (diameter/path).</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">BST</span>
+    <span class="pill pill-easy">10 problems</span>
+    <span class="pill pill-time">Time O(n) / O(h) · Space O(h)</span>
+    <span class="pill">Days 13, 32, 81</span>
+  </div>
+  <h3>11. Binary Search Trees (BST) — Sorted Inorder &amp; Bounds</h3>
+  <p><span class="c-why">When to spot it:</span> Validate BST, Kth smallest element, floor/ceil, or LCA in a BST using value bounds.</p>
+  <pre><code>def valid(node, lo, hi):
+    if not node: return True
+    if not (lo &lt; node.val &lt; hi): return False
+    return valid(node.left, lo, node.val) and valid(node.right, node.val, hi)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Checking only node.left.val &lt; node.val &lt; node.right.val instead of propagating (lo, hi) bounds.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Graphs</span>
+    <span class="pill pill-easy">29 problems</span>
+    <span class="pill pill-time">Time O(V + E) · Space O(V)</span>
+    <span class="pill">Days 16, 29, 31, 63, 81</span>
+  </div>
+  <h3>12. Graphs — BFS/DFS, Topo Sort, Dijkstra &amp; DSU</h3>
+  <p><span class="c-why">When to spot it:</span> Grid islands, shortest unweighted path (BFS), cycle/DAG order (Kahn&#x27;s), weighted shortest path (Dijkstra), or dynamic connectivity (DSU).</p>
+  <pre><code>q = deque([src]); seen = {src}
+while q:
+    u = q.popleft()
+    for v in adj[u]:
+        if v not in seen:
+            seen.add(v); q.append(v)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Marking visited on pop instead of on push (causes duplicate queue entries and TLE).</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">DP</span>
+    <span class="pill pill-easy">19 problems</span>
+    <span class="pill pill-time">Time O(n·W) · Space O(W)</span>
+    <span class="pill">Days 25, 42, 65, 81</span>
+  </div>
+  <h3>13. Dynamic Programming — 1D, Knapsack, LCS &amp; LIS</h3>
+  <p><span class="c-why">When to spot it:</span> Overlapping subproblems + optimal substructure: count ways, min/max cost, subset sum, string edit distance.</p>
+  <pre><code>dp = [0] * (W + 1)
+for w, v in items:
+    for cap in range(W, w - 1, -1):
+        dp[cap] = max(dp[cap], dp[cap - w] + v)</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Iterating capacity forward in 0/1 Knapsack (turns it into Unbounded Knapsack!).</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Tries</span>
+    <span class="pill pill-easy">5 problems</span>
+    <span class="pill pill-time">Time O(L) · Space O(total chars)</span>
+    <span class="pill">Days 23, 35, 73</span>
+  </div>
+  <h3>14. Tries — Prefix Tree &amp; Bitwise XOR Trie</h3>
+  <p><span class="c-why">When to spot it:</span> Autocomplete, word search, longest common prefix, or maximum XOR of two numbers.</p>
+  <pre><code>node = root
+for ch in word:
+    node = node.setdefault(ch, {})
+node[&#x27;$&#x27;] = True</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Forgetting an end-of-word marker (&#x27;$&#x27;) so prefixes falsely match full words.</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Strings</span>
+    <span class="pill pill-easy">4 problems</span>
+    <span class="pill pill-time">Time O(n^2) / O(n) · Space O(1)</span>
+    <span class="pill">Days 15, 17, 18</span>
+  </div>
+  <h3>15. Strings — Frequency, Palindromes &amp; Pattern Matching</h3>
+  <p><span class="c-why">When to spot it:</span> Anagrams, group anagrams, expand-around-center palindromes, or KMP prefix-function.</p>
+  <pre><code>def expand(s, l, r):
+    while l &gt;= 0 and r &lt; len(s) and s[l] == s[r]:
+        l -= 1; r += 1
+    return s[l+1:r]</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> String concatenation inside loops in Python (O(n^2)); always collect in list and &#x27;&#x27;.join().</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Bitwise</span>
+    <span class="pill pill-easy">4 problems</span>
+    <span class="pill pill-time">Time O(bits) · Space O(1)</span>
+    <span class="pill">Days 43, 45, 72</span>
+  </div>
+  <h3>16. Bit Manipulation — XOR Cancel, Masks &amp; Brian Kernighan</h3>
+  <p><span class="c-why">When to spot it:</span> Single unique number, power-of-2 check, counting set bits, or generating bitmask subsets.</p>
+  <pre><code>cnt = 0
+while n:
+    n &amp;= n - 1  # clears lowest set bit
+    cnt += 1</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Operator precedence in Python: &amp; and ^ bind looser than == (always parenthesize (n &amp; 1) == 0).</div>
+</div>
+<div class="pat-card filter-item" data-kind="dsa">
+  <div class="tuf-meta">
+    <span class="pill pill-pat">Math</span>
+    <span class="pill pill-easy">1+ problems</span>
+    <span class="pill pill-time">Time O(log(min(a,b))) · Space O(1)</span>
+    <span class="pill">Days 3, 4, 8</span>
+  </div>
+  <h3>17. Mathematics — GCD/LCM, Sieve &amp; Modular Power</h3>
+  <p><span class="c-why">When to spot it:</span> Fast exponentiation (a^b % mod), prime sieve, combinatorics, or Euclidean GCD.</p>
+  <pre><code>def gcd(a, b):
+    while b: a, b = b, a % b
+    return a</code></pre>
+  <div class="box warn" style="margin:.4em 0 0;padding:.45em .75em"><b>Trap:</b> Overflow/slowness without modular reduction inside loops; use pow(a, b, mod) in Python.</div>
+</div>
+</section>
+<section id="sec-ai">
+<h2>🧠 AI Engineering — Last-Minute Bullet Notes (Days 1–100)</h2>
+<p class="mut">Condensed bullet takeaways from every day. Click any day heading to open the full interactive lesson (once unlocked).</p>
+<h3>Week 1 (Days 1–7)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-001-what-an-llm-does/">Day 001 · What an LLM Does</a></b>
+    <span class="pill">2026-12-21</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>An LLM predicts the next token, appends it, and repeats.</li><li>It generates, it doesn’t look things up: likely is not the same as true.</li><li>Flow: TTNLP = Text, Tokens, Numbers, Layers, Probabilities, then pick.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-002-tokens-context-cost-latency/">Day 002 · Tokens, Context Window, Cost and Latency</a></b>
+    <span class="pill">2026-12-22</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Token ≈ 4 characters. Tokens set what fits, what you pay and how long you wait.</li><li>Input + output share one window; chats resend the whole history each turn.</li><li>Cost = in × price + out × price. Wait = first-token time + output ÷ speed.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-003-multimodal-and-attention/">Day 003 · Multimodal Models and Attention (Q, K, V)</a></b>
+    <span class="pill">2026-12-23</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Text, images and audio all become tokens, then numbers, then go through the same layers.</li><li>Attention: each token’s Query is matched against every Key, then it blends the Values.</li><li>An image is a grid of patch tokens: more pixels, more tokens, and attention work grows with tokens².</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-004-controlling-output/">Day 004 · Controlling Output: Temperature, Top-k, Top-p and Reasoning Models</a></b>
+    <span class="pill">2026-12-24</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Scores → ÷ temperature → softmax → trim (top-k / top-p) → sample one token.</li><li>Low temperature = predictable (extraction, code). High = varied (creative). Tune temperature or top-p, not both.</li><li>Reasoning models think first: better on multi-step problems, but cost more tokens and time.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-005-project-llm-playground/">Day 005 · Week 1 Recap + Project: LLM Playground</a></b>
+    <span class="pill">2026-12-25</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A portfolio project = a repo with working code, tests and a README someone can run in 2 minutes.</li><li>Cost = tokens × price ÷ 1,000,000, for input and output separately.</li><li>Recall the week before building: retrieval beats rereading.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-006-ship-the-playground/">Day 006 · Project Day 2: Ship the Playground</a></b>
+    <span class="pill">2026-12-26</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>One core, two doors: the CLI and the API both call the same functions.</li><li>Validate input at the edge (Pydantic) and return clear errors.</li><li>A project is finished when it is pushed, documented and pinned.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-007-where-llms-fail/">Day 007 · Where LLMs Fail: Hallucination and a Failure Test Set</a></b>
+    <span class="pill">2026-12-27</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>An LLM writes what is likely, not what is true, so it can state false things fluently (a hallucination).</li><li>Ground answers (retrieve sources, ask for citations, allow “I don’t know”) and verify risky facts and maths with tools.</li><li>Keep a failure test set of tricky prompts with pass rules and re-run it after every change.</li></ul>
+</div>
+<h3>Week 2 (Days 8–14)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-008-choosing-a-model/">Day 008 · Choosing a Model, and How Pre-training, SFT and RLHF Shape It</a></b>
+    <span class="pill">2026-12-28</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A model is built in stages: pre-training (knowledge from huge text), then SFT (learns to follow instructions from example answers), then RLHF (learns which answers humans prefer).</li><li>There is no best model. Shortlist from leaderboards, then test on your own examples and compare quality, speed, cost, input size and privacy.</li><li>Pin a specific model version and re-test when it changes; anything newer than its cutoff must be given to it through documents or tools.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-009-llm-api-basics/">Day 009 · LLM API Basics: Messages, Roles and the SDK</a></b>
+    <span class="pill">2026-12-29</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A conversation is a list of messages with roles (system, user, assistant). The model keeps nothing between calls, so your app resends the whole list every time.</li><li>Read the whole response: the text, the token usage and why it stopped. They tell you what the call cost and whether the answer was cut off.</li><li>Keep API keys on the server in environment variables, never in browser code or git, and use prompt templates for reusable prompts.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-010-structured-output/">Day 010 · Structured Output with Pydantic</a></b>
+    <span class="pill">2026-12-30</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Don’t just ask for JSON. Describe the shape as a schema (a Pydantic model) and use structured-output support, so the model has to return that shape.</li><li>Validate every answer before it reaches the rest of your app. Valid is not the same as correct: a perfectly formatted answer can still hold a wrong value.</li><li>Generate, check, decide: when validation fails, retry with the error, ask the model to fix it, or reject with a clear error. Cap the number of tries.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-011-tool-calling-by-hand/">Day 011 · Tool Calling by Hand</a></b>
+    <span class="pill">2026-12-31</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>The model asks, your code acts. The model picks a tool and fills in its inputs; your app is the one that actually runs it.</li><li>The loop: user message, model asks for a tool, your code runs it, the result goes back with the matching ID, then the model writes the final answer.</li><li>Tools are doorways into your system. Write clear names and descriptions (they are instructions), validate every input, and send a useful error back instead of crashing.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-012-project-structured-extraction/">Day 012 · Week 2 Recap + Project 1: Structured Extraction</a></b>
+    <span class="pill">2027-01-01</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Project 1 is a text-to-JSON extractor someone can run in 2 minutes: a schema, validation, a retry loop, tests and a README.</li><li>Pass the model in as a function, so tests can use a fake one with scripted replies and prove the failure paths.</li><li>Measure, don’t assume: run 10 messy receipts and count how many are valid, and how many are valid but wrong.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-013-measure-and-ship-v01/">Day 013 · Project 1 Day 2: Measure and Ship v0.1</a></b>
+    <span class="pill">2027-01-02</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Measure before you polish: run all 10 receipts, count correct, valid but wrong and failed, and fix the biggest group first.</li><li>Change one thing, re-run, compare with the baseline. The numbers tell you whether it helped.</li><li>Ship v0.1 now: a CLI, passing tests, a README with real results, a tag and a pinned repo. The API comes next weekend.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-014-streaming-async-retries/">Day 014 · Streaming, Async, Retries and 429s</a></b>
+    <span class="pill">2027-01-03</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Stream the answer so people see text within about a second, and collect the pieces into the full answer so you can save, check and log it.</li><li>Retry only temporary failures (429, server errors, timeouts), with a cap, a timeout, and waits that grow with a little random jitter. Fail fast on permanent ones such as a bad key.</li><li>Run many requests at once, but cap how many are in flight, so you stay under the rate limit.</li></ul>
+</div>
+<h3>Week 3 (Days 15–21)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-015-prompt-templates-four-pillars/">Day 015 · Prompt Templates: The 4 Pillars and Delimiters</a></b>
+    <span class="pill">2027-01-04</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A good prompt has four pillars: the instruction (what to do), the context (what the model needs to know), the input (what it works on) and the output format (what the answer looks like). Constraints and examples are two extra parts.</li><li>Keep instructions apart from data. Wrap the data in delimiters, label it, and tell the model it is material to work on, not orders to follow. Put long documents before the question.</li><li>Build prompts from templates with placeholders, so every request has the same structure and you can test and version it.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-016-zero-shot-few-shot-cot/">Day 016 · Zero-Shot, Few-Shot and Chain-of-Thought Prompting</a></b>
+    <span class="pill">2027-01-05</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Start with zero-shot: give a clear instruction and output format with no examples. It is the cheapest and fastest baseline when the task is common.</li><li>Move to few-shot (2–5 diverse, balanced examples) when zero-shot misses your exact format, tone, or edge-case rules—showing beats explaining.</li><li>Use Chain-of-Thought (ask the model to write intermediate reasoning steps before the final answer) for multi-step math, logic, or tricky classification—paying extra output tokens and latency for higher accuracy.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-017-system-prompts-and-debugging/">Day 017 · System Prompts, Personas and Prompt Debugging</a></b>
+    <span class="pill">2027-01-06</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>The system prompt holds stable rules—role, boundaries, tone, and what to do when unsure—separate from per-request user data.</li><li>A useful persona sets concrete behavior and constraints (“concise support agent; cite doc IDs”), not fluff (“you are a world-class genius”).</li><li>Debug prompts like code: reproduce on a failing case, change one rule or example at a time, and re-run your test cases before keeping the edit.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-018-prompt-injection-and-guardrails/">Day 018 · Prompt Injection, Guardrails and Eval Regression</a></b>
+    <span class="pill">2027-01-07</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Prompt injection happens when untrusted user text (or retrieved web/PDF text) tricks the model into treating data as instructions.</li><li>Defense in depth: delimiters alone are not enough—combine input/output validation, least-privilege tools, and approval gates for risky actions.</li><li>Guardrail evals test both attack resistance (blocking bad inputs) and false-positive rate (not blocking legitimate users).</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-019-project-prompt-eval-runner/">Day 019 · Week 3 Recap + Project 2: Prompt Eval &amp; Guardrail Runner</a></b>
+    <span class="pill">2027-01-08</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 3 combines structured templates (ICDO + delimiters), prompting strategies (ZFC), and guardrail evals (DILL).</li><li>Build your prompt runner around a pure evaluation core that grades both accuracy and injection resistance in one pass.</li><li>Use a scripted fake model for instant unit tests, then run real models once your loop is rock-solid.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-020-ship-prompt-eval-runner/">Day 020 · Project 2 Day 2: Ship the Prompt Eval Runner</a></b>
+    <span class="pill">2027-01-09</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Never ship a prompt change on “vibes”—compare Variant A vs. Variant B on the exact same test set.</li><li>Keep only changes that improve (or preserve) both normal accuracy and attack safety within your latency/cost budget.</li><li>A clean CLI + baseline table in your README turns a local script into a portfolio-ready engineering project.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-021-embeddings-and-vector-similarity/">Day 021 · Embeddings and Vector Similarity</a></b>
+    <span class="pill">2027-01-10</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>An embedding turns text into a fixed-length list of numbers (e.g., 1,536 floats) where similar meanings sit close together.</li><li>Cosine similarity measures the angle between two vectors (−1 to +1): it finds “refund” when you search “money back”, unlike keyword search.</li><li>Always use the exact same embedding model for indexing documents and embedding queries—vectors from different models are incompatible.</li></ul>
+</div>
+<h3>Week 4 (Days 22–28)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-022-chunking-and-metadata-filtering/">Day 022 · Chunking Strategies and Metadata Filtering</a></b>
+    <span class="pill">2027-01-11</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Chunk size trades precision for context: too large blurs the embedding; too small loses surrounding facts.</li><li>Use recursive splitting + overlap (e.g., 10–15% overlap on paragraph/sentence boundaries) so key facts aren’t sliced in half.</li><li>Attach metadata (doc_id, tenant_id, date, page) and filter before or during vector search for speed and access control.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-023-vector-dbs-and-hybrid-search/">Day 023 · Vector Databases and Hybrid Search (BM25 + Dense)</a></b>
+    <span class="pill">2027-01-12</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Exact vector search scans every chunk (O(n)); HNSW builds a layered shortcut graph for fast approximate nearest neighbors in milliseconds.</li><li>Hybrid search runs both dense embeddings (synonyms/meaning) and BM25 (exact codes, names, SKUs).</li><li>Reciprocal Rank Fusion (RRF) merges both ranked lists by rank position (1 / (k + r))—no fragile score normalization needed.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-024-rag-retrieve-rerank-cite/">Day 024 · The RAG Pipeline: Retrieve, Rerank, Cite, Answer</a></b>
+    <span class="pill">2027-01-13</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Use a two-stage funnel: retrieve top-30 fast with hybrid search, then rerank down to top-5 with a cross-encoder.</li><li>Pass chunk IDs into the prompt and require inline citations (e.g., [doc-12]) plus an explicit UNKNOWN fallback if no chunk answers the question.</li><li>Lost in the middle: put the highest-ranked chunks at the top and bottom of the context block, not buried in the center.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-025-evaluating-rag/">Day 025 · Evaluating RAG: Faithfulness and Context Recall</a></b>
+    <span class="pill">2027-01-14</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Separate Retriever evals (did we fetch the right chunks?) from Generator evals (did the LLM stick to those chunks?).</li><li>The RAG Triad: Context Recall/Precision (retriever), Faithfulness (no hallucination beyond context), and Answer Relevance (actually answers the user).</li><li>You cannot fix a retriever failure by tweaking the system prompt—measure the two stages separately!</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-026-project-rag-assistant/">Day 026 · Week 4 Recap + Project 3: Production RAG Q&amp;A Assistant</a></b>
+    <span class="pill">2027-01-15</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 4 combines recursive chunking + metadata, hybrid search (BM25 + Dense + RRF), and reranked grounded citations.</li><li>Build your RAG core around clean interfaces: retrieve(query, tenant) → rerank(...) → answer_with_citations(...).</li><li>Test retrieval recall and citation verification locally with deterministic fixtures before paying for live embeddings.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-027-ship-rag-assistant/">Day 027 · Project 3 Day 2: Ship the RAG Assistant</a></b>
+    <span class="pill">2027-01-16</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Measure your RAG assistant’s Context Recall and Faithfulness before shipping—put the real numbers in your README.</li><li>Add an LRU cache for repeated identical queries to cut embedding + LLM latency and cost to near zero.</li><li>Expose POST /ask via FastAPI returning {answer, citations, grounded} so UIs can render verifiable links.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-028-agents-and-react-loop/">Day 028 · AI Agents: The ReAct Loop and create_agent</a></b>
+    <span class="pill">2027-01-17</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A workflow follows fixed code steps; an agent lets the LLM decide which tool to call next and when to stop.</li><li>The ReAct loop repeats Reason → Act (tool call) → Observe (tool result) until the task is solved or a step cap hits.</li><li>Use a plain workflow whenever the path is predictable—reach for an agent only when branching decisions depend on runtime results.</li></ul>
+</div>
+<h3>Week 5 (Days 29–35)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-029-langgraph-state-and-memory/">Day 029 · LangGraph StateGraph, Memory and Checkpointing</a></b>
+    <span class="pill">2027-01-18</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A LangGraph StateGraph is a shared state dictionary flowing through nodes (Python functions) connected by edges (fixed or conditional).</li><li>Checkpointing saves the graph state after every step under a thread_id, enabling multi-turn memory, crash recovery, and pause/resume.</li><li>Use InMemorySaver only for local dev/tests; in production use a persistent DB checkpointer like PostgresSaver.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-030-hitl-and-error-recovery/">Day 030 · Multi-Step Tool Agents, HITL and Error Recovery</a></b>
+    <span class="pill">2027-01-19</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Use Human-in-the-Loop (HITL) gates (interrupt() + checkpointer) before irreversible actions like refunds, emails, or DB writes.</li><li>Tool error recovery: catch expected tool failures and return a clear ToolMessage hint so the agent can self-correct instead of crashing.</li><li>Enforce idempotency keys on write tools so resuming or retrying a paused step never charges or sends twice.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-031-multi-agent-patterns/">Day 031 · Multi-Agent Patterns: Supervisor, Subagents and Handoffs</a></b>
+    <span class="pill">2027-01-20</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Split into multiple agents only when one agent hits tool overload (&gt;10–15 tools), conflicting instructions, or context pollution.</li><li>Supervisor pattern: a central router delegates tasks to focused subagents (each with its own small toolset) and summarizes their clean outputs.</li><li>Context isolation is the real superpower: a researcher subagent can read 20 messy pages and return a 5-line summary without bloating the supervisor’s window.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-032-evaluating-agents/">Day 032 · Evaluating Agents: Trajectory, Tool Accuracy and Cost</a></b>
+    <span class="pill">2027-01-21</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Grade agents on three axes: Final Outcome (was it right?), Tool Trajectory (did it call the right tools/args?), and Efficiency (steps &amp; token cost).</li><li>Pick the right trajectory match mode: strict exact order, in-order (allowing extra lookups), or unordered superset.</li><li>Run trajectory evals with mocked/deterministic tools in CI so agent regressions are caught before production.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-033-project-support-agent/">Day 033 · Week 5 Recap + Project 4: Stateful Multi-Tool Support Agent</a></b>
+    <span class="pill">2027-01-22</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 5 combines ReAct agents (create_agent), LangGraph checkpoints (thread_id), and HITL interrupt() gates.</li><li>Keep read tools automatic (get_order, search_policy) and gate write tools (issue_refund) with idempotency keys.</li><li>Test the full pause → approve → resume lifecycle locally with InMemorySaver and trajectory assertions.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-034-ship-support-agent/">Day 034 · Project 4 Day 2: Ship the Support Agent</a></b>
+    <span class="pill">2027-01-23</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Expose two clear endpoints for HITL agents: POST /chat (returns reply or pending_approval) and POST /approve (resumes via Command(resume=...)).</li><li>Publish trajectory pass rate, average steps, and token cost in your project README.</li><li>Never ship an agent API without a recursion_limit and a database-backed checkpointer for production.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-035-mcp-tools-resources-prompts/">Day 035 · Model Context Protocol (MCP): Tools, Resources and Prompts</a></b>
+    <span class="pill">2027-01-24</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>MCP (Model Context Protocol) turns an N × M custom connector mess (N apps × M tools) into a single open standard (like USB-C for AI tools).</li><li>An MCP server exposes three primitives: Tools (model-controlled actions), Resources (read-only data/files), and Prompts (user-invoked templates).</li><li>Transports: stdio for local subprocess tools and Streamable HTTP for remote multi-user servers.</li></ul>
+</div>
+<h3>Week 6 (Days 36–42)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-036-observability-tracing-latency/">Day 036 · Observability, Tracing and Latency Budgets</a></b>
+    <span class="pill">2027-01-25</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>A trace records one full user request; spans record each child step (retrieval, reranker, LLM call, tool) with exact start/end times and token counts.</li><li>Track p50 and p95 latency (not just averages) against a per-step latency budget so slow tail requests don’t hide.</li><li>Always scrub PII and secrets before writing prompts or tool payloads to trace logs.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-037-caching-and-model-routing/">Day 037 · Prompt Caching, Semantic Caching and Model Routing</a></b>
+    <span class="pill">2027-01-26</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Prompt caching reuses the KV cache of identical prompt prefixes—always put static system rules, tools, and few-shot examples first, and dynamic user input last!</li><li>Semantic caching checks if a new query’s embedding is ≥ 0.95 cosine-similar to a past query—serving instant replies for paraphrased FAQs.</li><li>Model routing sends easy 80% queries to a fast small model and escalates only hard 20% queries to a frontier model.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-038-gateways-fallbacks-circuit-breakers/">Day 038 · LLM Gateways, Fallbacks, Circuit Breakers and Load Testing</a></b>
+    <span class="pill">2027-01-27</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>An LLM Gateway gives every microservice one entry point for auth, budgets, logging, rate limiting, and provider fallbacks.</li><li>A Circuit Breaker (CLOSED → OPEN → HALF-OPEN) stops hammering a failing provider so requests fail over to a backup in milliseconds instead of waiting for timeouts.</li><li>Load test with realistic prompt sizes before launch to find where TTFT spikes or 429s start.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-039-deploying-docker-sse-ci/">Day 039 · Deploying AI Services: Docker, Streaming SSE and CI Eval Gates</a></b>
+    <span class="pill">2027-01-28</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Stream LLM tokens to the browser using Server-Sent Events (SSE) via FastAPI StreamingResponse (data: ...\n\n) with X-Accel-Buffering: no behind Nginx.</li><li>Build slim multi-stage Docker images running as a non-root user, injecting API keys at runtime—never baked into Dockerfile or layers.</li><li>Wire CI eval gates (unit tests with fake models + golden regression set) on every pull request so broken prompts never reach production.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-040-project-mcp-gateway/">Day 040 · Week 6 Recap + Project 5: MCP Server + Observable Gateway</a></b>
+    <span class="pill">2027-01-29</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 6 ties together MCP (standard tools/resources), Observability (spans + p95 + PII scrubbing), and Resilient Gateways (caching, rate limits, circuit breakers).</li><li>Keep your gateway’s circuit breaker + rate limiter in pure, unit-tested Python before wiring live LLM keys.</li><li>Dockerize with a slim multi-stage build, /healthz, and SSE streaming ready for tomorrow’s ship day.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-041-ship-mcp-gateway/">Day 041 · Project 5 Day 2: Ship the MCP Server + Gateway</a></b>
+    <span class="pill">2027-01-30</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Package your gateway in a multi-stage slim Dockerfile running as non-root with /healthz and runtime-injected secrets.</li><li>Run a concurrency load test (e.g., 20–50 concurrent requests) and record p50/p95 TTFT, rate-limit blocks, and breaker failovers in your README.</li><li>Wire GitHub Actions CI to run unit tests and regression evals on every push before tagging v0.1.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-042-finetune-vs-rag-distillation/">Day 042 · Fine-Tuning vs. Prompting vs. RAG and Distillation</a></b>
+    <span class="pill">2027-01-31</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Always climb the ladder: Prompting first → RAG for knowledge → Fine-tuning last (for style, format, latency, or cost).</li><li>Fine-tuning teaches form &amp; behavior, NOT reliable up-to-date facts—never fine-tune to replace RAG on changing documents.</li><li>Knowledge distillation uses a strong teacher model to label clean examples for fine-tuning a cheap, fast student model (e.g., 8B).</li></ul>
+</div>
+<h3>Week 7 (Days 43–49)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-043-lora-qlora-peft/">Day 043 · LoRA, QLoRA and Parameter-Efficient Fine-Tuning (PEFT)</a></b>
+    <span class="pill">2027-02-01</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Full fine-tuning stores weights + gradients + Adam optimizer states (~16 bytes/param = ~128 GB for 8B!), whereas LoRA freezes the base model and trains &lt;1% adapter parameters.</li><li>LoRA replaces a huge weight update $\Delta W$ ($d \times d$) with two skinny matrices $B \cdot A$ ($d \times r$ and $r \times d$) where rank $r \ll d$ (e.g., $r = 16$).</li><li>QLoRA loads the frozen base model in 4-bit NF4 precision while keeping LoRA adapters in 16-bit—fitting 8B–70B fine-tuning onto a single GPU!</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-044-data-curation-and-dpo/">Day 044 · Dataset Curation, Decontamination and DPO Alignment</a></b>
+    <span class="pill">2027-02-02</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Data quality &gt; quantity: 1,000 diverse, clean, deduplicated examples routinely beat 50,000 noisy scraped rows.</li><li>Always decontaminate your training set against your eval/test set—if eval questions leak into training, your benchmark scores are fake!</li><li>DPO (Direct Preference Optimization) trains on (prompt, chosen, rejected) triplets directly, avoiding PPO’s separate reward model.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-045-vllm-quantization-serving/">Day 045 · Open-Weights Serving: vLLM, Quantization and Continuous Batching</a></b>
+    <span class="pill">2027-02-03</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Continuous batching inserts new requests into the GPU batch on every single token step instead of waiting for the slowest request in a static batch to finish.</li><li>PagedAttention (used in vLLM) breaks KV cache into fixed-size virtual pages like OS memory, eliminating ~60–80% VRAM fragmentation waste.</li><li>Quantization (FP16 → INT8 → 4-bit AWQ/GGUF) shrinks model VRAM by 2–4× and speeds up memory-bandwidth-bound token generation.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-046-multimodal-voice-realtime/">Day 046 · Multimodal, Voice and Realtime Streaming Architectures</a></b>
+    <span class="pill">2027-02-04</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Cascaded voice (STT → LLM → TTS) stacks three sequential latencies (~1.5–3 s); native multimodal realtime (Gemini Live / Realtime API) processes audio-in → audio-out in one model (~300–500 ms).</li><li>Barge-in (interruption handling) requires bidirectional streaming (WebSockets or WebRTC) + Voice Activity Detection (VAD) so the AI stops speaking immediately when the user interrupts.</li><li>Use WebRTC from browsers/mobile for UDP low-latency media with jitter buffering, and WebSockets server-to-server for backend audio/event streams.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-047-project-finetuned-model/">Day 047 · Week 7 Recap + Project 6: Fine-Tuned &amp; Quantized Domain Model</a></b>
+    <span class="pill">2027-02-05</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 7 connects Adaptation Strategy (distill/SFT), QLoRA + DPO (parameter-efficient training &amp; preference alignment), and vLLM Serving (PagedAttention + 4-bit quantization).</li><li>Always freeze a decontaminated holdout eval set before training so you can prove your fine-tuned adapter actually beats the base model.</li><li>Merge your LoRA weights into the base checkpoint (or serve as a dynamic LoRA adapter in vllm) with zero extra serving latency.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-048-ship-finetuned-model/">Day 048 · Project 6 Day 2: Ship Tuned Model + Week 7 Interview Prep</a></b>
+    <span class="pill">2027-02-06</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Always run your post-quantization eval after converting to 4-bit AWQ/GGUF—never assume 4-bit keeps 100% of BF16 accuracy.</li><li>Publish a 3-row comparison table in your README: Base Model vs. Merged LoRA/DPO (BF16) vs. 4-bit vLLM (accuracy, TTFT, tokens/sec, VRAM).</li><li>Point your existing OpenAI/LangChain client at http://localhost:8000/v1 and tag v0.1 with model card + reproducible training config.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-049-scaling-multiregion-dr/">Day 049 · Production Architecture: Scaling, Multi-Region and Disaster Recovery</a></b>
+    <span class="pill">2027-02-07</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Keep your API gateway stateless so Kubernetes/Cloud Run can autoscale pods horizontally on CPU/concurrency, while isolating state in Postgres/Redis/Vector DBs.</li><li>Decouple long-running ingestion &amp; multi-step agent runs behind an async job queue + bounded backpressure (return 202 Accepted + 429 when saturated instead of OOM-crashing).</li><li>Define RTO (max downtime) and RPO (max data loss) before picking Active-Active vs. Active-Passive multi-region failover—and test failover drills regularly.</li></ul>
+</div>
+<h3>Week 8 (Days 50–56)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-050-ai-security-redteam-pii/">Day 050 · AI Security, Red Teaming, PII and Compliance</a></b>
+    <span class="pill">2027-02-08</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Assume the LLM can be tricked: enforce least-privilege tool scopes and deterministic server-side ACLs (never rely on system-prompt “please don’t” rules for security).</li><li>Run PII / DLP redaction (e.g., Microsoft Presidio) at the gateway boundary before prompts hit external LLM APIs or telemetry logs.</li><li>Run automated red teaming in CI (jailbreaks, indirect injection, secret extraction) and keep immutable audit logs for SOC 2, HIPAA, and GDPR compliance.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-051-data-feedback-flywheels/">Day 051 · Data and Feedback Flywheels: Online Evals, Active Learning and Drift</a></b>
+    <span class="pill">2027-02-09</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Combine explicit signals (thumbs up/down) with implicit signals (user edits, retries, copy-paste, ticket escalation)—implicit signals cover ~100% of traffic vs. &lt;2% explicit clicks.</li><li>Run sampled online evals (e.g., 5% of production traces via an async LLM judge) to catch silent quality drops without blocking user latency.</li><li>Promote real production failures through active learning into your golden regression suite and fine-tuning pool, while alerting on input/embedding/output drift.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-052-ai-economics-build-vs-buy/">Day 052 · AI Engineering Economics: Unit Economics, Build vs. Buy and ROI</a></b>
+    <span class="pill">2027-02-10</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Measure cost per successful business outcome (e.g., \$/resolved ticket), not just \$/1M tokens—a cheaper model that fails and triggers a human escalation costs 50× more!</li><li>Output &amp; hidden reasoning tokens usually cost 3–10× more than input tokens, while prompt caching slashes repeated prefix costs by 50–90%.</li><li>Calculate Total Cost of Ownership (TCO) before self-hosting: an idle 24/7 GPU costs thousands per month, whereas pay-per-token APIs cost \$0 when idle.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-053-ai-system-design-interview/">Day 053 · End-to-End AI System Design Interview Mastery</a></b>
+    <span class="pill">2027-02-11</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Never jump straight into drawing boxes: spend the first 5 minutes clarifying scale (QPS), latency SLA (TTFT &amp; p95), accuracy bar, and compliance (PII/ACLs).</li><li>Do quick back-of-the-envelope math (peak QPS, tokens/day, monthly API/GPU cost, vector index RAM) so every architectural choice has numbers behind it.</li><li>Cover the full production loop: Gateway (DLP + Cache + Router) → Retrieval/Agent + Circuit Breaker → Streaming SSE/WebRTC → Evals + Flywheel.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-054-project-production-capstone/">Day 054 · Week 8 Recap + Project 7: Production-Hardened Capstone Architecture</a></b>
+    <span class="pill">2027-02-12</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 8 integrates Scaling &amp; DR (stateless + backpressure + failover), Security (DLP/ACLs + red team), Data Flywheels, and Unit Economics.</li><li>Keep your DLP scrubber, cost ledger, and backpressure guard in clean, unit-tested middleware before wiring live model keys.</li><li>Expose a /feedback flywheel endpoint and an automated red-team pytest suite so security and quality regressions fail CI automatically.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-055-ship-production-capstone/">Day 055 · Project 7 Day 2: Ship Capstone + Week 8 Interview Prep</a></b>
+    <span class="pill">2027-02-13</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Run a documented chaos failover drill (kill Primary region, measure RTO &amp; backup error rate) and record the result in your README.</li><li>Publish a Security + Unit Economics scorecard (Red-team ASR %, PII scrub pass rate, cost per 1k requests, p95 latency).</li><li>Tag v1.0 with slim non-root Docker + GitHub Actions CI so your capstone is live, reproducible, and interview-ready.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-056-reading-implementing-papers/">Day 056 · Reading and Implementing AI Research Papers</a></b>
+    <span class="pill">2027-02-14</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Use the 3-pass reading method: Pass 1 (10 min: title, abstract, figures, conclusion), Pass 2 (45 min: methods + equations, skip proofs), Pass 3 (deep re-implementation).</li><li>Always verify tensor shapes and dimension contracts ((B, T, D)) on paper before writing a single line of PyTorch.</li><li>Prove understanding by writing a minimal PyTorch reproduction (e.g., 40-line LoRA layer or Scaled Dot-Product Attention) and checking gradient flow + loss drop on a toy dataset.</li></ul>
+</div>
+<h3>Week 9 (Days 57–63)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-057-speculative-decoding-kv-compression/">Day 057 · Speculative Decoding, KV Compression and Inference Frontier</a></b>
+    <span class="pill">2027-02-15</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Prefill is compute-bound (processes all prompt tokens in parallel), while Decode is memory-bandwidth-bound (reads all model weights just to emit 1 token).</li><li>Speculative decoding uses a tiny fast draft model (or n-gram lookahead) to propose K tokens and verifies all K in one parallel forward pass of the target model—giving 2–3× speedup with zero quality loss.</li><li>GQA (Grouped-Query Attention) and FlashAttention shrink KV-cache VRAM and HBM memory reads so long-context serving stays fast.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-058-context-engineering-memory-compaction/">Day 058 · Context Engineering, Long-Horizon Memory and Compaction</a></b>
+    <span class="pill">2027-02-16</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Context engineering treats the context window as scarce RAM: bigger windows still suffer context rot (higher cost, slower TTFT, diluted attention).</li><li>Use compaction + offloading: write bulky tool outputs (10k-line logs) to files/scratchpads and keep only a concise summary + pointer in active context.</li><li>Separate long-horizon agent memory into Semantic (facts), Episodic (past runs), and Procedural (updated rules/skills).</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-059-open-source-ai-contributions/">Day 059 · Open-Source AI Contributions: Reading Codebases, PRs and Issue Triage</a></b>
+    <span class="pill">2027-02-17</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Navigate unfamiliar AI repos top-down: read pyproject.toml, tests/, and one end-to-end request path using rg—never read every file alphabetically.</li><li>Before opening a PR, write a Minimal Reproducible Example (MRE) and a failing regression test so maintainers can verify the bug in 5 seconds.</li><li>Keep PRs small, focused, and lint-clean (pytest + ruff passing, no unrelated refactors) so busy maintainers merge them fast.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-060-portfolio-polish-case-studies/">Day 060 · Portfolio Polish: Architecture Diagrams, Demo Videos and Case Studies</a></b>
+    <span class="pill">2027-02-18</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Hiring managers spend 30 seconds on a GitHub repo: put a 60-sec demo GIF/video, a Mermaid architecture diagram, and a before/after eval table above the fold.</li><li>Write every project README as a 4-part Case Study: Problem &amp; Constraints → Architecture &amp; Trade-offs → Measured Evals/Cost/Latency → How to Run in 2 Commands.</li><li>Pin your top 3–4 flagship repos (e.g., Hybrid RAG, Stateful Agent, MCP Gateway, Production Capstone) instead of burying them under 30 toy notebooks.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-061-project-paper-graphrag/">Day 061 · Week 9 Recap + Project 8: Paper Reproduction and GraphRAG Prototype</a></b>
+    <span class="pill">2027-02-19</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 9 bridges Research Implementation (3-pass reading, PyTorch shape checks), Inference Frontier (Speculative/GQA/Flash), and Context + Portfolio Craft.</li><li>Standard vector RAG fails on multi-hop queries across disconnected docs; combining entity-relation graphs (NetworkX/Neo4j) with vector chunks (GraphRAG) solves them.</li><li>Verify your minimal PyTorch paper layer against torch.nn.functional with torch.allclose before wiring it into any experiment.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-062-ship-paper-graphrag/">Day 062 · Project 8 Day 2: Ship Paper + GraphRAG and Week 9 Interview Prep</a></b>
+    <span class="pill">2027-02-20</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Publish a side-by-side multi-hop eval table proving where GraphRAG beats Vector-Only RAG (context recall, answer correctness, and added ms latency).</li><li>Package Project 8 using Day 60’s DMQP standard: 60s demo GIF, Mermaid diagram, quantified benchmarks, and offline pytest quickstart.</li><li>Practice explaining Research → Inference → Context → OSS fluently in Week 9’s 5 Technical + 1 HR interview drills.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-063-knowledge-graphs-graphrag/">Day 063 · Knowledge Graphs and GraphRAG Architectures</a></b>
+    <span class="pill">2027-02-21</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Entity Resolution (merging &quot;MSFT&quot;, &quot;Microsoft&quot;, &quot;Microsoft Corp&quot;) is the #1 factor separating a clean knowledge graph from a disconnected mess.</li><li>Use Local GraphRAG (seed entity → 2-hop neighborhood) for specific entity questions, and Global GraphRAG (community summaries) for dataset-wide sensemaking (“What are the top 5 themes across 10,000 docs?”).</li><li>Store provenance chunk IDs on every graph edge so answers still cite exact source paragraphs.</li></ul>
+</div>
+<h3>Week 10 (Days 64–70)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-064-a2a-protocol-multi-agent-interop/">Day 064 · Agent-to-Agent (A2A) Protocol and Multi-Agent Interop</a></b>
+    <span class="pill">2027-02-22</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>MCP connects an agent to its tools &amp; data (vertical), while A2A (Agent-to-Agent) lets independent agents across teams/frameworks discover and delegate tasks to each other (horizontal).</li><li>Every A2A agent publishes an Agent Card at /.well-known/agent.json advertising its skills, auth scheme, and supported modalities.</li><li>A2A models delegation as an async Task state machine (submitted → working → input-required → completed/failed) with SSE streaming and artifact parts.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-065-reasoning-models-grpo-test-time/">Day 065 · Reasoning Models, Test-Time Compute and GRPO</a></b>
+    <span class="pill">2027-02-23</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Test-time compute scales accuracy by letting the model spend extra thinking tokens (&lt;think&gt;...&lt;/think&gt;) to plan, verify, and backtrack before answering.</li><li>GRPO (Group Relative Policy Optimization) samples G completions per prompt, scores them with a verifiable reward (unit tests, exact math, valid JSON), and normalizes rewards within the group—eliminating PPO’s huge critic model (~50% less VRAM!).</li><li>Reserve reasoning models for hard planning, code, and multi-step verification—using them on simple classification wastes latency and reasoning-token budget.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-066-browser-computer-use-agents/">Day 066 · Autonomous Browser and Computer-Use Agents</a></b>
+    <span class="pill">2027-02-24</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Prefer Accessibility Tree / DOM element IDs paired with screenshots over raw pixel coordinates alone—DOM IDs survive window resizes and CSS shifts.</li><li>Wrap every browser step in a self-correction loop (Observe screenshot/DOM → Typed Pydantic Action → Verify state change → Re-plan on error).</li><li>Enforce sandboxed browser contexts + HITL approval before irreversible actions (checkout, email send, account deletion) and guard against indirect prompt injection hidden in webpages!</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-067-synthetic-data-verifiable-rewards/">Day 067 · Synthetic Data Generation, Verifiable Rewards and Self-Play</a></b>
+    <span class="pill">2027-02-25</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Synthetic data only works when filtered by ground-truth verifiers (compilers, unit tests, SQL engines, schema validators)—unfiltered LLM-on-LLM training causes model collapse.</li><li>Use Rejection Sampling Fine-Tuning (RFT): generate N diverse solutions per problem, execute them in a sandbox, and keep only verified passing traces.</li><li>Prevent repetitive synthetic datasets by seeding with real-world taxonomy/personas + MinHash deduplication + decontamination against held-out evals.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-068-project-graphrag-a2a-mesh/">Day 068 · Week 10 Recap + Project 9: Hybrid GraphRAG + A2A Research Mesh</a></b>
+    <span class="pill">2027-02-26</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 10 unites Production GraphRAG (entity resolution + local/global search), A2A Interop (Agent Cards + async tasks), GRPO Reasoning, and Browser/Synthetic Pipelines.</li><li>Expose your GraphRAG service behind an A2A /.well-known/agent.json Agent Card and tasks/send endpoint so any peer agent can delegate multi-hop research without sharing internal memory.</li><li>Enforce bearer auth + max_hops loop guards on every A2A delegation call from day one.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-069-ship-graphrag-a2a-mesh/">Day 069 · Project 9 Day 2: Ship GraphRAG + A2A Mesh and Week 10 Interview Prep</a></b>
+    <span class="pill">2027-02-27</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Run both the Coordinator and GraphRAG Specialist via docker compose up with /healthz readiness checks so reviewers can test the full A2A mesh in 1 command.</li><li>Log a shared trace_id across A2A HTTP headers so you can inspect Coordinator + Specialist latency in one unified trace.</li><li>Lock in Week 10’s 5 Technical Q&amp;As + 1 HR story covering GraphRAG, A2A, GRPO, Browser Agents, and Synthetic Data.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-070-multimodal-doc-vision-rag/">Day 070 · Multimodal Document Understanding and Vision-Language RAG</a></b>
+    <span class="pill">2027-02-28</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Traditional PDF OCR pipelines shred multi-column layouts, footnotes, charts, and merged table cells before text ever reaches the LLM.</li><li>Vision-Language RAG (ColPali style) renders each PDF page as an image, embeds visual page patches directly with a VLM, and feeds the top-k page images straight to a multimodal LLM!</li><li>Use late-interaction (MaxSim) or hybrid text+image page retrieval so visual diagrams and exact text keywords both rank accurately.</li></ul>
+</div>
+<h3>Week 11 (Days 71–77)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-071-code-agents-sandbox-swebench/">Day 071 · Code Generation Agents, Sandboxed Execution and SWE-Bench Patterns</a></b>
+    <span class="pill">2027-03-01</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Never execute LLM-generated code on your host machine: run every shell/test command inside an ephemeral sandbox (Docker, gVisor, Firecracker, or E2B) with CPU/RAM/network limits.</li><li>Separate coding agents into Localize → Edit (search/replace diff) → Test → Repair; emitting small targeted diffs beats rewriting entire 500-line files.</li><li>Give the agent structural repo tools (AST symbol search, rg, pytest -q) and verify the existing test suite passes before declaring done.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-072-edge-on-device-ai-webgpu/">Day 072 · Edge and On-Device AI: WebGPU, CoreML, llama.cpp and Small Models</a></b>
+    <span class="pill">2027-03-02</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>On-device inference gives zero marginal API cost, offline capability, and 100% local privacy (user data never leaves the device).</li><li>Use GGUF (Q4_K_M) with llama.cpp / Ollama for cross-platform CPU/Metal, MLX / CoreML for Apple Silicon, and WebGPU (WebLLM / Transformers.js) for in-browser zero-install AI.</li><li>Design hybrid local-cloud routing: handle autocomplete, PII classification, and simple summaries locally on a 1B–3B SLM, escalating only hard reasoning to the cloud.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-073-personalization-hybrid-retrieval/">Day 073 · Real-Time Personalization, Recommendation and Hybrid Retrieval</a></b>
+    <span class="pill">2027-03-03</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Scale personalization with a multi-stage funnel: fast Two-Tower ANN retrieval (millions → 200 candidates in 10 ms) followed by a cross-encoder / feature reranker (200 → top 10).</li><li>Apply exponential time-decay to user interaction weights so recent clicks matter more than 6-month-old interests.</li><li>Solve cold-start and echo chambers with metadata popularity fallbacks + exploration slots (epsilon-greedy / MMR diversity).</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-074-ai-product-ux-streaming-citations/">Day 074 · AI Product Engineering: UX Streaming, Citations and Trust</a></b>
+    <span class="pill">2027-03-04</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Perceived latency matters as much as raw latency: stream typed progress events (searching docs… → reading page 4… → tokens) so users never stare at a frozen spinner.</li><li>Build trust with verifiable inline citations ([1] opening the exact source excerpt) and reversible actions (Undo / Diff Preview before applying).</li><li>Calibrate uncertainty: teach your UI and model to say “Not found in sources” instead of confidently hallucinating.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-075-project-grpo-reasoning-slm/">Day 075 · Week 11 Recap + Project 10: GRPO Reasoning SLM and Verifiable Reward Harness</a></b>
+    <span class="pill">2027-03-05</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 11 spans Vision-Language RAG, Sandboxed Code Agents, Edge SLMs, Personalization, and Streaming UX.</li><li>Build and unit-test your verifiable reward functions (format reward + sandboxed execution/exact-match reward) in pure Python BEFORE launching GRPOTrainer.</li><li>Track pass@1 accuracy AND average thinking tokens on a held-out test split before vs. after GRPO training.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-076-ship-grpo-reasoning-model/">Day 076 · Project 10 Day 2: Ship GRPO Reasoning Model and Week 11 Interview Prep</a></b>
+    <span class="pill">2027-03-06</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Publish a 3-way comparison (Untuned Base vs. SFT-only vs. GRPO) showing both pass@1 accuracy and average thinking-token length.</li><li>Serve your merged GRPO model behind vLLM with a reasoning parser (splitting &lt;think&gt; trace from final &lt;answer&gt;) and a max thinking-token budget.</li><li>Lock in Week 11’s 5 Technical Q&amp;As + 1 HR story covering Vision RAG, Code Sandboxes, Edge SLMs, Personalization, and Streaming UX.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-077-distributed-training-ddp-fsdp-tp/">Day 077 · Distributed Training and Inference: DDP, FSDP and Tensor Parallelism</a></b>
+    <span class="pill">2027-03-07</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>DDP (Data Parallelism) replicates the full model on every GPU to train faster on bigger batches—great when the model fits on 1 GPU.</li><li>FSDP / ZeRO-3 shards weights, gradients, and optimizer states across GPUs so huge models fit in aggregate VRAM during training.</li><li>For inference serving (e.g., 70B on 4× GPUs in vLLM), use Tensor Parallelism (--tensor-parallel-size 4) inside a single NVLink node to split every layer’s matrix multiplies for lowest latency!</li></ul>
+</div>
+<h3>Week 12 (Days 78–84)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-078-agentic-evals-tau-swebench/">Day 078 · Structured Reasoning, Tool-Use Benchmarks and Agentic Evals</a></b>
+    <span class="pill">2027-03-08</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>pass@k measures whether at least 1 of k tries succeeds (great for search/code), while pass^k measures whether all k consecutive runs succeed (essential for enterprise reliability!).</li><li>Grade agents by final database/environment state (did the refund actually apply cleanly?) rather than brittle exact tool-call string matching.</li><li>Build deterministic mocked environments with seeded user simulators so every CI run is reproducible and fast.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-079-enterprise-governance-eu-ai-act/">Day 079 · Enterprise Governance: Model Risk, EU AI Act and Provenance</a></b>
+    <span class="pill">2027-03-09</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>The EU AI Act classifies systems by risk tier (Unacceptable/Banned → High-Risk → Transparency/Limited → Minimal)—high-risk apps (hiring, credit, healthcare) require risk management, logging, and human oversight.</li><li>Maintain end-to-end lineage: link every production response to exact model snapshot ID, prompt version, eval scorecard, and training-data provenance.</li><li>Use C2PA manifests &amp; watermarking (SynthID) for generated media/audio and clear AI disclosure in user interfaces.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-080-coding-sprint-1-arrays-sliding-window/">Day 080 · AI Coding Interview Sprint 1: Arrays, Hashing and Sliding Window</a></b>
+    <span class="pill">2027-03-10</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Follow the UMPIRE 20-min interview loop: Understand &amp; Edge Cases (2m) → Match Pattern &amp; Complexity (3m) → Implement Cleanly (10m) → Dry-Run &amp; Test (5m).</li><li>Spot the 3 core triggers: “Pair/lookup/group” → Hash Map; “Contiguous subarray sum” → Prefix Sum; “Longest/shortest contiguous window with constraint” → Two-Pointer Sliding Window.</li><li>Always state Time &amp; Space complexity and test [], single element, duplicates, and boundary indices before saying “I’m done.”</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-081-coding-sprint-2-trees-graphs-dp/">Day 081 · AI Coding Interview Sprint 2: Trees, Graphs, Heaps and DP</a></b>
+    <span class="pill">2027-03-11</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Spot the 4 structural triggers fast: “Level-by-level / shortest unweighted” → deque BFS; “Cycle / connected / dependencies” → DFS or Kahn’s; “Top K / streaming median” → heapq; “Count ways / min cost with choices” → DP.</li><li>In level-order BFS, snapshot level_size = len(q) at the start of each level loop so you group each depth cleanly.</li><li>For DP interviews, always state the 3 things aloud first: dp[i] meaning, recurrence relation, and base cases.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-082-project-browser-vision-agent/">Day 082 · Week 12 Recap + Project 11: Self-Correcting Browser and Vision Agent</a></b>
+    <span class="pill">2027-03-12</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 12 unites Distributed GPUs (DDP/FSDP/TP), Agentic Evals (pass^k), Enterprise Governance, and Coding Sprints.</li><li>Build your browser agent around a deterministic state-machine loop (Observe Accessibility Tree + Screenshot → Typed Pydantic Action → Verify State → Self-Correct on error).</li><li>Enforce domain allowlists, max_steps, and HITL gates in pure Python guardrails before touching live pages.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-083-ship-browser-vision-agent/">Day 083 · Project 11 Day 2: Ship Browser Agent and Week 12 Interview Prep</a></b>
+    <span class="pill">2027-03-13</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Log an HTML/JSON visual trace (screenshot + Accessibility tree + action + error) at every step so debugging failed clicks takes 5 seconds.</li><li>Report pass^3 consistency and average step count across your fixture suite in your Project 11 README.</li><li>Master Week 12’s 5 Technical Q&amp;As + 1 HR story covering DDP/FSDP/TP, pass^k evals, EU AI Act governance, and Coding Sprints.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-084-system-design-100m-rag/">Day 084 · System Design Deep Dive 1: Enterprise RAG at 100M Docs</a></b>
+    <span class="pill">2027-03-14</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>At 100M chunks (1536d float32), raw vectors need ~600 GB RAM before HNSW graph overhead (~1 TB total!)—use Scalar/Binary Quantization (int8/1-bit) + DiskANN/IVF-PQ and two-stage rescoring to cut RAM 4–32×.</li><li>Shard indexes by tenant_id / org for noisy-neighbor isolation and fast GDPR deletion, and enforce pre-filter ACLs before top-k selection.</li><li>Run CDC (Change Data Capture) incremental ingestion with content-hash deduplication so editing 1 doc doesn’t re-embed 100M chunks.</li></ul>
+</div>
+<h3>Week 13 (Days 85–91)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-085-system-design-multi-tenant-billing/">Day 085 · System Design Deep Dive 2: Multi-Tenant Agent Platform and Billing</a></b>
+    <span class="pill">2027-03-15</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Enforce both RPM (requests/min) AND TPM (tokens/min) per-tenant quotas in Redis—a single 100k-token prompt can starve neighbors even at 1 RPM!</li><li>Require Idempotency-Key headers on agent-run mutations so client retries never trigger duplicate charges or double tool side effects.</li><li>Log usage to an append-only billing ledger (tenant_id, run_id, tokens, usd) decoupled from live inference via an async queue + signed webhooks.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-086-system-design-voice-copilot/">Day 086 · System Design Deep Dive 3: Low-Latency Voice and Multimodal Copilot</a></b>
+    <span class="pill">2027-03-16</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Keep voice-to-voice latency under 400 ms by terminating WebRTC at the nearest regional Edge POP / SFU before bridging over private backbone to your model region.</li><li>Use non-blocking async tool execution + spoken filler acks (“Checking your calendar now…”) so a 2-second DB query never creates awkward dead air.</li><li>Send screen/camera frames at 1 fps (or on-change keyframe diff) instead of 30 fps to slash multimodal token burn by 30×.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-087-debugging-incidents-postmortems-canary/">Day 087 · Debugging Production AI Incidents: Postmortems, Rollbacks and Canaries</a></b>
+    <span class="pill">2027-03-17</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Unlike classic crashes (500 errors), AI incidents are often silent quality regressions (higher refusals, broken JSON, stale RAG chunks)—catch them with shadow traffic + 5% canary gates.</li><li>Keep prompts, model IDs, and retriever configs versioned &amp; hot-rollbackable in &lt;60 seconds via feature flags (no full container rebuild needed).</li><li>Run blameless 5-Whys postmortems whose #1 action item is always adding the incident’s repro case to your golden CI regression suite.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-088-resume-outreach-hiring-funnel/">Day 088 · Resume, LinkedIn, Cold Outreach and AI Engineer Hiring Funnel</a></b>
+    <span class="pill">2027-03-18</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Write every resume bullet in XYZ format (“Accomplished X as measured by Y, by doing Z”)—never vague “Built an AI chatbot using LangChain.”</li><li>Keep your resume 1 page, single-column, text-parseable PDF packed with real production keywords (RAGAS, vLLM, QLoRA, MCP, LangGraph, FastAPI, Docker, Evals).</li><li>Don’t rely on cold “Easy Apply” alone: pair warm referrals + concise 4-line founder/HM outreach linking directly to a 60s demo GIF.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-089-project-multimodal-voice-copilot/">Day 089 · Week 13 Recap + Project 12: Multimodal Voice and Vision Copilot</a></b>
+    <span class="pill">2027-03-19</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 13 ties together 100M-Doc RAG, Multi-Tenant SaaS Platforms, Low-Latency Voice Design, Canary/Incident Ops, and Hiring Funnels.</li><li>Build a pure-Python audio buffer + barge-in state machine and 1-fps frame-diff gate so you can unit-test interruption and token throttling without live mic hardware.</li><li>Mint ephemeral session tokens on your FastAPI backend and measure TTFA (Time to First Audio) on every turn.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-090-ship-multimodal-voice-copilot/">Day 090 · Project 12 Day 2: Ship Multimodal Copilot and Week 13 Interview Prep</a></b>
+    <span class="pill">2027-03-20</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Publish a TTFA + Token-Savings scorecard in Project 12’s README (e.g., TTFA p50/p95 ms, % frames skipped by keyframe diff, barge-in flush latency).</li><li>Include a 60-second demo video/GIF showing real barge-in interruption + screen understanding + async tool response.</li><li>Master Week 13’s 5 Technical Q&amp;As + 1 HR story covering 100M-doc RAG, Multi-Tenant Billing, Voice Copilots, Incident Ops, and Hiring Funnels.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-091-behavioral-star-stories/">Day 091 · Behavioral and Leadership Interviews: STAR Stories for AI Engineers</a></b>
+    <span class="pill">2027-03-21</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Prepare 5 versatile STAR stories (Ambiguity, Failure/Outage, Trade-off/Disagreement, Impact/Speed, Ownership) mapped to your real projects—every behavioral prompt fits one of these 5!</li><li>Spend 60% of your answer on Action &amp; Result using “I” (not “we”) and concrete numbers (+18% recall, -40% p95, 0% PII leaks).</li><li>End every failure story with the systemic CI/eval safeguard you added so the mistake can never repeat.</li></ul>
+</div>
+<h3>Week 14 (Days 92–100)</h3>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-092-coding-mock-1-streaming-parsers/">Day 092 · Live Coding Mock 1: Pythonic Data Structures and Streaming Parsers</a></b>
+    <span class="pill">2027-03-22</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>In real AI interviews, streaming chunk parsers (SSE lines split across TCP packets, nested JSON/tags) are among the most common practical coding prompts.</li><li>Never assume 1 network chunk == 1 complete line: maintain a carryover string buffer and split on &quot;\n&quot;, keeping the trailing incomplete fragment!</li><li>For nested structures (3[a2[c]], nested XML/JSON), push (prev_state, count) onto a Stack whenever entering a nested frame.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-093-coding-mock-2-rate-limiters-async/">Day 093 · Live Coding Mock 2: Rate Limiters, Caches and Async Concurrency</a></b>
+    <span class="pill">2027-03-23</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Know both Sliding Window Log (deque) and Token Bucket (tokens + refill_rate * dt) rate limiters cold—Token Bucket uses O(1) memory per tenant!</li><li>Bound parallel LLM/embedding calls with asyncio.Semaphore(k) inside asyncio.gather() so you saturate throughput without triggering 429 bans.</li><li>For time-versioned lookups (prompt/config versions at timestamp t), store sorted (timestamp, val) lists per key and query with bisect_right in O(log n).</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-094-take-home-assignment-playbook/">Day 094 · Take-Home Assignment Playbook: Scope, Evals, Tests and Polish</a></b>
+    <span class="pill">2027-03-24</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Timebox strictly: spend 70% on core logic + evals + tests, 20% on clean README + architecture, and 0% on fancy custom CSS unless requested.</li><li>Always ship an offline mock mode (--mock or mocked provider in pytest) so reviewers can test your entire pipeline in 10 seconds without needing paid API keys!</li><li>Include a 10-case eval script + “What I’d Do With More Time” section—this single habit separates Senior submissions from Junior ones.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-095-fullstack-ai-architecture-review/">Day 095 · Full-Stack AI Architecture Review: End-to-End Checklist</a></b>
+    <span class="pill">2027-03-25</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Every production AI system is built from 5 connected layers: (1) Edge/DLP Gateway, (2) Cache &amp; Router, (3) Retrieval/Agent Runtime (RAG/GraphRAG + MCP/A2A), (4) Model Serving (API or vLLM/QLoRA/GRPO), and (5) Evals + Red-Team + Feedback Flywheel.</li><li>Always apply the cheapest lever first: Prompting &amp; Caching → Hybrid RAG → Routing → Fine-Tuning (QLoRA/DPO/GRPO).</li><li>Never ship without deterministic tests, golden evals, PII scrubbing, and rollbackable configs.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-096-project-final-portfolio-audit/">Day 096 · Week 14 Recap + Final Capstone Polish: Live Demo and Portfolio Audit</a></b>
+    <span class="pill">2027-03-26</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Module 14 connects Behavioral STAR, Live Coding Mocks, Take-Home Playbooks, and Full-Stack 5-Layer Architecture.</li><li>Deploy at least one live 10-second interactive demo (Hugging Face Spaces / Vercel) backed by your 60s GIFs and Mermaid diagrams across your top 4 pinned repos.</li><li>Run a fresh-clone audit on every pinned repo: verify pytest passes offline, zero secrets exist in Git history, and every eval/cost table is up to date.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-097-final-interview-prep-mastery/">Day 097 · Final Interview Prep: Rapid-Fire System, ML and HR Mastery</a></b>
+    <span class="pill">2027-03-27</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Run a full timed dress rehearsal (System Design + Live Coding + Behavioral) before your first real onsite—timing is half the battle!</li><li>Connect every answer back to concrete shipped numbers (pass^k, TTFT/TTFA p95, $/1k, recall lift, ASR%) rather than textbook definitions.</li><li>Ask high-signal reverse-interview questions about their eval harness, latency/cost bottlenecks, and deployment cadence.</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-098-negotiation-first-90-days/">Day 098 · Salary Negotiation, Offer Evaluation and First 90 Days</a></b>
+    <span class="pill">2027-03-28</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Never share a target salary number first: ask for the role’s total-comp band and wait until you have a written/verbal offer before negotiating.</li><li>Evaluate offers by Total Compensation (Base + Target Bonus + Annualized Equity), discounting illiquid startup options appropriately vs. public RSUs.</li><li>Win your First 90 Days with a 30-60-90 plan: Days 1–30 (ship a small PR + map evals), Days 31–60 (own a core latency/eval/cost bottleneck), Days 61–90 (lead a cross-team AI feature end-to-end).</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-099-staying-current-ai-radar/">Day 099 · Staying Current: Building Your Weekly AI Engineering Radar</a></b>
+    <span class="pill">2027-03-29</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>Replace daily social-media FOMO with a 2-hour weekly AI radar: 30 min changelogs (SDKs/vLLM/TRL), 30 min Pass-1 papers, 60 min hands-on sandbox test.</li><li>Separate timeless fundamentals (evals, RAG, caching, security, distributed systems, DSA) from ephemeral hype (nightly wrapper frameworks).</li><li>Test every new model release against your own golden eval suite—never trust marketing benchmark charts alone!</li></ul>
+</div>
+<div class="box def filter-item" data-kind="ai" style="margin:.65em 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b><a href="../100-days-of-ai-engineering/day-100-graduation-showcase-growth/">Day 100 · Day 100 · Graduation: 100 Days Complete, Showcase and Continuous Growth</a></b>
+    <span class="pill">2027-03-30</span>
+  </div>
+  <ul style="margin:.35em 0 0;padding-left:1.2em"><li>You’ve built the complete AI Engineer foundation: LLM mechanics &amp; APIs → Prompting &amp; Evals → Hybrid &amp; GraphRAG → LangGraph/MCP/A2A Agents → QLoRA/DPO/GRPO &amp; vLLM → Scaling, Security &amp; System Design.</li><li>Keep your Daily Review + Month 1–4 Recaps active (3 minutes/day) so spaced repetition locks these 100 days into long-term mastery.</li><li>Ship publicly, measure everything with evals, and carry the “build → measure → harden → teach” loop into every role you take next.</li></ul>
+</div>
+</section>
+<script>
+(()=>{
+ const tabs=document.querySelectorAll('.notes-filter button'),q=document.getElementById('q'),
+       secDsa=document.getElementById('sec-dsa'),secAi=document.getElementById('sec-ai');
+ let mode='all';
+ const apply=()=>{
+  const v=(q.value||'').toLowerCase().trim();
+  secDsa.hidden=(mode==='ai');
+  secAi.hidden=(mode==='dsa');
+  document.querySelectorAll('.filter-item').forEach(el=>{
+   el.hidden=v&&!el.textContent.toLowerCase().includes(v);
+  });
+ };
+ tabs.forEach(b=>b.onclick=()=>{
+  tabs.forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');mode=b.dataset.tab;apply();
+ });
+ q.oninput=apply;
+})();
+</script>
+</main></body></html>

@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: LLM Gateway with rate limit, circuit breaker, and fallback">
 <defs><marker id="a38" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a38)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Request hits LLM Gateway</text><text x="165" y="58" text-anchor="middle" font-size="12">check API key + user rate limit</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Check Circuit Breaker</text><text x="165" y="148" text-anchor="middle" font-size="12">OPEN on Provider A? skip straight to B!</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Call primary (with timeout)</text><text x="165" y="238" text-anchor="middle" font-size="12">5xx/429 spikes trip breaker OPEN</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fallback to Provider B</text><text x="165" y="328" text-anchor="middle" font-size="12">e.g. OpenAI → Anthropic / Gemini</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Half-Open probe later</text><text x="165" y="418" text-anchor="middle" font-size="12">1 test passes → close breaker back to A</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a38)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Request hits LLM Gateway</text><text x="165" y="58" text-anchor="middle" font-size="12">check API key + user rate limit</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Check Circuit Breaker</text><text x="165" y="148" text-anchor="middle" font-size="12">OPEN on Provider A? skip straight to B!</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Call primary (with timeout)</text><text x="165" y="238" text-anchor="middle" font-size="12">5xx/429 spikes trip breaker OPEN</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fallback to Provider B</text><text x="165" y="328" text-anchor="middle" font-size="12">e.g. OpenAI → Anthropic / Gemini</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Half-Open probe later</text><text x="165" y="418" text-anchor="middle" font-size="12">1 test passes → close breaker back to A</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -85,22 +85,31 @@ reply = resilient_model.invoke("Summarize our SLA in one line.")</code></pre>
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: sliding-window rate limiter with <code>deque</code>)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: <code>collections.deque</code>, sliding time window. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Sliding-Window Rate Limiter (<code>deque</code> in Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Sliding-Window Rate Limiter (<code>deque</code> in Python)</b><br>
 <b>How does a Sliding-Window Rate Limiter work?</b> You want to allow at most <code>limit</code> requests in any rolling <code>window</code> seconds.<br>
 Keep a <code>deque</code> of accepted request timestamps (ascending):<br>
 1. When a new request arrives at timestamp <code>t</code>, evict expired timestamps from the front: <code>while dq and dq[0] &lt;= t - window: dq.popleft()</code>.<br>
 2. If <code>len(dq) &lt; limit</code>: accept! Append <code>t</code> to <code>dq</code> and record <code>True</code>.<br>
 3. Else: reject! (<code>False</code>) — do <i>not</i> append <code>t</code>.<br>
-<b>Interview trigger:</b> “Design a rate limiter / number of recent calls in last T seconds” → <code>deque</code> Sliding Time Window in <b>O(1)</b> amortized!</div>
+<b>Interview trigger:</b> “Design a rate limiter / number of recent calls in last T seconds” → <code>deque</code> Sliding Time Window in <b>O(1)</b> amortized!<br>
+<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sliding-window rate limiter with deque">
 <defs><marker id="ad38p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad38p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Evict expired: while dq and dq[0] &lt;= t − window</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.popleft() removes timestamps older than window</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check len(dq) &lt; limit</text><text x="185" y="126" text-anchor="middle" font-size="11.5">room left? dq.append(t) &amp; allow True</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Full? Reject False (do NOT append t)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">amortized O(1) per request</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad38p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Evict expired: while dq and dq[0] &lt;= t − window</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.popleft() removes timestamps older than window</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check len(dq) &lt; limit</text><text x="185" y="126" text-anchor="middle" font-size="11.5">room left? dq.append(t) &amp; allow True</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Full? Reject False (do NOT append t)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">amortized O(1) per request</text>
 </svg>
 <div class="box key"><b>Task.</b> Given a sorted (non-decreasing) list of request timestamps <code>timestamps</code> (in seconds), an integer <code>limit</code>, and a <code>window</code> size, write <code>allow_requests(timestamps, limit, window)</code> returning a list of booleans (<code>True</code> if allowed, <code>False</code> if rate-limited). A request at time <code>t</code> is in the same window as <code>prev</code> if <code>prev &gt; t - window</code> (so at <code>window=10</code>, requests at <code>0</code> and <code>10</code> do not overlap).</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>allow_requests([1, 2, 3, 11], limit=2, window=10)  # [True, True, False, True]</code><br><code>allow_requests([0, 10], limit=1, window=10)        # [True, True]  (0 expired at 10)</code></div>
 <pre><code>allow_requests([1, 2, 3, 11], limit=2, window=10)  # [True, True, False, True]
 allow_requests([0, 10], limit=1, window=10)        # [True, True]  (0 expired at 10)</code></pre>
 
@@ -117,7 +126,13 @@ assert allow_requests([], 3, 10) == [], "empty"</script>
 
 <details><summary>💡 Hint</summary>Keep <code>dq = deque()</code>. For each <code>t</code>, <code>while dq and dq[0] &lt;= t - window: dq.popleft()</code>. If <code>len(dq) &lt; limit</code>, append <code>t</code> and <code>True</code>; else append <code>False</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>from collections import deque
 
 def allow_requests(timestamps, limit, window):
@@ -137,11 +152,13 @@ def allow_requests(timestamps, limit, window):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: allow_requests([1,2,3,11], 2, 10)">
 <defs><marker id="ad38t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad38t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t=1, t=2 → dq=[1, 2] (len=2) → [True, True]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">both fit within limit=2</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t=3: 1 &gt; 3−10 (−7) → nothing evicted</text><text x="185" y="114" text-anchor="middle" font-size="11.5">len(dq)=2 == limit → False (do not append 3!)</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">t=11: 1 &lt;= 11−10 (1) → popleft 1! dq=[2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len=1 &lt; 2 → append 11 → True</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad38t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t=1, t=2 → dq=[1, 2] (len=2) → [True, True]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">both fit within limit=2</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t=3: 1 &gt; 3−10 (−7) → nothing evicted</text><text x="185" y="114" text-anchor="middle" font-size="11.5">len(dq)=2 == limit → False (do not append 3!)</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">t=11: 1 &lt;= 11−10 (1) → popleft 1! dq=[2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len=1 &lt; 2 → append 11 → True</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -23,12 +23,12 @@
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 11 Self-Correcting Browser Agent">
 <defs><marker id="a82" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a82)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Domain Allowlist Check</text><text x="165" y="58" text-anchor="middle" font-size="12">block unapproved navigation URLs</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Extract A11y Tree + SoM</text><text x="165" y="148" text-anchor="middle" font-size="12">numbered elements + viewport PNG</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Plan Typed Action + HITL</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic BrowserAction · confirm submit</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Verify DOM Diff</text><text x="165" y="328" text-anchor="middle" font-size="12">did URL/DOM change? else log error</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Self-Correct (≤ max_steps)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-observe error &amp; pick alternate path</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a82)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Domain Allowlist Check</text><text x="165" y="58" text-anchor="middle" font-size="12">block unapproved navigation URLs</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Extract A11y Tree + SoM</text><text x="165" y="148" text-anchor="middle" font-size="12">numbered elements + viewport PNG</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Plan Typed Action + HITL</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic BrowserAction · confirm submit</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Verify DOM Diff</text><text x="165" y="328" text-anchor="middle" font-size="12">did URL/DOM change? else log error</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Self-Correct (≤ max_steps)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-observe error &amp; pick alternate path</text>
 </svg>
 
 <div class="box ana"><b>Analogy: a delivery drone with obstacle avoidance.</b> If a door is locked (selector timeout), the drone doesn’t keep ramming the door—it takes a fresh photo, spots the side entrance, and updates its flight plan within a strict battery budget (<code>max_steps</code>).</div>
@@ -72,20 +72,29 @@ def check_url_allowed(url: str) -&gt; None:
 <li><b>Detour sign:</b> Breaks loops and retries — <i>Self-correct</i>.</li></ol></div>
 
 <h2>Coding question (with today’s DSA: Word Ladder Shortest Path BFS)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Hard-Medium · 25 min · skills: BFS shortest transformation, wildcard pattern buckets. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Word Ladder (Shortest Transformation BFS)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Word Ladder (Shortest Transformation BFS)</b><br>
 <b>How do you find the shortest sequence of 1-letter edits from <code>begin</code> to <code>end</code> using <code>word_list</code>?</b><br>
 Model each word as a node; two words have an edge if they differ by 1 letter. Since every edit has cost 1, <b>BFS</b> guarantees the shortest path!<br>
 To avoid <code>O(N²)</code> pairwise comparisons, try changing each position <code>i</code> to <code>'a'..'z'</code> (26 × L checks) and look up in <code>word_set</code> in O(1)!<br>
-<b>Interview trigger:</b> “Minimum 1-step transformations from start word/state to end word/state” → State-Space BFS!</div>
+<b>Interview trigger:</b> “Minimum 1-step transformations from start word/state to end word/state” → State-Space BFS!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Word Ladder BFS">
 <defs><marker id="ad82p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad82p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① words = set(word_list); if end not in words: 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">q = deque([(begin, 1)])</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Mutate each index i to 'a'..'z'</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if nxt == end: return steps + 1</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If nxt in words: words.remove(nxt)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">removing acts as visited set in O(1)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad82p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① words = set(word_list); if end not in words: 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">q = deque([(begin, 1)])</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Mutate each index i to 'a'..'z'</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if nxt == end: return steps + 1</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If nxt in words: words.remove(nxt)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">removing acts as visited set in O(1)</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>ladder_length(begin, end, word_list)</code> returning the number of words in the shortest transformation sequence from <code>begin</code> to <code>end</code> (changing 1 letter per step, every intermediate word in <code>word_list</code>), or <code>0</code> if impossible.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;])  # 5 (&quot;hit&quot;-&amp;gt;&quot;hot&quot;-&amp;gt;&quot;dot&quot;-&amp;gt;&quot;dog&quot;-&amp;gt;&quot;cog&quot;)</code><br><code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;])        # 0</code></div>
 <pre><code>ladder_length("hit", "cog", ["hot","dot","dog","lot","log","cog"])  # 5 ("hit"-&gt;"hot"-&gt;"dot"-&gt;"dog"-&gt;"cog")
 ladder_length("hit", "cog", ["hot","dot","dog","lot","log"])        # 0</code></pre>
 
@@ -102,7 +111,13 @@ assert ladder_length("hit", "hot", ["hot"]) == 2, "direct"</script>
 
 <details><summary>💡 Hint</summary>Put <code>words = set(word_list)</code>; if <code>end not in words: return 0</code>. Run BFS with <code>q = deque([(begin, 1)])</code>. For each word <code>w, d</code>, try replacing each char <code>w[i]</code> with <code>'a'..'z'</code>; if <code>nxt == end: return d + 1</code>; if <code>nxt in words</code>, <code>words.remove(nxt)</code> and enqueue <code>(nxt, d + 1)</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import deque
 
 def ladder_length(begin, end, word_list):
@@ -129,11 +144,13 @@ def ladder_length(begin, end, word_list):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: ladder_length('hit','cog')">
 <defs><marker id="ad82t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad82t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">("hit", 1) → finds "hot" (len 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">removes "hot" from words</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">("hot", 2) → finds "dot", "lot" (len 3)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">("dot",3) → ("dog",4)</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">("dog", 4) → mutates 'd'→'c' == "cog"!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 5</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad82t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">("hit", 1) → finds "hot" (len 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">removes "hot" from words</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">("hot", 2) → finds "dot", "lot" (len 3)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">("dot",3) → ("dog",4)</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">("dog", 4) → mutates 'd'→'c' == "cog"!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 5</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

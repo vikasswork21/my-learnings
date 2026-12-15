@@ -16,6 +16,13 @@ This repository is designed so any contributor or coding agent can read this `RE
   - *Project Ship + Week Review*: finishing/shipping the project, 3-line review, next-week preview, plus **Weekly Interview Prep** (5 real-world AI Engineer technical Q&As on that week's topics + **1 Weekly HR Question** with a STAR/60-second model outline).
   - *Month-end recap* (`recap-month-1/`): mixed quiz and flip cards pulled dynamically from all notes in that month.
 
+### Recent Architecture Upgrades
+- **Day 2–100 Midnight Lock & Live Countdown (`assets/app.js`, `assets/style.css`):** Day 1 (`2026-12-21`) is always unlocked. Days 2–100 unlock automatically at **12:00 AM** on each day's scheduled `data-date`. Locked days display a `🔒` icon and a live countdown timer on `100-days-of-ai-engineering/index.html`, block direct URL access with a lock card + timer, and disable the `Next: Day N+1 →` bottom link until unlocked.
+- **Last-Minute Notes & Master DSA Patterns Hub (`notes/index.html`):** Single-page revision hub linked from the home page and track index, featuring:
+  - **Striver's 180 Master DSA Patterns (17 Pattern Families):** Trigger rules, Python templates, Big-O complexity, common traps, and linked days.
+  - **AI Engineering Last-Minute Bullet Notes (Days 1–100):** Color-coded bullet takeaways grouped by week with live tab and keyword search.
+- **TakeUforward-Style Pattern-First DSA & SVG Animations (Days 1–100):** Every day's coding section now includes `.tuf-meta` pattern/difficulty/complexity pills, medium-depth Python internals (`dict`, `deque`, `heapq`, Timsort, DP, BFS/DFS), `.tuf-ex` example walkthroughs, `.box.ana` pattern intuition, `.tuf-app.brute` → `.tuf-app.opt` progressive solutions, `.box.warn` beginner traps, and `.svg-flow` / `.svg-pulse` animated diagrams.
+
 ---
 
 ## Tone & Writing Style

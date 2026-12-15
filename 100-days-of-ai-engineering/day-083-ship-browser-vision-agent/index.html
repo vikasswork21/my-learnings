@@ -27,12 +27,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 11 Browser Agent">
 <defs><marker id="a83" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a83)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Step Screenshot Traces</text><text x="165" y="58" text-anchor="middle" font-size="12">save PNG + action + DOM error</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Measure pass^3 Consistency</text><text x="165" y="148" text-anchor="middle" font-size="12">3/3 consecutive fixture successes</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ 60s Recovery + HITL Demo</text><text x="165" y="238" text-anchor="middle" font-size="12">modal dismiss + submit confirm</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ CI + Mermaid Architecture</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff green badge</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Portfolio Pin</text><text x="165" y="418" text-anchor="middle" font-size="12">multimodal web agent shipped</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a83)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Step Screenshot Traces</text><text x="165" y="58" text-anchor="middle" font-size="12">save PNG + action + DOM error</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Measure pass^3 Consistency</text><text x="165" y="148" text-anchor="middle" font-size="12">3/3 consecutive fixture successes</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ 60s Recovery + HITL Demo</text><text x="165" y="238" text-anchor="middle" font-size="12">modal dismiss + submit confirm</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ CI + Mermaid Architecture</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff green badge</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Portfolio Pin</text><text x="165" y="418" text-anchor="middle" font-size="12">multimodal web agent shipped</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -105,8 +105,14 @@ def save_step_trace(run_dir: pathlib.Path, step: int, action: dict, error: str |
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our browser automation workflow looked fine in single happy-path demos but failed unpredictably when cookie modals or slow renders appeared. <b>Task:</b> Make the agent reliably self-correct and prove stability before release. <b>Action:</b> Built local HTML failure fixtures, added per-step screenshot + JSON tracing, implemented repeated-state loop detection, and measured <code>pass^3</code> across repeated trials instead of trusting 1 run. <b>Result:</b> Eliminated stuck retry loops and shipped a deterministic CI-verified <code>v0.1</code> release.</details></div>
 
 <h2>9 · Coding question (with today’s DSA: Find Median from Data Stream)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n log k)</span>
+  <span class="pill pill-space">Optimal Space: O(k)</span>
+</div>
 <p class="mut">Hard · 25 min · skills: Two Heaps (max-heap <code>lo</code> + min-heap <code>hi</code>), <code>O(log n)</code> streaming median. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Streaming Median With Two Heaps</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Streaming Median With Two Heaps</b><br>
 <b>How do you maintain the running median as latency numbers stream in one by one?</b><br>
 Split seen numbers into two balanced halves:<br>
 • <code>lo</code>: a <b>Max-Heap</b> (stored as negated ints in Python’s <code>heapq</code>) holding the smaller half.<br>
@@ -114,15 +120,18 @@ Split seen numbers into two balanced halves:<br>
 Keep <code>len(lo) == len(hi)</code> or <code>len(lo) == len(hi) + 1</code>! On each <code>num</code>:<br>
 Push <code>-num</code> to <code>lo</code>, pop <code>lo</code>’s max into <code>hi</code> (so every item in <code>lo &lt;=</code> every item in <code>hi</code>), then if <code>len(hi) &gt; len(lo)</code>, pop <code>hi</code>’s min back to <code>lo</code>!<br>
 Median is <code>-lo[0]</code> (if odd) or <code>(-lo[0] + hi[0]) / 2</code> (if even) in <b>O(1)</b>!<br>
-<b>Interview trigger:</b> “Find median from a data stream” → Max-Heap (left) + Min-Heap (right)!</div>
+<b>Interview trigger:</b> “Find median from a data stream” → Max-Heap (left) + Min-Heap (right)!<br>
+<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Two-Heap streaming median">
 <defs><marker id="ad83p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad83p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push -num to max-heap lo, move max to hi</text><text x="185" y="50" text-anchor="middle" font-size="11.5">ensures max(lo) ≤ min(hi) always</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If len(hi) &gt; len(lo): move min(hi) to lo</text><text x="185" y="126" text-anchor="middle" font-size="11.5">keeps len(lo) ≥ len(hi) within 1</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Median = -lo[0] or (-lo[0] + hi[0]) / 2</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) insert, O(1) median</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad83p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push -num to max-heap lo, move max to hi</text><text x="185" y="50" text-anchor="middle" font-size="11.5">ensures max(lo) ≤ min(hi) always</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If len(hi) &gt; len(lo): move min(hi) to lo</text><text x="185" y="126" text-anchor="middle" font-size="11.5">keeps len(lo) ≥ len(hi) within 1</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Median = -lo[0] or (-lo[0] + hi[0]) / 2</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) insert, O(1) median</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>running_medians(nums)</code> returning a list of floats where index <code>i</code> is the median of <code>nums[:i+1]</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>running_medians([1, 2, 3])     # [1.0, 1.5, 2.0]</code><br><code>running_medians([5, 15, 1, 3]) # [5.0, 10.0, 5.0, 4.0]</code></div>
 <pre><code>running_medians([1, 2, 3])     # [1.0, 1.5, 2.0]
 running_medians([5, 15, 1, 3]) # [5.0, 10.0, 5.0, 4.0]</code></pre>
 
@@ -139,7 +148,13 @@ assert running_medians([]) == [], "empty"</script>
 
 <details><summary>💡 Hint</summary>Maintain <code>lo = []</code> (negated max-heap) and <code>hi = []</code> (min-heap). For each <code>x</code>: <code>heappush(lo, -x)</code>, <code>heappush(hi, -heappop(lo))</code>, and if <code>len(hi) &gt; len(lo)</code>, <code>heappush(lo, -heappop(hi))</code>. Append <code>float(-lo[0])</code> if <code>len(lo) &gt; len(hi)</code> else <code>(-lo[0] + hi[0]) / 2.0</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
 <pre><code>import heapq
 
 def running_medians(nums):
@@ -161,11 +176,13 @@ def running_medians(nums):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: running_medians([5,15,1,3])">
 <defs><marker id="ad83t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad83t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">5 → lo=[-5], hi=[] → 5.0; 15 → lo=[-5], hi=[15] → 10.0</text><text x="185" y="46" text-anchor="middle" font-size="11.5">balanced halves</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">1 → lo=[-5,-1], hi=[15] → 5.0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">max(lo) = 5</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">3 → lo=[-3,-1], hi=[5,15] → (3+5)/2 = 4.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [5.0, 10.0, 5.0, 4.0]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad83t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">5 → lo=[-5], hi=[] → 5.0; 15 → lo=[-5], hi=[15] → 10.0</text><text x="185" y="46" text-anchor="middle" font-size="11.5">balanced halves</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">1 → lo=[-5,-1], hi=[15] → 5.0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">max(lo) = 5</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">3 → lo=[-3,-1], hi=[5,15] → (3+5)/2 = 4.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [5.0, 10.0, 5.0, 4.0]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

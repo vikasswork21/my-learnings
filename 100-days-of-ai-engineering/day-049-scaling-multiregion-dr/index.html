@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Multi-region production AI scaling and DR">
 <defs><marker id="a49" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a49)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Global LB + Region Router</text><text x="165" y="58" text-anchor="middle" font-size="12">routes around unhealthy region /healthz</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stateless API Pods (HPA)</text><text x="165" y="148" text-anchor="middle" font-size="12">autoscale on concurrency · zero local state</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bounded Queue + Backpressure</text><text x="165" y="238" text-anchor="middle" font-size="12">fast 202 jobs or 429 Retry-After</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Region Model Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">us-east primary → eu/us-west failover</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Replicated State &amp; DR Drills</text><text x="165" y="418" text-anchor="middle" font-size="12">cross-region DB/vector snapshots (RPO/RTO)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a49)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Global LB + Region Router</text><text x="165" y="58" text-anchor="middle" font-size="12">routes around unhealthy region /healthz</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stateless API Pods (HPA)</text><text x="165" y="148" text-anchor="middle" font-size="12">autoscale on concurrency · zero local state</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bounded Queue + Backpressure</text><text x="165" y="238" text-anchor="middle" font-size="12">fast 202 jobs or 429 Retry-After</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Region Model Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">us-east primary → eu/us-west failover</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Replicated State &amp; DR Drills</text><text x="165" y="418" text-anchor="middle" font-size="12">cross-region DB/vector snapshots (RPO/RTO)</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -94,21 +94,30 @@ async def generate(prompt: str):
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: Consistent Hashing Ring)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: sorted ring + <code>bisect_left</code>, deterministic hashing. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Consistent Hashing Ring (<code>bisect</code> on Sorted Ring)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Consistent Hashing Ring (<code>bisect</code> on Sorted Ring)</b><br>
 <b>Why Consistent Hashing?</b> Suppose you shard a distributed prompt/KV cache across <code>N</code> nodes. Using <code>hash(key) % N</code> moves almost every key when a node joins/leaves. On a <b>Consistent Hashing Ring</b> (0 to <code>2³² - 1</code>):<br>
 1. Hash each node onto the ring and sort their positions.<br>
 2. Hash each key onto the ring and use <code>bisect_left</code> to find the first node position <code>&gt;= key_hash</code> (wrapping around to index <code>0</code> if past the largest node).<br>
 When a node is added or removed, only keys in its immediate arc move!<br>
-<b>Interview trigger:</b> “Shard cache/requests across dynamic nodes with minimal key movement” → Consistent Hashing Ring!</div>
+<b>Interview trigger:</b> “Shard cache/requests across dynamic nodes with minimal key movement” → Consistent Hashing Ring!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Consistent hashing ring with bisect">
 <defs><marker id="ad49p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad49p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Hash &amp; sort nodes on ring [0 .. 2³²-1]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">store sorted (pos, node_id) pairs</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② idx = bisect_left(positions, h(key))</text><text x="185" y="126" text-anchor="middle" font-size="11.5">O(log N) binary search clockwise</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If idx == len(ring): wrap to idx = 0</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns assigned node_id</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad49p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Hash &amp; sort nodes on ring [0 .. 2³²-1]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">store sorted (pos, node_id) pairs</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② idx = bisect_left(positions, h(key))</text><text x="185" y="126" text-anchor="middle" font-size="11.5">O(log N) binary search clockwise</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If idx == len(ring): wrap to idx = 0</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns assigned node_id</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>route_keys(nodes, keys)</code> using deterministic SHA-256 hashing (<code>int.from_bytes(hashlib.sha256(s.encode()).digest()[:4], "big")</code>). Place each node in <code>nodes</code> at its hash position, sort the ring, and return a dict <code>{key: assigned_node}</code> using clockwise lookup (<code>bisect_left</code>, wrapping to index <code>0</code>). Return <code>{}</code> if <code>nodes</code> is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>res = route_keys([&quot;node-a&quot;, &quot;node-b&quot;, &quot;node-c&quot;], [&quot;u1&quot;, &quot;u2&quot;])</code><br><code># deterministic mapping; adding &quot;node-d&quot; keeps most keys on the same node!</code></div>
 <pre><code>res = route_keys(["node-a", "node-b", "node-c"], ["u1", "u2"])
 # deterministic mapping; adding "node-d" keeps most keys on the same node!</code></pre>
 
@@ -129,7 +138,13 @@ assert route_keys([], ["a"]) == {}, "no nodes"</script>
 
 <details><summary>💡 Hint</summary>Write a tiny helper <code>_h(s)</code> returning the 32-bit SHA-256 int. Build <code>ring = sorted((_h(n), n) for n in nodes)</code> and <code>pos = [p for p, _ in ring]</code>. For each key, <code>i = bisect_left(pos, _h(k)) % len(ring)</code> and map <code>k -&gt; ring[i][1]</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import hashlib
 from bisect import bisect_left
 
@@ -148,11 +163,13 @@ def route_keys(nodes, keys):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: consistent hashing ring">
 <defs><marker id="ad49t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad49t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Nodes hashed &amp; sorted: [(p1,n1), (p2,n2), (p3,n3)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">positions array: [p1, p2, p3]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Key k: i = bisect_left(pos, h(k)) % 3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">finds first clockwise node on ring</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Add n4: only keys in n4’s arc move!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">most existing cache keys stay warm</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad49t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Nodes hashed &amp; sorted: [(p1,n1), (p2,n2), (p3,n3)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">positions array: [p1, p2, p3]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Key k: i = bisect_left(pos, h(k)) % 3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">finds first clockwise node on ring</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Add n4: only keys in n4’s arc move!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">most existing cache keys stay warm</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

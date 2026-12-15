@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 30-second high-signal AI portfolio README">
 <defs><marker id="a60" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a60)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① 1-Line Hook + 60s Demo</text><text x="165" y="58" text-anchor="middle" font-size="12">GIF or Loom showing live streaming + traces</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Mermaid System Diagram</text><text x="165" y="148" text-anchor="middle" font-size="12">ingress, cache, RAG/agent, breaker, evals</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Measured Eval &amp; Cost Table</text><text x="165" y="238" text-anchor="middle" font-size="12">before vs after · p95 · $/1k · ASR %</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Engineering Trade-offs</text><text x="165" y="328" text-anchor="middle" font-size="12">why hybrid search / why 4-bit AWQ</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ 2-Command Quickstart + Pin</text><text x="165" y="418" text-anchor="middle" font-size="12">Docker + pytest · pin top 4 on GitHub</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a60)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① 1-Line Hook + 60s Demo</text><text x="165" y="58" text-anchor="middle" font-size="12">GIF or Loom showing live streaming + traces</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Mermaid System Diagram</text><text x="165" y="148" text-anchor="middle" font-size="12">ingress, cache, RAG/agent, breaker, evals</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Measured Eval &amp; Cost Table</text><text x="165" y="238" text-anchor="middle" font-size="12">before vs after · p95 · $/1k · ASR %</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Engineering Trade-offs</text><text x="165" y="328" text-anchor="middle" font-size="12">why hybrid search / why 4-bit AWQ</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ 2-Command Quickstart + Pin</text><text x="165" y="418" text-anchor="middle" font-size="12">Docker + pytest · pin top 4 on GitHub</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -89,8 +89,14 @@ flowchart LR
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: Sliding Window Maximum)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Medium-Hard · 25 min · skills: monotonic decreasing <code>deque</code>, <code>O(n)</code> sliding window extrema. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Sliding Window Maximum (Monotonic Decreasing Deque)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Sliding Window Maximum (Monotonic Decreasing Deque)</b><br>
 <b>How do you find the peak p95 latency in every <code>k</code>-minute sliding window in <code>O(n)</code>?</b><br>
 Scanning <code>max(nums[i:i+k])</code> takes <code>O(n · k)</code>. A <b>Monotonic Decreasing Deque</b> (storing <i>indices</i>) runs in <b>O(n)</b>!<br>
 At each index <code>i</code>:<br>
@@ -98,15 +104,18 @@ At each index <code>i</code>:<br>
 2. Push <code>i</code> to the back.<br>
 3. Pop from the <b>front</b> if <code>dq[0] &lt;= i - k</code> (expired out of window).<br>
 4. Once <code>i &gt;= k - 1</code>, <code>nums[dq[0]]</code> is the window maximum!<br>
-<b>Interview trigger:</b> “Max/min of every contiguous subarray of size k in O(n)” → Monotonic Deque!</div>
+<b>Interview trigger:</b> “Max/min of every contiguous subarray of size k in O(n)” → Monotonic Deque!<br>
+<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sliding Window Maximum with Monotonic Deque">
 <defs><marker id="ad60p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad60p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Pop back while nums[dq[-1]] ≤ nums[i]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">keeps deque values strictly decreasing</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Push i; pop front if dq[0] ≤ i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">evicts indices outside [i-k+1 .. i]</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If i ≥ k − 1: append nums[dq[0]]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">every index enters/leaves deque ≤ 1× → O(n)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad60p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Pop back while nums[dq[-1]] ≤ nums[i]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">keeps deque values strictly decreasing</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Push i; pop front if dq[0] ≤ i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">evicts indices outside [i-k+1 .. i]</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If i ≥ k − 1: append nums[dq[0]]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">every index enters/leaves deque ≤ 1× → O(n)</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>max_sliding_window(nums, k)</code> returning a list of the maximum value in each contiguous window of size <code>k</code>. Return <code>[]</code> if <code>not nums</code> or <code>k &lt;= 0</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)  # [3, 3, 5, 5, 6, 7]</code><br><code>max_sliding_window([4, 2], 1)                       # [4, 2]</code></div>
 <pre><code>max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)  # [3, 3, 5, 5, 6, 7]
 max_sliding_window([4, 2], 1)                       # [4, 2]</code></pre>
 
@@ -123,7 +132,13 @@ assert max_sliding_window([], 3) == [], "empty"</script>
 
 <details><summary>💡 Hint</summary>Store <i>indices</i> in <code>dq = deque()</code>. For <code>i, x</code> in <code>enumerate(nums)</code>: pop right while <code>dq and nums[dq[-1]] &lt;= x</code>; append <code>i</code>; if <code>dq[0] &lt;= i - k</code>, <code>dq.popleft()</code>; if <code>i &gt;= k - 1</code>, append <code>nums[dq[0]]</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>from collections import deque
 
 def max_sliding_window(nums, k):
@@ -147,11 +162,13 @@ def max_sliding_window(nums, k):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_sliding_window([1,3,-1,-3,5], 3)">
 <defs><marker id="ad60t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad60t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0..2 ([1, 3, -1]): dq=[1(3), 2(-1)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">window max = nums[1] = 3</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3 (-3): dq=[1(3), 2(-1), 3(-3)] → max 3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">index 1 still inside [1..3]</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4 (5): pops 3, 2, 1 → dq=[4(5)]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">window max jumps cleanly to 5 in O(n)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad60t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0..2 ([1, 3, -1]): dq=[1(3), 2(-1)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">window max = nums[1] = 3</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3 (-3): dq=[1(3), 2(-1), 3(-3)] → max 3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">index 1 still inside [1..3]</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4 (5): pops 3, 2, 1 → dq=[4(5)]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">window max jumps cleanly to 5 in O(n)</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing between Prompting, RAG, and Fine-Tuning">
 <defs><marker id="a42" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a42)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Try Prompting + Evals first</text><text x="165" y="58" text-anchor="middle" font-size="12">zero/few-shot + structured output</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Missing facts or stale data?</text><text x="165" y="148" text-anchor="middle" font-size="12">add RAG (hybrid search + citations)</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Need style, speed, or lower $?</text><text x="165" y="238" text-anchor="middle" font-size="12">fine-tune small student model (SFT)</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Curate / distill JSONL dataset</text><text x="165" y="328" text-anchor="middle" font-size="12">teacher outputs filtered by evals</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare vs. prompt baseline</text><text x="165" y="418" text-anchor="middle" font-size="12">only ship if student beats cost/quality</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a42)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Try Prompting + Evals first</text><text x="165" y="58" text-anchor="middle" font-size="12">zero/few-shot + structured output</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Missing facts or stale data?</text><text x="165" y="148" text-anchor="middle" font-size="12">add RAG (hybrid search + citations)</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Need style, speed, or lower $?</text><text x="165" y="238" text-anchor="middle" font-size="12">fine-tune small student model (SFT)</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Curate / distill JSONL dataset</text><text x="165" y="328" text-anchor="middle" font-size="12">teacher outputs filtered by evals</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare vs. prompt baseline</text><text x="165" y="418" text-anchor="middle" font-size="12">only ship if student beats cost/quality</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -89,22 +89,31 @@ print(json.dumps(row))</code></pre>
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: backtracking — subsets)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: recursion, backtracking decision tree (include vs. skip). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Backtracking (Subsets / Decision Tree in Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Backtracking (Subsets / Decision Tree in Python)</b><br>
 <b>What is Backtracking?</b> Exploring all valid combinations by making a choice at index <code>i</code> (e.g., <b>include</b> <code>items[i]</code> or <b>skip</b> <code>items[i]</code>), recursing deeper, and <b>undoing</b> the choice (<code>path.pop()</code>) when returning!<br>
 <b>How Subsets works in O(n · 2ⁿ):</b><br>
 • At index <code>i == len(items)</code>: append a <i>copy</i> <code>list(path)</code> to <code>res</code>!<br>
 • Branch 1 (skip): <code>dfs(i + 1)</code>.<br>
 • Branch 2 (pick): <code>path.append(items[i]); dfs(i + 1); path.pop()</code>.<br>
-<b>Interview trigger:</b> “Generate all subsets / combinations / permutations / feature ablations” → Backtracking!</div>
+<b>Interview trigger:</b> “Generate all subsets / combinations / permutations / feature ablations” → Backtracking!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Backtracking include vs skip tree">
 <defs><marker id="ad42p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad42p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Base case: i == len(items)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">append path[:] copy (never append path directly!)</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Branch 1 (skip items[i]): dfs(i + 1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">explores all combinations without items[i]</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Branch 2 (pick): append → dfs(i+1) → pop()</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop() undoes the pick cleanly (backtracks)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad42p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Base case: i == len(items)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">append path[:] copy (never append path directly!)</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Branch 1 (skip items[i]): dfs(i + 1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">explores all combinations without items[i]</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Branch 2 (pick): append → dfs(i+1) → pop()</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop() undoes the pick cleanly (backtracks)</text>
 </svg>
 <div class="box key"><b>Task.</b> To run an ablation study over prompt/RAG features <code>features</code> (a list of distinct strings), write <code>all_feature_sets(features)</code> using backtracking to return all <code>2ⁿ</code> subsets. Return them sorted by length first, then lexicographically (e.g., <code>[]</code> first, then 1-element subsets, etc.).</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>all_feature_sets([&quot;rag&quot;, &quot;cot&quot;])</code><br><code># [[], [&quot;cot&quot;], [&quot;rag&quot;], [&quot;cot&quot;, &quot;rag&quot;]]  (each inner subset sorted, then sorted by (len, items))</code></div>
 <pre><code>all_feature_sets(["rag", "cot"])
 # [[], ["cot"], ["rag"], ["cot", "rag"]]  (each inner subset sorted, then sorted by (len, items))</code></pre>
 
@@ -118,7 +127,13 @@ assert all_feature_sets([]) == [[]], "empty -> [ [] ]"</script>
 
 <details><summary>💡 Hint</summary>Sort <code>items = sorted(features)</code> first so every subset built in order is already sorted. Run backtracking <code>dfs(i, path)</code>, then return <code>sorted(res, key=lambda s: (len(s), s))</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def all_feature_sets(features):
     items = sorted(features)
     res, path = [], []
@@ -140,11 +155,13 @@ assert all_feature_sets([]) == [[]], "empty -> [ [] ]"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: all_feature_sets(['rag','cot'])">
 <defs><marker id="ad42t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad42t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">items = ["cot", "rag"] · skip both → []</text><text x="185" y="46" text-anchor="middle" font-size="11.5">skip "cot", pick "rag" → ["rag"]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pick "cot", skip "rag" → ["cot"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pick both → ["cot", "rag"]</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Sort by (len(s), s)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[[], ["cot"], ["rag"], ["cot", "rag"]]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad42t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">items = ["cot", "rag"] · skip both → []</text><text x="185" y="46" text-anchor="middle" font-size="11.5">skip "cot", pick "rag" → ["rag"]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pick "cot", skip "rag" → ["cot"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pick both → ["cot", "rag"]</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Sort by (len(s), s)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[[], ["cot"], ["rag"], ["cot", "rag"]]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

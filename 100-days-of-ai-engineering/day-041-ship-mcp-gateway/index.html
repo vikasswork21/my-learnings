@@ -22,12 +22,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Dockerizing, load-testing, and shipping the MCP Gateway">
 <defs><marker id="a41" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a41)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Multi-stage Dockerfile</text><text x="165" y="58" text-anchor="middle" font-size="12">slim runtime + non-root + .dockerignore</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Verify /healthz &amp; /stream</text><text x="165" y="148" text-anchor="middle" font-size="12">SSE flushes immediately; no buffering</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Run burst load test</text><text x="165" y="238" text-anchor="middle" font-size="12">measure p50, p95 TTFT &amp; 429 behavior</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add GitHub Actions CI</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + eval gate on every PR</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 6</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a41)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Multi-stage Dockerfile</text><text x="165" y="58" text-anchor="middle" font-size="12">slim runtime + non-root + .dockerignore</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Verify /healthz &amp; /stream</text><text x="165" y="148" text-anchor="middle" font-size="12">SSE flushes immediately; no buffering</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Run burst load test</text><text x="165" y="238" text-anchor="middle" font-size="12">measure p50, p95 TTFT &amp; 429 behavior</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add GitHub Actions CI</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + eval gate on every PR</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 6</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -112,21 +112,30 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> An LLM endpoint had unpredictable p95 latency spikes and 429 failures under burst traffic. <b>Task:</b> Cut cost and tail latency without sacrificing accuracy. <b>Action:</b> Instrumented span tracing to isolate the slowest calls, reordered prompts for static-prefix caching, added a sliding-window rate limiter + circuit breaker with a tested backup provider, and verified with a 30-request load test. <b>Result:</b> Cut p95 latency and eliminated cascading timeouts under burst load.</details></div>
 
 <h2>9 · Coding question: peak concurrent requests (Sweep-Line)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n log n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: sweep-line events, sorting. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Sweep-Line Pattern (Peak Concurrency / Meeting Rooms II)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Sweep-Line Pattern (Peak Concurrency / Meeting Rooms II)</b><br>
 <b>What is Sweep-Line?</b> Given intervals <code>[start, end)</code> of active requests, instead of checking every timestamp, convert each interval into two events: <code>(start, +1)</code> (request starts) and <code>(end, -1)</code> (request finishes)!<br>
 <b>How it works in O(n log n):</b><br>
 1. Sort all events by time; on a tie at the same timestamp, put <code>-1</code> (end) <b>before</b> <code>+1</code> (start) since half-open <code>[start, end)</code> means an ending request frees its slot before a new one starts.<br>
 2. Sweep through events keeping <code>cur += delta</code> and tracking <code>best = max(best, cur)</code>.<br>
-<b>Interview trigger:</b> “Minimum meeting rooms / peak concurrent users / max overlapping intervals” → Sweep-Line Events!</div>
+<b>Interview trigger:</b> “Minimum meeting rooms / peak concurrent users / max overlapping intervals” → Sweep-Line Events!<br>
+<b>Under the Hood (Python):</b> In Python, <code>list.sort()</code> and <code>sorted()</code> use <b>Timsort</b> (a hybrid merge+insertion sort) in <b>O(n log n)</b> worst-case time, and it is <b>stable</b> (preserves original order on ties). Sorting by index or end-time unlocks single-pass greedy decisions.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sweep-line events for peak concurrency">
 <defs><marker id="ad41p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad41p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Split [s, e) into (s, +1) and (e, −1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">2n events total</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort events by (time, delta)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">−1 comes before +1 at the same timestamp</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Sweep: cur += delta; best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(n) space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad41p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Split [s, e) into (s, +1) and (e, −1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">2n events total</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort events by (time, delta)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">−1 comes before +1 at the same timestamp</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Sweep: cur += delta; best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(n) space</text>
 </svg>
 <div class="box key"><b>Task.</b> Given <code>intervals</code>, a list of <code>[start, end]</code> request spans (half-open <code>[start, end)</code>, so <code>[0, 5]</code> and <code>[5, 10]</code> do <b>not</b> overlap), write <code>max_concurrent(intervals)</code> returning the peak number of requests running simultaneously. Return <code>0</code> if empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_concurrent([[0, 5], [2, 8], [5, 10]])  # 2  ([0,5] ends at 5 before [5,10] starts)</code><br><code>max_concurrent([[1, 4], [2, 3], [2, 5]])   # 3</code></div>
 <pre><code>max_concurrent([[0, 5], [2, 8], [5, 10]])  # 2  ([0,5] ends at 5 before [5,10] starts)
 max_concurrent([[1, 4], [2, 3], [2, 5]])   # 3</code></pre>
 
@@ -141,7 +150,13 @@ assert max_concurrent([]) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Build <code>events = []</code> with <code>(s, 1)</code> and <code>(e, -1)</code> for each <code>s, e</code>. Sort <code>events</code> (Python naturally puts <code>-1</code> before <code>1</code> on equal timestamps!), then track running sum and max.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Checking all subsets or pairs without sorting takes <b>O(2ⁿ)</b> or <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Greedy & Intervals · Sort + Single Pass)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def max_concurrent(intervals):
     events = []
     for s, e in intervals:
@@ -160,11 +175,13 @@ assert max_concurrent([]) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_concurrent([[0,5],[2,8],[5,10]])">
 <defs><marker id="ad41t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad41t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">(0,+1) → cur=1 · (2,+1) → cur=2 (best=2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">two requests active between t=2 and t=5</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">At t=5: (5,−1) runs BEFORE (5,+1)!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">cur drops 2→1, then rises 1→2 (never hits 3)</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(8,−1) → cur=1 · (10,−1) → cur=0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return best = 2</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad41t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">(0,+1) → cur=1 · (2,+1) → cur=2 (best=2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">two requests active between t=2 and t=5</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">At t=5: (5,−1) runs BEFORE (5,+1)!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">cur drops 2→1, then rises 1→2 (never hits 3)</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(8,−1) → cur=1 · (10,−1) → cur=0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return best = 2</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

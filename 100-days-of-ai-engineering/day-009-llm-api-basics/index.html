@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: one API call, from messages to a stored reply">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Build the messages</text><text x="165" y="58" text-anchor="middle" font-size="12">system + history + new user message</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send the call</text><text x="165" y="148" text-anchor="middle" font-size="12">key + model name + settings</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Model reads the list</text><text x="165" y="238" text-anchor="middle" font-size="12">no memory from earlier calls</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Read the response</text><text x="165" y="328" text-anchor="middle" font-size="12">text + token usage + stop reason</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Append the reply</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for the next turn</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Build the messages</text><text x="165" y="58" text-anchor="middle" font-size="12">system + history + new user message</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send the call</text><text x="165" y="148" text-anchor="middle" font-size="12">key + model name + settings</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Model reads the list</text><text x="165" y="238" text-anchor="middle" font-size="12">no memory from earlier calls</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Read the response</text><text x="165" y="328" text-anchor="middle" font-size="12">text + token usage + stop reason</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Append the reply</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for the next turn</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -131,22 +131,31 @@ s.oninput=draw;draw()})</script>
 <p>Then answer in one line: why did the second run forget, and what would you log in production?</p>
 
 <h2>9 · Coding question: clean a chat history in place</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Easy · 15 min · skills: two pointers (read and write) on a list. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Slow &amp; Fast Two Pointers (In-Place List Write)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Slow &amp; Fast Two Pointers (In-Place List Write)</b><br>
 <b>What is the Read/Write Two-Pointer pattern?</b> You want to filter or deduplicate a Python <code>list</code> <b>in place</b> without allocating a second list (<b>O(1)</b> extra space).<br>
 <b>How the two pointers work:</b><br>
 • <code>write</code> (slow pointer): marks the end of the clean prefix (<code>msgs[:write]</code> is always clean).<br>
 • <code>read</code> (fast pointer): scans forward from <code>1</code> to <code>len(msgs) - 1</code>.<br>
 • When <code>msgs[read] != msgs[write - 1]</code>, copy it forward: <code>msgs[write] = msgs[read]; write += 1</code>.<br>
-<b>Interview trigger:</b> “Remove duplicates / move zeroes / filter in-place in O(1) space” → Slow/Fast Read-Write Pointers in <b>O(n)</b> time.</div>
+<b>Interview trigger:</b> “Remove duplicates / move zeroes / filter in-place in O(1) space” → Slow/Fast Read-Write Pointers in <b>O(n)</b> time.<br>
+<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Read and write two pointers">
 <defs><marker id="ad9p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad9p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start write = 1 (index 0 always stays)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if not msgs: return 0</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Scan read from 1 to len(msgs) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">same as msgs[write − 1]? skip! different? keep!</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Copy forward: msgs[write] = msgs[read]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">write += 1 · return write at the end</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad9p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start write = 1 (index 0 always stays)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if not msgs: return 0</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Scan read from 1 to len(msgs) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">same as msgs[write − 1]? skip! different? keep!</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Copy forward: msgs[write] = msgs[read]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">write += 1 · return write at the end</text>
 </svg>
 <div class="box key"><b>Task.</b> A user double-clicks Send, so your app appends the same message twice. The model would see it twice and you would pay for it twice. Write <code>dedupe_history(msgs)</code>. <code>msgs</code> is a list of <code>(role, text)</code> tuples. Remove <b>consecutive</b> duplicates (same role and same text, back to back) <b>in place</b>, keeping the first of each run, and return the new length <code>k</code>. The first <code>k</code> items of <code>msgs</code> must be the cleaned history. Do not build a second list. A repeat that is not back to back must stay, because the user may really say “Hi” again later.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>h = [(&quot;system&quot;, &quot;Be brief&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;),</code><br><code>     (&quot;assistant&quot;, &quot;Hello!&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;)]</code><br><code>k = dedupe_history(h)       # 4</code><br><code>h[:k]   # [(&quot;system&quot;,&quot;Be brief&quot;), (&quot;user&quot;,&quot;Hi&quot;), (&quot;assistant&quot;,&quot;Hello!&quot;), (&quot;user&quot;,&quot;Hi&quot;)]</code><br><code>dedupe_history([(&quot;user&quot;, &quot;ok&quot;), (&quot;assistant&quot;, &quot;ok&quot;)])   # 2  same text, different role: both stay</code></div>
 <pre><code>h = [("system", "Be brief"), ("user", "Hi"), ("user", "Hi"),
      ("assistant", "Hello!"), ("user", "Hi"), ("user", "Hi"), ("user", "Hi")]
 k = dedupe_history(h)       # 4
@@ -177,7 +186,13 @@ for n in range(0, 8):
         assert isinstance(got, int), "return the new length, not a list"
         assert got == len(want) and work[:got] == want, "matches groupby for %r" % (lst,)</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Keep a write pointer for the next free slot and a read pointer that scans forward. The first message is always kept, so write starts at 1. Copy msgs[read] to msgs[write] only when it differs from the last kept message, msgs[write - 1].</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>def dedupe_history(msgs):
     if not msgs:
         return 0
@@ -197,13 +212,15 @@ for n in range(0, 8):
 </ol>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: dedupe_history">
 <defs><marker id="ad9t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad9t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">read=1 ("user","Hi") ≠ ("system","Be brief")</text><text x="185" y="48" text-anchor="middle" font-size="11.5">keep at write=1 → write becomes 2</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">read=2 ("user","Hi") == msgs[1]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">consecutive duplicate → skip! write stays 2</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">read=3 ("assistant","Hello!") ≠ msgs[1]</text><text x="185" y="189" text-anchor="middle" font-size="11.5">write to msgs[2] → write becomes 3</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">read=4..6: keep one "Hi" at msgs[3] → return 4</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad9t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">read=1 ("user","Hi") ≠ ("system","Be brief")</text><text x="185" y="48" text-anchor="middle" font-size="11.5">keep at write=1 → write becomes 2</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">read=2 ("user","Hi") == msgs[1]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">consecutive duplicate → skip! write stays 2</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">read=3 ("assistant","Hello!") ≠ msgs[1]</text><text x="185" y="189" text-anchor="middle" font-size="11.5">write to msgs[2] → write becomes 3</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">read=4..6: keep one "Hi" at msgs[3] → return 4</text>
 </svg>
 <div class="box why"><b>Stretch (the other half of today’s DSA slot): container with most water.</b> Put one pointer at each end, compute the area, then move the pointer at the <i>shorter</i> line inward, because only a taller line can beat the current area. Track the best area. O(n) time.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

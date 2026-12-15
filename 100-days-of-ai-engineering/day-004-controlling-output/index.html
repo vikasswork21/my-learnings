@@ -27,12 +27,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: scores, divide by temperature, softmax, trim with top-k and top-p, sample one token">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Scores (logits)</text><text x="165" y="58" text-anchor="middle" font-size="12">one raw score per possible token</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② ÷ temperature</text><text x="165" y="148" text-anchor="middle" font-size="12">low = sharper gaps · high = flatter</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ softmax</text><text x="165" y="238" text-anchor="middle" font-size="12">scores → probabilities (sum to 100%)</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Trim: top-k / top-p</text><text x="165" y="328" text-anchor="middle" font-size="12">drop unlikely tokens, renormalise</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Sample one token</text><text x="165" y="418" text-anchor="middle" font-size="12">append it, repeat (Day 1’s loop)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Scores (logits)</text><text x="165" y="58" text-anchor="middle" font-size="12">one raw score per possible token</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② ÷ temperature</text><text x="165" y="148" text-anchor="middle" font-size="12">low = sharper gaps · high = flatter</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ softmax</text><text x="165" y="238" text-anchor="middle" font-size="12">scores → probabilities (sum to 100%)</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Trim: top-k / top-p</text><text x="165" y="328" text-anchor="middle" font-size="12">drop unlikely tokens, renormalise</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Sample one token</text><text x="165" y="418" text-anchor="middle" font-size="12">append it, repeat (Day 1’s loop)</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -123,20 +123,29 @@ creative = init_chat_model("openai:gpt-4o", temperature=0.8, top_p=0.9)</code></
 <tr><td>1.2</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 
 <h2>10 · Coding question: build the sampler’s probabilities</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 25 min · skills: lists, sorting, sets, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python Index Sorting &amp; <code>set</code> Intersection</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Index Sorting &amp; <code>set</code> Intersection</b><br>
 <b>Why sort indices instead of values?</b> If you sort <code>probs</code> directly, you lose which token index each probability belonged to. Instead, sort <code>range(n)</code> by value:<br>
 <code>order = sorted(range(n), key=lambda i: probs[i], reverse=True)</code> → <b>O(n log n)</b><br>
 <b>What is a <code>set</code>?</b> An unordered collection of unique items with <b>O(1)</b> membership (<code>i in keep</code>) and fast intersection (<code>keep &amp;= nucleus</code> keeps only items in both sets).<br>
-<b>Interview Pattern — <i>Index-Sort + Set Masking</i>:</b> Whenever you must rank items, filter by top-k / threshold, and return results in their <i>original order</i>, sort indices and mask with a <code>set</code>.</div>
+<b>Interview Pattern — <i>Index-Sort + Set Masking</i>:</b> Whenever you must rank items, filter by top-k / threshold, and return results in their <i>original order</i>, sort indices and mask with a <code>set</code>.<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Index sorting and set intersection">
 <defs><marker id="ad4p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad4p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
-<rect class="s1" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Scale logits / T → softmax → probs</text><text x="185" y="54" text-anchor="middle" font-size="11.5">(if T == 0: return 1.0 at argmax, 0.0 elsewhere)</text>
-<rect class="s2" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Sort indices by prob descending</text><text x="185" y="138" text-anchor="middle" font-size="11.5">keep = set(order[:top_k]) &amp; nucleus(top_p)</text>
-<rect class="s3" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Zero dropped &amp; renormalize kept</text><text x="185" y="222" text-anchor="middle" font-size="11.5">probs[i] / sum(kept) if i in keep else 0.0</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad4p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Scale logits / T → softmax → probs</text><text x="185" y="54" text-anchor="middle" font-size="11.5">(if T == 0: return 1.0 at argmax, 0.0 elsewhere)</text>
+<rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Sort indices by prob descending</text><text x="185" y="138" text-anchor="middle" font-size="11.5">keep = set(order[:top_k]) &amp; nucleus(top_p)</text>
+<rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Zero dropped &amp; renormalize kept</text><text x="185" y="222" text-anchor="middle" font-size="11.5">probs[i] / sum(kept) if i in keep else 0.0</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>sample_probs(logits, temperature, top_k=None, top_p=None)</code> that returns the final probability for each token (same order as <code>logits</code>), with no randomness. Steps: 1) if <code>temperature == 0</code>, return a one-hot list on the highest logit. 2) divide logits by temperature and apply softmax. 3) if <code>top_k</code> is set, keep only the k most likely. 4) if <code>top_p</code> is set, keep the smallest top set whose probabilities add up to at least p (measured on the step-2 probabilities). 5) set removed tokens to 0 and renormalise the rest so they sum to 1.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>logits = [2.0, 1.0, 0.0]</code><br><code>sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]</code><br><code>sample_probs(logits, 1.0, top_k=2)    # [0.731, 0.269, 0.0]</code><br><code>sample_probs(logits, 1.0, top_p=0.6)  # [1.0, 0.0, 0.0]  (first token alone already covers 0.665)</code><br><code>sample_probs(logits, 0.5)             # [0.867, 0.117, 0.016]  (sharper)</code></div>
 <pre><code>logits = [2.0, 1.0, 0.0]
 
 sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]
@@ -158,7 +167,13 @@ assert abs(p[0] - 0.8668) < 1e-3, "lower temperature sharpens"
 p = sample_probs([2.0, 1.0, 0.0], 0)
 assert p == [1.0, 0.0, 0.0], "temperature 0 is one-hot"</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Get <code>order = sorted(range(n), key=lambda i: probs[i], reverse=True)</code>. Keep a set of indices to <code>keep</code>: start with everything, intersect with <code>order[:top_k]</code>, then walk <code>order</code> adding probabilities until the running total reaches <code>top_p</code> and intersect with that set. Finally divide each kept probability by the kept total.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import math
 
 def sample_probs(logits, temperature, top_k=None, top_p=None):
@@ -196,13 +211,15 @@ def sample_probs(logits, temperature, top_k=None, top_p=None):
 </ol>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: sample_probs([2, 1, 0], T=1, top_k=2)">
 <defs><marker id="ad4t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad4t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: softmax([2.0, 1.0, 0.0])</text><text x="185" y="48" text-anchor="middle" font-size="11.5">probs = [0.665, 0.245, 0.090]</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: order = [0, 1, 2]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">top_k=2 → keep = {0, 1} (index 2 dropped)</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: kept_total = 0.665 + 0.245 = 0.910</text><text x="185" y="189" text-anchor="middle" font-size="11.5">divide kept probs by 0.910</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [0.731, 0.269, 0.0]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad4t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: softmax([2.0, 1.0, 0.0])</text><text x="185" y="48" text-anchor="middle" font-size="11.5">probs = [0.665, 0.245, 0.090]</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: order = [0, 1, 2]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">top_k=2 → keep = {0, 1} (index 2 dropped)</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: kept_total = 0.665 + 0.245 = 0.910</text><text x="185" y="189" text-anchor="middle" font-size="11.5">divide kept probs by 0.910</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [0.731, 0.269, 0.0]</text>
 </svg>
 <div class="box why"><b>How does this become one token?</b> Draw a random number and walk the probabilities until the running total passes it (the “Sample ×20” button above does exactly this).</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

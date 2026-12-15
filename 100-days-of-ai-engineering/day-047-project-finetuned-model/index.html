@@ -23,12 +23,12 @@
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 6 Fine-Tuned and Quantized Domain Model">
 <defs><marker id="a47" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a47)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate &amp; decontaminate</text><text x="165" y="58" text-anchor="middle" font-size="12">dedup train · lock 100-item eval set</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Baseline eval (untuned)</text><text x="165" y="148" text-anchor="middle" font-size="12">measure base schema &amp; task accuracy</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ QLoRA SFT + DPO pass</text><text x="165" y="238" text-anchor="middle" font-size="12">4-bit NF4 base · train &lt;1% adapter params</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Merge &amp; 4-bit quantize</text><text x="165" y="328" text-anchor="middle" font-size="12">merge_and_unload() → AWQ/GGUF</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Serve on vLLM + re-eval</text><text x="165" y="418" text-anchor="middle" font-size="12">verify quality jump &amp; tokens/sec</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a47)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate &amp; decontaminate</text><text x="165" y="58" text-anchor="middle" font-size="12">dedup train · lock 100-item eval set</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Baseline eval (untuned)</text><text x="165" y="148" text-anchor="middle" font-size="12">measure base schema &amp; task accuracy</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ QLoRA SFT + DPO pass</text><text x="165" y="238" text-anchor="middle" font-size="12">4-bit NF4 base · train &lt;1% adapter params</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Merge &amp; 4-bit quantize</text><text x="165" y="328" text-anchor="middle" font-size="12">merge_and_unload() → AWQ/GGUF</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Serve on vLLM + re-eval</text><text x="165" y="418" text-anchor="middle" font-size="12">verify quality jump &amp; tokens/sec</text>
 </svg>
 
 <div class="box ana"><b>Analogy: custom-tailoring a suit before shipping it.</b> First take exact measurements (baseline eval), trim loose threads from the fabric (curation + decontamination), tailor only the seams (QLoRA + DPO), press them flat (<code>merge_and_unload</code>), and pack it in a travel bag (4-bit AWQ) for fast delivery (vLLM).</div>
@@ -71,21 +71,30 @@ merged.save_pretrained("./outputs/domain-merged")</code></pre>
 <li><b>Wind tunnel:</b> Serves via vLLM and proves the lift — <i>Eval on vLLM</i>.</li></ol></div>
 
 <h2>Coding question (with today’s DSA: Top-K Frequent Tokens via Heap)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: hash map counting, min-heap / <code>heapq.nlargest</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Top-K Frequent Elements (Counter + Heap)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Top-K Frequent Elements (Counter + Heap)</b><br>
 <b>Why use a Heap for Top-K?</b> When curating a vocabulary or inspecting dataset token bias across millions of tokens, sorting all <code>u</code> unique tokens takes <code>O(u log u)</code>. Keeping a size-<code>k</code> min-heap (or <code>heapq.nlargest</code>) runs in <b>O(u log k)</b>!<br>
 <b>How it works:</b><br>
 1. Count frequencies with <code>collections.Counter(tokens)</code> in <code>O(n)</code>.<br>
 2. Push <code>(freq, token)</code> onto a min-heap of max size <code>k</code> (popping whenever <code>len(heap) &gt; k</code>), or use <code>heapq.nlargest(k, counts.items(), key=lambda x: x[1])</code>.<br>
-<b>Interview trigger:</b> “Top K most frequent / K largest / K closest” → Counter + Heap!</div>
+<b>Interview trigger:</b> “Top K most frequent / K largest / K closest” → Counter + Heap!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Top-K frequent tokens with Counter and Heap">
 <defs><marker id="ad47p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad47p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Count frequencies: Counter(tokens)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(n) pass builds token → freq map</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Maintain size-k min-heap of (freq, tok)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if len(heap) &gt; k: heappop() evicts smallest</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Extract top k sorted by (-freq, tok)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n + u log k) time</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad47p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Count frequencies: Counter(tokens)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(n) pass builds token → freq map</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Maintain size-k min-heap of (freq, tok)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if len(heap) &gt; k: heappop() evicts smallest</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Extract top k sorted by (-freq, tok)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n + u log k) time</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>top_k_tokens(tokens, k)</code> returning the <code>k</code> most frequent tokens ordered from highest frequency to lowest (break ties alphabetically so output is deterministic). Return <code>[]</code> if <code>k &lt;= 0</code> or <code>tokens</code> is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>top_k_tokens([&quot;json&quot;, &quot;api&quot;, &quot;json&quot;, &quot;rag&quot;, &quot;api&quot;, &quot;json&quot;], 2)  # [&quot;json&quot;, &quot;api&quot;]</code><br><code>top_k_tokens([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;], 2)                                # [&quot;a&quot;, &quot;b&quot;] (all freq 1, alphabetical)</code></div>
 <pre><code>top_k_tokens(["json", "api", "json", "rag", "api", "json"], 2)  # ["json", "api"]
 top_k_tokens(["b", "a", "c"], 2)                                # ["a", "b"] (all freq 1, alphabetical)</code></pre>
 
@@ -100,7 +109,13 @@ assert top_k_tokens([], 3) == [], "empty"</script>
 
 <details><summary>💡 Hint</summary>Count with <code>Counter(tokens)</code>. Use <code>heapq.nsmallest(k, counts.items(), key=lambda item: (-item[1], item[0]))</code> to pick the top <code>k</code> by highest frequency and alphabetical tie-break in <code>O(u log k)</code>!</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import Counter
 import heapq
 
@@ -117,11 +132,13 @@ def top_k_tokens(tokens, k):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: top_k_tokens">
 <defs><marker id="ad47t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad47t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Counter: {"json": 3, "api": 2, "rag": 1}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">keys: (-3,"json"), (-2,"api"), (-1,"rag")</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">heapq.nsmallest(k=2) keeps 2 best</text><text x="185" y="114" text-anchor="middle" font-size="11.5">("json", 3) and ("api", 2)</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Extract tokens → ["json", "api"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">deterministic &amp; O(n + u log k)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad47t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Counter: {"json": 3, "api": 2, "rag": 1}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">keys: (-3,"json"), (-2,"api"), (-1,"rag")</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">heapq.nsmallest(k=2) keeps 2 best</text><text x="185" y="114" text-anchor="middle" font-size="11.5">("json", 3) and ("api", 2)</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Extract tokens → ["json", "api"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">deterministic &amp; O(n + u log k)</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production AI Canary, Rollback, and Postmortem Loop">
 <defs><marker id="a87" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a87)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Shadow Traffic Test</text><text x="165" y="58" text-anchor="middle" font-size="12">compare candidate vs prod silently</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② 5% Canary + Auto-Rollback</text><text x="165" y="148" text-anchor="middle" font-size="12">abort if 429/JSON/refusal spikes</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Instant Flag Rollback (&lt;60s)</text><text x="165" y="238" text-anchor="middle" font-size="12">revert prompt/model version immediately</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Bisect 4 Moving Parts</text><text x="165" y="328" text-anchor="middle" font-size="12">Prompt vs Model vs Index vs Tools</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Blameless Postmortem + Eval</text><text x="165" y="418" text-anchor="middle" font-size="12">add incident trace to golden CI suite</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a87)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Shadow Traffic Test</text><text x="165" y="58" text-anchor="middle" font-size="12">compare candidate vs prod silently</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② 5% Canary + Auto-Rollback</text><text x="165" y="148" text-anchor="middle" font-size="12">abort if 429/JSON/refusal spikes</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Instant Flag Rollback (&lt;60s)</text><text x="165" y="238" text-anchor="middle" font-size="12">revert prompt/model version immediately</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Bisect 4 Moving Parts</text><text x="165" y="328" text-anchor="middle" font-size="12">Prompt vs Model vs Index vs Tools</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Blameless Postmortem + Eval</text><text x="165" y="418" text-anchor="middle" font-size="12">add incident trace to golden CI suite</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -86,22 +86,31 @@ def should_rollback(canary: dict, baseline: dict) -&gt; bool:
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: First Bad Version)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Easy · 15 min · skills: lower-bound binary search, bisecting regressions in <code>O(log n)</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — First Bad Version (Lower-Bound Binary Search)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — First Bad Version (Lower-Bound Binary Search)</b><br>
 <b>How do you find the exact commit/version <code>1 .. n</code> that introduced a regression when <code>is_bad(v)</code> turns from <code>False</code> to <code>True</code>?</b><br>
 Because every version after the first bad one is also bad (<code>[False, False, ..., True, True]</code>), use <b>Lower-Bound Binary Search</b>:<br>
 • Set <code>lo = 1, hi = n</code>.<br>
 • While <code>lo &lt; hi</code>: <code>mid = (lo + hi) // 2</code>. If <code>is_bad(mid)</code> is True, set <code>hi = mid</code> (keep <code>mid</code> as candidate!); else set <code>lo = mid + 1</code>!<br>
 At the end, <code>lo == hi</code> is the exact first bad version in <b>O(log n)</b> calls!<br>
-<b>Interview trigger:</b> “Find first index/version where monotonic predicate becomes True” → Lower-Bound Binary Search!</div>
+<b>Interview trigger:</b> “Find first index/version where monotonic predicate becomes True” → Lower-Bound Binary Search!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: First Bad Version binary search">
 <defs><marker id="ad87p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad87p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init lo = 1, hi = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">search range of version numbers</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If is_bad(mid): hi = mid else lo = mid + 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">never discard mid when it is bad</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Loop ends at lo == hi → return lo</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) API calls</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad87p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init lo = 1, hi = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">search range of version numbers</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If is_bad(mid): hi = mid else lo = mid + 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">never discard mid when it is bad</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Loop ends at lo == hi → return lo</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) API calls</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>first_bad_version(n, is_bad)</code> where <code>n &gt;= 1</code> and <code>is_bad(v)</code> is a callable returning <code>True</code> if version <code>v</code> is bad and <code>False</code> if good. Return the smallest integer <code>v</code> in <code>1..n</code> for which <code>is_bad(v)</code> is <code>True</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>first_bad_version(5, lambda v: v &amp;gt;= 4)  # 4</code><br><code>first_bad_version(1, lambda v: v &amp;gt;= 1)  # 1</code></div>
 <pre><code>first_bad_version(5, lambda v: v &gt;= 4)  # 4
 first_bad_version(1, lambda v: v &gt;= 1)  # 1</code></pre>
 
@@ -119,7 +128,13 @@ assert first_bad_version(1024, probe) == 999 and calls <= 12, "O(log n) calls"</
 
 <details><summary>💡 Hint</summary>Set <code>lo, hi = 1, n</code>. While <code>lo &lt; hi</code>: compute <code>mid = (lo + hi) // 2</code>. If <code>is_bad(mid)</code>, set <code>hi = mid</code>; else set <code>lo = mid + 1</code>. Return <code>lo</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def first_bad_version(n, is_bad):
     lo, hi = 1, n
     while lo &lt; hi:
@@ -136,11 +151,13 @@ assert first_bad_version(1024, probe) == 999 and calls <= 12, "O(log n) calls"</
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: first_bad_version(5, >=4)">
 <defs><marker id="ad87t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad87t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=5 → mid=3: is_bad(3)=False</text><text x="185" y="46" text-anchor="middle" font-size="11.5">lo moves to 4</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=4, hi=5 → mid=4: is_bad(4)=True</text><text x="185" y="114" text-anchor="middle" font-size="11.5">hi shrinks to 4</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo == hi == 4 → returns 4</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) git-bisect style</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad87t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=5 → mid=3: is_bad(3)=False</text><text x="185" y="46" text-anchor="middle" font-size="11.5">lo moves to 4</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=4, hi=5 → mid=4: is_bad(4)=True</text><text x="185" y="114" text-anchor="middle" font-size="11.5">hi shrinks to 4</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo == hi == 4 → returns 4</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) git-bisect style</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

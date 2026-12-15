@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: from schema to a decision">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Define the schema</text><text x="165" y="58" text-anchor="middle" font-size="12">fields, types, required, allowed values</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Ask for that shape</text><text x="165" y="148" text-anchor="middle" font-size="12">structured-output call</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Parse the reply</text><text x="165" y="238" text-anchor="middle" font-size="12">text becomes your Pydantic object</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Validate</text><text x="165" y="328" text-anchor="middle" font-size="12">type, range, allowed values</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Decide</text><text x="165" y="418" text-anchor="middle" font-size="12">use it, retry with the error, or reject</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Define the schema</text><text x="165" y="58" text-anchor="middle" font-size="12">fields, types, required, allowed values</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Ask for that shape</text><text x="165" y="148" text-anchor="middle" font-size="12">structured-output call</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Parse the reply</text><text x="165" y="238" text-anchor="middle" font-size="12">text becomes your Pydantic object</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Validate</text><text x="165" y="328" text-anchor="middle" font-size="12">type, range, allowed values</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Decide</text><text x="165" y="418" text-anchor="middle" font-size="12">use it, retry with the error, or reject</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -142,20 +142,29 @@ run()})</script>
 <p>Then answer in one line: which failures would a retry fix, and which need a reject or a person?</p>
 
 <h2>9 · Coding question: the worst burst of retries</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Easy · 15 min · skills: sliding window (fixed size). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Fixed-Size Sliding Window on a Python <code>list</code></b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Fixed-Size Sliding Window on a Python <code>list</code></b><br>
 <b>What is a Sliding Window?</b> A contiguous subarray <code>arr[i-k+1 : i+1]</code> of fixed length <code>k</code> that moves one step right at a time.<br>
 <b>Why not re-sum?</b> Calling <code>sum(arr[i:i+k])</code> at every step repeats work and takes <b>O(n·k)</b>. Instead, compute the first window once (<code>cur = sum(arr[:k])</code>), then slide:<br>
 <code>cur += arr[i] - arr[i - k]</code> (add the entering right item, subtract the leaving left item) → <b>O(1)</b> per step, <b>O(n)</b> total!<br>
-<b>Interview trigger:</b> “Max/min sum or average of any <i>k consecutive</i> elements” → Fixed Sliding Window.</div>
+<b>Interview trigger:</b> “Max/min sum or average of any <i>k consecutive</i> elements” → Fixed Sliding Window.<br>
+<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Fixed sliding window">
 <defs><marker id="ad10p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad10p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard &amp; first window: sum(retries[:k])</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if k &lt; 1 or k &gt; len(retries): return None</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Slide i from k to len(retries) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur += retries[i] − retries[i − k]</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Track best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) total time, O(1) extra space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad10p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard &amp; first window: sum(retries[:k])</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if k &lt; 1 or k &gt; len(retries): return None</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Slide i from k to len(retries) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur += retries[i] − retries[i − k]</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Track best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) total time, O(1) extra space</text>
 </svg>
 <div class="box key"><b>Task.</b> Your extraction job logs how many retries each request needed, in order: <code>retries[i]</code> is the number of retries for request <code>i</code> (0 means it passed first time). Write <code>worst_window(retries, k)</code> that returns the largest total number of retries over any <b>k consecutive</b> requests, so you can spot the worst burst of failures. If <code>k</code> is less than 1 or larger than the list, return <code>None</code>. Use a sliding window, not a fresh sum for every window.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)</code><br><code>worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)</code><br><code>worst_window([5], 1)                         # 5</code><br><code>worst_window([2, 3], 3)                      # None  (k is larger than the list)</code><br><code>worst_window([1, 2], 0)                      # None  (k must be at least 1)</code></div>
 <pre><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)
 worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)
 worst_window([5], 1)                         # 5
@@ -183,7 +192,13 @@ for n in range(0, 7):
         for k in range(-1, 9):
             assert worst_window(r, k) == brute(r, k), "matches brute force for %r with k=%d" % (r, k)</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Add up the first k items once. Then slide the window one step at a time: add the item that enters on the right and subtract the item that leaves on the left. Keep the largest total you have seen.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>def worst_window(retries, k):
     if k &lt; 1 or k &gt; len(retries):
         return None
@@ -203,13 +218,15 @@ for n in range(0, 7):
 </ol>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)">
 <defs><marker id="ad10t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad10t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Init [0, 2, 1]: cur = 3, best = 3</text><text x="185" y="48" text-anchor="middle" font-size="11.5">first window of k=3 computed once</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">i=3 (+0, −0) → [2, 1, 0]: cur = 3</text><text x="185" y="119" text-anchor="middle" font-size="11.5">i=4 (+3, −2) → [1, 0, 3]: cur = 4 → best = 4</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">i=5 (+1, −1) → [0, 3, 1]: cur = 4</text><text x="185" y="189" text-anchor="middle" font-size="11.5">i=6 (+0, −0) → [3, 1, 0]: cur = 4</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">i=7 (+0, −3) → [1, 0, 0]: cur = 1 · return 4</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad10t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Init [0, 2, 1]: cur = 3, best = 3</text><text x="185" y="48" text-anchor="middle" font-size="11.5">first window of k=3 computed once</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">i=3 (+0, −0) → [2, 1, 0]: cur = 3</text><text x="185" y="119" text-anchor="middle" font-size="11.5">i=4 (+3, −2) → [1, 0, 3]: cur = 4 → best = 4</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">i=5 (+1, −1) → [0, 3, 1]: cur = 4</text><text x="185" y="189" text-anchor="middle" font-size="11.5">i=6 (+0, −0) → [3, 1, 0]: cur = 4</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">i=7 (+0, −3) → [1, 0, 0]: cur = 1 · return 4</text>
 </svg>
 <div class="box why"><b>Where you will use this.</b> Rate limits and budgets are often “tokens or errors in the last k requests”. A running window total answers that without rescanning. Tomorrow’s variable-size window (longest unique substring) changes the size as it goes.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

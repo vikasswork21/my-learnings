@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: CI eval gate to Docker container and SSE streaming deploy">
 <defs><marker id="a39" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a39)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pull Request → CI Tests</text><text x="165" y="58" text-anchor="middle" font-size="12">pytest + fake-model regression evals</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build slim Docker image</text><text x="165" y="148" text-anchor="middle" font-size="12">multi-stage · non-root · no secrets</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Deploy + /healthz check</text><text x="165" y="238" text-anchor="middle" font-size="12">inject API keys via runtime secrets</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE chunks</text><text x="165" y="328" text-anchor="middle" font-size="12">data: {token}\n\n · no proxy buffering</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">zero-downtime rollback if needed</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a39)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pull Request → CI Tests</text><text x="165" y="58" text-anchor="middle" font-size="12">pytest + fake-model regression evals</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build slim Docker image</text><text x="165" y="148" text-anchor="middle" font-size="12">multi-stage · non-root · no secrets</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Deploy + /healthz check</text><text x="165" y="238" text-anchor="middle" font-size="12">inject API keys via runtime secrets</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE chunks</text><text x="165" y="328" text-anchor="middle" font-size="12">data: {token}\n\n · no proxy buffering</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">zero-downtime rollback if needed</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -97,22 +97,31 @@ async def stream_chat(prompt: str):
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: queue using two stacks)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Easy–medium · 20 min · skills: LIFO stacks simulating a FIFO queue in amortized O(1). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Implementing a FIFO Queue Using Two LIFO Stacks</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Implementing a FIFO Queue Using Two LIFO Stacks</b><br>
 <b>The classic interview puzzle:</b> You only have Python <code>list</code> stacks (<code>append</code> and <code>pop()</code> from the end—no <code>popleft()</code>!). How do you build a FIFO queue where every operation is <b>amortized O(1)</b>?<br>
 <b>The Two-Stack Trick (<code>in_stack</code> + <code>out_stack</code>):</b><br>
 • <code>enqueue(x)</code>: always <code>in_stack.append(x)</code> in <b>O(1)</b>.<br>
 • <code>dequeue()</code>: if <code>out_stack</code> is empty, pour <i>all</i> items from <code>in_stack</code> into <code>out_stack</code> (reversing their order so the oldest item is now on top of <code>out_stack</code>!). Then <code>out_stack.pop()</code>!<br>
 <b>Why amortized O(1)?</b> Each element moves from <code>in_stack</code> to <code>out_stack</code> <b>at most once</b> in its lifetime!<br>
-<b>Interview trigger:</b> “Implement Queue using Stacks” → <code>in_stack</code> + lazy pour into <code>out_stack</code>!</div>
+<b>Interview trigger:</b> “Implement Queue using Stacks” → <code>in_stack</code> + lazy pour into <code>out_stack</code>!<br>
+<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Two-stack FIFO queue">
 <defs><marker id="ad39p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad39p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Enqueue: in_stack.append(x) (always O(1))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">newest arrives on top of in_stack</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Dequeue: if not out_stack, pour in → out</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reverses order so oldest sits on top of out_stack</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop out_stack.pop() (amortized O(1))</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each item poured at most once</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad39p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Enqueue: in_stack.append(x) (always O(1))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">newest arrives on top of in_stack</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Dequeue: if not out_stack, pour in → out</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reverses order so oldest sits on top of out_stack</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop out_stack.pop() (amortized O(1))</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each item poured at most once</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>run_queue_ops(ops)</code> simulating a FIFO queue using only two Python list stacks (<code>in_s</code> and <code>out_s</code>, using only <code>append</code> and <code>pop()</code>—no <code>pop(0)</code> or <code>deque</code>). Each op in <code>ops</code> is either <code>("push", x)</code> or <code>("pop",)</code>. Return a list of popped values (if <code>"pop"</code> is called on an empty queue, append <code>None</code>).</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>run_queue_ops([(&quot;push&quot;, 1), (&quot;push&quot;, 2), (&quot;pop&quot;,), (&quot;push&quot;, 3), (&quot;pop&quot;,), (&quot;pop&quot;,)])</code><br><code># [1, 2, 3]</code><br><code>run_queue_ops([(&quot;pop&quot;,), (&quot;push&quot;, &quot;a&quot;), (&quot;pop&quot;,)])</code><br><code># [None, &quot;a&quot;]</code></div>
 <pre><code>run_queue_ops([("push", 1), ("push", 2), ("pop",), ("push", 3), ("pop",), ("pop",)])
 # [1, 2, 3]
 
@@ -130,7 +139,13 @@ assert run_queue_ops([]) == [], "empty ops"</script>
 
 <details><summary>💡 Hint</summary>Keep <code>in_s, out_s, out = [], [], []</code>. On <code>"push"</code>, <code>in_s.append(op[1])</code>. On <code>"pop"</code>, if <code>not out_s</code>, loop <code>while in_s: out_s.append(in_s.pop())</code>; then append <code>out_s.pop() if out_s else None</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def run_queue_ops(ops):
     in_s, out_s, out = [], [], []
     for op in ops:
@@ -149,11 +164,13 @@ assert run_queue_ops([]) == [], "empty ops"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: run_queue_ops two stacks">
 <defs><marker id="ad39t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad39t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">push 1, push 2 → in_s=[1, 2], out_s=[]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop → pour in_s to out_s → out_s=[2, 1] → pop 1!</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">push 3 → in_s=[3], out_s=[2] (no pour!)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pop → out_s not empty → pop 2!</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop → out_s empty → pour [3] → pop 3!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [1, 2, 3]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad39t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">push 1, push 2 → in_s=[1, 2], out_s=[]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop → pour in_s to out_s → out_s=[2, 1] → pop 1!</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">push 3 → in_s=[3], out_s=[2] (no pour!)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pop → out_s not empty → pop 2!</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop → out_s empty → pour [3] → pop 3!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [1, 2, 3]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

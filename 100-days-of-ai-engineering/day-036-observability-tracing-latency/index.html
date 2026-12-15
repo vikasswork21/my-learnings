@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: tracing spans and latency budget across a RAG request">
 <defs><marker id="a36" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a36)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Start root trace (trace_id)</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII from incoming user query</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Span: retrieve (120 ms)</text><text x="165" y="148" text-anchor="middle" font-size="12">log doc_count &amp; cache_hit=False</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Span: rerank (280 ms)</text><text x="165" y="238" text-anchor="middle" font-size="12">top 30 → top 5 chunks</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Span: llm_call (1,450 ms)</text><text x="165" y="328" text-anchor="middle" font-size="12">record TTFT, tokens_in, tokens_out, $</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">flag traces exceeding latency budget</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a36)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Start root trace (trace_id)</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII from incoming user query</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Span: retrieve (120 ms)</text><text x="165" y="148" text-anchor="middle" font-size="12">log doc_count &amp; cache_hit=False</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Span: rerank (280 ms)</text><text x="165" y="238" text-anchor="middle" font-size="12">top 30 → top 5 chunks</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Span: llm_call (1,450 ms)</text><text x="165" y="328" text-anchor="middle" font-size="12">record TTFT, tokens_in, tokens_out, $</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">flag traces exceeding latency budget</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -89,23 +89,32 @@ with tracer.start_as_current_span("rag_request") as root:
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: monotonic deque / sliding window max)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Medium · 25 min · skills: monotonic decreasing <code>collections.deque</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Monotonic Deque (Sliding Window Maximum in O(n))</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Monotonic Deque (Sliding Window Maximum in O(n))</b><br>
 <b>Why not call <code>max(window)</code> on every slide?</b> Calling <code>max()</code> on a window of size <code>k</code> takes <b>O(n·k)</b>. A <b>Monotonic Decreasing Deque</b> stores <i>indices</i> of candidates in decreasing value order so the window maximum is always at <code>dq[0]</code> in <b>O(1)</b>!<br>
 <b>How it works in O(n) total:</b><br>
 1. Before pushing index <code>i</code>, pop from the <b>back</b> (<code>dq.pop()</code>) while <code>nums[dq[-1]] &lt;= nums[i]</code> (smaller older values can never be the max while <code>nums[i]</code> is in the window!).<br>
 2. Push <code>i</code> to the back: <code>dq.append(i)</code>.<br>
 3. If the front index fell outside the window (<code>dq[0] &lt;= i - k</code>), pop from the <b>front</b>: <code>dq.popleft()</code>.<br>
 4. Once <code>i &gt;= k - 1</code>, record <code>nums[dq[0]]</code>.<br>
-<b>Interview trigger:</b> “Maximum / minimum in every sliding window of size K in O(n)” → Monotonic Deque!</div>
+<b>Interview trigger:</b> “Maximum / minimum in every sliding window of size K in O(n)” → Monotonic Deque!<br>
+<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Monotonic decreasing deque">
 <defs><marker id="ad36p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad36p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Pop smaller tail: while dq and a[dq[-1]] &lt;= a[i]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.pop() · then dq.append(i)</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Evict expired head: if dq[0] &lt;= i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dq.popleft() (fell out of left edge)</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Front dq[0] is max of window!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each index pushed &amp; popped at most once → O(n)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad36p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Pop smaller tail: while dq and a[dq[-1]] &lt;= a[i]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.pop() · then dq.append(i)</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Evict expired head: if dq[0] &lt;= i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dq.popleft() (fell out of left edge)</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Front dq[0] is max of window!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each index pushed &amp; popped at most once → O(n)</text>
 </svg>
 <div class="box key"><b>Task.</b> Given a list of request latencies <code>latencies</code> (ms) and window size <code>k</code>, write <code>max_window_latency(latencies, k)</code> returning a list of the maximum latency in each contiguous window of size <code>k</code> in <b>O(n)</b> time. Return <code>[]</code> if <code>k &lt;= 0</code> or <code>k &gt; len(latencies)</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]</code><br><code>max_window_latency([10, 20], 3)                   # []</code></div>
 <pre><code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]
 max_window_latency([10, 20], 3)                   # []</code></pre>
 
@@ -122,7 +131,13 @@ assert max_window_latency([99], 1) == [99], "k=1"</script>
 
 <details><summary>💡 Hint</summary>Store <i>indices</i> in <code>dq = deque()</code>. Maintain decreasing values at those indices, drop <code>dq[0]</code> if <code>dq[0] &lt;= i - k</code>, and append <code>latencies[dq[0]]</code> once <code>i &gt;= k - 1</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>from collections import deque
 
 def max_window_latency(latencies, k):
@@ -145,11 +160,13 @@ def max_window_latency(latencies, k):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_window_latency([120,450,300,800,200], 3)">
 <defs><marker id="ad36t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad36t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0(120), i=1(450 pops 120), i=2(300)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dq=[1, 2] → out=[450]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3(800): pops 300 &amp; 450 → dq=[3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">out=[450, 800]</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4(200): 3 &gt; 4−3=1 (still valid) → dq=[3, 4]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">out=[450, 800, 800]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad36t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0(120), i=1(450 pops 120), i=2(300)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dq=[1, 2] → out=[450]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3(800): pops 300 &amp; 450 → dq=[3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">out=[450, 800]</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4(200): 3 &gt; 4−3=1 (still valid) → dq=[3, 4]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">out=[450, 800, 800]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

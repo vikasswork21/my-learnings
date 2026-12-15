@@ -23,12 +23,12 @@
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Server + Observable Gateway architecture">
 <defs><marker id="a40" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a40)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① FastAPI Gateway entry</text><text x="165" y="58" text-anchor="middle" font-size="12">rate limit + scrub PII + root trace</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; model router</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix first · mini vs. frontier</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Circuit breaker + fallback</text><text x="165" y="238" text-anchor="middle" font-size="12">CLOSED → OPEN → backup provider</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ FastMCP tool/resource</text><text x="165" y="328" text-anchor="middle" font-size="12">JSON-RPC · logs strictly to stderr</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream SSE + export spans</text><text x="165" y="418" text-anchor="middle" font-size="12">track p95 latency &amp; token cost</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a40)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① FastAPI Gateway entry</text><text x="165" y="58" text-anchor="middle" font-size="12">rate limit + scrub PII + root trace</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; model router</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix first · mini vs. frontier</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Circuit breaker + fallback</text><text x="165" y="238" text-anchor="middle" font-size="12">CLOSED → OPEN → backup provider</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ FastMCP tool/resource</text><text x="165" y="328" text-anchor="middle" font-size="12">JSON-RPC · logs strictly to stderr</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream SSE + export spans</text><text x="165" y="418" text-anchor="middle" font-size="12">track p95 latency &amp; token cost</text>
 </svg>
 
 <div class="box ana"><b>Analogy: an airport control tower + USB-C baggage scanner.</b> The gateway (control tower) meters arrivals (rate limit), diverts flights when Runway A is fogged in (circuit breaker + fallback), and logs every flight leg (spans), while the MCP server plugs in any standardized scanner over USB-C.</div>
@@ -73,22 +73,31 @@ def ping_order(order_id: str) -&gt; str:
 <li><b>Slim crate:</b> Ready for Docker tomorrow — <i>Day 41 ship prep</i>.</li></ol></div>
 
 <h2>Coding question: Union-Find (Disjoint Set) cluster counter</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20–25 min · skills: Disjoint Set Union (Union-Find) with path compression. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Union-Find (Disjoint Set Union) in Python</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Union-Find (Disjoint Set Union) in Python</b><br>
 <b>What is Union-Find?</b> When links arrive dynamically one edge at a time and you want to merge groups or check “are A and B in the same group?” in nearly <b>O(1)</b> time, Union-Find beats re-running BFS from scratch!<br>
 <b>How it works with Path Compression:</b><br>
 • Start with <code>parent = list(range(n))</code> (each node is its own boss) and <code>groups = n</code>.<br>
 • <code>find(x)</code>: follow <code>parent[x]</code> up to the root, flattening the path: <code>parent[x] = find(parent[x])</code>.<br>
 • <code>union(a, b)</code>: find roots <code>ra, rb</code>; if <code>ra != rb</code>, set <code>parent[rb] = ra</code> and decrement <code>groups -= 1</code>!<br>
-<b>Interview trigger:</b> “Dynamic connectivity / number of components as edges stream in / redundant connection” → Union-Find!</div>
+<b>Interview trigger:</b> “Dynamic connectivity / number of components as edges stream in / redundant connection” → Union-Find!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Union-Find with path compression">
 <defs><marker id="ad40p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad40p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init parent = [0, 1, ..., n−1], groups = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">every node starts in its own group</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② find(x): flatten path to root boss</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if parent[x] != x: parent[x] = find(parent[x])</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ union(u, v): merge if different roots</text><text x="185" y="202" text-anchor="middle" font-size="11.5">parent[rb] = ra; groups -= 1</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad40p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init parent = [0, 1, ..., n−1], groups = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">every node starts in its own group</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② find(x): flatten path to root boss</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if parent[x] != x: parent[x] = find(parent[x])</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ union(u, v): merge if different roots</text><text x="185" y="202" text-anchor="middle" font-size="11.5">parent[rb] = ra; groups -= 1</text>
 </svg>
 <div class="box key"><b>Task.</b> Given <code>n</code> gateway services (<code>0 .. n - 1</code>) and a list of bidirectional links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_connected_ds(n, edges)</code> using <b>Union-Find</b> to return the remaining number of disconnected groups after all edges are added. Return <code>0</code> if <code>n == 0</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>count_connected_ds(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})</code><br><code>count_connected_ds(3, [(0, 1), (1, 2), (0, 2)])  # 1  (redundant edge (0,2) ignored)</code></div>
 <pre><code>count_connected_ds(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})
 count_connected_ds(3, [(0, 1), (1, 2), (0, 2)])  # 1  (redundant edge (0,2) ignored)</code></pre>
 
@@ -103,7 +112,13 @@ assert count_connected_ds(0, []) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Initialize <code>parent = list(range(n))</code> and <code>groups = n</code>. Write <code>find(x)</code> with path compression, then for each <code>u, v</code> in <code>edges</code> find <code>ru, rv = find(u), find(v)</code>; if <code>ru != rv</code>, set <code>parent[rv] = ru</code> and decrement <code>groups</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def count_connected_ds(n, edges):
     parent = list(range(n))
     groups = n
@@ -127,11 +142,13 @@ assert count_connected_ds(0, []) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_connected_ds(5, [(0,1),(1,2),(3,4)])">
 <defs><marker id="ad40t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad40t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init: parent=[0,1,2,3,4], groups=5</text><text x="185" y="46" text-anchor="middle" font-size="11.5">edge (0,1) → merge → groups=4</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">edge (1,2) → find(1)=0 ≠ 2 → merge → groups=3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">edge (3,4) → merge → groups=2</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All edges processed → return 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">clusters: {0,1,2} and {3,4}</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad40t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init: parent=[0,1,2,3,4], groups=5</text><text x="185" y="46" text-anchor="middle" font-size="11.5">edge (0,1) → merge → groups=4</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">edge (1,2) → find(1)=0 ≠ 2 → merge → groups=3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">edge (3,4) → merge → groups=2</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All edges processed → return 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">clusters: {0,1,2} and {3,4}</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

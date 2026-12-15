@@ -22,6 +22,24 @@ function award(k,p,m){if(S.done[k])return false;S.done[k]=1;S.xp+=p;const t=toda
 window.ML={$,$$,el,award,S,save};
 $('main').prepend(el('<div class="hud" id="hud"></div>'));hud();
 
+const unlockTs=s=>new Date(s+'T00:00:00').getTime();
+const isLocked=(n,s)=>n>=2&&!!s&&Date.now()<unlockTs(s);
+const fmtLeft=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60),sec=s%60,p=v=>String(v).padStart(2,'0');return d>0?d+'d '+p(h)+'h '+p(m)+'m '+p(sec)+'s':p(h)+':'+p(m)+':'+p(sec)};
+const startClock=()=>{const tick=()=>{let any=false;$$('[data-cd]').forEach(el2=>{const s=el2.dataset.cd,rem=unlockTs(s)-Date.now();if(rem<=0){const a=el2.closest('a.locked');if(a){a.classList.remove('locked');a.removeAttribute('aria-disabled');a.removeAttribute('tabindex');const em=$('em',a);if(em)em.textContent='Unlocked ✓'}else if(el2.classList.contains('lock-timer')){location.reload()}}else{any=true;el2.textContent=fmtLeft(rem)}});if(!any&&ivLock)clearInterval(ivLock)};let ivLock=null;tick();ivLock=setInterval(tick,1000)};
+
+const curDayNum=/^d(\d+)$/.test(P)?+P.slice(1):0;
+const curDate=document.body.dataset.date||'';
+if(isLocked(curDayNum,curDate)){
+ const main=$('main'),nav=$('.nav',main),tag=$('.tag',main),h1=$('h1',main);
+ const nice=new Date(curDate+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+ main.innerHTML='';
+ main.append(el('<div class="hud" id="hud"></div>'));hud();
+ if(nav)main.append(nav);if(tag)main.append(tag);if(h1)main.append(h1);
+ main.append(el('<div class="lock-card"><span class="lock-ico">🔒</span><h2>Day '+curDayNum+' is locked</h2><p class="mut">Unlocks automatically at <b>12:00 AM</b> on <b>'+nice+'</b>.</p><div class="lock-timer" data-cd="'+curDate+'"></div><p class="mut">Focus on today\'s unlocked lesson first — consistency beats rushing.</p><p><a href="../">← Back to 100 Days</a> · <a href="../day-001-what-an-llm-does/">Open Day 001 (Unlocked)</a></p></div>'));
+ startClock();
+ return;
+}
+
 $$('svg[data-steps]').forEach(svg=>{svg.style.maxWidth='320px'});
 
 $$('[data-palace]').forEach(box=>{
@@ -129,12 +147,27 @@ $$('[data-run]').forEach(w=>{
    out.textContent=L.join('\n');if(L.join('').includes('✅'))award(key,15,'Solved it!')}
   catch(err){out.textContent='⚠️ '+String(err).split('\n').slice(-3).join('\n')}}});
 
-if(P!=='home'&&location.protocol!=='file:'){fetch('../').then(r=>r.text()).then(t=>{
+if(P!=='home'&&location.protocol!=='file:'){Promise.all([fetch('../').then(r=>r.text()),loadDays()]).then(([t])=>{
  const d=new DOMParser().parseFromString(t,'text/html'),base=new URL('../',location.href),cur=location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'');
  const L=[...d.querySelectorAll('.days a')].filter(a=>/^Day/.test((a.querySelector('b')||{}).textContent||'')).map(a=>({u:new URL(a.getAttribute('href'),base).href,n:parseInt((a.querySelector('b')||{}).textContent.replace(/\D/g,''),10)}));
  const i=L.findIndex(x=>x.u===cur),navs=$$('.nav'),bot=navs[navs.length-1];if(i<0||!bot||navs.length<2)return;
- const pv=L[i-1],nx=L[i+1];
- bot.innerHTML=(pv?'<a href="'+pv.u+'">← Day '+pv.n+'</a>':'<span></span>')+(nx?'<a href="'+nx.u+'">Next: Day '+nx.n+' →</a>':'<span class="mut">Next day coming soon</span>')}).catch(()=>{})}
+ const pv=L[i-1],nx=L[i+1],nxD=nx&&window.DAYS?DAYS.find(x=>x.n===nx.n):null,nxLock=nxD&&isLocked(nxD.n,nxD.date);
+ bot.innerHTML=(pv?'<a href="'+pv.u+'">← Day '+pv.n+'</a>':'<span></span>')+(nx?(nxLock?'<span class="mut">🔒 Day '+nx.n+' unlocks '+nxD.date+' (12:00 AM)</span>':'<a href="'+nx.u+'">Next: Day '+nx.n+' →</a>'):'<span class="mut">Next day coming soon</span>')}).catch(()=>{})}
+
+if($('.days')&&window.DAYS){
+ const map=new Map(DAYS.map(d=>[d.n,d]));
+ $$('.days a').forEach(a=>{
+  const b=$('b',a);if(!b||!/^Day/.test(b.textContent||''))return;
+  const n=parseInt(b.textContent.replace(/\D/g,''),10),D=map.get(n);
+  if(!D)return;
+  if(isLocked(n,D.date)){
+   a.classList.add('locked');a.setAttribute('aria-disabled','true');a.setAttribute('tabindex','-1');
+   a.addEventListener('click',e=>e.preventDefault());
+   const em=$('em',a);if(em)em.innerHTML='🔒 <span data-cd="'+D.date+'"></span>';
+  }
+ });
+ startClock();
+}
 
 if(/^d\d+$/.test(P)){const vs=document.createElement('script');vs.src=ROOT+'assets/visuals.js';document.head.append(vs)}
 

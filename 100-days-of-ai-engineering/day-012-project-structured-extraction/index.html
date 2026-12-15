@@ -23,12 +23,12 @@
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: messy text in, ask for the schema, validate, retry with the error, return data or a clear error">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Messy text in</text><text x="165" y="58" text-anchor="middle" font-size="12">a receipt, in any style</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Ask for the schema</text><text x="165" y="148" text-anchor="middle" font-size="12">structured-output call</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Validate</text><text x="165" y="238" text-anchor="middle" font-size="12">type, range, allowed values</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Retry with the error</text><text x="165" y="328" text-anchor="middle" font-size="12">only if invalid, max 2 tries</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return the result</text><text x="165" y="418" text-anchor="middle" font-size="12">clean data, or a clear error</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Messy text in</text><text x="165" y="58" text-anchor="middle" font-size="12">a receipt, in any style</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Ask for the schema</text><text x="165" y="148" text-anchor="middle" font-size="12">structured-output call</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Validate</text><text x="165" y="238" text-anchor="middle" font-size="12">type, range, allowed values</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Retry with the error</text><text x="165" y="328" text-anchor="middle" font-size="12">only if invalid, max 2 tries</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return the result</text><text x="165" y="418" text-anchor="middle" font-size="12">clean data, or a clear error</text>
 </svg>
 
 <h3>Build steps (tick as you go)</h3>
@@ -98,22 +98,31 @@ def ask(text, errors):
 <li><b>Scoreboard:</b> a board reads “valid 8, correct 7” next to a thick book titled README. <i>(Eval set and README)</i></li></ol></div>
 
 <h2>Coding question: the extract loop</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(h)</span>
+</div>
 <p class="mut">Medium · 25 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Bounded State Retry Loop &amp; Callables (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Bounded State Retry Loop &amp; Callables (Python)</b><br>
 <b>What is a callable dependency?</b> Passing a function <code>ask(text, errors)</code> as an argument lets you swap a real LLM client for a scripted fake function in unit tests—zero mocks needed.<br>
 <b>Python operations:</b><br>
 • Guard: <code>if max_tries &lt; 1: raise ValueError(...)</code><br>
 • Bounded loop: <code>for attempt in range(1, max_tries + 1):</code><br>
 • Early return on success: <code>if not errors: return {"ok": True, ...}</code><br>
-<b>Interview Pattern — <i>Bounded Retry with State Carry-Over</i>:</b> Never write <code>while True:</code> around external calls—cap iterations and carry the previous failure state into the next try.</div>
+<b>Interview Pattern — <i>Bounded Retry with State Carry-Over</i>:</b> Never write <code>while True:</code> around external calls—cap iterations and carry the previous failure state into the next try.<br>
+<b>Under the Hood (Python):</b> Every tree problem breaks down into what information flows <b>down</b> (parameters/bounds) and what flows <b>up</b> (return values from <code>left</code> and <code>right</code> subtrees). Recursive DFS uses <b>O(h)</b> call-stack space (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bounded retry loop with error feedback">
 <defs><marker id="ad12p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad12p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard max_tries &lt; 1 → ValueError</text><text x="185" y="50" text-anchor="middle" font-size="11.5">errors = [] on attempt 1</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② reply = ask(text, errors); errors = validate(reply)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if not errors: return {"ok": True, ...}</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Cap reached? Return {"ok": False, ...}</text><text x="185" y="202" text-anchor="middle" font-size="11.5">never loop forever; surface last_errors</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad12p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard max_tries &lt; 1 → ValueError</text><text x="185" y="50" text-anchor="middle" font-size="11.5">errors = [] on attempt 1</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② reply = ask(text, errors); errors = validate(reply)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if not errors: return {"ok": True, ...}</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Cap reached? Return {"ok": False, ...}</text><text x="185" y="202" text-anchor="middle" font-size="11.5">never loop forever; surface last_errors</text>
 </svg>
 <div class="box key"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Write the base case first (<code>if not node: return ...</code>), solve <code>left</code> and <code>right</code> subtrees, then combine them at the current node.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>good = {&quot;merchant&quot;: &quot;Paradise Biryani&quot;, &quot;paid_on&quot;: &quot;2026-11-12&quot;, &quot;amount&quot;: 480, &quot;category&quot;: &quot;food&quot;}</code><br><code>bad  = dict(good, paid_on=&quot;12 Nov 2026&quot;)</code><br><code>def scripted(replies):              # a fake model: returns the replies one by one</code><br><code>    it = iter(replies)</code><br><code>    return lambda text, errors: next(it)</code></div>
 <pre><code>good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
 bad  = dict(good, paid_on="12 Nov 2026")
 
@@ -210,7 +219,13 @@ except ValueError:
     raised = True
 assert raised, "max_tries below 1 raises ValueError"</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Check max_tries first. Keep a variable errors that starts as an empty list. In a loop over the attempt numbers, call ask(text, errors), then set errors = validate(reply). If errors is empty, return the success dict right away. If the loop ends, return the failure dict with the last errors.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Repeatedly recomputing subtree heights or searching from the root at every node degrades <b>O(n)</b> traversals to <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Trees & BST · DFS / Traversal)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(h)</span></div>
 <pre><code>import re
 from datetime import date
 
@@ -262,12 +277,14 @@ def extract(text, ask, max_tries=2):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: extract loop with retry">
 <defs><marker id="ad12t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad12t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Try 1: ask(text, []) → paid_on="12 Nov 2026"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">validate → ["paid_on: expected YYYY-MM-DD"]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Try 2: ask(text, errors) → paid_on="2026-11-12"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">validate → [] (valid!)</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return early: {"ok": True, "data": ..., "tries": 2}</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(if Try 2 also failed, return ok: False + errors)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad12t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Try 1: ask(text, []) → paid_on="12 Nov 2026"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">validate → ["paid_on: expected YYYY-MM-DD"]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Try 2: ask(text, errors) → paid_on="2026-11-12"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">validate → [] (valid!)</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return early: {"ok": True, "data": ..., "tries": 2}</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(if Try 2 also failed, return ok: False + errors)</text>
 </svg>
 <div class="box why"><b>Next weekend:</b> the FastAPI endpoint calls <code>extract</code> and turns <code>ok: False</code> into a clear error response, so this function will not change.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Confusing the value returned to the parent (e.g. subtree height) with the global answer (e.g. diameter).<br>2. Missing <code>None</code> child guards.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

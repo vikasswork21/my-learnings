@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Evaluating an agent's outcome, trajectory, and efficiency">
 <defs><marker id="a32" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a32)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run agent on eval task</text><text x="165" y="58" text-anchor="middle" font-size="12">with deterministic mocked tools</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Capture trace &amp; state</text><text x="165" y="148" text-anchor="middle" font-size="12">tool names, args, steps, tokens</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Grade trajectory</text><text x="165" y="238" text-anchor="middle" font-size="12">strict, in-order, or subset match</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grade final outcome</text><text x="165" y="328" text-anchor="middle" font-size="12">schema + DB state + rubric judge</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Check step &amp; cost budget</text><text x="165" y="418" text-anchor="middle" font-size="12">fail if steps &gt; cap or cost spikes</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a32)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run agent on eval task</text><text x="165" y="58" text-anchor="middle" font-size="12">with deterministic mocked tools</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Capture trace &amp; state</text><text x="165" y="148" text-anchor="middle" font-size="12">tool names, args, steps, tokens</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Grade trajectory</text><text x="165" y="238" text-anchor="middle" font-size="12">strict, in-order, or subset match</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grade final outcome</text><text x="165" y="328" text-anchor="middle" font-size="12">schema + DB state + rubric judge</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Check step &amp; cost budget</text><text x="165" y="418" text-anchor="middle" font-size="12">fail if steps &gt; cap or cost spikes</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -85,22 +85,31 @@
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: 2D DP — Longest Common Subsequence)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n·m)</span>
+  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+</div>
 <p class="mut">Medium · 25 min · skills: 2D dynamic programming table, sequence alignment. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — 2D Dynamic Programming: Longest Common Subsequence (LCS)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — 2D Dynamic Programming: Longest Common Subsequence (LCS)</b><br>
 <b>What is LCS?</b> Given two tool trajectories <code>a</code> and <code>b</code>, find the length of the longest sequence of tools that appears in <b>both</b> in the same relative order (not necessarily contiguous)—a classic similarity score for trajectories!<br>
 <b>How 2D DP solves it in O(m · n):</b><br>
 Create a <code>(m + 1) × (n + 1)</code> table where <code>dp[i][j]</code> = LCS of <code>a[:i]</code> and <code>b[:j]</code>:<br>
 • If <code>a[i - 1] == b[j - 1]</code>: match! <code>dp[i][j] = 1 + dp[i - 1][j - 1]</code>.<br>
 • Else: skip one item from either list → <code>dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])</code>.<br>
-<b>Interview trigger:</b> “Longest common subsequence / edit distance / align two sequences” → 2D DP table!</div>
+<b>Interview trigger:</b> “Longest common subsequence / edit distance / align two sequences” → 2D DP table!<br>
+<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 2D DP table for LCS">
 <defs><marker id="ad32p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad32p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init (m+1)×(n+1) grid of 0s</text><text x="185" y="50" text-anchor="middle" font-size="11.5">row 0 and col 0 are empty-prefix base cases</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Match? a[i−1] == b[j−1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dp[i][j] = 1 + dp[i−1][j−1] (diagonal + 1)</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Mismatch? max(dp[i−1][j], dp[i][j−1])</text><text x="185" y="202" text-anchor="middle" font-size="11.5">answer sits at dp[m][n]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad32p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init (m+1)×(n+1) grid of 0s</text><text x="185" y="50" text-anchor="middle" font-size="11.5">row 0 and col 0 are empty-prefix base cases</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Match? a[i−1] == b[j−1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dp[i][j] = 1 + dp[i−1][j−1] (diagonal + 1)</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Mismatch? max(dp[i−1][j], dp[i][j−1])</text><text x="185" y="202" text-anchor="middle" font-size="11.5">answer sits at dp[m][n]</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>lcs_length(actual, expected)</code> returning the length of the longest common subsequence between two lists of tool names <code>actual</code> and <code>expected</code>. Return <code>0</code> if either list is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>lcs_length([&quot;auth&quot;, &quot;search&quot;, &quot;refund&quot;], [&quot;search&quot;, &quot;policy&quot;, &quot;refund&quot;])  # 2  ([&quot;search&quot;, &quot;refund&quot;])</code><br><code>lcs_length([&quot;a&quot;, &quot;b&quot;], [&quot;c&quot;, &quot;d&quot;])                                        # 0</code></div>
 <pre><code>lcs_length(["auth", "search", "refund"], ["search", "policy", "refund"])  # 2  (["search", "refund"])
 lcs_length(["a", "b"], ["c", "d"])                                        # 0</code></pre>
 
@@ -115,7 +124,13 @@ assert lcs_length([], ["a"]) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Build <code>dp = [[0] * (len(expected) + 1) for _ in range(len(actual) + 1)]</code> and fill row by row from <code>i=1..m</code>, <code>j=1..n</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
 <pre><code>def lcs_length(actual, expected):
     m, n = len(actual), len(expected)
     dp = [[0] * (n + 1) for _ in range(m + 1)]
@@ -133,11 +148,13 @@ assert lcs_length([], ["a"]) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: lcs_length">
 <defs><marker id="ad32t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad32t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Row 1 ("auth"): no match → [0, 0, 0, 0]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">Row 2 ("search"): matches col 1 → [0, 1, 1, 1]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Row 3 ("refund"): matches col 3!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp[3][3] = 1 + dp[2][2] = 1 + 1 = 2</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return dp[3][3] = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">common subsequence: ["search", "refund"]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad32t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Row 1 ("auth"): no match → [0, 0, 0, 0]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">Row 2 ("search"): matches col 1 → [0, 1, 1, 1]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Row 3 ("refund"): matches col 3!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp[3][3] = 1 + dp[2][2] = 1 + 1 = 2</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return dp[3][3] = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">common subsequence: ["search", "refund"]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

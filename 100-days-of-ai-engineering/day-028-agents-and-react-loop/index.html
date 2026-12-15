@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 500" role="img" aria-label="Flowchart: ReAct agent loop from goal to final answer">
 <defs><marker id="a28" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a28)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M300 312H345V132H306" stroke-dasharray="5 4"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User goal + tool list</text><text x="165" y="58" text-anchor="middle" font-size="12">system prompt + available tools</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reason (LLM decides)</text><text x="165" y="148" text-anchor="middle" font-size="12">need a tool, or ready to answer?</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Act (run tool)</text><text x="165" y="238" text-anchor="middle" font-size="12">your code validates &amp; runs tool</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Observe (tool result)</text><text x="165" y="328" text-anchor="middle" font-size="12">append ToolMessage → loop to ②</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Final answer (or step cap)</text><text x="165" y="418" text-anchor="middle" font-size="12">stop when no tool_calls remain</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a28)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M300 312H345V132H306" stroke-dasharray="5 4"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User goal + tool list</text><text x="165" y="58" text-anchor="middle" font-size="12">system prompt + available tools</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reason (LLM decides)</text><text x="165" y="148" text-anchor="middle" font-size="12">need a tool, or ready to answer?</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Act (run tool)</text><text x="165" y="238" text-anchor="middle" font-size="12">your code validates &amp; runs tool</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Observe (tool result)</text><text x="165" y="328" text-anchor="middle" font-size="12">append ToolMessage → loop to ②</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Final answer (or step cap)</text><text x="165" y="418" text-anchor="middle" font-size="12">stop when no tool_calls remain</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -91,24 +91,33 @@ print(result["messages"][-1].content)</code></pre>
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: directed graph cycle detection)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: directed graph, 3-color DFS cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Directed Graph Cycle Detection (3-Color DFS)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Directed Graph Cycle Detection (3-Color DFS)</b><br>
 <b>Why isn’t a single <code>seen</code> set enough for directed cycles?</b> In Day 16’s diamond graph (<code>A→B, A→C, B→D, C→D</code>), reaching <code>D</code> twice is <i>not</i> a cycle! A cycle only exists if you reach a node that is <b>currently on your active recursion path</b>.<br>
 <b>How 3-Color DFS solves it in O(V + E):</b><br>
 • <code>0</code> (Unvisited): never seen.<br>
 • <code>1</code> (Visiting / On current path): currently inside DFS stack.<br>
 • <code>2</code> (Done / Safe): finished exploring all descendants; no cycle from here.<br>
 If we see an edge to a <code>1</code> (Visiting) node → <b>Cycle detected!</b><br>
-<b>Interview trigger:</b> “Detect cycle in directed graph / course prerequisites / circular agent transitions” → 3-Color DFS!</div>
+<b>Interview trigger:</b> “Detect cycle in directed graph / course prerequisites / circular agent transitions” → 3-Color DFS!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: 3-color DFS cycle detection">
 <defs><marker id="ad28p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad28p)"><path d="M185 52 L105 92"/><path d="M105 138 L255 138"/><path d="M265 92 L185 52" stroke-dasharray="4 3"/></g>
-<rect class="s1" x="125" y="10" width="120" height="42" rx="10"/><text x="185" y="36" text-anchor="middle" font-size="12.5" font-weight="700">① A (state=1)</text>
-<rect class="s2" x="30" y="94" width="140" height="44" rx="10"/><text x="100" y="120" text-anchor="middle" font-size="12" font-weight="700">② B (state=1)</text>
-<rect class="s5" x="200" y="94" width="140" height="44" rx="10"/><text x="270" y="120" text-anchor="middle" font-size="12" font-weight="700">③ C → hits A (1)!</text>
-<rect class="s3" x="45" y="176" width="280" height="54" rx="10"/><text x="185" y="198" text-anchor="middle" font-size="12" font-weight="700">Edge to state=1 → Cycle! Return True</text><text x="185" y="216" text-anchor="middle" font-size="11">All neighbors safe → mark state=2 (Done)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad28p)"><path d="M185 52 L105 92"/><path d="M105 138 L255 138"/><path d="M265 92 L185 52" stroke-dasharray="4 3"/></g>
+<rect class="s1 svg-pulse" x="125" y="10" width="120" height="42" rx="10"/><text x="185" y="36" text-anchor="middle" font-size="12.5" font-weight="700">① A (state=1)</text>
+<rect class="s2 svg-pulse" x="30" y="94" width="140" height="44" rx="10"/><text x="100" y="120" text-anchor="middle" font-size="12" font-weight="700">② B (state=1)</text>
+<rect class="s5 svg-pulse" x="200" y="94" width="140" height="44" rx="10"/><text x="270" y="120" text-anchor="middle" font-size="12" font-weight="700">③ C → hits A (1)!</text>
+<rect class="s3 svg-pulse" x="45" y="176" width="280" height="54" rx="10"/><text x="185" y="198" text-anchor="middle" font-size="12" font-weight="700">Edge to state=1 → Cycle! Return True</text><text x="185" y="216" text-anchor="middle" font-size="11">All neighbors safe → mark state=2 (Done)</text>
 </svg>
 <div class="box key"><b>Task.</b> An agent transition graph <code>transitions</code> maps each node name to a list of next node names. Write <code>has_cycle(transitions)</code> returning <code>True</code> if there is any directed cycle anywhere in the graph, and <code>False</code> if it is a DAG (no cycles). Handle disconnected components and self-loops (<code>"a": ["a"]</code>).</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>has_cycle({&quot;plan&quot;: [&quot;act&quot;], &quot;act&quot;: [&quot;obs&quot;], &quot;obs&quot;: [&quot;plan&quot;]})  # True  (loop!)</code><br><code>has_cycle({&quot;a&quot;: [&quot;b&quot;, &quot;c&quot;], &quot;b&quot;: [&quot;d&quot;], &quot;c&quot;: [&quot;d&quot;], &quot;d&quot;: []}) # False (diamond DAG)</code><br><code>has_cycle({&quot;x&quot;: [&quot;x&quot;]})                                        # True  (self-loop)</code></div>
 <pre><code>has_cycle({"plan": ["act"], "act": ["obs"], "obs": ["plan"]})  # True  (loop!)
 has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) # False (diamond DAG)
 has_cycle({"x": ["x"]})                                        # True  (self-loop)</code></pre>
@@ -124,7 +133,13 @@ assert has_cycle({}) is False, "empty"</script>
 
 <details><summary>💡 Hint</summary>Keep <code>state = {}</code> (missing = 0 unvisited, 1 = visiting, 2 = done). In <code>dfs(u)</code>, set <code>state[u] = 1</code>, check all neighbors <code>v</code> (if <code>state.get(v) == 1</code> return <code>True</code>; if 0 and <code>dfs(v)</code> return <code>True</code>), then set <code>state[u] = 2</code>. Run <code>dfs</code> from every node in <code>transitions</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def has_cycle(transitions):
     state = {}  # 0/missing: unvisited, 1: visiting, 2: done
 
@@ -147,11 +162,13 @@ assert has_cycle({}) is False, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: has_cycle on 3-node loop">
 <defs><marker id="ad28t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad28t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Start "plan": state["plan"] = 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">recurse "act" → state["act"] = 1</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Recurse "obs" → state["obs"] = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">neighbor "plan" has state == 1!</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Back-edge found → return True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">agent transition has a cycle</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad28t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Start "plan": state["plan"] = 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">recurse "act" → state["act"] = 1</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Recurse "obs" → state["obs"] = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">neighbor "plan" has state == 1!</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Back-edge found → return True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">agent transition has a cycle</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

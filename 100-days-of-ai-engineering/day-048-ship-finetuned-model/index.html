@@ -27,12 +27,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 6 tuned model">
 <defs><marker id="a48" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a48)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Quantize merged weights</text><text x="165" y="58" text-anchor="middle" font-size="12">4-bit AWQ / FP8 or GGUF Q4_K_M</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Launch vLLM /v1 server</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention + continuous batching</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Re-run holdout evals</text><text x="165" y="238" text-anchor="middle" font-size="12">verify 4-bit didn’t break JSON/logic</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Benchmark tokens/sec</text><text x="165" y="328" text-anchor="middle" font-size="12">compare VRAM, TTFT &amp; p95</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Publish Model Card &amp; v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible config + eval table</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a48)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Quantize merged weights</text><text x="165" y="58" text-anchor="middle" font-size="12">4-bit AWQ / FP8 or GGUF Q4_K_M</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Launch vLLM /v1 server</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention + continuous batching</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Re-run holdout evals</text><text x="165" y="238" text-anchor="middle" font-size="12">verify 4-bit didn’t break JSON/logic</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Benchmark tokens/sec</text><text x="165" y="328" text-anchor="middle" font-size="12">compare VRAM, TTFT &amp; p95</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Publish Model Card &amp; v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible config + eval table</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -109,21 +109,30 @@ print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Calling a frontier model for high-volume domain extraction met accuracy targets but blew past our latency and unit-cost budget. <b>Task:</b> Cut inference cost and latency by at least 5× while keeping schema accuracy above our eval threshold. <b>Action:</b> Distilled 800 verified teacher examples, fine-tuned a compact 7B QLoRA+DPO adapter, quantized to 4-bit AWQ on vLLM, and verified every stage against a locked decontaminated eval suite. <b>Result:</b> Cut per-request cost and p95 latency dramatically while matching the frontier baseline on domain accuracy.</details></div>
 
 <h2>9 · Coding question (with today’s DSA: Binary Search on Answer)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: monotonic predicate + binary search on capacity. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Binary Search on Answer (Monotonic Capacity Search)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Binary Search on Answer (Monotonic Capacity Search)</b><br>
 <b>When do we Binary Search on an answer instead of an array?</b> Whenever a feasibility check <code>can_finish(cap)</code> is <b>monotonic</b>: if capacity <code>cap</code> works, every larger capacity <code>cap + 1</code> also works! (Think: minimum GPU throughput, Koko eating bananas, minimum servers needed).<br>
 <b>How it works in O(n log M):</b><br>
 1. Set <code>lo = 1</code>, <code>hi = max(workloads)</code> (or total sum).<br>
 2. At <code>mid = (lo + hi) // 2</code>, check <code>can_finish(mid)</code>. If True, try smaller (<code>hi = mid</code>); else raise lower bound (<code>lo = mid + 1</code>).<br>
-<b>Interview trigger:</b> “Find the minimum speed / capacity / batch rate to finish within H hours” → Binary Search on Answer!</div>
+<b>Interview trigger:</b> “Find the minimum speed / capacity / batch rate to finish within H hours” → Binary Search on Answer!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search on answer">
 <defs><marker id="ad48p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad48p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range lo = 1, hi = max(jobs)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">at rate=max(jobs), each job takes 1 hour</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② hours(mid) = sum((x + mid - 1) // mid)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ceil division per batch job</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If hours(mid) &lt;= H: hi = mid else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log M) time, O(1) space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad48p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range lo = 1, hi = max(jobs)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">at rate=max(jobs), each job takes 1 hour</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② hours(mid) = sum((x + mid - 1) // mid)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ceil division per batch job</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If hours(mid) &lt;= H: hi = mid else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log M) time, O(1) space</text>
 </svg>
 <div class="box key"><b>Task.</b> You have <code>jobs</code> (each entry is tokens/1000 in a batch) and <code>max_hours</code> hours to finish all batches sequentially (each batch rounds up to whole hours: <code>ceil(job / rate)</code>). Write <code>min_rate(jobs, max_hours)</code> returning the minimum integer rate <code>rate &gt;= 1</code> needed to finish within <code>max_hours</code>. Return <code>0</code> if <code>jobs</code> is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>min_rate([3, 6, 7, 11], 8)   # 4  (ceil: 1+2+2+3 = 8 hours)</code><br><code>min_rate([30, 11, 23, 4, 20], 5)  # 30</code></div>
 <pre><code>min_rate([3, 6, 7, 11], 8)   # 4  (ceil: 1+2+2+3 = 8 hours)
 min_rate([30, 11, 23, 4, 20], 5)  # 30</code></pre>
 
@@ -138,7 +147,13 @@ assert min_rate([], 5) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Use <code>lo, hi = 1, max(jobs)</code>. Compute total hours at <code>mid</code> using integer ceiling division <code>(j + mid - 1) // mid</code>. If <code>hours &lt;= max_hours</code>, set <code>hi = mid</code>; otherwise <code>lo = mid + 1</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def min_rate(jobs, max_hours):
     if not jobs:
         return 0
@@ -158,11 +173,13 @@ assert min_rate([], 5) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_rate([3,6,7,11], 8)">
 <defs><marker id="ad48t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad48t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=11 → mid=6: hours=1+1+2+2=6 ≤ 8</text><text x="185" y="46" text-anchor="middle" font-size="11.5">feasible! shrink hi = 6</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=6 → mid=3: hours=1+2+3+4=10 &gt; 8</text><text x="185" y="114" text-anchor="middle" font-size="11.5">too slow! raise lo = 4</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Converges to lo = hi = 4 (1+2+2+3 = 8 ≤ 8)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 4 in O(n log M)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad48t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=11 → mid=6: hours=1+1+2+2=6 ≤ 8</text><text x="185" y="46" text-anchor="middle" font-size="11.5">feasible! shrink hi = 6</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=6 → mid=3: hours=1+2+3+4=10 &gt; 8</text><text x="185" y="114" text-anchor="middle" font-size="11.5">too slow! raise lo = 4</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Converges to lo = hi = 4 (1+2+2+3 = 8 ≤ 8)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 4 in O(n log M)</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: recursive chunking with overlap and metadata">
 <defs><marker id="a22" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a22)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Raw document + source info</text><text x="165" y="58" text-anchor="middle" font-size="12">PDF, Markdown, or HTML</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Split on natural boundaries</text><text x="165" y="148" text-anchor="middle" font-size="12">headings → paragraphs → sentences</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add 10–15% overlap</text><text x="165" y="238" text-anchor="middle" font-size="12">keeps boundary context intact</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attach metadata</text><text x="165" y="328" text-anchor="middle" font-size="12">tenant_id, doc_id, page, updated_at</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Filter + embed + store</text><text x="165" y="418" text-anchor="middle" font-size="12">enforces permissions &amp; freshness</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a22)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Raw document + source info</text><text x="165" y="58" text-anchor="middle" font-size="12">PDF, Markdown, or HTML</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Split on natural boundaries</text><text x="165" y="148" text-anchor="middle" font-size="12">headings → paragraphs → sentences</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add 10–15% overlap</text><text x="165" y="238" text-anchor="middle" font-size="12">keeps boundary context intact</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attach metadata</text><text x="165" y="328" text-anchor="middle" font-size="12">tenant_id, doc_id, page, updated_at</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Filter + embed + store</text><text x="165" y="418" text-anchor="middle" font-size="12">enforces permissions &amp; freshness</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -90,22 +90,31 @@ docs = splitter.create_documents(
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: binary search on answer)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: binary search on an answer range (parametric search). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Binary Search on the Answer Space (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Binary Search on the Answer Space (Python)</b><br>
 <b>What is “Binary Search on Answer”?</b> Sometimes you aren’t searching a list of numbers—you are searching for the <b>smallest valid capacity/size</b> <code>cap</code> between <code>lo</code> and <code>hi</code>! If capacity <code>mid</code> works, any larger capacity also works (monotonicity), so you can binary-search for the minimum valid <code>cap</code> in <b>O(n log M)</b>.<br>
 <b>Python recipe:</b><br>
 • Set <code>lo = max(sizes)</code> (must fit largest item) and <code>hi = sum(sizes)</code> (all in 1 chunk).<br>
 • Write <code>can_fit(cap)</code>: greedily pack items into ≤ <code>max_chunks</code>.<br>
 • If <code>can_fit(mid)</code>: save <code>ans = mid</code> and try smaller (<code>hi = mid - 1</code>); else <code>lo = mid + 1</code>.<br>
-<b>Interview trigger:</b> “Minimize the maximum capacity / chunk size / speed to finish within K groups or H hours” → Binary Search on Answer!</div>
+<b>Interview trigger:</b> “Minimize the maximum capacity / chunk size / speed to finish within K groups or H hours” → Binary Search on Answer!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search on minimum chunk capacity">
 <defs><marker id="ad22p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad22p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range: lo = max(paras), hi = sum(paras)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">answer must lie between largest para and total</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Test mid: greedy pack into chunks ≤ mid</text><text x="185" y="126" text-anchor="middle" font-size="11.5">chunks_used &lt;= max_chunks?</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Fits → ans = mid, hi = mid − 1; else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log(sum)) total time</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad22p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range: lo = max(paras), hi = sum(paras)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">answer must lie between largest para and total</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Test mid: greedy pack into chunks ≤ mid</text><text x="185" y="126" text-anchor="middle" font-size="11.5">chunks_used &lt;= max_chunks?</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Fits → ans = mid, hi = mid − 1; else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log(sum)) total time</text>
 </svg>
 <div class="box key"><b>Task.</b> You have paragraph token lengths <code>paras</code> in order, and want to pack them into at most <code>max_chunks</code> contiguous chunks (without splitting any paragraph). Write <code>min_chunk_cap(paras, max_chunks)</code> returning the smallest chunk capacity <code>cap</code> that fits all paragraphs in <code>&lt;= max_chunks</code>. Return <code>0</code> if <code>paras</code> is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>min_chunk_cap([100, 200, 300, 400], 2)  # 600  ([100,200,300]=600, [400]=400)</code><br><code>min_chunk_cap([50, 50, 50], 3)          # 50</code><br><code>min_chunk_cap([], 2)                    # 0</code></div>
 <pre><code>min_chunk_cap([100, 200, 300, 400], 2)  # 600  ([100,200,300]=600, [400]=400)
 min_chunk_cap([50, 50, 50], 3)          # 50
 min_chunk_cap([], 2)                    # 0</code></pre>
@@ -121,7 +130,13 @@ assert min_chunk_cap([], 2) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Set <code>lo = max(paras)</code> and <code>hi = sum(paras)</code>. Write a helper <code>chunks_needed(cap)</code> that counts chunks greedily, then binary-search for the smallest <code>mid</code> where <code>chunks_needed(mid) &lt;= max_chunks</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def min_chunk_cap(paras, max_chunks):
     if not paras:
         return 0
@@ -152,11 +167,13 @@ assert min_chunk_cap([], 2) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_chunk_cap([100, 200, 300, 400], 2)">
 <defs><marker id="ad22t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad22t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=400, hi=1000 → mid=700</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[100,200,300]=600, [400] → 2 chunks ≤ 2 → ans=700, hi=699</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">mid=549 → needs 3 chunks &gt; 2 → lo=550</text><text x="185" y="114" text-anchor="middle" font-size="11.5">converges at mid=600 → fits in 2 chunks!</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">599 needs 3 chunks → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return ans = 600</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad22t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=400, hi=1000 → mid=700</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[100,200,300]=600, [400] → 2 chunks ≤ 2 → ans=700, hi=699</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">mid=549 → needs 3 chunks &gt; 2 → lo=550</text><text x="185" y="114" text-anchor="middle" font-size="11.5">converges at mid=600 → fits in 2 chunks!</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">599 needs 3 chunks → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return ans = 600</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

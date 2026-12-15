@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Global Low-Latency Voice Copilot Architecture">
 <defs><marker id="a86" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a86)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Nearest WebRTC Edge POP</text><text x="165" y="58" text-anchor="middle" font-size="12">Opus UDP + AEC + 1fps screen diff</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Semantic Turn / VAD Engine</text><text x="165" y="148" text-anchor="middle" font-size="12">barge-in cancel + flush playback</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Native Multimodal Session</text><text x="165" y="238" text-anchor="middle" font-size="12">audio+image in → audio out (~200ms)</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async Tool Worker Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">non-blocking DB/API + spoken ack</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Transcript + Latency Telemetry</text><text x="165" y="418" text-anchor="middle" font-size="12">log TTFA (time-to-first-audio) p95</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a86)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Nearest WebRTC Edge POP</text><text x="165" y="58" text-anchor="middle" font-size="12">Opus UDP + AEC + 1fps screen diff</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Semantic Turn / VAD Engine</text><text x="165" y="148" text-anchor="middle" font-size="12">barge-in cancel + flush playback</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Native Multimodal Session</text><text x="165" y="238" text-anchor="middle" font-size="12">audio+image in → audio out (~200ms)</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async Tool Worker Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">non-blocking DB/API + spoken ack</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Transcript + Latency Telemetry</text><text x="165" y="418" text-anchor="middle" font-size="12">log TTFA (time-to-first-audio) p95</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -87,22 +87,31 @@ async def run_voice_tool(session, tool_fn, *args):
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: Trapping Rain Water)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Hard · 25 min · skills: Two Pointers with running <code>left_max</code> / <code>right_max</code>, <code>O(n)</code> time &amp; <code>O(1)</code> space. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Trapping Rain Water (Two Pointers O(1) Space)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Trapping Rain Water (Two Pointers O(1) Space)</b><br>
 Water trapped above bar <code>i</code> equals <code>min(left_max[i], right_max[i]) - height[i]</code>.<br>
 With Two Pointers <code>l = 0, r = n - 1</code> and <code>l_max = r_max = 0</code>:<br>
 Whichever side is <b>shorter</b> (<code>height[l] &lt;= height[r]</code>) has its water level <b>completely determined</b> by its own running max (<code>l_max</code>), because the other side already guarantees a wall at least as tall!<br>
 • If <code>height[l] &lt;= height[r]</code>: update <code>l_max = max(l_max, height[l])</code>, add <code>l_max - height[l]</code>, <code>l += 1</code>.<br>
 • Else: update <code>r_max = max(r_max, height[r])</code>, add <code>r_max - height[r]</code>, <code>r -= 1</code>!<br>
-<b>Interview trigger:</b> “Trapping rain water / elevation map capacity in O(n) time, O(1) space” → Two Pointers!</div>
+<b>Interview trigger:</b> “Trapping rain water / elevation map capacity in O(n) time, O(1) space” → Two Pointers!<br>
+<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Trapping Rain Water Two Pointers">
 <defs><marker id="ad86p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad86p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init l = 0, r = n-1, l_max = r_max = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">advance the shorter wall inward</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If h[l] ≤ h[r]: l_max = max(l_max, h[l])</text><text x="185" y="126" text-anchor="middle" font-size="11.5">water += l_max - h[l]; l += 1</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else update r_max, add r_max - h[r], r -= 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad86p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init l = 0, r = n-1, l_max = r_max = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">advance the shorter wall inward</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If h[l] ≤ h[r]: l_max = max(l_max, h[l])</text><text x="185" y="126" text-anchor="middle" font-size="11.5">water += l_max - h[l]; l += 1</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else update r_max, add r_max - h[r], r -= 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>trap_water(height)</code> returning total units of rainwater trapped after raining for an elevation array <code>height</code>. Return <code>0</code> if fewer than 3 bars.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>trap_water([0,1,0,2,1,0,1,3,2,1,2,1])  # 6</code><br><code>trap_water([4,2,0,3,2,5])              # 9</code></div>
 <pre><code>trap_water([0,1,0,2,1,0,1,3,2,1,2,1])  # 6
 trap_water([4,2,0,3,2,5])              # 9</code></pre>
 
@@ -117,7 +126,13 @@ assert trap_water([]) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Keep <code>l, r = 0, len(height) - 1</code>, <code>lm = rm = ans = 0</code>. While <code>l &lt; r</code>: if <code>height[l] &lt;= height[r]</code>, <code>lm = max(lm, height[l]); ans += lm - height[l]; l += 1</code>; else <code>rm = max(rm, height[r]); ans += rm - height[r]; r -= 1</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>def trap_water(height):
     l, r = 0, len(height) - 1
     lm = rm = ans = 0
@@ -138,11 +153,13 @@ assert trap_water([]) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: trap_water([4,2,0,3,2,5])">
 <defs><marker id="ad86t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad86t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">h[0]=4 ≤ h[5]=5 → lm=4, +0; h[1]=2 → +(4-2)=2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">h[2]=0 → +(4-0)=4 (ans=6)</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">h[3]=3 → +(4-3)=1; h[4]=2 → +(4-2)=2</text><text x="185" y="114" text-anchor="middle" font-size="11.5">ans = 6 + 1 + 2 = 9</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">l == r == 5 → loop ends, returns 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad86t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">h[0]=4 ≤ h[5]=5 → lm=4, +0; h[1]=2 → +(4-2)=2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">h[2]=0 → +(4-0)=4 (ans=6)</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">h[3]=3 → +(4-3)=1; h[4]=2 → +(4-2)=2</text><text x="185" y="114" text-anchor="middle" font-size="11.5">ans = 6 + 1 + 2 = 9</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">l == r == 5 → loop ends, returns 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -22,12 +22,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Architecture: core logic used by CLI and API, with tests and README around it">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Core logic</text><text x="165" y="58" text-anchor="middle" font-size="12">playground_core.py + prices.json</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② CLI door</text><text x="165" y="148" text-anchor="middle" font-size="12">python playground.py "prompt"</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ API door (FastAPI)</text><text x="165" y="238" text-anchor="middle" font-size="12">POST /estimate · GET /models</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Tests</text><text x="165" y="328" text-anchor="middle" font-size="12">core + API with TestClient</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + push + pin</text><text x="165" y="418" text-anchor="middle" font-size="12">what · demo · run · choices · next</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Core logic</text><text x="165" y="58" text-anchor="middle" font-size="12">playground_core.py + prices.json</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② CLI door</text><text x="165" y="148" text-anchor="middle" font-size="12">python playground.py "prompt"</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ API door (FastAPI)</text><text x="165" y="238" text-anchor="middle" font-size="12">POST /estimate · GET /models</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Tests</text><text x="165" y="328" text-anchor="middle" font-size="12">core + API with TestClient</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + push + pin</text><text x="165" y="418" text-anchor="middle" font-size="12">what · demo · run · choices · next</text>
 </svg>
 
 <h2>3 · Analogy</h2>
@@ -145,21 +145,30 @@ uvicorn app:app --reload      # API docs at /docs
 <details><summary>Model structure (60-second pitch)</summary><b>Present → Past → Future:</b> Start with your current software/engineering background and what you build today (e.g., backend/WMS/APIs), highlight concrete projects you’ve shipped (like your LLM Playground CLI + FastAPI cost estimator with automated tests), and connect to why this role excites you: bringing software engineering rigor—testing, cost control, and reliability—to LLM applications. Keep it grounded in shipped work, not buzzwords.</details></div>
 
 <h2>9 · Coding question: pick the cheapest models</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n log k)</span>
+  <span class="pill pill-space">Optimal Space: O(k)</span>
+</div>
 <p class="mut">Easy–medium · 15–20 min · skills: dicts, sorting, reusing a function. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python Tuple-Key Sorting (<code>sorted(..., key=...)</code>)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Tuple-Key Sorting (<code>sorted(..., key=...)</code>)</b><br>
 <b>How does Python sort tuples?</b> Python’s built-in <code>sorted()</code> uses Timsort (<b>O(m log m)</b>, stable) and compares tuples left-to-right: first element first, then second element on a tie.<br>
 <b>Python operations:</b><br>
 • Sort by <code>(cost, name)</code>: <code>rows.sort(key=lambda r: (r[1], r[0]))</code><br>
 • Slice safely: <code>rows[:top_n]</code> never raises an error even if <code>top_n &gt; len(rows)</code><br>
-<b>Interview Pattern — <i>Map → Tuple-Sort → Slice Top-K</i>:</b> Whenever a problem asks for “top K items with tie-breaking rules”, build <code>(primary_key, tie_breaker)</code> tuples, sort once, and slice <code>[:k]</code>.</div>
+<b>Interview Pattern — <i>Map → Tuple-Sort → Slice Top-K</i>:</b> Whenever a problem asks for “top K items with tie-breaking rules”, build <code>(primary_key, tie_breaker)</code> tuples, sort once, and slice <code>[:k]</code>.<br>
+<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Map, tuple-sort, slice top_n">
 <defs><marker id="ad6p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad6p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Score each model via estimate_cost</text><text x="185" y="50" text-anchor="middle" font-size="11.5">[(name, total_cost) for name, p in prices.items()]</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort by (cost, name) ascending</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cheapest first; ties break alphabetically</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Slice [:top_n]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">safe even when top_n &gt; len(prices)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad6p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Score each model via estimate_cost</text><text x="185" y="50" text-anchor="middle" font-size="11.5">[(name, total_cost) for name, p in prices.items()]</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort by (cost, name) ascending</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cheapest first; ties break alphabetically</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Slice [:top_n]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">safe even when top_n &gt; len(prices)</text>
 </svg>
 <div class="box key"><b>Task.</b> <code>estimate_cost</code> is already written for you (it is yesterday’s function). Write <code>cheapest_models(text, expected_output_tokens, prices, top_n=2)</code>. <code>prices</code> maps a model name to <code>{"in": ..., "out": ...}</code> (per million tokens). Return the <code>top_n</code> cheapest models as a list of <code>(name, total_cost)</code> tuples, cheapest first. If two models cost the same, order them by name.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>prices = {</code><br><code>  &quot;small&quot;:  {&quot;in&quot;: 0.5, &quot;out&quot;: 1.5},</code><br><code>  &quot;medium&quot;: {&quot;in&quot;: 2,   &quot;out&quot;: 8},</code><br><code>  &quot;large&quot;:  {&quot;in&quot;: 10,  &quot;out&quot;: 30},</code><br><code>}</code></div>
 <pre><code>prices = {
   "small":  {"in": 0.5, "out": 1.5},
   "medium": {"in": 2,   "out": 8},
@@ -187,7 +196,13 @@ assert cheapest_models("a" * 400, 500, prices, top_n=1)[0][0] == "small", "top_n
 tie = {"b": {"in": 1, "out": 1}, "a": {"in": 1, "out": 1}}
 assert [n for n, _ in cheapest_models("hello", 10, tie, top_n=2)] == ["a", "b"], "ties sorted by name"</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Loop over <code>prices.items()</code>, call <code>estimate_cost(...)["total"]</code> for each, collect <code>(name, total)</code> tuples, then sort with <code>key=lambda x: (x[1], x[0])</code> and slice <code>[:top_n]</code>.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
 <pre><code>def cheapest_models(text, expected_output_tokens, prices, top_n=2):
     results = []
     for name, p in prices.items():
@@ -205,11 +220,13 @@ assert [n for n, _ in cheapest_models("hello", 10, tie, top_n=2)] == ["a", "b"],
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: cheapest_models with top_n=2">
 <defs><marker id="ad6t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad6t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: compute costs for all models</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042), ("large", 0.015)]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: sorted(..., key=lambda x: (x[1], x[0]))</text><text x="185" y="114" text-anchor="middle" font-size="11.5">small &lt; medium &lt; large</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: slice [:2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042)]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad6t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: compute costs for all models</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042), ("large", 0.015)]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: sorted(..., key=lambda x: (x[1], x[0]))</text><text x="185" y="114" text-anchor="middle" font-size="11.5">small &lt; medium &lt; large</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: slice [:2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042)]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

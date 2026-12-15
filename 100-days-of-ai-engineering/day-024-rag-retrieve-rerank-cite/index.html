@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: two-stage RAG pipeline with retrieve, rerank, cite, answer">
 <defs><marker id="a24" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a24)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Hybrid retrieve (top 30)</text><text x="165" y="58" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cross-encoder rerank</text><text x="165" y="148" text-anchor="middle" font-size="12">score (query, chunk) pairs → keep top 5</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assemble grounded prompt</text><text x="165" y="238" text-anchor="middle" font-size="12">labelled &lt;doc id="..."&gt; tags + fallback</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Generate with citations</text><text x="165" y="328" text-anchor="middle" font-size="12">temperature=0 · cite [doc_id]</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify citations</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs exist in retrieved set</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a24)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Hybrid retrieve (top 30)</text><text x="165" y="58" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cross-encoder rerank</text><text x="165" y="148" text-anchor="middle" font-size="12">score (query, chunk) pairs → keep top 5</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assemble grounded prompt</text><text x="165" y="238" text-anchor="middle" font-size="12">labelled &lt;doc id="..."&gt; tags + fallback</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Generate with citations</text><text x="165" y="328" text-anchor="middle" font-size="12">temperature=0 · cite [doc_id]</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify citations</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs exist in retrieved set</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -89,21 +89,30 @@ print(model.invoke(msgs).content)</code></pre>
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: merging k sorted lists with <code>heapq</code>)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n log k)</span>
+  <span class="pill pill-space">Optimal Space: O(k)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: <code>heapq</code> k-way merge on sorted lists. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — K-Way Merge with Python <code>heapq</code></b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — K-Way Merge with Python <code>heapq</code></b><br>
 <b>What is K-Way Merge?</b> You have <code>k</code> already-sorted lists (e.g., results from <code>k</code> retriever shards) and want the global top <code>limit</code> items without concatenating and re-sorting everything in <b>O(N log N)</b>.<br>
 <b>How <code>heapq</code> solves it in O(limit · log k):</b><br>
 • Push the first item of each non-empty list into a min-heap as <code>(-score, list_idx, item_idx, doc_id)</code>.<br>
 • Pop the best item, append <code>doc_id</code> to output, and push the <i>next</i> item from that same list!<br>
-<b>Interview trigger:</b> “Merge K sorted lists / streams / top-N from K shards” → K-Way Merge Heap in <b>O(N log k)</b>.</div>
+<b>Interview trigger:</b> “Merge K sorted lists / streams / top-N from K shards” → K-Way Merge Heap in <b>O(N log k)</b>.<br>
+<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: K-way merge using heapq">
 <defs><marker id="ad24p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad24p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push head (index 0) of each non-empty shard</text><text x="185" y="50" text-anchor="middle" font-size="11.5">tuple: (-score, doc_id, shard_i, item_j)</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop best, append doc_id (skipping seen)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop once len(out) == limit or heap empty</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push shard_i[item_j + 1] if it exists</text><text x="185" y="202" text-anchor="middle" font-size="11.5">heap size never exceeds k shards!</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad24p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push head (index 0) of each non-empty shard</text><text x="185" y="50" text-anchor="middle" font-size="11.5">tuple: (-score, doc_id, shard_i, item_j)</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop best, append doc_id (skipping seen)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop once len(out) == limit or heap empty</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push shard_i[item_j + 1] if it exists</text><text x="185" y="202" text-anchor="middle" font-size="11.5">heap size never exceeds k shards!</text>
 </svg>
 <div class="box key"><b>Task.</b> You receive <code>shards</code>, a list of sorted lists (each item is <code>(score, doc_id)</code> sorted <b>descending</b> by score). Write <code>merge_top_docs(shards, limit)</code> using <code>heapq</code> to return up to <code>limit</code> unique <code>doc_id</code>s in descending score order (break ties alphabetically by <code>doc_id</code>). If a <code>doc_id</code> appears in multiple shards, keep its highest-scoring occurrence only.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>s1 = [(0.92, &quot;d1&quot;), (0.75, &quot;d3&quot;)]</code><br><code>s2 = [(0.88, &quot;d2&quot;), (0.75, &quot;d1&quot;)]</code><br><code>merge_top_docs([s1, s2], 3)  # [&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;]</code></div>
 <pre><code>s1 = [(0.92, "d1"), (0.75, "d3")]
 s2 = [(0.88, "d2"), (0.75, "d1")]
 merge_top_docs([s1, s2], 3)  # ["d1", "d2", "d3"]</code></pre>
@@ -123,7 +132,13 @@ assert merge_top_docs([s1], 0) == [], "limit 0"</script>
 
 <details><summary>💡 Hint</summary>Push <code>(-score, doc_id, si, 0)</code> for each non-empty shard <code>si</code>. Pop, if <code>doc_id</code> not in <code>seen</code> add it to <code>seen</code> and <code>out</code>, and push index <code>ij + 1</code> from shard <code>si</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
 <pre><code>import heapq
 
 def merge_top_docs(shards, limit):
@@ -151,11 +166,13 @@ def merge_top_docs(shards, limit):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_top_docs">
 <defs><marker id="ad24t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad24t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init heap: (-0.92,"d1",0,0), (-0.88,"d2",1,0)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop "d1" (0.92) → out=["d1"] → push (-0.75,"d3",0,1)</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d2" (0.88) → out=["d1","d2"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">push (-0.75,"d1",1,1)</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d1" (in seen → skip!) → Pop "d3" (0.75)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(out) == 3 → return ["d1", "d2", "d3"]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad24t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init heap: (-0.92,"d1",0,0), (-0.88,"d2",1,0)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop "d1" (0.92) → out=["d1"] → push (-0.75,"d3",0,1)</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d2" (0.88) → out=["d1","d2"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">push (-0.75,"d1",1,1)</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d1" (in seen → skip!) → Pop "d3" (0.75)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(out) == 3 → return ["d1", "d2", "d3"]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

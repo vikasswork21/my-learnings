@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: send with a timeout, stream the answer, classify any error, wait and retry, then succeed or give a clear message">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Send with a timeout</text><text x="165" y="58" text-anchor="middle" font-size="12">never wait forever</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stream the answer</text><text x="165" y="148" text-anchor="middle" font-size="12">show pieces, keep them all</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ If it fails, classify it</text><text x="165" y="238" text-anchor="middle" font-size="12">temporary or permanent?</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wait, then retry</text><text x="165" y="328" text-anchor="middle" font-size="12">longer each time, capped</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Succeed or say so clearly</text><text x="165" y="418" text-anchor="middle" font-size="12">a message, not a stack trace</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Send with a timeout</text><text x="165" y="58" text-anchor="middle" font-size="12">never wait forever</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stream the answer</text><text x="165" y="148" text-anchor="middle" font-size="12">show pieces, keep them all</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ If it fails, classify it</text><text x="165" y="238" text-anchor="middle" font-size="12">temporary or permanent?</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wait, then retry</text><text x="165" y="328" text-anchor="middle" font-size="12">longer each time, capped</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Succeed or say so clearly</text><text x="165" y="418" text-anchor="middle" font-size="12">a message, not a stack trace</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -153,22 +153,31 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 <p>Then answer in one line: which failures should have been retried, which should have failed fast, and what did your app actually do?</p>
 
 <h2>9 · Coding question: is the streamed JSON complete?</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Easy · 15 min · skills: stack. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python <code>list</code> as a Stack (LIFO: Last-In, First-Out)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>list</code> as a Stack (LIFO: Last-In, First-Out)</b><br>
 <b>What is a Stack?</b> Imagine a stack of plates: you can only add a plate to the top (<b>push</b>) or take the top plate off (<b>pop</b>). The last item pushed is the first item popped (LIFO).<br>
 <b>Python operations &amp; cost:</b><br>
 • Create: <code>stack = []</code><br>
 • Push / Pop / Peek top: <code>stack.append(x)</code>, <code>stack.pop()</code>, <code>stack[-1]</code> → all <b>O(1)</b>!<br>
 • Pair lookup: <code>pairs = {")": "(", "]": "[", "}": "{"}</code><br>
-<b>Interview trigger:</b> “Valid parentheses / nested brackets / undo history / expression parsing” → LIFO Stack in <b>O(n)</b> time.</div>
+<b>Interview trigger:</b> “Valid parentheses / nested brackets / undo history / expression parsing” → LIFO Stack in <b>O(n)</b> time.<br>
+<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: LIFO stack for bracket matching">
 <defs><marker id="ad14p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad14p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Opener (, [, { → stack.append(ch)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">most recently opened sits at stack[-1]</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Closer ), ], } → check stack.pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">empty or mismatch? return False immediately</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ End of string → return not stack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">leftover openers mean stream was cut off</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad14p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Opener (, [, { → stack.append(ch)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">most recently opened sits at stack[-1]</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Closer ), ], } → check stack.pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">empty or mismatch? return False immediately</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ End of string → return not stack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">leftover openers mean stream was cut off</text>
 </svg>
 <div class="box key"><b>Task.</b> A stream can stop halfway, leaving you with an incomplete JSON answer. Before you try to parse it, run a quick check. Write <code>brackets_balanced(text)</code> that returns <code>True</code> if every opening bracket <code>(</code> <code>[</code> <code>{</code> in the text is closed by the matching closing bracket in the right order, and <code>False</code> otherwise. Ignore every other character. An empty string is balanced. Use a stack.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2]}&#x27;)    # True</code><br><code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2&#x27;)      # False  (the stream was cut off: two brackets never closed)</code><br><code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2}&#x27;)     # False  (the ] was never closed before the })</code><br><code>brackets_balanced(&#x27;}{&#x27;)               # False  (a closing bracket with nothing open)</code><br><code>brackets_balanced(&#x27;&#x27;)                 # True</code></div>
 <pre><code>brackets_balanced('{"a": [1, 2]}')    # True
 brackets_balanced('{"a": [1, 2')      # False  (the stream was cut off: two brackets never closed)
 brackets_balanced('{"a": [1, 2}')     # False  (the ] was never closed before the })
@@ -204,7 +213,13 @@ for n in range(0, 7):
 for text in ["a(b[c]d)e", "x(", "x)", "{a:[b,(c)]}", "{a:[b,(c])}"]:
     assert brackets_balanced(text) == reference(text), "mixed text %r" % (text,)</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Walk through the text. Push every opening bracket onto a stack. When you see a closing bracket, the top of the stack must be its matching opener: pop it, and if the stack is empty or the top does not match, return False. At the end, the text is balanced only if the stack is empty.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def brackets_balanced(text):
     pairs = {")": "(", "]": "[", "}": "{"}
     stack = []
@@ -225,13 +240,15 @@ for text in ["a(b[c]d)e", "x(", "x)", "{a:[b,(c)]}", "{a:[b,(c])}"]:
 </ol>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: brackets_balanced on truncated JSON">
 <defs><marker id="ad14t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad14t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Input: '{"a": [1, 2}' (mismatched / cut)</text><text x="185" y="48" text-anchor="middle" font-size="11.5">see '{' → stack = ['{']</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">see '[' → stack = ['{', '[']</text><text x="185" y="119" text-anchor="middle" font-size="11.5">ignore 'a', ':', '1', ',', '2'</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">see '}' → pairs['}'] is '{', but stack[-1] is '['</text><text x="185" y="189" text-anchor="middle" font-size="11.5">mismatch! return False immediately</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Valid '{"a": [1, 2]}' pops '[' then '{' → stack=[] → True</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad14t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Input: '{"a": [1, 2}' (mismatched / cut)</text><text x="185" y="48" text-anchor="middle" font-size="11.5">see '{' → stack = ['{']</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">see '[' → stack = ['{', '[']</text><text x="185" y="119" text-anchor="middle" font-size="11.5">ignore 'a', ':', '1', ',', '2'</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">see '}' → pairs['}'] is '{', but stack[-1] is '['</text><text x="185" y="189" text-anchor="middle" font-size="11.5">mismatch! return False immediately</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Valid '{"a": [1, 2]}' pops '[' then '{' → stack=[] → True</text>
 </svg>
 <div class="box why"><b>A limit to know about.</b> This simple version also counts brackets inside quoted strings, such as <code>{"a": "(smile"}</code>. In real code, just call <code>json.loads</code> inside a try block and treat the error as an incomplete answer. This check is a quick, cheap pre-filter, and it is the classic stack exercise.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -22,12 +22,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: run the eval set, score each receipt, group the failures, change one thing, re-run and compare">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run the eval set</text><text x="165" y="58" text-anchor="middle" font-size="12">10 messy receipts, real model</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Score each one</text><text x="165" y="148" text-anchor="middle" font-size="12">correct, valid but wrong, or failed</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Group the failures</text><text x="165" y="238" text-anchor="middle" font-size="12">dates, amounts, categories, other</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Change one thing</text><text x="165" y="328" text-anchor="middle" font-size="12">prompt, schema note or a pre-clean step</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Re-run and compare</text><text x="165" y="418" text-anchor="middle" font-size="12">better than the baseline? ship it</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run the eval set</text><text x="165" y="58" text-anchor="middle" font-size="12">10 messy receipts, real model</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Score each one</text><text x="165" y="148" text-anchor="middle" font-size="12">correct, valid but wrong, or failed</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Group the failures</text><text x="165" y="238" text-anchor="middle" font-size="12">dates, amounts, categories, other</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Change one thing</text><text x="165" y="328" text-anchor="middle" font-size="12">prompt, schema note or a pre-clean step</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Re-run and compare</text><text x="165" y="418" text-anchor="middle" font-size="12">better than the baseline? ship it</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -133,21 +133,30 @@
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> My receipt extractor passed Pydantic validation 8/10 times, but still got 3/10 wrong on real receipts (valid ≠ correct). <b>Task:</b> Improve real-world accuracy without guessing. <b>Action:</b> I grouped failures by type (dates read as MM/DD vs DD/MM, comma-formatted amounts), fixed the biggest bucket one change at a time, and added fake-model unit tests for regressions. <b>Result:</b> Accuracy jumped measurably from 5/10 to 7/10+ with a repeatable eval CLI.</details></div>
 
 <h2>9 · Coding question: score an eval run</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · this is the report behind your README numbers. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python Bucketing &amp; Rate Aggregation (<code>dict</code> Counters)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Bucketing &amp; Rate Aggregation (<code>dict</code> Counters)</b><br>
 <b>What is Bucketing?</b> Grouping items into mutually exclusive categories (<code>failed</code>, <code>valid_but_wrong</code>, <code>correct</code>) in one <b>O(n)</b> pass using a fixed-key <code>dict</code>.<br>
 <b>Python operations:</b><br>
 • Initialize: <code>counts = {"correct": 0, "valid_but_wrong": 0, "failed": 0}</code><br>
 • Safe rate: <code>round(counts["correct"] / total, 2) if total else 0.0</code> (prevents <code>ZeroDivisionError</code>)<br>
-<b>Interview Pattern — <i>Single-Pass Bucketed Aggregation</i>:</b> Check mutually exclusive conditions in strict priority order (<code>if not ok</code> → <code>elif != expected</code> → <code>else</code>).</div>
+<b>Interview Pattern — <i>Single-Pass Bucketed Aggregation</i>:</b> Check mutually exclusive conditions in strict priority order (<code>if not ok</code> → <code>elif != expected</code> → <code>else</code>).<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bucketed eval aggregation">
 <defs><marker id="ad13p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad13p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Run extract(case["text"], ask, max_tries)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">reuse Day 12’s bounded retry loop</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Bucket into 3 mutually exclusive counts</text><text x="185" y="126" text-anchor="middle" font-size="11.5">failed → valid_but_wrong → correct</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Compute pass_rate = round(correct / total, 2)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return 0.0 safely when cases is empty</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad13p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Run extract(case["text"], ask, max_tries)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">reuse Day 12’s bounded retry loop</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Bucket into 3 mutually exclusive counts</text><text x="185" y="126" text-anchor="middle" font-size="11.5">failed → valid_but_wrong → correct</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Compute pass_rate = round(correct / total, 2)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return 0.0 safely when cases is empty</text>
 </svg>
 <div class="box key"><b>Task.</b> Yesterday’s <code>validate</code> and <code>extract</code> are given. Write <code>run_eval(cases, ask, max_tries=2)</code>. Each case is a dict with <code>"text"</code> and <code>"expected"</code>. Run <code>extract</code> on every case and return a dict with <code>correct</code>, <code>valid_but_wrong</code>, <code>failed</code>, <code>total</code> and <code>pass_rate</code>. A case is <b>failed</b> if extraction did not succeed, <b>valid but wrong</b> if it succeeded but the data differs from <code>expected</code>, and <b>correct</b> otherwise. <code>pass_rate</code> is <code>correct / total</code> rounded to 2 decimals, or <code>0.0</code> when there are no cases.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>cases = [{&quot;text&quot;: &quot;t1&quot;, &quot;expected&quot;: good1}, {&quot;text&quot;: &quot;t2&quot;, &quot;expected&quot;: good2},</code><br><code>         {&quot;text&quot;: &quot;t3&quot;, &quot;expected&quot;: good1}, {&quot;text&quot;: &quot;t4&quot;, &quot;expected&quot;: good2}]</code><br><code># the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2</code><br><code>run_eval(cases, ask)</code><br><code># {&quot;correct&quot;: 2, &quot;valid_but_wrong&quot;: 1, &quot;failed&quot;: 1, &quot;total&quot;: 4, &quot;pass_rate&quot;: 0.5}</code></div>
 <pre><code>cases = [{"text": "t1", "expected": good1}, {"text": "t2", "expected": good2},
          {"text": "t3", "expected": good1}, {"text": "t4", "expected": good2}]
 # the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2
@@ -235,7 +244,13 @@ ask = table_ask({"a": [good1], "b": [bad, bad], "c": [good1]})
 r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good1}, {"text": "c", "expected": good1}], ask)
 assert r["pass_rate"] == 0.67, "2 of 3 rounds to 0.67"</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Start a counts dict with the three outcomes at zero. For each case call extract(case["text"], ask, max_tries). Check failed first, because the data only exists when extraction succeeded. Then compare result["data"] with case["expected"]. After the loop add total, and compute pass_rate only when total is not zero.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import re
 from datetime import date
 
@@ -302,12 +317,14 @@ def run_eval(cases, ask, max_tries=2):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: run_eval on 4 cases">
 <defs><marker id="ad13t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad13t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t1 → correct · t2 → valid_but_wrong</text><text x="185" y="46" text-anchor="middle" font-size="11.5">counts: correct=1, valid_but_wrong=1, failed=0</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t3 → failed (2 tries) · t4 → correct (on try 2)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">counts: correct=2, valid_but_wrong=1, failed=1</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Final: total=4, pass_rate=round(2/4, 2) = 0.5</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns full 5-key summary dict</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad13t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t1 → correct · t2 → valid_but_wrong</text><text x="185" y="46" text-anchor="middle" font-size="11.5">counts: correct=1, valid_but_wrong=1, failed=0</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t3 → failed (2 tries) · t4 → correct (on try 2)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">counts: correct=2, valid_but_wrong=1, failed=1</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Final: total=4, pass_rate=round(2/4, 2) = 0.5</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns full 5-key summary dict</text>
 </svg>
 <div class="box why"><b>Where this goes:</b> the dict it returns is the “7 of 10 correct” line in your README, and next weekend’s API can expose the same numbers.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

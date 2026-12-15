@@ -22,12 +22,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Shipping RAG Assistant v0.1 with cache and evals">
 <defs><marker id="a27" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a27)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run 15-case RAG eval</text><text x="165" y="58" text-anchor="middle" font-size="12">log Context Recall &amp; Faithfulness</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Fix weakest stage</text><text x="165" y="148" text-anchor="middle" font-size="12">chunking/BM25 or prompt grounding</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add LRU query cache</text><text x="165" y="238" text-anchor="middle" font-size="12">instant hits on repeated FAQs</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wrap in FastAPI</text><text x="165" y="328" text-anchor="middle" font-size="12">POST /ask → {answer, citations}</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 4</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a27)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run 15-case RAG eval</text><text x="165" y="58" text-anchor="middle" font-size="12">log Context Recall &amp; Faithfulness</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Fix weakest stage</text><text x="165" y="148" text-anchor="middle" font-size="12">chunking/BM25 or prompt grounding</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add LRU query cache</text><text x="165" y="238" text-anchor="middle" font-size="12">instant hits on repeated FAQs</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wrap in FastAPI</text><text x="165" y="328" text-anchor="middle" font-size="12">POST /ask → {answer, citations}</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 4</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -112,21 +112,30 @@ def ask(req: AskReq):
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Stakeholder wanted 100% accuracy and instant speed on a RAG assistant over 50-page PDFs. <b>Task:</b> Explain why stuffing entire PDFs or running heavy rerankers on everything hurts speed and accuracy. <b>Action:</b> Used a clear analogy (reading the table of contents + index cards before answering) and showed measured latency vs. accuracy numbers from the eval suite. <b>Result:</b> Aligned on a two-stage hybrid retriever + LRU cache that hit sub-2s replies with 95% faithfulness.</details></div>
 
 <h2>9 · Coding question: LRU cache for RAG queries</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: <code>collections.OrderedDict</code>, O(1) LRU eviction. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python <code>collections.OrderedDict</code> (O(1) LRU Cache)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>collections.OrderedDict</code> (O(1) LRU Cache)</b><br>
 <b>What is an LRU Cache?</b> A fixed-capacity key-value store that evicts the <b>Least Recently Used</b> item when full. Both <code>get(key)</code> and <code>put(key, val)</code> must run in <b>O(1)</b>.<br>
 <b>How Python’s <code>OrderedDict</code> makes it clean:</b><br>
 • <code>od.move_to_end(key)</code> marks <code>key</code> as most-recently-used in <b>O(1)</b>.<br>
 • <code>od.popitem(last=False)</code> evicts the oldest (front) item in <b>O(1)</b>.<br>
-<b>Interview trigger:</b> “Design an LRU Cache with O(1) get and put” → <code>OrderedDict</code> (or HashMap + Doubly Linked List).</div>
+<b>Interview trigger:</b> “Design an LRU Cache with O(1) get and put” → <code>OrderedDict</code> (or HashMap + Doubly Linked List).<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: OrderedDict LRU cache">
 <defs><marker id="ad27p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad27p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① get(key): miss → return None</text><text x="185" y="50" text-anchor="middle" font-size="11.5">hit → od.move_to_end(key); return od[key]</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(key, val): set od[key] &amp; move_to_end</text><text x="185" y="126" text-anchor="middle" font-size="11.5">refreshes recency even on key update</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(od) &gt; capacity? popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts oldest unused entry in O(1)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad27p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① get(key): miss → return None</text><text x="185" y="50" text-anchor="middle" font-size="11.5">hit → od.move_to_end(key); return od[key]</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(key, val): set od[key] &amp; move_to_end</text><text x="185" y="126" text-anchor="middle" font-size="11.5">refreshes recency even on key update</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(od) &gt; capacity? popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts oldest unused entry in O(1)</text>
 </svg>
 <div class="box key"><b>Task.</b> Write a class <code>QueryCache(capacity)</code> using <code>OrderedDict</code> with <code>get(key)</code> (returns value or <code>None</code> if missing, marking hit as most recently used) and <code>put(key, value)</code> (inserts/updates and evicts the least recently used entry if over <code>capacity</code>). If <code>capacity &lt;= 0</code>, store nothing.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>c = QueryCache(2)</code><br><code>c.put(&quot;a&quot;, 1); c.put(&quot;b&quot;, 2)</code><br><code>c.get(&quot;a&quot;)       # 1  (&quot;a&quot; is now most recent, &quot;b&quot; is oldest)</code><br><code>c.put(&quot;c&quot;, 3)    # evicts &quot;b&quot;!</code><br><code>c.get(&quot;b&quot;)       # None</code></div>
 <pre><code>c = QueryCache(2)
 c.put("a", 1); c.put("b", 2)
 c.get("a")       # 1  ("a" is now most recent, "b" is oldest)
@@ -159,7 +168,13 @@ assert z.get("x") is None, "zero capacity"</script>
 
 <details><summary>💡 Hint</summary>Store <code>self.cap = capacity</code> and <code>self.od = OrderedDict()</code>. On <code>get</code>, if present call <code>self.od.move_to_end(key)</code>. On <code>put</code>, if <code>self.cap &lt;= 0: return</code>, set and move to end, then if <code>len(self.od) &gt; self.cap</code> call <code>self.od.popitem(last=False)</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import OrderedDict
 
 class QueryCache:
@@ -187,11 +202,13 @@ class QueryCache:
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: QueryCache(2)">
 <defs><marker id="ad27t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad27t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">put("a",1), put("b",2) → order: ["a", "b"]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"a" is oldest (head), "b" is newest (tail)</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("a") → moves "a" to end → ["b", "a"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">now "b" is the least recently used!</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">put("c",3) → len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">evicts "b" → order: ["a", "c"]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad27t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">put("a",1), put("b",2) → order: ["a", "b"]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"a" is oldest (head), "b" is newest (tail)</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("a") → moves "a" to end → ["b", "a"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">now "b" is the least recently used!</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">put("c",3) → len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">evicts "b" → order: ["a", "c"]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

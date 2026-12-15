@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: LoRA and QLoRA forward pass and adapter merge">
 <defs><marker id="a43" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a43)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Freeze base model W</text><text x="165" y="58" text-anchor="middle" font-size="12">FP16 (LoRA) or 4-bit NF4 (QLoRA)</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Attach skinny A &amp; B</text><text x="165" y="148" text-anchor="middle" font-size="12">rank r=16 · B starts at 0 so ΔW=0 initially</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Train only A &amp; B (BF16)</text><text x="165" y="238" text-anchor="middle" font-size="12">optimizer states drop ~99%!</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Save tiny adapter (~50 MB)</text><text x="165" y="328" text-anchor="middle" font-size="12">instead of copying a 16 GB base model</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Merge or hot-swap</text><text x="165" y="418" text-anchor="middle" font-size="12">W + (α/r)·B·A → zero inference overhead</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a43)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Freeze base model W</text><text x="165" y="58" text-anchor="middle" font-size="12">FP16 (LoRA) or 4-bit NF4 (QLoRA)</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Attach skinny A &amp; B</text><text x="165" y="148" text-anchor="middle" font-size="12">rank r=16 · B starts at 0 so ΔW=0 initially</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Train only A &amp; B (BF16)</text><text x="165" y="238" text-anchor="middle" font-size="12">optimizer states drop ~99%!</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Save tiny adapter (~50 MB)</text><text x="165" y="328" text-anchor="middle" font-size="12">instead of copying a 16 GB base model</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Merge or hot-swap</text><text x="165" y="418" text-anchor="middle" font-size="12">W + (α/r)·B·A → zero inference overhead</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -88,19 +88,28 @@ peft_config = LoraConfig(
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: low-rank matrix reconstruction)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n·m)</span>
+  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+</div>
 <p class="mut">Easy–medium · 20 min · skills: 2D nested lists, matrix multiplication + scaling. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — 2D Matrix Multiplication &amp; Low-Rank Update (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — 2D Matrix Multiplication &amp; Low-Rank Update (Python)</b><br>
 <b>What is a Matrix in pure Python?</b> A list of rows: <code>W[i][j]</code> is row <code>i</code>, column <code>j</code>. Multiplying <code>B</code> (<code>m × r</code>) by <code>A</code> (<code>r × n</code>) produces an <code>m × n</code> matrix where entry <code>[i][j] = sum(B[i][k] * A[k][j] for k in range(r))</code>.<br>
 <b>Why does LoRA save memory?</b> Storing <code>B</code> (<code>m×r</code>) and <code>A</code> (<code>r×n</code>) uses <code>r*(m+n)</code> numbers instead of <code>m*n</code>!<br>
-<b>Interview trigger:</b> “Compute 2D matrix product / merge low-rank factors / grid transform” → triple nested loop (<code>i, j, k</code>) or <code>zip(*A)</code>!</div>
+<b>Interview trigger:</b> “Compute 2D matrix product / merge low-rank factors / grid transform” → triple nested loop (<code>i, j, k</code>) or <code>zip(*A)</code>!<br>
+<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Merging LoRA B*A into base matrix W">
 <defs><marker id="ad43p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad43p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute scale = alpha / r</text><text x="185" y="50" text-anchor="middle" font-size="11.5">r = len(A) (inner rank dimension)</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each cell (i, j): dot B[i] with col j of A</text><text x="185" y="126" text-anchor="middle" font-size="11.5">delta = sum(B[i][k] * A[k][j] for k in range(r))</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Merged[i][j] = round(W[i][j] + scale * delta, 4)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns new matrix without mutating W</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad43p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute scale = alpha / r</text><text x="185" y="50" text-anchor="middle" font-size="11.5">r = len(A) (inner rank dimension)</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each cell (i, j): dot B[i] with col j of A</text><text x="185" y="126" text-anchor="middle" font-size="11.5">delta = sum(B[i][k] * A[k][j] for k in range(r))</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Merged[i][j] = round(W[i][j] + scale * delta, 4)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns new matrix without mutating W</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>merge_lora(W, B, A, alpha)</code> where <code>W</code> is an <code>m × n</code> matrix, <code>B</code> is <code>m × r</code>, and <code>A</code> is <code>r × n</code> (<code>r &gt;= 1</code>). Return a new <code>m × n</code> matrix equal to <code>W + (alpha / r) * (B @ A)</code>, with each entry rounded to 4 decimal places. Do not mutate <code>W</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>W = [[1.0, 2.0], [3.0, 4.0]]</code><br><code>B = [[1.0], [2.0]]       # 2x1 (r=1)</code><br><code>A = [[0.5, 1.0]]         # 1x2</code><br><code>merge_lora(W, B, A, alpha=2)</code><br><code># scale = 2/1 = 2; B@A = [[0.5, 1.0], [1.0, 2.0]]</code></div>
 <pre><code>W = [[1.0, 2.0], [3.0, 4.0]]
 B = [[1.0], [2.0]]       # 2x1 (r=1)
 A = [[0.5, 1.0]]         # 1x2
@@ -121,7 +130,13 @@ assert merge_lora([[1.0]], [[0.0]], [[5.0]], 4) == [[1.0]], "zero B leaves W unc
 
 <details><summary>💡 Hint</summary>Get <code>m, n, r = len(W), len(W[0]), len(A)</code> and <code>scale = alpha / r</code>. Build each row using nested loops: <code>delta = sum(B[i][k] * A[k][j] for k in range(r))</code>, then <code>round(W[i][j] + scale * delta, 4)</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
 <pre><code>def merge_lora(W, B, A, alpha):
     m, n, r = len(W), len(W[0]), len(A)
     scale = alpha / r
@@ -139,11 +154,13 @@ assert merge_lora([[1.0]], [[0.0]], [[5.0]], 4) == [[1.0]], "zero B leaves W unc
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_lora">
 <defs><marker id="ad43t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad43t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">r=1, alpha=2 → scale = 2.0</text><text x="185" y="46" text-anchor="middle" font-size="11.5">(0,0): 1.0 + 2.0*(1.0*0.5) = 2.0</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">(0,1): 2.0 + 2.0*(1.0*1.0) = 4.0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">(1,0): 3.0 + 2.0*(2.0*0.5) = 5.0</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(1,1): 4.0 + 2.0*(2.0*1.0) = 8.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return [[2.0, 4.0], [5.0, 8.0]]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad43t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">r=1, alpha=2 → scale = 2.0</text><text x="185" y="46" text-anchor="middle" font-size="11.5">(0,0): 1.0 + 2.0*(1.0*0.5) = 2.0</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">(0,1): 2.0 + 2.0*(1.0*1.0) = 4.0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">(1,0): 3.0 + 2.0*(2.0*0.5) = 5.0</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(1,1): 4.0 + 2.0*(2.0*1.0) = 8.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return [[2.0, 4.0], [5.0, 8.0]]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

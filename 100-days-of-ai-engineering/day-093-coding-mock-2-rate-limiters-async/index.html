@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Token Bucket Rate Limiter and Bounded Async Pool">
 <defs><marker id="a93" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a93)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Refill Bucket by Elapsed dt</text><text x="165" y="58" text-anchor="middle" font-size="12">min(cap, tokens + rate * (now - last))</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Enough Tokens? Allow : 429</text><text x="165" y="148" text-anchor="middle" font-size="12">O(1) time &amp; O(1) memory per tenant</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Acquire asyncio.Semaphore(k)</text><text x="165" y="238" text-anchor="middle" font-size="12">caps concurrent in-flight API calls</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Jittered Backoff</text><text x="165" y="328" text-anchor="middle" font-size="12">retry 429/503 without thundering herd</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Release Slot Cleanly</text><text x="165" y="418" text-anchor="middle" font-size="12">async with sem handles exceptions</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a93)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Refill Bucket by Elapsed dt</text><text x="165" y="58" text-anchor="middle" font-size="12">min(cap, tokens + rate * (now - last))</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Enough Tokens? Allow : 429</text><text x="165" y="148" text-anchor="middle" font-size="12">O(1) time &amp; O(1) memory per tenant</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Acquire asyncio.Semaphore(k)</text><text x="165" y="238" text-anchor="middle" font-size="12">caps concurrent in-flight API calls</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Jittered Backoff</text><text x="165" y="328" text-anchor="middle" font-size="12">retry 429/503 without thundering herd</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Release Slot Cleanly</text><text x="165" y="418" text-anchor="middle" font-size="12">async with sem handles exceptions</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -87,20 +87,29 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: Time-Based Key-Value Store)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: <code>defaultdict(list)</code> + parallel timestamp binary search (<code>bisect_right</code>). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Time-Based Key-Value Store (<code>bisect_right</code> on Monotonic Timestamps)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Time-Based Key-Value Store (<code>bisect_right</code> on Monotonic Timestamps)</b><br>
 When <code>set(key, val, ts)</code> appends timestamps in strictly increasing order per key, maintain two parallel lists per key (or one list of <code>ts</code> and one of <code>val</code>):<br>
 • <code>set(k, v, ts)</code>: append <code>ts</code> to <code>times[k]</code> and <code>v</code> to <code>vals[k]</code> in <b>O(1)</b>.<br>
 • <code>get(k, ts)</code>: run <code>i = bisect_right(times[k], ts)</code>! If <code>i == 0</code>, no entry has <code>t &lt;= ts</code> (return <code>""</code>); else return <code>vals[k][i - 1]</code> in <b>O(log n)</b>!<br>
-<b>Interview trigger:</b> “Store key-value versions by timestamp and query latest value ≤ T” → Parallel Lists + <code>bisect_right</code>!</div>
+<b>Interview trigger:</b> “Store key-value versions by timestamp and query latest value ≤ T” → Parallel Lists + <code>bisect_right</code>!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: TimeMap with bisect_right">
 <defs><marker id="ad93p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad93p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① set(k, v, ts): append to times[k] &amp; vals[k]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(1) append (timestamps are increasing)</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② get(k, ts): i = bisect_right(times[k], ts)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">i is first index &gt; ts</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return "" if i == 0 else vals[k][i - 1]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) per get</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad93p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① set(k, v, ts): append to times[k] &amp; vals[k]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(1) append (timestamps are increasing)</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② get(k, ts): i = bisect_right(times[k], ts)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">i is first index &gt; ts</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return "" if i == 0 else vals[k][i - 1]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) per get</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>simulate_timemap(ops)</code> processing <code>("set", key, val, ts)</code> (timestamps strictly increasing per key) and <code>("get", key, ts)</code>, returning a list of strings for every <code>"get"</code> (<code>""</code> if no value exists with timestamp <code>&lt;= ts</code>).</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>simulate_timemap([(&quot;set&quot;,&quot;p&quot;,&quot;v1&quot;,1), (&quot;get&quot;,&quot;p&quot;,1), (&quot;get&quot;,&quot;p&quot;,3), (&quot;set&quot;,&quot;p&quot;,&quot;v2&quot;,4), (&quot;get&quot;,&quot;p&quot;,4), (&quot;get&quot;,&quot;p&quot;,0)])</code><br><code># [&quot;v1&quot;, &quot;v1&quot;, &quot;v2&quot;, &quot;&quot;]</code></div>
 <pre><code>simulate_timemap([("set","p","v1",1), ("get","p",1), ("get","p",3), ("set","p","v2",4), ("get","p",4), ("get","p",0)])
 # ["v1", "v1", "v2", ""]</code></pre>
 
@@ -117,7 +126,13 @@ assert simulate_timemap([("set","a","x",2), ("set","a","y",5), ("get","a",4)]) =
 
 <details><summary>💡 Hint</summary>Keep <code>times = defaultdict(list)</code> and <code>vals = defaultdict(list)</code>. On <code>"set"</code>, append <code>ts</code> and <code>v</code>. On <code>"get"</code>, <code>i = bisect_right(times[k], ts)</code>; append <code>"" if i == 0 else vals[k][i - 1]</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import defaultdict
 from bisect import bisect_right
 
@@ -141,11 +156,13 @@ def simulate_timemap(ops):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_timemap">
 <defs><marker id="ad93t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad93t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">set("p","v1",1), set("p","v2",4)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">times["p"]=[1, 4], vals["p"]=["v1", "v2"]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 3): bisect_right([1,4], 3) = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">vals["p"][1 - 1] = "v1"</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 0): bisect_right([1,4], 0) = 0 → ""</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) per query</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad93t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">set("p","v1",1), set("p","v2",4)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">times["p"]=[1, 4], vals["p"]=["v1", "v2"]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 3): bisect_right([1,4], 3) = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">vals["p"][1 - 1] = "v1"</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 0): bisect_right([1,4], 0) = 0 → ""</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) per query</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

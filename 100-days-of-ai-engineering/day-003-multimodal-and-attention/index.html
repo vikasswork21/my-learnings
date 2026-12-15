@@ -27,12 +27,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: inputs, sliced into pieces, mapped to numbers, attention, reply">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Inputs</text><text x="165" y="58" text-anchor="middle" font-size="12">text · image · audio · PDF</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Slice into pieces</text><text x="165" y="148" text-anchor="middle" font-size="12">words · image patches · audio frames</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Map to numbers</text><text x="165" y="238" text-anchor="middle" font-size="12">every piece → an embedding, shared space</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attend</text><text x="165" y="328" text-anchor="middle" font-size="12">every piece looks at every other piece</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Reply</text><text x="165" y="418" text-anchor="middle" font-size="12">the next token comes out (Day 1’s loop)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Inputs</text><text x="165" y="58" text-anchor="middle" font-size="12">text · image · audio · PDF</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Slice into pieces</text><text x="165" y="148" text-anchor="middle" font-size="12">words · image patches · audio frames</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Map to numbers</text><text x="165" y="238" text-anchor="middle" font-size="12">every piece → an embedding, shared space</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attend</text><text x="165" y="328" text-anchor="middle" font-size="12">every piece looks at every other piece</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Reply</text><text x="165" y="418" text-anchor="middle" font-size="12">the next token comes out (Day 1’s loop)</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -108,22 +108,31 @@ print(model.invoke([msg]).content)</code></pre>
 <tr><td>Count the objects of one kind</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 
 <h2>9 · Coding question: attention in pure Python</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Arrays & Vector Math · Zip & Prefix (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20–25 min · skills: lists, comprehensions, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python Lists, <code>zip()</code> &amp; Comprehensions (Paired Vector Pattern)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Lists, <code>zip()</code> &amp; Comprehensions (Paired Vector Pattern)</b><br>
 <b>What is <code>zip(a, b)</code>?</b> It pairs elements from two lists side-by-side (<code>(a[0], b[0]), (a[1], b[1]), ...</code>) without needing index variables <code>i</code>.<br>
 <b>Python operations &amp; cost:</b><br>
 • Dot product: <code>sum(x * y for x, y in zip(q, k))</code> → <b>O(d)</b> time, <b>O(1)</b> extra space<br>
 • List comprehension: <code>[math.exp(x - m) for x in xs]</code> → builds a transformed list in <b>O(n)</b><br>
 • Safe max-shift: subtract <code>max(xs)</code> before <code>math.exp()</code> so large scores never overflow<br>
-<b>Interview Pattern — <i>Normalize → Pairwise Combine → Accumulate</i>:</b> Use <code>zip()</code> whenever two lists align by position (vectors, weights + rows, coordinates).</div>
+<b>Interview Pattern — <i>Normalize → Pairwise Combine → Accumulate</i>:</b> Use <code>zip()</code> whenever two lists align by position (vectors, weights + rows, coordinates).<br>
+<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
 <svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Pairwise dot product and weighted blend">
 <defs><marker id="ad3p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad3p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
-<rect class="s1" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Score each key: dot(q, k) / √d</text><text x="185" y="54" text-anchor="middle" font-size="11.5">sum(a*b for a, b in zip(q, k)) / math.sqrt(len(q))</text>
-<rect class="s2" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Safe softmax(scores)</text><text x="185" y="138" text-anchor="middle" font-size="11.5">subtract max(scores) → exp → divide by sum</text>
-<rect class="s3" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Blend values: Σ weight[i] * V[i]</text><text x="185" y="222" text-anchor="middle" font-size="11.5">accumulate column-by-column into out</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad3p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Score each key: dot(q, k) / √d</text><text x="185" y="54" text-anchor="middle" font-size="11.5">sum(a*b for a, b in zip(q, k)) / math.sqrt(len(q))</text>
+<rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Safe softmax(scores)</text><text x="185" y="138" text-anchor="middle" font-size="11.5">subtract max(scores) → exp → divide by sum</text>
+<rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Blend values: Σ weight[i] * V[i]</text><text x="185" y="222" text-anchor="middle" font-size="11.5">accumulate column-by-column into out</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>softmax(xs)</code> that turns a list of scores into probabilities that sum to 1. Then write <code>attention(q, K, V)</code> for one query: score each key as <code>dot(q, k) / sqrt(len(q))</code>, apply softmax, and return the weighted sum of the value rows.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>q = [1, 0]</code><br><code>K = [[1, 0], [0, 1], [1, 1]]</code><br><code>V = [[10, 0], [0, 10], [5, 5]]</code><br><code># scores = [1, 0, 1] / sqrt(2) = [0.707, 0, 0.707]</code><br><code># weights = softmax(scores) = [0.401, 0.198, 0.401]</code></div>
 <pre><code>q = [1, 0]
 K = [[1, 0], [0, 1], [1, 1]]
 V = [[10, 0], [0, 10], [5, 5]]
@@ -145,7 +154,13 @@ assert abs(sum(softmax([1, 2, 3])) - 1) < 1e-9, "weights must sum to 1"
 out = attention([1, 0], [[1, 0], [0, 1], [1, 1]], [[10, 0], [0, 10], [5, 5]])
 assert abs(out[0] - 6.0167) < 0.01 and abs(out[1] - 3.9833) < 0.01, "expected about [6.017, 3.983]"</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Dot product: <code>sum(a * b for a, b in zip(q, k))</code>. For softmax, compute <code>math.exp(x)</code> for each score and divide by the total. The output’s j-th number is <code>sum(w[i] * V[i][j])</code> over all rows i.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Vector Math · Zip & Prefix)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import math
 
 def softmax(xs):
@@ -169,13 +184,15 @@ def attention(q, K, V):
 </ol>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: attention(q, K, V)">
 <defs><marker id="ad3t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad3t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: q = [1, 0], √d = 1.414</text><text x="185" y="48" text-anchor="middle" font-size="11.5">dots = [1, 0, 1] → scaled = [0.707, 0.0, 0.707]</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: softmax(scaled)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">weights = [0.402, 0.197, 0.402] (sum = 1.0)</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: blend V rows</text><text x="185" y="189" text-anchor="middle" font-size="11.5">0.402*[10,0] + 0.197*[0,10] + 0.402*[5,5]</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [6.03, 3.98]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad3t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: q = [1, 0], √d = 1.414</text><text x="185" y="48" text-anchor="middle" font-size="11.5">dots = [1, 0, 1] → scaled = [0.707, 0.0, 0.707]</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: softmax(scaled)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">weights = [0.402, 0.197, 0.402] (sum = 1.0)</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: blend V rows</text><text x="185" y="189" text-anchor="middle" font-size="11.5">0.402*[10,0] + 0.197*[0,10] + 0.402*[5,5]</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [6.03, 3.98]</text>
 </svg>
 <div class="box why"><b>What do real models add?</b> Learned matrices that create Q, K and V from each token, many heads in parallel, and batch matrix maths instead of Python loops.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

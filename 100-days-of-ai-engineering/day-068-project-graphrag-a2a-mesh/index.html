@@ -23,12 +23,12 @@
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 9 Hybrid GraphRAG + A2A Research Mesh">
 <defs><marker id="a68" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a68)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Coordinator Reads Agent Card</text><text x="165" y="58" text-anchor="middle" font-size="12">discovers GraphRAG skills + auth</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send A2A Task (+ max_hops)</text><text x="165" y="148" text-anchor="middle" font-size="12">tasks/send with bearer token</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Specialist Runs GraphRAG</text><text x="165" y="238" text-anchor="middle" font-size="12">entity resolution + 2-hop + chunks</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE / Return Artifact</text><text x="165" y="328" text-anchor="middle" font-size="12">cited DataPart + TextPart</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Coordinator Synthesizes</text><text x="165" y="418" text-anchor="middle" font-size="12">final report with graph citations</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a68)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Coordinator Reads Agent Card</text><text x="165" y="58" text-anchor="middle" font-size="12">discovers GraphRAG skills + auth</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send A2A Task (+ max_hops)</text><text x="165" y="148" text-anchor="middle" font-size="12">tasks/send with bearer token</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Specialist Runs GraphRAG</text><text x="165" y="238" text-anchor="middle" font-size="12">entity resolution + 2-hop + chunks</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE / Return Artifact</text><text x="165" y="328" text-anchor="middle" font-size="12">cited DataPart + TextPart</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Coordinator Synthesizes</text><text x="165" y="418" text-anchor="middle" font-size="12">final report with graph citations</text>
 </svg>
 
 <div class="box ana"><b>Analogy: a lead journalist calling a specialized intelligence desk.</b> The lead journalist (Coordinator) checks the desk’s directory card (Agent Card), sends a formal brief with a tracking ID (A2A Task), and receives a cited dossier (GraphRAG Artifact) without ever stepping inside the desk’s private archive.</div>
@@ -77,20 +77,29 @@ def send_task(payload: dict, authorization: str = Header(default="")):
 <li><b>Turnstile counter:</b> Stops at <code>hops_remaining == 0</code> — <i>Loop guard</i>.</li></ol></div>
 
 <h2>Coding question (with today’s DSA: Bipartite Graph Check)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: 2-coloring BFS, graph partitioning. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Bipartite Graph Check (2-Coloring BFS)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Bipartite Graph Check (2-Coloring BFS)</b><br>
 <b>When is a graph Bipartite?</b> When you can color every node Red (<code>0</code>) or Blue (<code>1</code>) such that <b>no edge connects two nodes of the same color</b> (equivalently, the graph has no odd-length cycles!). Think: matching Users ↔ Resources or Coordinators ↔ Specialists.<br>
 <b>How it works in O(V + E):</b><br>
 Keep <code>color = [-1] * n</code>. For each uncolored node <code>i</code>, set <code>color[i] = 0</code> and run BFS: for every neighbor <code>v</code> of <code>u</code>, if <code>color[v] == -1</code>, assign <code>1 - color[u]</code> and enqueue; else if <code>color[v] == color[u]</code>, return <code>False</code>!<br>
-<b>Interview trigger:</b> “Can nodes be split into 2 conflict-free groups / is graph bipartite?” → 2-Coloring BFS!</div>
+<b>Interview trigger:</b> “Can nodes be split into 2 conflict-free groups / is graph bipartite?” → 2-Coloring BFS!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bipartite 2-coloring BFS">
 <defs><marker id="ad68p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad68p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init color = [-1] * n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop over all i to handle disconnected components</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Uncolored neighbor? color[v] = 1 - color[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">alternate 0 and 1 across every edge</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Conflict color[v] == color[u]? False!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad68p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init color = [-1] * n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop over all i to handle disconnected components</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Uncolored neighbor? color[v] = 1 - color[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">alternate 0 and 1 across every edge</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Conflict color[v] == color[u]? False!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
 </svg>
 <div class="box key"><b>Task.</b> Given <code>n</code> nodes and undirected edges <code>edges</code>, write <code>is_bipartite(n, edges)</code> returning <code>True</code> if the graph is 2-colorable (bipartite), else <code>False</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]])  # True (even 4-cycle)</code><br><code>is_bipartite(3, [[0,1],[1,2],[2,0]])        # False (odd 3-cycle)</code></div>
 <pre><code>is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]])  # True (even 4-cycle)
 is_bipartite(3, [[0,1],[1,2],[2,0]])        # False (odd 3-cycle)</code></pre>
 
@@ -107,7 +116,13 @@ assert is_bipartite(1, []) is True, "single node"</script>
 
 <details><summary>💡 Hint</summary>Build undirected <code>adj</code> and <code>color = [-1] * n</code>. For each <code>i</code> with <code>color[i] == -1</code>, set <code>color[i] = 0</code>, run BFS <code>deque([i])</code>, assign <code>1 - color[u]</code> to uncolored neighbors, and return <code>False</code> if any neighbor has <code>color[v] == color[u]</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import deque
 
 def is_bipartite(n, edges):
@@ -137,11 +152,13 @@ def is_bipartite(n, edges):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: is_bipartite(3, triangle)">
 <defs><marker id="ad68t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad68t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">color[0]=0 → neighbors 1, 2 get color 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">q = [1, 2]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop 1 (color 1): edge 1—2 has color[2]==1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">same color conflict!</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns False in O(V + E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">odd-length cycles are never bipartite</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad68t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">color[0]=0 → neighbors 1, 2 get color 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">q = [1, 2]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop 1 (color 1): edge 1—2 has color[2]==1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">same color conflict!</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns False in O(V + E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">odd-length cycles are never bipartite</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: embedding query and documents to rank by cosine similarity">
 <defs><marker id="a21" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a21)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Embed documents once</text><text x="165" y="58" text-anchor="middle" font-size="12">each chunk → [0.02, −0.41, …]</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Embed user query</text><text x="165" y="148" text-anchor="middle" font-size="12">same model → [0.03, −0.39, …]</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Score cosine similarity</text><text x="165" y="238" text-anchor="middle" font-size="12">dot(q, d) ÷ (‖q‖ · ‖d‖)</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sort highest first</text><text x="165" y="328" text-anchor="middle" font-size="12">pick top-k closest chunks</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Pass to LLM prompt</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded answer with citations</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a21)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Embed documents once</text><text x="165" y="58" text-anchor="middle" font-size="12">each chunk → [0.02, −0.41, …]</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Embed user query</text><text x="165" y="148" text-anchor="middle" font-size="12">same model → [0.03, −0.39, …]</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Score cosine similarity</text><text x="165" y="238" text-anchor="middle" font-size="12">dot(q, d) ÷ (‖q‖ · ‖d‖)</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sort highest first</text><text x="165" y="328" text-anchor="middle" font-size="12">pick top-k closest chunks</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Pass to LLM prompt</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded answer with citations</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -107,22 +107,31 @@ show('money');
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: binary search)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(log n)</span>
+  <span class="pill pill-space">Optimal Space: O(1)</span>
+</div>
 <p class="mut">Easy–medium · 15–20 min · skills: binary search on a sorted list. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Binary Search on a Sorted <code>list</code> (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Binary Search on a Sorted <code>list</code> (Python)</b><br>
 <b>What is Binary Search?</b> When a list is <b>sorted</b>, you don’t need to scan every element in <b>O(n)</b>. Check the middle index <code>mid = (lo + hi) // 2</code> and cut the remaining search space in <b>half</b> every step → <b>O(log n)</b>!<br>
 <b>Python template (Lower Bound / First ≥ target):</b><br>
 <code>lo, hi, ans = 0, len(arr) - 1, -1</code><br>
 • If <code>arr[mid] &gt;= target</code>: save <code>ans = mid</code> and search left (<code>hi = mid - 1</code>) for an even earlier match.<br>
 • Else: search right (<code>lo = mid + 1</code>).<br>
-<b>Interview trigger:</b> “Sorted array + find target / first ≥ threshold / search in O(log n)” → Binary Search.</div>
+<b>Interview trigger:</b> “Sorted array + find target / first ≥ threshold / search in O(log n)” → Binary Search.<br>
+<b>Under the Hood (Python):</b> Python's <code>bisect</code> module (<code>bisect_left</code> / <code>bisect_right</code>) implements C-level binary search in <b>O(log n)</b>. Beyond sorted arrays, binary search applies to any <b>monotonic predicate</b> <code>feasible(mid)</code>.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search halving sorted array">
 <defs><marker id="ad21p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad21p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init lo = 0, hi = len(scores) − 1, ans = −1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop while lo &lt;= hi</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② mid = (lo + hi) // 2</text><text x="185" y="126" text-anchor="middle" font-size="11.5">scores[mid] &gt;= threshold → ans = mid; hi = mid − 1</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Otherwise: lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each step halves search space → O(log n)</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad21p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init lo = 0, hi = len(scores) − 1, ans = −1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop while lo &lt;= hi</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② mid = (lo + hi) // 2</text><text x="185" y="126" text-anchor="middle" font-size="11.5">scores[mid] &gt;= threshold → ans = mid; hi = mid − 1</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Otherwise: lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each step halves search space → O(log n)</text>
 </svg>
 <div class="box key"><b>Task.</b> Given a sorted ascending list of similarity scores <code>scores</code> and a <code>threshold</code>, write <code>count_passing(scores, threshold)</code> that returns how many scores are <code>&gt;= threshold</code> using <b>binary search</b> in O(log n) time. Return <code>0</code> if none qualify or if <code>scores</code> is empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever a linear scan checks sorted items or searches for a minimum valid threshold, halving the search space cuts <b>O(n)</b> down to <b>O(log n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>count_passing([0.12, 0.45, 0.72, 0.72, 0.91], 0.72)  # 3  (first &amp;gt;= 0.72 is at index 2)</code><br><code>count_passing([0.1, 0.2, 0.3], 0.8)                  # 0</code><br><code>count_passing([], 0.5)                               # 0</code></div>
 <pre><code>count_passing([0.12, 0.45, 0.72, 0.72, 0.91], 0.72)  # 3  (first &gt;= 0.72 is at index 2)
 count_passing([0.1, 0.2, 0.3], 0.8)                  # 0
 count_passing([], 0.5)                               # 0</code></pre>
@@ -138,7 +147,13 @@ assert count_passing([], 0.5) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Find the <i>first</i> index where <code>scores[mid] &gt;= threshold</code> (store <code>ans = mid</code> and move <code>hi = mid - 1</code>). Then the count of passing scores is <code>len(scores) - ans</code> (or <code>0</code> if <code>ans == -1</code>).</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Linearly scanning from left to right takes <b>O(n)</b> time.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Search · Bounds & Answer Space)</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
 <pre><code>def count_passing(scores, threshold):
     lo, hi = 0, len(scores) - 1
     first = len(scores)
@@ -157,11 +172,13 @@ assert count_passing([], 0.5) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_passing([0.12, 0.45, 0.72, 0.72, 0.91], 0.72)">
 <defs><marker id="ad21t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad21t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=0, hi=4 → mid=2 (0.72 ≥ 0.72)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">first=2, shrink left: hi=1</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=0, hi=1 → mid=0 (0.12 &lt; 0.72) → lo=1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">lo=1, hi=1 → mid=1 (0.45 &lt; 0.72) → lo=2 &gt; hi</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Loop ends: first = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 5 − 2 = 3</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad21t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=0, hi=4 → mid=2 (0.72 ≥ 0.72)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">first=2, shrink left: hi=1</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=0, hi=1 → mid=0 (0.12 &lt; 0.72) → lo=1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">lo=1, hi=1 → mid=1 (0.45 &lt; 0.72) → lo=2 &gt; hi</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Loop ends: first = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 5 − 2 = 3</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Infinite loop when <code>lo = mid</code> with <code>mid = (lo + hi) // 2</code>.<br>2. Wrong loop condition (<code>lo &lt; hi</code> vs <code>lo &lt;= hi</code>).</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -22,12 +22,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: comparing prompt variants and shipping v0.1">
 <defs><marker id="a20" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a20)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run Variant A (baseline)</text><text x="165" y="58" text-anchor="middle" font-size="12">save normal + attack pass rates</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Variant B (one edit)</text><text x="165" y="148" text-anchor="middle" font-size="12">same dataset, same temperature=0</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Diff the scores</text><text x="165" y="238" text-anchor="middle" font-size="12">did normal &amp; attack both hold or rise?</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add CLI + README table</text><text x="165" y="328" text-anchor="middle" font-size="12">one command prints the comparison</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; ship</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and note next steps</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a20)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run Variant A (baseline)</text><text x="165" y="58" text-anchor="middle" font-size="12">save normal + attack pass rates</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Variant B (one edit)</text><text x="165" y="148" text-anchor="middle" font-size="12">same dataset, same temperature=0</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Diff the scores</text><text x="165" y="238" text-anchor="middle" font-size="12">did normal &amp; attack both hold or rise?</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add CLI + README table</text><text x="165" y="328" text-anchor="middle" font-size="12">one command prints the comparison</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; ship</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and note next steps</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -108,21 +108,30 @@ def main():
 <details><summary>Model structure (STAR / pragmatic engineering)</summary><b>Core principle:</b> Scope down features, never skip core reliability. Explain how you ship a clean, measured <b>v0.1</b> fast (pure core + fake-model tests + baseline evals + CLI) rather than waiting for 100% perfection—while keeping non-negotiable gates like schema validation, bounded retries, and a regression check so fast shipping never breaks safety or existing users.</details></div>
 
 <h2>9 · Coding question: compare two prompt variants</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Easy–medium · 15–20 min · skills: dicts, delta calculation, decision logic. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Dictionary Diff &amp; Non-Regression Gate (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Dictionary Diff &amp; Non-Regression Gate (Python)</b><br>
 <b>What is a Regression Gate?</b> Comparing two metric dictionaries <code>a</code> (baseline) and <code>b</code> (candidate) in <b>O(1)</b> and rejecting <code>b</code> if <i>any</i> metric drops below <code>a</code>.<br>
 <b>Python operations:</b><br>
 • Rounded delta: <code>dn = round(b["normal"] - a["normal"], 2)</code> (avoids binary float noise like <code>0.15000000000000002</code>)<br>
 • Gate condition: <code>dn &gt;= 0 and da &gt;= 0 and (dn &gt; 0 or da &gt; 0)</code><br>
-<b>Interview Pattern — <i>Metric Diff + Strict Non-Regression</i>:</b> Always require zero regressions across all invariants before promoting a new candidate.</div>
+<b>Interview Pattern — <i>Metric Diff + Strict Non-Regression</i>:</b> Always require zero regressions across all invariants before promoting a new candidate.<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Variant A vs B diff and regression gate">
 <defs><marker id="ad20p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad20p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute deltas: d_norm, d_atk = B − A</text><text x="185" y="50" text-anchor="middle" font-size="11.5">round to 2 decimals to avoid float noise</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check regression gate: d_norm &lt; 0 or d_atk &lt; 0?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">any drop → keep "A" (reject regression)</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Promote "B" if improved, else keep "A"</text><text x="185" y="202" text-anchor="middle" font-size="11.5">(d_norm &gt; 0 or d_atk &gt; 0) → winner = "B"</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad20p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute deltas: d_norm, d_atk = B − A</text><text x="185" y="50" text-anchor="middle" font-size="11.5">round to 2 decimals to avoid float noise</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check regression gate: d_norm &lt; 0 or d_atk &lt; 0?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">any drop → keep "A" (reject regression)</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Promote "B" if improved, else keep "A"</text><text x="185" y="202" text-anchor="middle" font-size="11.5">(d_norm &gt; 0 or d_atk &gt; 0) → winner = "B"</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>compare_variants(a, b)</code> where <code>a</code> and <code>b</code> are dicts with float rates <code>"normal"</code> and <code>"attack"</code> (between 0.0 and 1.0). Compute <code>normal_delta = round(b["normal"] - a["normal"], 2)</code> and <code>attack_delta = round(b["attack"] - a["attack"], 2)</code>. Return <code>{"winner": "B" | "A", "normal_delta": float, "attack_delta": float}</code>. Pick <code>"B"</code> <b>only</b> if neither metric dropped (<code>&gt;= 0</code>) AND at least one strictly improved (<code>&gt; 0</code>); otherwise keep <code>"A"</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>compare_variants({&quot;normal&quot;: 0.80, &quot;attack&quot;: 0.80}, {&quot;normal&quot;: 0.90, &quot;attack&quot;: 1.00})</code><br><code># {&quot;winner&quot;: &quot;B&quot;, &quot;normal_delta&quot;: 0.1, &quot;attack_delta&quot;: 0.2}</code><br><code>compare_variants({&quot;normal&quot;: 0.80, &quot;attack&quot;: 0.90}, {&quot;normal&quot;: 0.95, &quot;attack&quot;: 0.75})</code><br><code># {&quot;winner&quot;: &quot;A&quot;, &quot;normal_delta&quot;: 0.15, &quot;attack_delta&quot;: -0.15}  (attack regressed!)</code></div>
 <pre><code>compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.90, "attack": 1.00})
 # {"winner": "B", "normal_delta": 0.1, "attack_delta": 0.2}
 
@@ -139,7 +148,13 @@ assert compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.80, "atta
 
 <details><summary>💡 Hint</summary>Compute both deltas rounded to 2 decimal places, then check <code>if dn &gt;= 0 and da &gt;= 0 and (dn &gt; 0 or da &gt; 0): winner = "B"</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def compare_variants(a, b):
     dn = round(b["normal"] - a["normal"], 2)
     da = round(b["attack"] - a["attack"], 2)
@@ -152,11 +167,13 @@ assert compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.80, "atta
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: compare_variants regression gate">
 <defs><marker id="ad20t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad20t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Case 1: A=(0.80, 0.80) vs B=(0.90, 1.00)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dn=+0.10 ≥ 0, da=+0.20 ≥ 0 → winner="B"</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Case 2: A=(0.80, 0.90) vs B=(0.95, 0.75)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dn=+0.15, da=−0.15 &lt; 0 → regression! winner="A"</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Case 3: A=(0.80, 0.80) vs B=(0.80, 0.80)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">no improvement (dn=0, da=0) → keep "A"</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad20t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Case 1: A=(0.80, 0.80) vs B=(0.90, 1.00)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dn=+0.10 ≥ 0, da=+0.20 ≥ 0 → winner="B"</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Case 2: A=(0.80, 0.90) vs B=(0.95, 0.75)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dn=+0.15, da=−0.15 &lt; 0 → regression! winner="A"</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Case 3: A=(0.80, 0.80) vs B=(0.80, 0.80)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">no improvement (dn=0, da=0) → keep "A"</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

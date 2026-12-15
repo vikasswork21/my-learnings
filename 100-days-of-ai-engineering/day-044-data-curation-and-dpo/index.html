@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: dataset curation, decontamination, SFT, and DPO alignment">
 <defs><marker id="a44" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a44)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Collect &amp; filter raw logs</text><text x="165" y="58" text-anchor="middle" font-size="12">drop broken JSON, empty, or toxic rows</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Deduplicate &amp; balance</text><text x="165" y="148" text-anchor="middle" font-size="12">remove repeats; cover all edge cases</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Decontaminate vs. eval</text><text x="165" y="238" text-anchor="middle" font-size="12">zero overlap with held-out test set</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Train SFT (form &amp; skill)</text><text x="165" y="328" text-anchor="middle" font-size="12">LoRA on clean (prompt, response) pairs</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Align with DPO (optional)</text><text x="165" y="418" text-anchor="middle" font-size="12">nudge toward chosen, away from rejected</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a44)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Collect &amp; filter raw logs</text><text x="165" y="58" text-anchor="middle" font-size="12">drop broken JSON, empty, or toxic rows</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Deduplicate &amp; balance</text><text x="165" y="148" text-anchor="middle" font-size="12">remove repeats; cover all edge cases</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Decontaminate vs. eval</text><text x="165" y="238" text-anchor="middle" font-size="12">zero overlap with held-out test set</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Train SFT (form &amp; skill)</text><text x="165" y="328" text-anchor="middle" font-size="12">LoRA on clean (prompt, response) pairs</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Align with DPO (optional)</text><text x="165" y="418" text-anchor="middle" font-size="12">nudge toward chosen, away from rejected</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -84,23 +84,32 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: greedy interval scheduling)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n log n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: sorting by end time, greedy interval selection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Greedy Interval Scheduling (Max Non-Overlapping Intervals)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Greedy Interval Scheduling (Max Non-Overlapping Intervals)</b><br>
 <b>The problem:</b> You have candidate GPU training jobs with <code>[start, end)</code> times and want to run the <b>maximum number</b> of non-overlapping jobs on 1 GPU.<br>
 <b>Why sort by <code>end</code> time (not start time or duration)?</b> Picking the job that <b>finishes earliest</b> leaves the maximum remaining time on the clock for future jobs!<br>
 <b>How it works in O(n log n):</b><br>
 1. Sort intervals by <code>end</code> ascending: <code>jobs.sort(key=lambda x: x[1])</code>.<br>
 2. Track <code>last_end = float("-inf")</code> and <code>count = 0</code>.<br>
 3. For each <code>s, e</code>: if <code>s &gt;= last_end</code> (no overlap!), pick it: <code>count += 1; last_end = e</code>.<br>
-<b>Interview trigger:</b> “Max non-overlapping meetings / jobs / minimum intervals to remove to make non-overlapping” → Sort by END time + Greedy!</div>
+<b>Interview trigger:</b> “Max non-overlapping meetings / jobs / minimum intervals to remove to make non-overlapping” → Sort by END time + Greedy!<br>
+<b>Under the Hood (Python):</b> In Python, <code>list.sort()</code> and <code>sorted()</code> use <b>Timsort</b> (a hybrid merge+insertion sort) in <b>O(n log n)</b> worst-case time, and it is <b>stable</b> (preserves original order on ties). Sorting by index or end-time unlocks single-pass greedy decisions.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Greedy interval scheduling sorted by end time">
 <defs><marker id="ad44p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad44p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort intervals by END time ascending</text><text x="185" y="50" text-anchor="middle" font-size="11.5">earliest finish frees GPU soonest</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check s &gt;= last_end (compatible?)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → count += 1; last_end = e</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Overlapping (s &lt; last_end) → skip!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(1) extra space</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad44p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort intervals by END time ascending</text><text x="185" y="50" text-anchor="middle" font-size="11.5">earliest finish frees GPU soonest</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check s &gt;= last_end (compatible?)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → count += 1; last_end = e</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Overlapping (s &lt; last_end) → skip!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(1) extra space</text>
 </svg>
 <div class="box key"><b>Task.</b> Given <code>jobs</code> as a list of <code>[start, end]</code> GPU training windows (half-open <code>[start, end)</code>, so <code>[1, 3]</code> and <code>[3, 5]</code> do not overlap), write <code>max_jobs(jobs)</code> returning the maximum number of non-overlapping jobs you can run on a single GPU. Return <code>0</code> if empty.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]])  # 2  ([2,3] and [3,5] or [4,6])</code><br><code>max_jobs([[1, 3], [2, 4], [3, 5]])           # 2  ([1,3] and [3,5])</code></div>
 <pre><code>max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]])  # 2  ([2,3] and [3,5] or [4,6])
 max_jobs([[1, 3], [2, 4], [3, 5]])           # 2  ([1,3] and [3,5])</code></pre>
 
@@ -115,7 +124,13 @@ assert max_jobs([]) == 0, "empty"</script>
 
 <details><summary>💡 Hint</summary>Sort <code>jobs</code> by <code>x[1]</code> (end time). Keep <code>last_end = float("-inf")</code> and increment <code>count</code> whenever <code>s &gt;= last_end</code>, updating <code>last_end = e</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Checking all subsets or pairs without sorting takes <b>O(2ⁿ)</b> or <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Greedy & Intervals · Sort + Single Pass)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def max_jobs(jobs):
     if not jobs:
         return 0
@@ -132,11 +147,13 @@ assert max_jobs([]) == 0, "empty"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_jobs([[1,10],[2,3],[3,5],[4,6]])">
 <defs><marker id="ad44t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad44t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted by end: [2,3], [3,5], [4,6], [1,10]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[2,3]: 2 ≥ −inf → pick! count=1, last_end=3</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">[3,5]: 3 ≥ 3 → pick! count=2, last_end=5</text><text x="185" y="114" text-anchor="middle" font-size="11.5">[4,6]: 4 &lt; 5 → skip · [1,10]: 1 &lt; 5 → skip</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All jobs checked</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return count = 2</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad44t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted by end: [2,3], [3,5], [4,6], [1,10]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[2,3]: 2 ≥ −inf → pick! count=1, last_end=3</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">[3,5]: 3 ≥ 3 → pick! count=2, last_end=5</text><text x="185" y="114" text-anchor="middle" font-size="11.5">[4,6]: 4 &lt; 5 → skip · [1,10]: 1 &lt; 5 → skip</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All jobs checked</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return count = 2</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

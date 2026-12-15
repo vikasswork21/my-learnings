@@ -23,12 +23,12 @@
 <h3>The picture to remember</h3>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production RAG Q&A assistant architecture">
 <defs><marker id="a26" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a26)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingest &amp; chunk</text><text x="165" y="58" text-anchor="middle" font-size="12">recursive split + overlap + metadata</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hybrid retrieve</text><text x="165" y="148" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Rerank top-5</text><text x="165" y="238" text-anchor="middle" font-size="12">cross-encoder or top RRF shortlist</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grounded answer</text><text x="165" y="328" text-anchor="middle" font-size="12">&lt;doc&gt; tags + [id] citations + UNKNOWN</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify &amp; log</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs + Context Recall</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a26)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingest &amp; chunk</text><text x="165" y="58" text-anchor="middle" font-size="12">recursive split + overlap + metadata</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hybrid retrieve</text><text x="165" y="148" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Rerank top-5</text><text x="165" y="238" text-anchor="middle" font-size="12">cross-encoder or top RRF shortlist</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grounded answer</text><text x="165" y="328" text-anchor="middle" font-size="12">&lt;doc&gt; tags + [id] citations + UNKNOWN</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify &amp; log</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs + Context Recall</text>
 </svg>
 
 <div class="box ana"><b>Analogy: a library reference desk with strict rules.</b> The librarian checks your library card (<code>tenant</code> filter), pulls 5 verified folders from the catalog + index (hybrid search), writes a short memo citing <code>[folder-id]</code>, and stamps “Not on file” (<code>UNKNOWN</code>) if no folder answers it.</div>
@@ -69,21 +69,30 @@ store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-s
 <li><b>Stamp pad:</b> Verifies every footnote exists — <i>Citation verifier</i>.</li></ol></div>
 
 <h2>Coding question: fast keyword inverted index</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Easy–medium · 15–20 min · this powers the sparse keyword leg of your RAG retriever. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Inverted Index with <code>defaultdict(set)</code> (Python)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Inverted Index with <code>defaultdict(set)</code> (Python)</b><br>
 <b>What is an Inverted Index?</b> Instead of scanning every document word-by-word on every query (<b>O(total words)</b>), build a <code>dict</code> mapping each lowercase word → the <code>set</code> of document IDs containing it! Then any multi-word query is an <b>O(1)</b> lookup + set intersection (<code>&amp;</code>).<br>
 <b>Python operations:</b><br>
 • Build: <code>idx = defaultdict(set)</code> · <code>idx[word].add(doc_id)</code><br>
 • Query all words (AND): intersect sets with <code>res &amp;= idx[w]</code><br>
-<b>Interview trigger:</b> “Search engine / autocomplete / find all docs containing all query keywords fast” → Inverted Index with <code>defaultdict(set)</code>!</div>
+<b>Interview trigger:</b> “Search engine / autocomplete / find all docs containing all query keywords fast” → Inverted Index with <code>defaultdict(set)</code>!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Inverted index with defaultdict(set)">
 <defs><marker id="ad26p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad26p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Index once: word → set of doc_ids</text><text x="185" y="50" text-anchor="middle" font-size="11.5">for w in re.findall(r"\w+", text.lower()): idx[w].add(doc_id)</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Query terms: intersect sets (AND)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">hits = idx[terms[0]].copy(); hits &amp;= idx[t]</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return sorted(hits)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) lookup per query term instead of scanning all docs</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad26p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Index once: word → set of doc_ids</text><text x="185" y="50" text-anchor="middle" font-size="11.5">for w in re.findall(r"\w+", text.lower()): idx[w].add(doc_id)</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Query terms: intersect sets (AND)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">hits = idx[terms[0]].copy(); hits &amp;= idx[t]</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return sorted(hits)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) lookup per query term instead of scanning all docs</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>build_index(docs)</code> where <code>docs</code> maps <code>doc_id</code> → <code>text</code>, returning a dict mapping each lowercase word (<code>r"\w+"</code>) to a <code>set</code> of <code>doc_id</code>s. Then write <code>search_all(index, query)</code> returning a sorted list of <code>doc_id</code>s that contain <b>every</b> word in <code>query</code> (case-insensitive). Return <code>[]</code> if <code>query</code> has no words or any word is missing.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>docs = {&quot;d1&quot;: &quot;Error ERR-4092 on gateway&quot;, &quot;d2&quot;: &quot;Gateway refund policy&quot;, &quot;d3&quot;: &quot;Refund within 30 days&quot;}</code><br><code>idx = build_index(docs)</code><br><code>search_all(idx, &quot;gateway refund&quot;)  # [&quot;d2&quot;]</code><br><code>search_all(idx, &quot;ERR-4092&quot;)        # [&quot;d1&quot;]  (words split on \w+: &quot;err&quot;, &quot;4092&quot;)</code></div>
 <pre><code>docs = {"d1": "Error ERR-4092 on gateway", "d2": "Gateway refund policy", "d3": "Refund within 30 days"}
 idx = build_index(docs)
 search_all(idx, "gateway refund")  # ["d2"]
@@ -108,7 +117,13 @@ assert search_all(idx, "") == [], "empty query"</script>
 
 <details><summary>💡 Hint</summary>In <code>build_index</code>, extract words with <code>re.findall(r"\w+", text.lower())</code> and add <code>doc_id</code> to <code>idx[w]</code>. In <code>search_all</code>, start with <code>hits = set(index.get(terms[0], set()))</code> and intersect <code>hits &amp;= index.get(t, set())</code>.</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import re
 from collections import defaultdict
 
@@ -136,11 +151,13 @@ def search_all(index, query):
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: build_index and search_all">
 <defs><marker id="ad26t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad26t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Index: "gateway" → {"d1", "d2"}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"refund" → {"d2", "d3"}</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Query "gateway refund": hits = {"d1", "d2"}</text><text x="185" y="114" text-anchor="middle" font-size="11.5">intersect {"d2", "d3"} → {"d2"}</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(["d2"])</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2"]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad26t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Index: "gateway" → {"d1", "d2"}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"refund" → {"d2", "d3"}</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Query "gateway refund": hits = {"d1", "d2"}</text><text x="185" y="114" text-anchor="middle" font-size="11.5">intersect {"d2", "d3"} → {"d2"}</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(["d2"])</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2"]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

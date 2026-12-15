@@ -28,12 +28,12 @@
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Defense-in-depth AI security and compliance pipeline">
 <defs><marker id="a50" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a50)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingress Auth + DLP / PII Scrub</text><text x="165" y="58" text-anchor="middle" font-size="12">verify tenant JWT · mask PII before LLM</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Injection &amp; Policy Guardrail</text><text x="165" y="148" text-anchor="middle" font-size="12">screen untrusted docs / indirect attacks</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Least-Privilege Tool Sandbox</text><text x="165" y="238" text-anchor="middle" font-size="12">per-user ACLs + HITL on destructive ops</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Egress Output &amp; Secret Check</text><text x="165" y="328" text-anchor="middle" font-size="12">block leaked keys, URLs &amp; toxic content</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Immutable Audit + Red Team CI</text><text x="165" y="418" text-anchor="middle" font-size="12">append-only compliance log · weekly probes</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a50)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingress Auth + DLP / PII Scrub</text><text x="165" y="58" text-anchor="middle" font-size="12">verify tenant JWT · mask PII before LLM</text>
+<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Injection &amp; Policy Guardrail</text><text x="165" y="148" text-anchor="middle" font-size="12">screen untrusted docs / indirect attacks</text>
+<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Least-Privilege Tool Sandbox</text><text x="165" y="238" text-anchor="middle" font-size="12">per-user ACLs + HITL on destructive ops</text>
+<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Egress Output &amp; Secret Check</text><text x="165" y="328" text-anchor="middle" font-size="12">block leaked keys, URLs &amp; toxic content</text>
+<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Immutable Audit + Red Team CI</text><text x="165" y="418" text-anchor="middle" font-size="12">append-only compliance log · weekly probes</text>
 </svg>
 
 <h2>3 · Analogies</h2>
@@ -91,21 +91,30 @@ safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
 </table></div>
 
 <h2>9 · Coding question (with today’s DSA: Prefix Trie Scanner)</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-easy">Easy–Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
+</div>
 <p class="mut">Medium · 20 min · skills: Trie (prefix tree), fast prefix matching. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Prefix Trie (Nested-Dict Prefix Tree)</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Prefix Trie (Nested-Dict Prefix Tree)</b><br>
 <b>Why use a Trie for DLP / Guardrails?</b> Suppose your security gateway checks incoming tokens against 10,000 blocked secret prefixes (<code>"sk-live-"</code>, <code>"ghp_"</code>, <code>"AKIA"</code>). Scanning all prefixes per word is <code>O(W · P)</code>. A <b>Trie</b> merges shared prefixes into a tree of nested dicts (<code>node[ch]</code>, with <code>"#"</code> marking end-of-prefix), matching any word in <b>O(len(word))</b>!<br>
 <b>How it works:</b><br>
 1. Insert each prefix character by character into <code>root</code>, marking terminal nodes with <code>node["#"] = True</code>.<br>
 2. To check a word: walk characters in <code>root</code>; if you ever hit <code>"#"</code> in <code>node</code>, that word starts with a blocked prefix!<br>
-<b>Interview trigger:</b> “Autocomplete / prefix matching / dictionary word filter” → Prefix Trie!</div>
+<b>Interview trigger:</b> “Autocomplete / prefix matching / dictionary word filter” → Prefix Trie!<br>
+<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Prefix Trie for blocked secret prefixes">
 <defs><marker id="ad50p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad50p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build Trie from blocked_prefixes</text><text x="185" y="50" text-anchor="middle" font-size="11.5">nested dicts + "#" marks prefix end</text>
-<rect class="s2" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Walk each word char-by-char in Trie</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop early if char missing from node</text>
-<rect class="s3" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Hit "#" during walk? Flagged!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(L) check per word regardless of P</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad50p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build Trie from blocked_prefixes</text><text x="185" y="50" text-anchor="middle" font-size="11.5">nested dicts + "#" marks prefix end</text>
+<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Walk each word char-by-char in Trie</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop early if char missing from node</text>
+<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Hit "#" during walk? Flagged!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(L) check per word regardless of P</text>
 </svg>
 <div class="box key"><b>Task.</b> Write <code>find_flagged_words(blocked_prefixes, words)</code> using a Prefix Trie. Return the list of words (preserving order) in <code>words</code> that <b>start with</b> any prefix in <code>blocked_prefixes</code>. Ignore empty prefixes if none match; an empty prefix <code>""</code> would match all words if present.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>find_flagged_words([&quot;sk-live-&quot;, &quot;AKIA&quot;], [&quot;hello&quot;, &quot;sk-live-123&quot;, &quot;AKIAXYZ&quot;, &quot;safe&quot;])</code><br><code># [&quot;sk-live-123&quot;, &quot;AKIAXYZ&quot;]</code></div>
 <pre><code>find_flagged_words(["sk-live-", "AKIA"], ["hello", "sk-live-123", "AKIAXYZ", "safe"])
 # ["sk-live-123", "AKIAXYZ"]</code></pre>
 
@@ -120,7 +129,13 @@ assert find_flagged_words(["sk-"], []) == [], "no words"</script>
 
 <details><summary>💡 Hint</summary>Build <code>root = {}</code>. For each <code>p</code> in <code>blocked_prefixes</code>, walk <code>node = node.setdefault(ch, {})</code> and set <code>node["#"] = True</code>. Then for each <code>w</code> in <code>words</code>, walk <code>w</code> in <code>root</code>: if <code>"#" in node</code> at any point, flag <code>w</code>!</details>
 
-<details><summary>✅ Solution + explanation</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def find_flagged_words(blocked_prefixes, words):
     root = {}
     for p in blocked_prefixes:
@@ -149,11 +164,13 @@ assert find_flagged_words(["sk-"], []) == [], "no words"</script>
 </ol>
 <svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: Prefix Trie scan">
 <defs><marker id="ad50t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad50t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Trie: 'g'→'h'→'p'→'_'→{'#': True}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">built from ["ghp_"]</text>
-<rect class="s2" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Word "ghp": ends before '_' → no '#'</text><text x="185" y="114" text-anchor="middle" font-size="11.5">not flagged</text>
-<rect class="s3" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Word "ghp_abc": hits '#' after '_' → Flagged!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["ghp_abc"]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad50t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Trie: 'g'→'h'→'p'→'_'→{'#': True}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">built from ["ghp_"]</text>
+<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Word "ghp": ends before '_' → no '#'</text><text x="185" y="114" text-anchor="middle" font-size="11.5">not flagged</text>
+<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Word "ghp_abc": hits '#' after '_' → Flagged!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["ghp_abc"]</text>
 </svg>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

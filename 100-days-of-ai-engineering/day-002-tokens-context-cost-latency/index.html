@@ -25,7 +25,7 @@
 
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 360 350" role="img" aria-label="A vertical bar showing the context window split into system prompt, chat history, retrieved documents, your question and room for the answer">
-<rect class="s1" x="20" y="10" width="150" height="40"/><rect class="s2" x="20" y="50" width="150" height="110"/><rect class="s3" x="20" y="160" width="150" height="70"/><rect class="s4" x="20" y="230" width="150" height="30"/><rect class="s5" x="20" y="260" width="150" height="50"/>
+<rect class="s1 svg-pulse" x="20" y="10" width="150" height="40"/><rect class="s2 svg-pulse" x="20" y="50" width="150" height="110"/><rect class="s3 svg-pulse" x="20" y="160" width="150" height="70"/><rect class="s4 svg-pulse" x="20" y="230" width="150" height="30"/><rect class="s5 svg-pulse" x="20" y="260" width="150" height="50"/>
 <g font-size="13" font-weight="700"><text x="185" y="35">System prompt</text><text x="185" y="110">Chat history</text><text x="185" y="198">Retrieved docs (RAG)</text><text x="185" y="250">Your question</text><text x="185" y="290">Room for the answer</text></g>
 <g font-size="11"><text x="185" y="46">rules + role, sent every call</text><text x="185" y="126">resent in full on every turn</text><text x="185" y="214">pasted-in knowledge</text><text x="185" y="287" dy="14">reserved output budget</text></g>
 <text x="95" y="335" text-anchor="middle" font-size="12">Everything must fit: input + output ≤ window limit</text>
@@ -103,22 +103,31 @@ print(len(tokens), tokens)  # token count + token IDs</code></pre>
 tn.oninput=()=>{up();ML.award('sim-d2',3,'Simulator used')};up();
 $('#tx').oninput=e=>{const n=Math.ceil(e.target.value.length/4);$('#tk').textContent=e.target.value.length+' characters ≈ '+n+' tokens';ML.award('meter-d2',3,'Token meter used')}})</script>
 <h2>10 · Coding question: trim chat history to fit the window</h2>
+<div class="tuf-meta">
+  <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Striver 180)</span>
+  <span class="pill pill-med">Medium</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(h)</span>
+</div>
 <p class="mut">Easy–medium · 15–20 min · skills: lists, loops, reverse traversal. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Primer — Python <code>list</code> (Arrays) &amp; Reverse Running Sum</b><br>
+<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>list</code> (Arrays) &amp; Reverse Running Sum</b><br>
 <b>What is a Python <code>list</code>?</b> An ordered, resizable sequence of items stored in contiguous memory slots (<code>[a, b, c]</code>).<br>
 <b>Python operations &amp; cost:</b><br>
 • Create: <code>kept = []</code> or <code>nums = [10, 20, 30]</code><br>
 • Index / append / pop end: <code>nums[0]</code>, <code>nums[-1]</code> (last), <code>kept.append(x)</code>, <code>kept.pop()</code> → all <b>O(1)</b><br>
 • Slice / reverse: <code>nums[1:]</code>, <code>kept[::-1]</code>, <code>reversed(nums)</code> → <b>O(n)</b><br>
-<b>Interview Pattern — <i>Reverse Running Budget (Prefix Sum Variant)</i>:</b> When you must keep the <i>most recent</i> items that fit a limit, lock mandatory items first, then walk backward with <code>reversed(...)</code> subtracting from <code>remaining</code> until the next item overflows.</div>
+<b>Interview Pattern — <i>Reverse Running Budget (Prefix Sum Variant)</i>:</b> When you must keep the <i>most recent</i> items that fit a limit, lock mandatory items first, then walk backward with <code>reversed(...)</code> subtracting from <code>remaining</code> until the next item overflows.<br>
+<b>Under the Hood (Python):</b> Every tree problem breaks down into what information flows <b>down</b> (parameters/bounds) and what flows <b>up</b> (return values from <code>left</code> and <code>right</code> subtrees). Recursive DFS uses <b>O(h)</b> call-stack space (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).</div>
 <svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Reverse running sum on Python list">
 <defs><marker id="ad2p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad2p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
-<rect class="s1" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Lock fixed budget: remaining -= sys_tokens</text><text x="185" y="54" text-anchor="middle" font-size="11.5">if remaining &lt; 0: raise ValueError</text>
-<rect class="s2" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Walk reversed(messages[1:])</text><text x="185" y="138" text-anchor="middle" font-size="11.5">fits? append to kept, remaining -= m["tokens"]</text>
-<rect class="s3" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Break on first miss &amp; restore order</text><text x="185" y="222" text-anchor="middle" font-size="11.5">return [messages[0]] + kept[::-1]</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad2p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
+<rect class="s1 svg-pulse" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Lock fixed budget: remaining -= sys_tokens</text><text x="185" y="54" text-anchor="middle" font-size="11.5">if remaining &lt; 0: raise ValueError</text>
+<rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Walk reversed(messages[1:])</text><text x="185" y="138" text-anchor="middle" font-size="11.5">fits? append to kept, remaining -= m["tokens"]</text>
+<rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Break on first miss &amp; restore order</text><text x="185" y="222" text-anchor="middle" font-size="11.5">return [messages[0]] + kept[::-1]</text>
 </svg>
 <div class="box key"><b>Task.</b> <code>messages</code> is a list of dicts with <code>role</code> and <code>tokens</code>. <code>messages[0]</code> is the system message and must always stay. Write <code>trim_history(messages, limit, reserve_output)</code> that keeps the system message plus the <b>most recent</b> messages that fit in <code>limit - reserve_output</code> tokens, returned in original order. Stop at the first message that doesn’t fit (no gaps). If the system message alone is too big, raise <code>ValueError</code>.</div>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Write the base case first (<code>if not node: return ...</code>), solve <code>left</code> and <code>right</code> subtrees, then combine them at the current node.</div>
+<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>messages = [</code><br><code>  {&quot;role&quot;: &quot;system&quot;,    &quot;tokens&quot;: 50},</code><br><code>  {&quot;role&quot;: &quot;user&quot;,      &quot;tokens&quot;: 200},</code><br><code>  {&quot;role&quot;: &quot;assistant&quot;, &quot;tokens&quot;: 300},</code><br><code>  {&quot;role&quot;: &quot;user&quot;,      &quot;tokens&quot;: 100},</code></div>
 <pre><code>messages = [
   {"role": "system",    "tokens": 50},
   {"role": "user",      "tokens": 200},
@@ -143,7 +152,13 @@ try:
 except ValueError:
     pass</script></div>
 <details><summary>💡 Hint (open only after trying)</summary>Subtract the system message from the budget first. Then walk the remaining messages from newest to oldest, keeping a running “tokens left”. When one doesn’t fit, <code>break</code>. Reverse the kept list at the end.</details>
-<details><summary>✅ Solution + explanation (open after your attempt)</summary>
+<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
+<div class="tuf-app brute">
+  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
+  <p>Repeatedly recomputing subtree heights or searching from the root at every node degrades <b>O(n)</b> traversals to <b>O(n²)</b>.</p>
+</div>
+<div class="tuf-app opt">
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Trees & BST · DFS / Traversal)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(h)</span></div>
 <pre><code>def trim_history(messages, limit, reserve_output):
     budget = limit - reserve_output
     system = messages[0]
@@ -167,13 +182,15 @@ except ValueError:
 </ol>
 <svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: trim_history with budget 500">
 <defs><marker id="ad2t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ad2t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Init: budget = 500 − 50 (system) = 450</text><text x="185" y="48" text-anchor="middle" font-size="11.5">kept = [] · scan from newest backward</text>
-<rect class="s2" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Newest (100 tok): 100 ≤ 450 → keep!</text><text x="185" y="119" text-anchor="middle" font-size="11.5">remaining = 350 · kept = [user(100)]</text>
-<rect class="s3" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Prev (300 tok): 300 ≤ 350 → keep!</text><text x="185" y="189" text-anchor="middle" font-size="11.5">remaining = 50 · kept = [user(100), asst(300)]</text>
-<rect class="s4" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Oldest (200 tok): 200 &gt; 50 → break! reverse kept</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad2t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
+<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Init: budget = 500 − 50 (system) = 450</text><text x="185" y="48" text-anchor="middle" font-size="11.5">kept = [] · scan from newest backward</text>
+<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Newest (100 tok): 100 ≤ 450 → keep!</text><text x="185" y="119" text-anchor="middle" font-size="11.5">remaining = 350 · kept = [user(100)]</text>
+<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Prev (300 tok): 300 ≤ 350 → keep!</text><text x="185" y="189" text-anchor="middle" font-size="11.5">remaining = 50 · kept = [user(100), asst(300)]</text>
+<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Oldest (200 tok): 200 &gt; 50 → break! reverse kept</text>
 </svg>
 <div class="box why"><b>What would a real app do differently?</b> Count tokens with the model’s tokenizer instead of trusting stored numbers, and <i>summarise</i> the dropped part instead of deleting it, so key facts survive.</div>
+</div>
+<div class="box warn"><b>Common Beginner Traps:</b><br>1. Confusing the value returned to the parent (e.g. subtree height) with the global answer (e.g. diameter).<br>2. Missing <code>None</code> child guards.</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>
