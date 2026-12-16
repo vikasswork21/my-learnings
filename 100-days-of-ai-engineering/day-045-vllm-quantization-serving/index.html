@@ -92,13 +92,13 @@ local_model = init_chat_model(
 
 <h2>9 · Coding question (with today’s DSA: KV page-table frame allocator)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: hash map + free-frame pool, O(1) page allocation &amp; release. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Page-Table Frame Allocator (Free Pool + Dict Mapping)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Page-Table Frame Allocator (Free Pool + Dict Mapping)</b><br>
 <b>How does PagedAttention manage KV memory in O(1)?</b><br>
 Maintain:<br>
 • <code>free_frames</code>: a stack/list of available physical frame IDs (<code>[0, 1, ..., total_frames - 1]</code>).<br>
@@ -113,11 +113,17 @@ When a request needs <code>k</code> pages: pop <code>k</code> frames from <code>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② ("alloc", req, k): len(free) &gt;= k?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → pop k frames into table[req] (True)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ ("free", req): return frames to free</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop table[req] and push back to free</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>simulate_kv_pages(total_frames, ops)</code> where <code>free</code> starts with frames <code>0 .. total_frames - 1</code>. Process each operation in <code>ops</code>:<br>
+<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_kv_pages(total_frames, ops)</code> where <code>free</code> starts with frames <code>0 .. total_frames - 1</code>. Process each operation in <code>ops</code>:<br>
 • <code>("alloc", req_id, k)</code>: if at least <code>k</code> free frames remain, allocate <code>k</code> frames to <code>req_id</code> (accumulating if <code>req_id</code> already has frames) and append <code>True</code> to results; otherwise allocate nothing and append <code>False</code>.<br>
 • <code>("free", req_id)</code>: release all frames held by <code>req_id</code> back to the free pool (ignore if unknown) and append <code>None</code> (or let’s only return booleans for <code>"alloc"</code> ops!). Return the list of boolean results for every <code>"alloc"</code> op.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>simulate_kv_pages(4, [(&quot;alloc&quot;,&quot;r1&quot;,3), (&quot;alloc&quot;,&quot;r2&quot;,2), (&quot;free&quot;,&quot;r1&quot;), (&quot;alloc&quot;,&quot;r2&quot;,2)])</code><br><code># r1 takes 3 (1 left) -&amp;gt; True; r2 wants 2 (only 1 left) -&amp;gt; False;</code><br><code># free r1 (4 left) -&amp;gt; r2 takes 2 -&amp;gt; True  =&amp;gt; [True, False, True]</code></div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>simulate_kv_pages(4, [(&quot;alloc&quot;,&quot;r1&quot;,3), (&quot;alloc&quot;,&quot;r2&quot;,2), (&quot;free&quot;,&quot;r1&quot;), (&quot;alloc&quot;,&quot;r2&quot;,2)])</code><br>  <code># r1 takes 3 (1 left) -&amp;gt; True; r2 wants 2 (only 1 left) -&amp;gt; False;</code><br>  <code># free r1 (4 left) -&amp;gt; r2 takes 2 -&amp;gt; True  =&amp;gt; [True, False, True]</code>
+</div>
 <pre><code>simulate_kv_pages(4, [("alloc","r1",3), ("alloc","r2",2), ("free","r1"), ("alloc","r2",2)])
 # r1 takes 3 (1 left) -&gt; True; r2 wants 2 (only 1 left) -&gt; False;
 # free r1 (4 left) -&gt; r2 takes 2 -&gt; True  =&gt; [True, False, True]</code></pre>
@@ -171,7 +177,10 @@ assert simulate_kv_pages(0, [("alloc","r1",1)]) == [False], "no frames"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r2", 2): len(free)=4 ≥ 2 → True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [True, False, True]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

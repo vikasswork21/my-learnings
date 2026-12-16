@@ -122,20 +122,20 @@ show('z');
 
 <h2>9 · Coding question (with today’s DSA: queue, deque &amp; BFS prep)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">15–20 min · Skills: <code>collections.deque</code>, breadth-first traversal, visited set.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Graphs, <code>collections.deque</code> &amp; Breadth-First Search (BFS)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Graphs, <code>collections.deque</code> &amp; Breadth-First Search (BFS)</b><br>
 <b>1. What is a Graph?</b> A collection of <b>nodes</b> (vertices, like prompt steps) connected by <b>edges</b> (arrows/links). Unlike a list, a graph can branch, merge (diamonds), or loop (cycles).<br>
 <b>How we write a Graph in Python (Adjacency List):</b> A <code>dict</code> mapping each node to a <code>list</code> of its neighbors:<br>
 <code>deps = {"system": ["context", "format"], "context": ["shots"], "format": ["shots"], "shots": []}</code><br>
 <b>2. What is a Queue (<code>deque</code>)?</b> A First-In, First-Out (FIFO) line—like a chai queue. Never use <code>list.pop(0)</code> (shifts every item in <b>O(n)</b>). Use <code>from collections import deque</code> for <b>O(1)</b> <code>q.append(x)</code> and <code>q.popleft()</code>.<br>
 <b>3. Interview Pattern — <i>BFS (Level-by-Level Wave) + Visited-on-Enqueue</i>:</b><br>
 Start with <code>q = deque([start])</code> and <code>seen = {start}</code>. Pop from the front, visit it, and enqueue unseen neighbors—marking them in <code>seen</code> <i>immediately when enqueueing</i> so diamonds and cycles never queue a node twice!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
 <svg data-steps viewBox="0 0 370 295" role="img" aria-label="Animated graph and BFS queue pattern">
 <defs><marker id="ad16p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad16p)"><path d="M185 52 L105 92"/><path d="M185 52 L265 92"/><path d="M105 138 L185 178"/><path d="M265 138 L185 178"/><path d="M185 224 V246"/></g>
@@ -162,7 +162,10 @@ prompt_eval_order({"a": ["b"], "b": ["a"]}, "a")
 prompt_eval_order(deps, "missing")
 # -&gt; raises KeyError</pre>
 
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+</div>
 <div data-run>
 <script type="text/plain" class="starter">from collections import deque
 
@@ -190,10 +193,10 @@ except KeyError:
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths without a <code>visited</code> set or using <code>list.pop(0)</code> degrades traversal to <b>O(V² + E)</b> or infinite loops on cycles.</p>
+  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import deque
 
 def prompt_eval_order(deps, start):
@@ -227,7 +230,10 @@ def prompt_eval_order(deps, start):
 </svg>
 <div class="box why"><b>In production prompt pipelines:</b> DAG runners (like LangGraph or workflow orchestrators) use topological / BFS scheduling to run independent prompt branches in parallel and track which nodes have already completed.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting to check <code>if start not in deps: raise KeyError(start)</code> before initializing the queue.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -98,13 +98,13 @@ async def stream_chat(prompt: str):
 
 <h2>9 · Coding question (with today’s DSA: queue using two stacks)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Easy–medium · 20 min · skills: LIFO stacks simulating a FIFO queue in amortized O(1). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Implementing a FIFO Queue Using Two LIFO Stacks</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Implementing a FIFO Queue Using Two LIFO Stacks</b><br>
 <b>The classic interview puzzle:</b> You only have Python <code>list</code> stacks (<code>append</code> and <code>pop()</code> from the end—no <code>popleft()</code>!). How do you build a FIFO queue where every operation is <b>amortized O(1)</b>?<br>
 <b>The Two-Stack Trick (<code>in_stack</code> + <code>out_stack</code>):</b><br>
 • <code>enqueue(x)</code>: always <code>in_stack.append(x)</code> in <b>O(1)</b>.<br>
@@ -119,9 +119,15 @@ async def stream_chat(prompt: str):
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Dequeue: if not out_stack, pour in → out</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reverses order so oldest sits on top of out_stack</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop out_stack.pop() (amortized O(1))</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each item poured at most once</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>run_queue_ops(ops)</code> simulating a FIFO queue using only two Python list stacks (<code>in_s</code> and <code>out_s</code>, using only <code>append</code> and <code>pop()</code>—no <code>pop(0)</code> or <code>deque</code>). Each op in <code>ops</code> is either <code>("push", x)</code> or <code>("pop",)</code>. Return a list of popped values (if <code>"pop"</code> is called on an empty queue, append <code>None</code>).</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>run_queue_ops([(&quot;push&quot;, 1), (&quot;push&quot;, 2), (&quot;pop&quot;,), (&quot;push&quot;, 3), (&quot;pop&quot;,), (&quot;pop&quot;,)])</code><br><code># [1, 2, 3]</code><br><code>run_queue_ops([(&quot;pop&quot;,), (&quot;push&quot;, &quot;a&quot;), (&quot;pop&quot;,)])</code><br><code># [None, &quot;a&quot;]</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>run_queue_ops(ops)</code> simulating a FIFO queue using only two Python list stacks (<code>in_s</code> and <code>out_s</code>, using only <code>append</code> and <code>pop()</code>—no <code>pop(0)</code> or <code>deque</code>). Each op in <code>ops</code> is either <code>("push", x)</code> or <code>("pop",)</code>. Return a list of popped values (if <code>"pop"</code> is called on an empty queue, append <code>None</code>).</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>run_queue_ops([(&quot;push&quot;, 1), (&quot;push&quot;, 2), (&quot;pop&quot;,), (&quot;push&quot;, 3), (&quot;pop&quot;,), (&quot;pop&quot;,)])</code><br>  <code># [1, 2, 3]</code><br>  <code>run_queue_ops([(&quot;pop&quot;,), (&quot;push&quot;, &quot;a&quot;), (&quot;pop&quot;,)])</code>
+</div>
 <pre><code>run_queue_ops([("push", 1), ("push", 2), ("pop",), ("push", 3), ("pop",), ("pop",)])
 # [1, 2, 3]
 
@@ -170,7 +176,10 @@ assert run_queue_ops([]) == [], "empty ops"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop → out_s empty → pour [3] → pop 3!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [1, 2, 3]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

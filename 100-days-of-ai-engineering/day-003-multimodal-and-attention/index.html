@@ -109,13 +109,13 @@ print(model.invoke([msg]).content)</code></pre>
 
 <h2>9 · Coding question: attention in pure Python</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Arrays & Vector Math · Zip & Prefix (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20–25 min · skills: lists, comprehensions, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Lists, <code>zip()</code> &amp; Comprehensions (Paired Vector Pattern)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Lists, <code>zip()</code> &amp; Comprehensions (Paired Vector Pattern)</b><br>
 <b>What is <code>zip(a, b)</code>?</b> It pairs elements from two lists side-by-side (<code>(a[0], b[0]), (a[1], b[1]), ...</code>) without needing index variables <code>i</code>.<br>
 <b>Python operations &amp; cost:</b><br>
 • Dot product: <code>sum(x * y for x, y in zip(q, k))</code> → <b>O(d)</b> time, <b>O(1)</b> extra space<br>
@@ -130,9 +130,15 @@ print(model.invoke([msg]).content)</code></pre>
 <rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Safe softmax(scores)</text><text x="185" y="138" text-anchor="middle" font-size="11.5">subtract max(scores) → exp → divide by sum</text>
 <rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Blend values: Σ weight[i] * V[i]</text><text x="185" y="222" text-anchor="middle" font-size="11.5">accumulate column-by-column into out</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>softmax(xs)</code> that turns a list of scores into probabilities that sum to 1. Then write <code>attention(q, K, V)</code> for one query: score each key as <code>dot(q, k) / sqrt(len(q))</code>, apply softmax, and return the weighted sum of the value rows.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>q = [1, 0]</code><br><code>K = [[1, 0], [0, 1], [1, 1]]</code><br><code>V = [[10, 0], [0, 10], [5, 5]]</code><br><code># scores = [1, 0, 1] / sqrt(2) = [0.707, 0, 0.707]</code><br><code># weights = softmax(scores) = [0.401, 0.198, 0.401]</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>softmax(xs)</code> that turns a list of scores into probabilities that sum to 1. Then write <code>attention(q, K, V)</code> for one query: score each key as <code>dot(q, k) / sqrt(len(q))</code>, apply softmax, and return the weighted sum of the value rows.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code># scores = [1, 0, 1] / sqrt(2) = [0.707, 0, 0.707]</code><br>  <code># weights = softmax(scores) = [0.401, 0.198, 0.401]</code><br>  <code>attention(q, K, V)   # [6.017, 3.983]</code>
+</div>
 <pre><code>q = [1, 0]
 K = [[1, 0], [0, 1], [1, 1]]
 V = [[10, 0], [0, 10], [5, 5]]
@@ -160,7 +166,7 @@ assert abs(out[0] - 6.0167) < 0.01 and abs(out[1] - 3.9833) < 0.01, "expected ab
   <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Vector Math · Zip & Prefix)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import math
 
 def softmax(xs):
@@ -192,7 +198,10 @@ def attention(q, K, V):
 </svg>
 <div class="box why"><b>What do real models add?</b> Learned matrices that create Q, K and V from each token, many heads in parallel, and batch matrix maths instead of Python loops.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

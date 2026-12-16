@@ -90,13 +90,13 @@ print(model.invoke(msgs).content)</code></pre>
 
 <h2>9 · Coding question (with today’s DSA: merging k sorted lists with <code>heapq</code>)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log k)</span>
   <span class="pill pill-space">Optimal Space: O(k)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: <code>heapq</code> k-way merge on sorted lists. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — K-Way Merge with Python <code>heapq</code></b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — K-Way Merge with Python <code>heapq</code></b><br>
 <b>What is K-Way Merge?</b> You have <code>k</code> already-sorted lists (e.g., results from <code>k</code> retriever shards) and want the global top <code>limit</code> items without concatenating and re-sorting everything in <b>O(N log N)</b>.<br>
 <b>How <code>heapq</code> solves it in O(limit · log k):</b><br>
 • Push the first item of each non-empty list into a min-heap as <code>(-score, list_idx, item_idx, doc_id)</code>.<br>
@@ -110,9 +110,15 @@ print(model.invoke(msgs).content)</code></pre>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop best, append doc_id (skipping seen)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop once len(out) == limit or heap empty</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push shard_i[item_j + 1] if it exists</text><text x="185" y="202" text-anchor="middle" font-size="11.5">heap size never exceeds k shards!</text>
 </svg>
-<div class="box key"><b>Task.</b> You receive <code>shards</code>, a list of sorted lists (each item is <code>(score, doc_id)</code> sorted <b>descending</b> by score). Write <code>merge_top_docs(shards, limit)</code> using <code>heapq</code> to return up to <code>limit</code> unique <code>doc_id</code>s in descending score order (break ties alphabetically by <code>doc_id</code>). If a <code>doc_id</code> appears in multiple shards, keep its highest-scoring occurrence only.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>s1 = [(0.92, &quot;d1&quot;), (0.75, &quot;d3&quot;)]</code><br><code>s2 = [(0.88, &quot;d2&quot;), (0.75, &quot;d1&quot;)]</code><br><code>merge_top_docs([s1, s2], 3)  # [&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;]</code></div>
+<div class="box key dsa-card"><b>Task.</b> You receive <code>shards</code>, a list of sorted lists (each item is <code>(score, doc_id)</code> sorted <b>descending</b> by score). Write <code>merge_top_docs(shards, limit)</code> using <code>heapq</code> to return up to <code>limit</code> unique <code>doc_id</code>s in descending score order (break ties alphabetically by <code>doc_id</code>). If a <code>doc_id</code> appears in multiple shards, keep its highest-scoring occurrence only.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>s1 = [(0.92, &quot;d1&quot;), (0.75, &quot;d3&quot;)]</code><br>  <code>s2 = [(0.88, &quot;d2&quot;), (0.75, &quot;d1&quot;)]</code><br>  <code>merge_top_docs([s1, s2], 3)  # [&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;]</code>
+</div>
 <pre><code>s1 = [(0.92, "d1"), (0.75, "d3")]
 s2 = [(0.88, "d2"), (0.75, "d1")]
 merge_top_docs([s1, s2], 3)  # ["d1", "d2", "d3"]</code></pre>
@@ -172,7 +178,10 @@ def merge_top_docs(shards, limit):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d1" (in seen → skip!) → Pop "d3" (0.75)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(out) == 3 → return ["d1", "d2", "d3"]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

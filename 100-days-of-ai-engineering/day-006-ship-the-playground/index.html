@@ -146,13 +146,13 @@ uvicorn app:app --reload      # API docs at /docs
 
 <h2>9 · Coding question: pick the cheapest models</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log k)</span>
   <span class="pill pill-space">Optimal Space: O(k)</span>
 </div>
 <p class="mut">Easy–medium · 15–20 min · skills: dicts, sorting, reusing a function. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Tuple-Key Sorting (<code>sorted(..., key=...)</code>)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Tuple-Key Sorting (<code>sorted(..., key=...)</code>)</b><br>
 <b>How does Python sort tuples?</b> Python’s built-in <code>sorted()</code> uses Timsort (<b>O(m log m)</b>, stable) and compares tuples left-to-right: first element first, then second element on a tie.<br>
 <b>Python operations:</b><br>
 • Sort by <code>(cost, name)</code>: <code>rows.sort(key=lambda r: (r[1], r[0]))</code><br>
@@ -166,9 +166,15 @@ uvicorn app:app --reload      # API docs at /docs
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort by (cost, name) ascending</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cheapest first; ties break alphabetically</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Slice [:top_n]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">safe even when top_n &gt; len(prices)</text>
 </svg>
-<div class="box key"><b>Task.</b> <code>estimate_cost</code> is already written for you (it is yesterday’s function). Write <code>cheapest_models(text, expected_output_tokens, prices, top_n=2)</code>. <code>prices</code> maps a model name to <code>{"in": ..., "out": ...}</code> (per million tokens). Return the <code>top_n</code> cheapest models as a list of <code>(name, total_cost)</code> tuples, cheapest first. If two models cost the same, order them by name.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>prices = {</code><br><code>  &quot;small&quot;:  {&quot;in&quot;: 0.5, &quot;out&quot;: 1.5},</code><br><code>  &quot;medium&quot;: {&quot;in&quot;: 2,   &quot;out&quot;: 8},</code><br><code>  &quot;large&quot;:  {&quot;in&quot;: 10,  &quot;out&quot;: 30},</code><br><code>}</code></div>
+<div class="box key dsa-card"><b>Task.</b> <code>estimate_cost</code> is already written for you (it is yesterday’s function). Write <code>cheapest_models(text, expected_output_tokens, prices, top_n=2)</code>. <code>prices</code> maps a model name to <code>{"in": ..., "out": ...}</code> (per million tokens). Return the <code>top_n</code> cheapest models as a list of <code>(name, total_cost)</code> tuples, cheapest first. If two models cost the same, order them by name.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>cheapest_models(&quot;a&quot; * 400, 500, prices)</code><br>  <code># [(&quot;small&quot;, 0.0008), (&quot;medium&quot;, 0.0042)]</code><br>  <code>cheapest_models(&quot;a&quot; * 400, 500, prices, top_n=1)   # [(&quot;small&quot;, 0.0008)]</code>
+</div>
 <pre><code>prices = {
   "small":  {"in": 0.5, "out": 1.5},
   "medium": {"in": 2,   "out": 8},
@@ -226,7 +232,10 @@ assert [n for n, _ in cheapest_models("hello", 10, tie, top_n=2)] == ["a", "b"],
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: slice [:2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042)]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

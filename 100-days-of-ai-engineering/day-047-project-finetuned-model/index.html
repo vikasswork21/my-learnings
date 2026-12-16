@@ -72,13 +72,13 @@ merged.save_pretrained("./outputs/domain-merged")</code></pre>
 
 <h2>Coding question (with today’s DSA: Top-K Frequent Tokens via Heap)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: hash map counting, min-heap / <code>heapq.nlargest</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Top-K Frequent Elements (Counter + Heap)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Top-K Frequent Elements (Counter + Heap)</b><br>
 <b>Why use a Heap for Top-K?</b> When curating a vocabulary or inspecting dataset token bias across millions of tokens, sorting all <code>u</code> unique tokens takes <code>O(u log u)</code>. Keeping a size-<code>k</code> min-heap (or <code>heapq.nlargest</code>) runs in <b>O(u log k)</b>!<br>
 <b>How it works:</b><br>
 1. Count frequencies with <code>collections.Counter(tokens)</code> in <code>O(n)</code>.<br>
@@ -92,9 +92,15 @@ merged.save_pretrained("./outputs/domain-merged")</code></pre>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Maintain size-k min-heap of (freq, tok)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if len(heap) &gt; k: heappop() evicts smallest</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Extract top k sorted by (-freq, tok)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n + u log k) time</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>top_k_tokens(tokens, k)</code> returning the <code>k</code> most frequent tokens ordered from highest frequency to lowest (break ties alphabetically so output is deterministic). Return <code>[]</code> if <code>k &lt;= 0</code> or <code>tokens</code> is empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>top_k_tokens([&quot;json&quot;, &quot;api&quot;, &quot;json&quot;, &quot;rag&quot;, &quot;api&quot;, &quot;json&quot;], 2)  # [&quot;json&quot;, &quot;api&quot;]</code><br><code>top_k_tokens([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;], 2)                                # [&quot;a&quot;, &quot;b&quot;] (all freq 1, alphabetical)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>top_k_tokens(tokens, k)</code> returning the <code>k</code> most frequent tokens ordered from highest frequency to lowest (break ties alphabetically so output is deterministic). Return <code>[]</code> if <code>k &lt;= 0</code> or <code>tokens</code> is empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>top_k_tokens([&quot;json&quot;, &quot;api&quot;, &quot;json&quot;, &quot;rag&quot;, &quot;api&quot;, &quot;json&quot;], 2)  # [&quot;json&quot;, &quot;api&quot;]</code><br>  <code>top_k_tokens([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;], 2)                                # [&quot;a&quot;, &quot;b&quot;] (all freq 1, alphabetical)</code>
+</div>
 <pre><code>top_k_tokens(["json", "api", "json", "rag", "api", "json"], 2)  # ["json", "api"]
 top_k_tokens(["b", "a", "c"], 2)                                # ["a", "b"] (all freq 1, alphabetical)</code></pre>
 
@@ -138,7 +144,10 @@ def top_k_tokens(tokens, k):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Extract tokens → ["json", "api"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">deterministic &amp; O(n + u log k)</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

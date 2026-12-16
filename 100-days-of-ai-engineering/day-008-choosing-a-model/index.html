@@ -139,13 +139,13 @@ for name in ["openai:gpt-4o-mini", "google_genai:gemini-2.5-flash", "anthropic:c
 
 <h2>9 · Coding question: best model pair under a budget</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(1)</span>
 </div>
 <p class="mut">Easy to medium · 15 min · skills: two pointers on a sorted list. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Converging Two Pointers on a Sorted <code>list</code></b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Converging Two Pointers on a Sorted <code>list</code></b><br>
 <b>What is the Two-Pointer pattern?</b> Instead of checking every pair with two nested loops (<b>O(n²)</b>), place two integer indices at opposite ends of a <b>sorted</b> list: <code>lo = 0</code> (smallest) and <code>hi = len(arr) - 1</code> (largest).<br>
 <b>Why does it work?</b> Because the list is sorted:<br>
 • If <code>arr[lo] + arr[hi] &gt; budget</code>: the sum is too big, so moving <code>lo</code> right would only make it bigger—the <i>only</i> way to shrink the sum is <code>hi -= 1</code>.<br>
@@ -159,9 +159,15 @@ for name in ["openai:gpt-4o-mini", "google_genai:gemini-2.5-flash", "anthropic:c
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② s = prices[lo] + prices[hi]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">s &gt; budget → hi -= 1 (too expensive)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ s ≤ budget → update best, then lo += 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">strict &gt; keeps cheaper first model on ties</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>best_pair(prices, budget)</code>. <code>prices</code> is a list of whole-dollar prices per million tokens, one per model, <b>sorted ascending</b>. Each request runs two different models (a cheap router plus a stronger answerer), so you want the pair whose prices add up to as much of the budget as possible without going over. Return the pair as a tuple <code>(cheaper, dearer)</code>, or <code>None</code> if no pair fits. If two pairs have the same total, return the one with the cheaper first model. Use two pointers, not a double loop.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>best_pair([1, 2, 3, 5, 8, 15], 10)   # (2, 8)  total 10, uses the whole budget</code><br><code>best_pair([1, 2, 3, 5, 8, 15], 9)    # (1, 8)  total 9</code><br><code>best_pair([1, 4, 5, 8], 9)           # (1, 8)  ties with (4, 5) at 9; cheaper first wins</code><br><code>best_pair([3, 3, 7], 6)              # (3, 3)  two different models can share a price</code><br><code>best_pair([4, 6, 9], 9)              # None    the cheapest pair already costs 10</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>best_pair(prices, budget)</code>. <code>prices</code> is a list of whole-dollar prices per million tokens, one per model, <b>sorted ascending</b>. Each request runs two different models (a cheap router plus a stronger answerer), so you want the pair whose prices add up to as much of the budget as possible without going over. Return the pair as a tuple <code>(cheaper, dearer)</code>, or <code>None</code> if no pair fits. If two pairs have the same total, return the one with the cheaper first model. Use two pointers, not a double loop.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>best_pair([1, 2, 3, 5, 8, 15], 10)   # (2, 8)  total 10, uses the whole budget</code><br>  <code>best_pair([1, 2, 3, 5, 8, 15], 9)    # (1, 8)  total 9</code><br>  <code>best_pair([1, 4, 5, 8], 9)           # (1, 8)  ties with (4, 5) at 9; cheaper first wins</code>
+</div>
 <pre><code>best_pair([1, 2, 3, 5, 8, 15], 10)   # (2, 8)  total 10, uses the whole budget
 best_pair([1, 2, 3, 5, 8, 15], 9)    # (1, 8)  total 9
 best_pair([1, 4, 5, 8], 9)           # (1, 8)  ties with (4, 5) at 9; cheaper first wins
@@ -229,7 +235,10 @@ for p in lists:
 </svg>
 <div class="box why"><b>What would a real system do differently?</b> Price is only one column. You would first drop models that fail your quality tests (Day 7), then use price, speed and limits to choose among the survivors. Real prices also have separate input and output rates.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

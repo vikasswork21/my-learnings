@@ -90,19 +90,19 @@ def approve_refund(state):
 
 <h2>9 · Coding question (with today’s DSA: connected components in a graph)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(V + E)</span>
+  <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: undirected graph, BFS/DFS connected components. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Connected Components in an Undirected Graph (Python)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Connected Components in an Undirected Graph (Python)</b><br>
 <b>What is a Connected Component?</b> A maximal cluster of nodes where every node can reach every other node in that cluster (like isolated islands of agents or user threads).<br>
 <b>How to count components in O(V + E):</b><br>
 1. Keep one global <code>visited = set()</code> across the entire graph.<br>
 2. Loop over every node: if <code>node not in visited</code>, you found a <b>new island</b>! Increment <code>count += 1</code> and run BFS/DFS from <code>node</code> to mark its whole island visited.<br>
 <b>Interview trigger:</b> “Number of islands / connected components / friend circles / network clusters” → Loop + BFS/DFS with global <code>visited</code>!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Counting connected components">
 <defs><marker id="ad30p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad30p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -110,9 +110,15 @@ def approve_refund(state):
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Unvisited node? count += 1 &amp; flood-fill!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">BFS/DFS marks every reachable neighbor in visited</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return count of isolated clusters</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time, O(V) space</text>
 </svg>
-<div class="box key"><b>Task.</b> Given <code>n</code> agents numbered <code>0</code> to <code>n - 1</code> and a list of undirected communication links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_clusters(n, edges)</code> returning the number of connected components. If <code>n == 0</code>, return <code>0</code>. Isolated agents with no links count as their own cluster of size 1.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>count_clusters(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})</code><br><code>count_clusters(4, [(0, 1)])                  # 3  ({0,1}, {2}, {3})</code><br><code>count_clusters(0, [])                        # 0</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> agents numbered <code>0</code> to <code>n - 1</code> and a list of undirected communication links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_clusters(n, edges)</code> returning the number of connected components. If <code>n == 0</code>, return <code>0</code>. Isolated agents with no links count as their own cluster of size 1.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>count_clusters(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})</code><br>  <code>count_clusters(4, [(0, 1)])                  # 3  ({0,1}, {2}, {3})</code><br>  <code>count_clusters(0, [])                        # 0</code>
+</div>
 <pre><code>count_clusters(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})
 count_clusters(4, [(0, 1)])                  # 3  ({0,1}, {2}, {3})
 count_clusters(0, [])                        # 0</code></pre>
@@ -133,10 +139,10 @@ assert count_clusters(0, []) == 0, "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
 <pre><code>from collections import defaultdict, deque
 
 def count_clusters(n, edges):
@@ -172,7 +178,10 @@ def count_clusters(n, edges):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4 already in visited → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 2</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

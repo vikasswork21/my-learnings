@@ -72,19 +72,19 @@ app = gr.Interface(fn=demo_qa, inputs="text", outputs="text", title="AI Capstone
 
 <h2>Coding question (with today’s DSA: Serialize &amp; Deserialize Binary Tree)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(h)</span>
 </div>
 <p class="mut">Hard · 25 min · skills: preorder DFS with <code>"#"</code> null markers, iterator-based reconstruction. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Tree Serialization (Preorder + Null Markers)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Tree Serialization (Preorder + Null Markers)</b><br>
 <b>How do you turn any binary tree into a string and rebuild the EXACT same tree?</b><br>
 Use <b>Preorder DFS</b> (<code>root, left, right</code>) emitting <code>"#"</code> for <code>None</code>:<br>
 • Serialize: <code>[str(val), serialize(left), serialize(right)]</code> joined by <code>","</code>.<br>
 • Deserialize: create an iterator <code>it = iter(data.split(","))</code>; pop next token: if <code>"#"</code> return <code>None</code>; else build <code>[int(tok), build(), build()]</code>!<br>
 <b>Interview trigger:</b> “Serialize and deserialize a binary tree” → Preorder + <code>"#"</code> Null Markers + Iterator!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
+<b>Under the Hood (Python):</b> Every tree problem breaks down into what information flows <b>down</b> (parameters/bounds) and what flows <b>up</b> (return values from <code>left</code> and <code>right</code> subtrees). Recursive DFS uses <b>O(h)</b> call-stack space (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Serialize and Deserialize Binary Tree">
 <defs><marker id="ad96p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad96p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -92,9 +92,15 @@ Use <b>Preorder DFS</b> (<code>root, left, right</code>) emitting <code>"#"</cod
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Deserialize: it = iter(s.split(","))</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if tok == "#": return None</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else build [int(tok), dec(), dec()]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space round-trip</text>
 </svg>
-<div class="box key"><b>Task.</b> Represent a binary tree node as <code>[val, left, right]</code> (or <code>None</code> for empty). Write <code>codec_roundtrip(tree)</code> that serializes <code>tree</code> to a comma-separated string using preorder + <code>"#"</code> markers and deserializes it back, returning <code>(serialized_str, rebuilt_tree)</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>codec_roundtrip([1, [2, None, None], [3, [4, None, None], [5, None, None]]])</code><br><code># (&quot;1,2,#,#,3,4,#,#,5,#,#&quot;, [1, [2, None, None], [3, [4, None, None], [5, None, None]]])</code></div>
+<div class="box key dsa-card"><b>Task.</b> Represent a binary tree node as <code>[val, left, right]</code> (or <code>None</code> for empty). Write <code>codec_roundtrip(tree)</code> that serializes <code>tree</code> to a comma-separated string using preorder + <code>"#"</code> markers and deserializes it back, returning <code>(serialized_str, rebuilt_tree)</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Write the base case first (<code>if not node: return ...</code>), solve <code>left</code> and <code>right</code> subtrees, then combine them at the current node.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>codec_roundtrip([1, [2, None, None], [3, [4, None, None], [5, None, None]]])</code><br>  <code># (&quot;1,2,#,#,3,4,#,#,5,#,#&quot;, [1, [2, None, None], [3, [4, None, None], [5, None, None]]])</code>
+</div>
 <pre><code>codec_roundtrip([1, [2, None, None], [3, [4, None, None], [5, None, None]]])
 # ("1,2,#,#,3,4,#,#,5,#,#", [1, [2, None, None], [3, [4, None, None], [5, None, None]]])</code></pre>
 
@@ -115,10 +121,10 @@ assert r2 == t2, "negatives"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
+  <p>Repeatedly recomputing subtree heights or searching from the root at every node degrades <b>O(n)</b> traversals to <b>O(n²)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Trees & BST · DFS / Traversal)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(h)</span></div>
 <pre><code>def codec_roundtrip(tree):
     parts = []
 
@@ -154,7 +160,10 @@ assert r2 == t2, "negatives"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Rebuilt tree == original tree</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) lossless round-trip</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Confusing the value returned to the parent (e.g. subtree height) with the global answer (e.g. diameter).<br>2. Missing <code>None</code> child guards.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

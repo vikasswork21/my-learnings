@@ -112,13 +112,13 @@ def test_primary_outage_fails_over():
 
 <h2>9 · Coding question (with today’s DSA: Dijkstra’s Shortest Path)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log k)</span>
   <span class="pill pill-space">Optimal Space: O(k)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: weighted graph, min-heap (<code>heapq</code>), shortest latency routing. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Dijkstra’s Shortest Path (Min-Heap Greedy Expansion)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Dijkstra’s Shortest Path (Min-Heap Greedy Expansion)</b><br>
 <b>Why Dijkstra’s Algorithm?</b> In a multi-region AI network, hops between regions have positive network latencies (<code>ms &gt;= 0</code>). BFS only handles unweighted graphs; <b>Dijkstra</b> finds the minimum-latency path from <code>src</code> to <code>dst</code> in <b>O((V + E) log V)</b>!<br>
 <b>How it works:</b><br>
 1. Track <code>dist[node] = inf</code> (with <code>dist[src] = 0</code>) and push <code>(0, src)</code> onto a min-heap.<br>
@@ -133,9 +133,15 @@ def test_primary_outage_fails_over():
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop min (d, u); skip if d &gt; dist[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if u == dst: return d immediately</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Relax edges: d + w &lt; dist[v] → push</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return -1 if dst unreachable</text>
 </svg>
-<div class="box key"><b>Task.</b> Given <code>n</code> regions (<code>0 .. n - 1</code>) and directed latency edges <code>edges = [[u, v, ms], ...]</code> (with <code>ms &gt;= 0</code>), write <code>min_latency_path(n, edges, src, dst)</code> returning the minimum total latency from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3)  # 45 (0-&amp;gt;1-&amp;gt;2-&amp;gt;3)</code><br><code>min_latency_path(3, [[0,1,5]], 0, 2)                                # -1</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> regions (<code>0 .. n - 1</code>) and directed latency edges <code>edges = [[u, v, ms], ...]</code> (with <code>ms &gt;= 0</code>), write <code>min_latency_path(n, edges, src, dst)</code> returning the minimum total latency from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3)  # 45 (0-&amp;gt;1-&amp;gt;2-&amp;gt;3)</code><br>  <code>min_latency_path(3, [[0,1,5]], 0, 2)                                # -1</code>
+</div>
 <pre><code>min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3)  # 45 (0-&gt;1-&gt;2-&gt;3)
 min_latency_path(3, [[0,1,5]], 0, 2)                                # -1</code></pre>
 
@@ -194,7 +200,10 @@ def min_latency_path(n, edges, src, dst):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop (25, 2) → push (45, 3) → pop (45, 3)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 45 in O((V+E) log V)</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

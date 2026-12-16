@@ -132,13 +132,13 @@ s.oninput=draw;draw()})</script>
 
 <h2>9 · Coding question: clean a chat history in place</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(1)</span>
 </div>
 <p class="mut">Easy · 15 min · skills: two pointers (read and write) on a list. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Slow &amp; Fast Two Pointers (In-Place List Write)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Slow &amp; Fast Two Pointers (In-Place List Write)</b><br>
 <b>What is the Read/Write Two-Pointer pattern?</b> You want to filter or deduplicate a Python <code>list</code> <b>in place</b> without allocating a second list (<b>O(1)</b> extra space).<br>
 <b>How the two pointers work:</b><br>
 • <code>write</code> (slow pointer): marks the end of the clean prefix (<code>msgs[:write]</code> is always clean).<br>
@@ -153,9 +153,15 @@ s.oninput=draw;draw()})</script>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Scan read from 1 to len(msgs) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">same as msgs[write − 1]? skip! different? keep!</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Copy forward: msgs[write] = msgs[read]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">write += 1 · return write at the end</text>
 </svg>
-<div class="box key"><b>Task.</b> A user double-clicks Send, so your app appends the same message twice. The model would see it twice and you would pay for it twice. Write <code>dedupe_history(msgs)</code>. <code>msgs</code> is a list of <code>(role, text)</code> tuples. Remove <b>consecutive</b> duplicates (same role and same text, back to back) <b>in place</b>, keeping the first of each run, and return the new length <code>k</code>. The first <code>k</code> items of <code>msgs</code> must be the cleaned history. Do not build a second list. A repeat that is not back to back must stay, because the user may really say “Hi” again later.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>h = [(&quot;system&quot;, &quot;Be brief&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;),</code><br><code>     (&quot;assistant&quot;, &quot;Hello!&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;)]</code><br><code>k = dedupe_history(h)       # 4</code><br><code>h[:k]   # [(&quot;system&quot;,&quot;Be brief&quot;), (&quot;user&quot;,&quot;Hi&quot;), (&quot;assistant&quot;,&quot;Hello!&quot;), (&quot;user&quot;,&quot;Hi&quot;)]</code><br><code>dedupe_history([(&quot;user&quot;, &quot;ok&quot;), (&quot;assistant&quot;, &quot;ok&quot;)])   # 2  same text, different role: both stay</code></div>
+<div class="box key dsa-card"><b>Task.</b> A user double-clicks Send, so your app appends the same message twice. The model would see it twice and you would pay for it twice. Write <code>dedupe_history(msgs)</code>. <code>msgs</code> is a list of <code>(role, text)</code> tuples. Remove <b>consecutive</b> duplicates (same role and same text, back to back) <b>in place</b>, keeping the first of each run, and return the new length <code>k</code>. The first <code>k</code> items of <code>msgs</code> must be the cleaned history. Do not build a second list. A repeat that is not back to back must stay, because the user may really say “Hi” again later.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>h = [(&quot;system&quot;, &quot;Be brief&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;),</code><br>  <code>     (&quot;assistant&quot;, &quot;Hello!&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;), (&quot;user&quot;, &quot;Hi&quot;)]</code><br>  <code>k = dedupe_history(h)       # 4</code>
+</div>
 <pre><code>h = [("system", "Be brief"), ("user", "Hi"), ("user", "Hi"),
      ("assistant", "Hello!"), ("user", "Hi"), ("user", "Hi"), ("user", "Hi")]
 k = dedupe_history(h)       # 4
@@ -220,7 +226,10 @@ for n in range(0, 8):
 </svg>
 <div class="box why"><b>Stretch (the other half of today’s DSA slot): container with most water.</b> Put one pointer at each end, compute the area, then move the pointer at the <i>shorter</i> line inward, because only a taller line can beat the current area. Track the best area. O(n) time.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

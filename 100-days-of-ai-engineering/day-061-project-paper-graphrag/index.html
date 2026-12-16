@@ -74,19 +74,19 @@ assert torch.allclose(my_sdpa(q, k, v), F.scaled_dot_product_attention(q, k, v),
 
 <h2>Coding question (with today’s DSA: Cycle Detection in Directed Graph)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(V + E)</span>
+  <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: 3-color DFS (<code>0=unvisited, 1=visiting, 2=done</code>), dependency validation. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — 3-Color DFS Cycle Detection (Directed Graph)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 3-Color DFS Cycle Detection (Directed Graph)</b><br>
 <b>Why 3 colors instead of a single <code>visited</code> set?</b> In a directed graph, reaching an already-<i>finished</i> node (color <code>2</code>) is fine (a diamond DAG), whereas reaching a node currently on the <b>active recursion stack</b> (color <code>1</code>) means a <b>directed cycle</b>!<br>
 <b>How it works in O(V + E):</b><br>
 • <code>state[u] == 0</code>: unvisited; mark <code>1</code> (visiting), recurse on neighbors, then mark <code>2</code> (done).<br>
 • If any neighbor <code>v</code> has <code>state[v] == 1</code>, a back-edge exists → return <code>True</code> (cycle found)!<br>
 <b>Interview trigger:</b> “Detect cycle in a directed graph / circular dependency in knowledge graph or agent DAG” → 3-Color DFS!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 3-Color DFS cycle detection">
 <defs><marker id="ad61p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad61p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -94,9 +94,15 @@ assert torch.allclose(my_sdpa(q, k, v), F.scaled_dot_product_attention(q, k, v),
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Neighbor state == 1? Cycle found!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">state == 2 is safe (already finished)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Mark state[u] = 2 on backtrack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>has_cycle(n, edges)</code> where nodes are <code>0 .. n - 1</code> and <code>edges</code> is a list of directed edges <code>[u, v]</code>. Return <code>True</code> if the directed graph contains at least one cycle, else <code>False</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>has_cycle(3, [[0, 1], [1, 2], [2, 0]])  # True</code><br><code>has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # False (diamond DAG)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>has_cycle(n, edges)</code> where nodes are <code>0 .. n - 1</code> and <code>edges</code> is a list of directed edges <code>[u, v]</code>. Return <code>True</code> if the directed graph contains at least one cycle, else <code>False</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>has_cycle(3, [[0, 1], [1, 2], [2, 0]])  # True</code><br>  <code>has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # False (diamond DAG)</code>
+</div>
 <pre><code>has_cycle(3, [[0, 1], [1, 2], [2, 0]])  # True
 has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # False (diamond DAG)</code></pre>
 
@@ -114,10 +120,10 @@ assert has_cycle(3, []) is False, "no edges"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
 <pre><code>def has_cycle(n, edges):
     adj = [[] for _ in range(n)]
     for u, v in edges:
@@ -146,7 +152,10 @@ assert has_cycle(3, []) is False, "no edges"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns True immediately in O(V + E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">diamond DAGs hit state==2 and return False</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

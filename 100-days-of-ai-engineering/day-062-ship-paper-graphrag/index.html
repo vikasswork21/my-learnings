@@ -107,13 +107,13 @@ def two_hop_triples(g: nx.DiGraph, seed_entity: str) -&gt; list[str]:
 
 <h2>9 · Coding question (with today’s DSA: Connected Components / Number of Islands)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(V + E)</span>
   <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: grid DFS/BFS flood-fill, graph components. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Grid Flood-Fill (DFS/BFS Connected Components)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Grid Flood-Fill (DFS/BFS Connected Components)</b><br>
 <b>Why Grid Flood-Fill?</b> Finding isolated clusters in a 2D matrix or knowledge-graph adjacency grid uses the same core pattern: scan cells, and whenever you hit an unvisited <code>"1"</code>, increment <code>count += 1</code> and flood-fill all 4-directional neighbors so the entire island isn’t counted twice!<br>
 <b>Interview trigger:</b> “Count islands / connected clusters in a 2D grid” → 4-Directional Flood-Fill DFS/BFS!<br>
 <b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
@@ -124,9 +124,15 @@ def two_hop_triples(g: nx.DiGraph, seed_entity: str) -&gt; list[str]:
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Increment count += 1 &amp; start BFS/DFS</text><text x="185" y="126" text-anchor="middle" font-size="11.5">mark visited cells as "0" (or in seen set)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Explore 4 neighbors (up, down, left, right)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(R · C) time &amp; space</text>
 </svg>
-<div class="box key"><b>Task.</b> Given a 2D grid of <code>"1"</code> (land) and <code>"0"</code> (water), write <code>count_islands(grid)</code> returning the number of 4-directionally connected islands (do not mutate the caller’s grid—use a <code>seen</code> set or copy). Return <code>0</code> if empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>count_islands([[&quot;1&quot;,&quot;1&quot;,&quot;0&quot;],[&quot;1&quot;,&quot;0&quot;,&quot;0&quot;],[&quot;0&quot;,&quot;0&quot;,&quot;1&quot;]])  # 2</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given a 2D grid of <code>"1"</code> (land) and <code>"0"</code> (water), write <code>count_islands(grid)</code> returning the number of 4-directionally connected islands (do not mutate the caller’s grid—use a <code>seen</code> set or copy). Return <code>0</code> if empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>count_islands([[&quot;1&quot;,&quot;1&quot;,&quot;0&quot;],[&quot;1&quot;,&quot;0&quot;,&quot;0&quot;],[&quot;0&quot;,&quot;0&quot;,&quot;1&quot;]])  # 2</code>
+</div>
 <pre><code>count_islands([["1","1","0"],["1","0","0"],["0","0","1"]])  # 2</code></pre>
 
 <div data-run>
@@ -184,7 +190,10 @@ def count_islands(grid):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(2,2)="1": islands=2 → returns 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(R · C) total work</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

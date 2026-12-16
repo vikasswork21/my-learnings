@@ -73,18 +73,18 @@ def check_url_allowed(url: str) -&gt; None:
 
 <h2>Coding question (with today’s DSA: Word Ladder Shortest Path BFS)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(V + E)</span>
+  <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Hard-Medium · 25 min · skills: BFS shortest transformation, wildcard pattern buckets. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Word Ladder (Shortest Transformation BFS)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Word Ladder (Shortest Transformation BFS)</b><br>
 <b>How do you find the shortest sequence of 1-letter edits from <code>begin</code> to <code>end</code> using <code>word_list</code>?</b><br>
 Model each word as a node; two words have an edge if they differ by 1 letter. Since every edit has cost 1, <b>BFS</b> guarantees the shortest path!<br>
 To avoid <code>O(N²)</code> pairwise comparisons, try changing each position <code>i</code> to <code>'a'..'z'</code> (26 × L checks) and look up in <code>word_set</code> in O(1)!<br>
 <b>Interview trigger:</b> “Minimum 1-step transformations from start word/state to end word/state” → State-Space BFS!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Word Ladder BFS">
 <defs><marker id="ad82p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad82p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -92,9 +92,15 @@ To avoid <code>O(N²)</code> pairwise comparisons, try changing each position <c
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Mutate each index i to 'a'..'z'</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if nxt == end: return steps + 1</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If nxt in words: words.remove(nxt)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">removing acts as visited set in O(1)</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>ladder_length(begin, end, word_list)</code> returning the number of words in the shortest transformation sequence from <code>begin</code> to <code>end</code> (changing 1 letter per step, every intermediate word in <code>word_list</code>), or <code>0</code> if impossible.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;])  # 5 (&quot;hit&quot;-&amp;gt;&quot;hot&quot;-&amp;gt;&quot;dot&quot;-&amp;gt;&quot;dog&quot;-&amp;gt;&quot;cog&quot;)</code><br><code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;])        # 0</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>ladder_length(begin, end, word_list)</code> returning the number of words in the shortest transformation sequence from <code>begin</code> to <code>end</code> (changing 1 letter per step, every intermediate word in <code>word_list</code>), or <code>0</code> if impossible.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;])  # 5 (&quot;hit&quot;-&amp;gt;&quot;hot&quot;-&amp;gt;&quot;dot&quot;-&amp;gt;&quot;dog&quot;-&amp;gt;&quot;cog&quot;)</code><br>  <code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;])        # 0</code>
+</div>
 <pre><code>ladder_length("hit", "cog", ["hot","dot","dog","lot","log","cog"])  # 5 ("hit"-&gt;"hot"-&gt;"dot"-&gt;"dog"-&gt;"cog")
 ladder_length("hit", "cog", ["hot","dot","dog","lot","log"])        # 0</code></pre>
 
@@ -114,10 +120,10 @@ assert ladder_length("hit", "hot", ["hot"]) == 2, "direct"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
 <pre><code>from collections import deque
 
 def ladder_length(begin, end, word_list):
@@ -150,7 +156,10 @@ def ladder_length(begin, end, word_list):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">("dog", 4) → mutates 'd'→'c' == "cog"!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 5</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

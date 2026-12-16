@@ -87,20 +87,20 @@
 
 <h2>9 · Coding question (with today’s DSA: merging overlapping intervals)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(h)</span>
+  <span class="pill pill-time">Optimal Time: O(n log n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: sorting intervals, linear merge scan. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Merging Overlapping Intervals (Python)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Merging Overlapping Intervals (Python)</b><br>
 <b>What is the Interval Merge pattern?</b> When you retrieve overlapping text spans from the same document (like <code>[100, 300]</code> and <code>[250, 450]</code> from chunk overlap), you want to merge them into <code>[100, 450]</code> so you don’t feed duplicate text to the LLM.<br>
 <b>How it works in O(n log n):</b><br>
 1. Sort intervals by start coordinate: <code>spans.sort(key=lambda x: x[0])</code>.<br>
 2. Keep <code>merged = [list(spans[0])]</code>.<br>
 3. For each <code>(s, e)</code>: if <code>s &lt;= merged[-1][1]</code>, they overlap → extend <code>merged[-1][1] = max(merged[-1][1], e)</code>; else append <code>[s, e]</code>.<br>
 <b>Interview trigger:</b> “Merge overlapping intervals / calendar meetings / text spans” → Sort by start + linear merge!<br>
-<b>Under the Hood (Python):</b> Every tree problem breaks down into what information flows <b>down</b> (parameters/bounds) and what flows <b>up</b> (return values from <code>left</code> and <code>right</code> subtrees). Recursive DFS uses <b>O(h)</b> call-stack space (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).</div>
+<b>Under the Hood (Python):</b> In Python, <code>list.sort()</code> and <code>sorted()</code> use <b>Timsort</b> (a hybrid merge+insertion sort) in <b>O(n log n)</b> worst-case time, and it is <b>stable</b> (preserves original order on ties). Sorting by index or end-time unlocks single-pass greedy decisions.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sort by start and merge overlapping intervals">
 <defs><marker id="ad25p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad25p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -108,9 +108,15 @@
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Compare s &lt;= merged[-1][1] (overlap?)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → merged[-1][1] = max(merged[-1][1], e)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ No overlap → append [s, e]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) sort + O(n) single pass</text>
 </svg>
-<div class="box key"><b>Task.</b> Given a list of <code>[start, end]</code> character spans retrieved from a document (touching spans like <code>[1, 3]</code> and <code>[3, 5]</code> count as overlapping), write <code>merge_spans(spans)</code> returning the merged intervals sorted ascending, as a list of <code>[start, end]</code> lists. Return <code>[]</code> if empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Write the base case first (<code>if not node: return ...</code>), solve <code>left</code> and <code>right</code> subtrees, then combine them at the current node.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>merge_spans([[100, 300], [500, 700], [250, 450]])  # [[100, 450], [500, 700]]</code><br><code>merge_spans([[1, 3], [3, 5]])                       # [[1, 5]]</code><br><code>merge_spans([])                                     # []</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given a list of <code>[start, end]</code> character spans retrieved from a document (touching spans like <code>[1, 3]</code> and <code>[3, 5]</code> count as overlapping), write <code>merge_spans(spans)</code> returning the merged intervals sorted ascending, as a list of <code>[start, end]</code> lists. Return <code>[]</code> if empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>merge_spans([[100, 300], [500, 700], [250, 450]])  # [[100, 450], [500, 700]]</code><br>  <code>merge_spans([[1, 3], [3, 5]])                       # [[1, 5]]</code><br>  <code>merge_spans([])                                     # []</code>
+</div>
 <pre><code>merge_spans([[100, 300], [500, 700], [250, 450]])  # [[100, 450], [500, 700]]
 merge_spans([[1, 3], [3, 5]])                       # [[1, 5]]
 merge_spans([])                                     # []</code></pre>
@@ -129,10 +135,10 @@ assert merge_spans([]) == [], "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Repeatedly recomputing subtree heights or searching from the root at every node degrades <b>O(n)</b> traversals to <b>O(n²)</b>.</p>
+  <p>Checking all subsets or pairs without sorting takes <b>O(2ⁿ)</b> or <b>O(n²)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Trees & BST · DFS / Traversal)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(h)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Greedy & Intervals · Sort + Single Pass)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def merge_spans(spans):
     if not spans:
         return []
@@ -157,7 +163,10 @@ assert merge_spans([]) == [], "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">[500, 700]: 500 &gt; 450 → disjoint!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">append → return [[100, 450], [500, 700]]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Confusing the value returned to the parent (e.g. subtree height) with the global answer (e.g. diameter).<br>2. Missing <code>None</code> child guards.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -156,13 +156,13 @@ draw()})</script>
 
 <h2>9 · Coding question: longest run without a repeated tool</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(1)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: sliding window (variable size) with a dictionary. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Variable Sliding Window + <code>dict</code> Last-Seen Index</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Variable Sliding Window + <code>dict</code> Last-Seen Index</b><br>
 <b>What is a Variable Sliding Window?</b> Unlike Day 10’s fixed window, the window <code>[start .. i]</code> grows on the right and shrinks from the left whenever a rule breaks (here: a duplicate appears).<br>
 <b>How Python makes it O(n):</b> Keep <code>last_seen = {}</code> mapping each item to its latest index in <b>O(1)</b>.<br>
 • When <code>name</code> repeats <i>inside</i> the active window (<code>last_seen[name] &gt;= start</code>), jump <code>start = last_seen[name] + 1</code>.<br>
@@ -176,9 +176,15 @@ draw()})</script>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Repeat inside window? Jump start!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if name in last_seen and last_seen[name] &gt;= start: start = ... + 1</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Record last_seen[name] = i &amp; update best</text><text x="185" y="202" text-anchor="middle" font-size="11.5">best = max(best, i − start + 1)</text>
 </svg>
-<div class="box key"><b>Task.</b> A model keeps calling tools and you log the tool names in order. Write <code>longest_unique_run(calls)</code> that returns the length of the longest stretch of <b>consecutive</b> calls in which no tool name appears twice. A very short run can mean the model is looping on the same tool, so you want to measure this. An empty list returns 0. Use one pass with a window that grows and shrinks, not a check of every stretch.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>longest_unique_run([&quot;weather&quot;, &quot;currency&quot;, &quot;weather&quot;, &quot;search&quot;, &quot;currency&quot;])   # 3  (currency, weather, search)</code><br><code>longest_unique_run([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;a&quot;, &quot;b&quot;])        # 3</code><br><code>longest_unique_run([&quot;search&quot;, &quot;search&quot;, &quot;search&quot;])   # 1  (looping on one tool)</code><br><code>longest_unique_run([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;b&quot;, &quot;a&quot;])        # 3  (c, b, a)</code><br><code>longest_unique_run([])                               # 0</code></div>
+<div class="box key dsa-card"><b>Task.</b> A model keeps calling tools and you log the tool names in order. Write <code>longest_unique_run(calls)</code> that returns the length of the longest stretch of <b>consecutive</b> calls in which no tool name appears twice. A very short run can mean the model is looping on the same tool, so you want to measure this. An empty list returns 0. Use one pass with a window that grows and shrinks, not a check of every stretch.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>longest_unique_run([&quot;weather&quot;, &quot;currency&quot;, &quot;weather&quot;, &quot;search&quot;, &quot;currency&quot;])   # 3  (currency, weather, search)</code><br>  <code>longest_unique_run([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;a&quot;, &quot;b&quot;])        # 3</code><br>  <code>longest_unique_run([&quot;search&quot;, &quot;search&quot;, &quot;search&quot;])   # 1  (looping on one tool)</code>
+</div>
 <pre><code>longest_unique_run(["weather", "currency", "weather", "search", "currency"])   # 3  (currency, weather, search)
 longest_unique_run(["a", "b", "c", "a", "b"])        # 3
 longest_unique_run(["search", "search", "search"])   # 1  (looping on one tool)
@@ -244,7 +250,10 @@ for n in range(0, 8):
 </svg>
 <div class="box why"><b>Where you will use this.</b> Spotting an agent that is stuck repeating the same tool is a real guard in agent loops (later in the track). The same window idea finds duplicates, rate-limit bursts and longest-streak problems.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -93,19 +93,19 @@ def bfs_levels(root_idx: int, children_fn):
 
 <h2>9 · Coding question (with today’s DSA: Binary Tree Level Order Traversal)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: <code>deque</code> BFS, level-size snapshot, index-based tree representation. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Level-Order Traversal on Array-Encoded Trees</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Level-Order Traversal on Array-Encoded Trees</b><br>
 Given a binary tree encoded as a level-order list (e.g. <code>[3, 9, 20, None, None, 15, 7]</code>), node at index <code>i</code> has:<br>
 • Left child at <code>2 * i + 1</code> (if <code>&lt; len(tree)</code> and not <code>None</code>)<br>
 • Right child at <code>2 * i + 2</code> (if <code>&lt; len(tree)</code> and not <code>None</code>)<br>
 Run BFS with <code>q = deque([0])</code> and snapshot <code>for _ in range(len(q)):</code> to collect each level’s values in <b>O(n)</b>!<br>
 <b>Interview trigger:</b> “Level-order / zigzag / right-side view of a binary tree” → <code>deque</code> + <code>len(q)</code>!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
+<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Level-order BFS traversal">
 <defs><marker id="ad81p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad81p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -113,9 +113,15 @@ Run BFS with <code>q = deque([0])</code> and snapshot <code>for _ in range(len(q
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Snapshot for _ in range(len(q)):</text><text x="185" y="126" text-anchor="middle" font-size="11.5">pop i, record tree[i], enqueue 2i+1 &amp; 2i+2</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Append level list to out</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>level_order(tree)</code> taking a level-order list (<code>None</code> for missing nodes) and returning a list of lists of values per depth level.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>level_order([3, 9, 20, None, None, 15, 7])  # [[3], [9, 20], [15, 7]]</code><br><code>level_order([])                              # []</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>level_order(tree)</code> taking a level-order list (<code>None</code> for missing nodes) and returning a list of lists of values per depth level.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>level_order([3, 9, 20, None, None, 15, 7])  # [[3], [9, 20], [15, 7]]</code><br>  <code>level_order([])                              # []</code>
+</div>
 <pre><code>level_order([3, 9, 20, None, None, 15, 7])  # [[3], [9, 20], [15, 7]]
 level_order([])                              # []</code></pre>
 
@@ -135,10 +141,10 @@ assert level_order([]) == [] and level_order([None]) == [], "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
+  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>from collections import deque
 
 def level_order(tree):
@@ -170,7 +176,10 @@ def level_order(tree):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Depth 2: len(q)=2 → pop 5(15), 6(7)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [[3], [9, 20], [15, 7]]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

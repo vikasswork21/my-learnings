@@ -90,13 +90,13 @@ hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code
 
 <h2>9 · Coding question (with today’s DSA: heaps / <code>heapq</code> top-K)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log k)</span>
   <span class="pill pill-space">Optimal Space: O(k)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: Python <code>heapq</code> min-heap, dicts, RRF fusion. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>heapq</code> (Min-Heap for Top-K)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>heapq</code> (Min-Heap for Top-K)</b><br>
 <b>What is a Heap?</b> A tree-like array where the <b>smallest</b> item is always at index <code>0</code> (<code>heap[0]</code>). Pushing and popping take <b>O(log k)</b> instead of sorting the entire list in <b>O(n log n)</b>!<br>
 <b>Python operations (<code>import heapq</code>):</b><br>
 • Python’s <code>heapq</code> is a <b>min-heap</b>.<br>
@@ -111,9 +111,15 @@ hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Maintain min-heap of size k: heappush</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if len(h) &gt; k: heappop(h) evicts lowest score</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return top-k doc_ids highest score first</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log k) instead of O(n log n)</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>rrf_top_k(dense_ids, bm25_ids, k, c=60)</code>. Both input lists are ordered from best (rank 1) to worst. For each doc, add <code>1 / (c + rank)</code> for every list it appears in (1-based rank). Use <code>heapq</code> to return the top <code>k</code> doc IDs ordered by highest RRF score first (break ties alphabetically by doc ID). Return <code>[]</code> if <code>k &lt;= 0</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>rrf_top_k([&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;], [&quot;d2&quot;, &quot;d4&quot;, &quot;d1&quot;], k=2)</code><br><code># d2: 1/62 + 1/61 = 0.03252  (rank 2 + rank 1)</code><br><code># d1: 1/61 + 1/63 = 0.03227  (rank 1 + rank 3)</code><br><code># -&amp;gt; [&quot;d2&quot;, &quot;d1&quot;]</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>rrf_top_k(dense_ids, bm25_ids, k, c=60)</code>. Both input lists are ordered from best (rank 1) to worst. For each doc, add <code>1 / (c + rank)</code> for every list it appears in (1-based rank). Use <code>heapq</code> to return the top <code>k</code> doc IDs ordered by highest RRF score first (break ties alphabetically by doc ID). Return <code>[]</code> if <code>k &lt;= 0</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>rrf_top_k([&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;], [&quot;d2&quot;, &quot;d4&quot;, &quot;d1&quot;], k=2)</code><br>  <code># d2: 1/62 + 1/61 = 0.03252  (rank 2 + rank 1)</code><br>  <code># d1: 1/61 + 1/63 = 0.03227  (rank 1 + rank 3)</code>
+</div>
 <pre><code>rrf_top_k(["d1", "d2", "d3"], ["d2", "d4", "d1"], k=2)
 # d2: 1/62 + 1/61 = 0.03252  (rank 2 + rank 1)
 # d1: 1/61 + 1/63 = 0.03227  (rank 1 + rank 3)
@@ -163,7 +169,10 @@ def rrf_top_k(dense_ids, bm25_ids, k, c=60):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">heapq extracts top k=2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2", "d1"]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -143,13 +143,13 @@ run()})</script>
 
 <h2>9 · Coding question: the worst burst of retries</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(1)</span>
 </div>
 <p class="mut">Easy · 15 min · skills: sliding window (fixed size). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Fixed-Size Sliding Window on a Python <code>list</code></b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Fixed-Size Sliding Window on a Python <code>list</code></b><br>
 <b>What is a Sliding Window?</b> A contiguous subarray <code>arr[i-k+1 : i+1]</code> of fixed length <code>k</code> that moves one step right at a time.<br>
 <b>Why not re-sum?</b> Calling <code>sum(arr[i:i+k])</code> at every step repeats work and takes <b>O(n·k)</b>. Instead, compute the first window once (<code>cur = sum(arr[:k])</code>), then slide:<br>
 <code>cur += arr[i] - arr[i - k]</code> (add the entering right item, subtract the leaving left item) → <b>O(1)</b> per step, <b>O(n)</b> total!<br>
@@ -162,9 +162,15 @@ run()})</script>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Slide i from k to len(retries) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur += retries[i] − retries[i − k]</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Track best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) total time, O(1) extra space</text>
 </svg>
-<div class="box key"><b>Task.</b> Your extraction job logs how many retries each request needed, in order: <code>retries[i]</code> is the number of retries for request <code>i</code> (0 means it passed first time). Write <code>worst_window(retries, k)</code> that returns the largest total number of retries over any <b>k consecutive</b> requests, so you can spot the worst burst of failures. If <code>k</code> is less than 1 or larger than the list, return <code>None</code>. Use a sliding window, not a fresh sum for every window.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)</code><br><code>worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)</code><br><code>worst_window([5], 1)                         # 5</code><br><code>worst_window([2, 3], 3)                      # None  (k is larger than the list)</code><br><code>worst_window([1, 2], 0)                      # None  (k must be at least 1)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Your extraction job logs how many retries each request needed, in order: <code>retries[i]</code> is the number of retries for request <code>i</code> (0 means it passed first time). Write <code>worst_window(retries, k)</code> that returns the largest total number of retries over any <b>k consecutive</b> requests, so you can spot the worst burst of failures. If <code>k</code> is less than 1 or larger than the list, return <code>None</code>. Use a sliding window, not a fresh sum for every window.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)</code><br>  <code>worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)</code><br>  <code>worst_window([5], 1)                         # 5</code>
+</div>
 <pre><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)
 worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)
 worst_window([5], 1)                         # 5
@@ -226,7 +232,10 @@ for n in range(0, 7):
 </svg>
 <div class="box why"><b>Where you will use this.</b> Rate limits and budgets are often “tokens or errors in the last k requests”. A running window total answers that without rescanning. Tomorrow’s variable-size window (longest unique substring) changes the size as it goes.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

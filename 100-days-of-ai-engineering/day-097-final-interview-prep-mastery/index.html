@@ -103,20 +103,20 @@ QUESTIONS = [
 
 <h2>9 · Coding question (with today’s DSA: Word Search Grid Backtracking)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+  <span class="pill pill-time">Optimal Time: O(V + E)</span>
+  <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: 2D grid DFS backtracking with in-place visited marking. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Word Search in a 2D Grid (DFS Backtracking)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Word Search in a 2D Grid (DFS Backtracking)</b><br>
 Search whether <code>word</code> can be formed by sequentially adjacent (up/down/left/right) cells without reusing the same cell twice.<br>
 At cell <code>(r, c)</code> matching <code>word[idx]</code>:<br>
 1. Temporarily mark <code>board[r][c] = "#"</code> (visited on current path).<br>
 2. Recurse on 4 neighbors for <code>idx + 1</code>.<br>
 3. <b>Restore</b> <code>board[r][c] = ch</code> on backtrack so other paths can use it!<br>
 <b>Interview trigger:</b> “Find word in 2D character grid without reusing cells” → Grid DFS + In-Place Restore!<br>
-<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
+<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Word Search grid backtracking">
 <defs><marker id="ad97p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad97p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -124,9 +124,15 @@ At cell <code>(r, c)</code> matching <code>word[idx]</code>:<br>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Mark board[r][c] = "#" &amp; check 4 neighbors</text><text x="185" y="126" text-anchor="middle" font-size="11.5">prevents reusing the same cell</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Restore board[r][c] = tmp on backtrack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(R·C · 3^L) time, O(L) recursion space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>exist_word(board, word)</code> returning <code>True</code> if <code>word</code> exists in the 2D character grid <code>board</code> via horizontal/vertical steps without reusing cells, else <code>False</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>exist_word([[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;E&quot;],[&quot;S&quot;,&quot;F&quot;,&quot;C&quot;,&quot;S&quot;],[&quot;A&quot;,&quot;D&quot;,&quot;E&quot;,&quot;E&quot;]], &quot;ABCCED&quot;)  # True</code><br><code>exist_word([[&quot;A&quot;,&quot;B&quot;],[&quot;C&quot;,&quot;D&quot;]], &quot;ABDC&quot;)                                     # True</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>exist_word(board, word)</code> returning <code>True</code> if <code>word</code> exists in the 2D character grid <code>board</code> via horizontal/vertical steps without reusing cells, else <code>False</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>exist_word([[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;E&quot;],[&quot;S&quot;,&quot;F&quot;,&quot;C&quot;,&quot;S&quot;],[&quot;A&quot;,&quot;D&quot;,&quot;E&quot;,&quot;E&quot;]], &quot;ABCCED&quot;)  # True</code><br>  <code>exist_word([[&quot;A&quot;,&quot;B&quot;],[&quot;C&quot;,&quot;D&quot;]], &quot;ABDC&quot;)                                     # True</code>
+</div>
 <pre><code>exist_word([["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "ABCCED")  # True
 exist_word([["A","B"],["C","D"]], "ABDC")                                     # True</code></pre>
 
@@ -145,10 +151,10 @@ assert exist_word([], "A") is False, "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
+  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
 <pre><code>def exist_word(board, word):
     if not word:
         return True
@@ -181,7 +187,10 @@ assert exist_word([], "A") is False, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Restores "#" back to original chars</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(R · C · 3^L) time, O(L) space</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

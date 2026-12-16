@@ -92,13 +92,13 @@ def fetch_two_hop(driver, entity_name: str):
 
 <h2>9 · Coding question (with today’s DSA: BFS Shortest Path)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(V + E)</span>
   <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: unweighted graph shortest hops, <code>deque</code> BFS. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — BFS Shortest Path (Unweighted Graph)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — BFS Shortest Path (Unweighted Graph)</b><br>
 <b>How do you find the minimum number of hops between two entities in a Knowledge Graph?</b><br>
 When all edges have weight <code>1</code> (1 hop), <b>Breadth-First Search (BFS)</b> explores nodes level by level (distance 0, 1, 2, ...), so the very first time BFS reaches <code>dst</code>, it is guaranteed to be the shortest hop path in <b>O(V + E)</b>!<br>
 <b>Interview trigger:</b> “Minimum hops / fewest edges between node A and node B” → Unweighted BFS!<br>
@@ -110,9 +110,15 @@ When all edges have weight <code>1</code> (1 hop), <b>Breadth-First Search (BFS)
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop (u, dist); if u == dst: return dist</text><text x="185" y="126" text-anchor="middle" font-size="11.5">first visit is always shortest</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Enqueue unseen neighbors with dist + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return -1 if queue empties</text>
 </svg>
-<div class="box key"><b>Task.</b> Given <code>n</code> nodes (<code>0 .. n - 1</code>) and undirected edges <code>edges = [[u, v], ...]</code>, write <code>shortest_hops(n, edges, src, dst)</code> returning the minimum number of edges from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>shortest_hops(4, [[0,1], [1,2], [2,3], [0,3]], 0, 3)  # 1 (direct edge 0-3)</code><br><code>shortest_hops(3, [[0,1]], 0, 2)                       # -1</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> nodes (<code>0 .. n - 1</code>) and undirected edges <code>edges = [[u, v], ...]</code>, write <code>shortest_hops(n, edges, src, dst)</code> returning the minimum number of edges from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>shortest_hops(4, [[0,1], [1,2], [2,3], [0,3]], 0, 3)  # 1 (direct edge 0-3)</code><br>  <code>shortest_hops(3, [[0,1]], 0, 2)                       # -1</code>
+</div>
 <pre><code>shortest_hops(4, [[0,1], [1,2], [2,3], [0,3]], 0, 3)  # 1 (direct edge 0-3)
 shortest_hops(3, [[0,1]], 0, 2)                       # -1</code></pre>
 
@@ -169,7 +175,10 @@ def shortest_hops(n, edges, src, dst):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Never explores longer 0→1→2→3 path</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(V + E) optimal hop distance</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

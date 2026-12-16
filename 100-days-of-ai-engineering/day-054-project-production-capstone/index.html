@@ -81,13 +81,13 @@ async def chat(prompt: str):
 
 <h2>Coding question (with today’s DSA: Topological Sort / Kahn’s Algorithm)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(V + E)</span>
+  <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: DAG in-degree counting, BFS queue, cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Topological Sort (Kahn’s Algorithm)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Topological Sort (Kahn’s Algorithm)</b><br>
 <b>When do you use Topological Sort?</b> Whenever tasks have prerequisite dependencies (e.g., <code>[DLP, Cache, Retrieval, LLM, Audit]</code> or LangGraph/Airflow DAG steps) and you need a valid execution order—or to detect a dependency cycle!<br>
 <b>How Kahn’s Algorithm works in O(V + E):</b><br>
 1. Build adjacency list <code>adj[u]</code> and <code>indegree[v]</code> count for every task.<br>
@@ -95,7 +95,7 @@ async def chat(prompt: str):
 3. Pop <code>u</code>, append to <code>order</code>, and decrement <code>indegree[v]</code> for each neighbor <code>v</code>; whenever <code>indegree[v] == 0</code>, push <code>v</code>.<br>
 If <code>len(order) &lt; n</code>, a cycle exists (impossible)!<br>
 <b>Interview trigger:</b> “Schedule tasks with prerequisites / detect cycle in DAG” → Kahn’s Topological Sort!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Kahn's topological sort">
 <defs><marker id="ad54p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad54p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -103,9 +103,15 @@ If <code>len(order) &lt; n</code>, a cycle exists (impossible)!<br>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Enqueue all tasks with indegree == 0</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ready to run immediately</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop u → decrement neighbor indegrees</text><text x="185" y="202" text-anchor="middle" font-size="11.5">if len(order) &lt; n → cycle → return []</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>execution_order(num_tasks, deps)</code> where tasks are <code>0 .. num_tasks - 1</code> and each pair <code>[a, b]</code> in <code>deps</code> means task <code>a</code> must run <b>before</b> task <code>b</code>. Return a valid topological order list (break ties by smallest task ID using a min-heap or sorted queue for determinism, or standard BFS when unique). Return <code>[]</code> if a cycle makes completion impossible.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # [0, 1, 2, 3]</code><br><code>execution_order(2, [[0, 1], [1, 0]])                  # [] (cycle!)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>execution_order(num_tasks, deps)</code> where tasks are <code>0 .. num_tasks - 1</code> and each pair <code>[a, b]</code> in <code>deps</code> means task <code>a</code> must run <b>before</b> task <code>b</code>. Return a valid topological order list (break ties by smallest task ID using a min-heap or sorted queue for determinism, or standard BFS when unique). Return <code>[]</code> if a cycle makes completion impossible.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # [0, 1, 2, 3]</code><br>  <code>execution_order(2, [[0, 1], [1, 0]])                  # [] (cycle!)</code>
+</div>
 <pre><code>execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # [0, 1, 2, 3]
 execution_order(2, [[0, 1], [1, 0]])                  # [] (cycle!)</code></pre>
 
@@ -125,10 +131,10 @@ assert execution_order(0, []) == [], "zero tasks"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
 <pre><code>import heapq
 
 def execution_order(num_tasks, deps):
@@ -162,7 +168,10 @@ def execution_order(num_tasks, deps):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop 3 → order = [0, 1, 2, 3]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(order) == 4 → valid DAG!</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -85,13 +85,13 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 
 <h2>9 · Coding question (with today’s DSA: greedy interval scheduling)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: sorting by end time, greedy interval selection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Greedy Interval Scheduling (Max Non-Overlapping Intervals)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Greedy Interval Scheduling (Max Non-Overlapping Intervals)</b><br>
 <b>The problem:</b> You have candidate GPU training jobs with <code>[start, end)</code> times and want to run the <b>maximum number</b> of non-overlapping jobs on 1 GPU.<br>
 <b>Why sort by <code>end</code> time (not start time or duration)?</b> Picking the job that <b>finishes earliest</b> leaves the maximum remaining time on the clock for future jobs!<br>
 <b>How it works in O(n log n):</b><br>
@@ -107,9 +107,15 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check s &gt;= last_end (compatible?)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → count += 1; last_end = e</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Overlapping (s &lt; last_end) → skip!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(1) extra space</text>
 </svg>
-<div class="box key"><b>Task.</b> Given <code>jobs</code> as a list of <code>[start, end]</code> GPU training windows (half-open <code>[start, end)</code>, so <code>[1, 3]</code> and <code>[3, 5]</code> do not overlap), write <code>max_jobs(jobs)</code> returning the maximum number of non-overlapping jobs you can run on a single GPU. Return <code>0</code> if empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]])  # 2  ([2,3] and [3,5] or [4,6])</code><br><code>max_jobs([[1, 3], [2, 4], [3, 5]])           # 2  ([1,3] and [3,5])</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given <code>jobs</code> as a list of <code>[start, end]</code> GPU training windows (half-open <code>[start, end)</code>, so <code>[1, 3]</code> and <code>[3, 5]</code> do not overlap), write <code>max_jobs(jobs)</code> returning the maximum number of non-overlapping jobs you can run on a single GPU. Return <code>0</code> if empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]])  # 2  ([2,3] and [3,5] or [4,6])</code><br>  <code>max_jobs([[1, 3], [2, 4], [3, 5]])           # 2  ([1,3] and [3,5])</code>
+</div>
 <pre><code>max_jobs([[1, 10], [2, 3], [3, 5], [4, 6]])  # 2  ([2,3] and [3,5] or [4,6])
 max_jobs([[1, 3], [2, 4], [3, 5]])           # 2  ([1,3] and [3,5])</code></pre>
 
@@ -153,7 +159,10 @@ assert max_jobs([]) == 0, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All jobs checked</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return count = 2</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

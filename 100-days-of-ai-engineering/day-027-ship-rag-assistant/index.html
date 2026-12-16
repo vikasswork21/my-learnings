@@ -113,13 +113,13 @@ def ask(req: AskReq):
 
 <h2>9 · Coding question: LRU cache for RAG queries</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: <code>collections.OrderedDict</code>, O(1) LRU eviction. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>collections.OrderedDict</code> (O(1) LRU Cache)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>collections.OrderedDict</code> (O(1) LRU Cache)</b><br>
 <b>What is an LRU Cache?</b> A fixed-capacity key-value store that evicts the <b>Least Recently Used</b> item when full. Both <code>get(key)</code> and <code>put(key, val)</code> must run in <b>O(1)</b>.<br>
 <b>How Python’s <code>OrderedDict</code> makes it clean:</b><br>
 • <code>od.move_to_end(key)</code> marks <code>key</code> as most-recently-used in <b>O(1)</b>.<br>
@@ -133,9 +133,15 @@ def ask(req: AskReq):
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(key, val): set od[key] &amp; move_to_end</text><text x="185" y="126" text-anchor="middle" font-size="11.5">refreshes recency even on key update</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(od) &gt; capacity? popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts oldest unused entry in O(1)</text>
 </svg>
-<div class="box key"><b>Task.</b> Write a class <code>QueryCache(capacity)</code> using <code>OrderedDict</code> with <code>get(key)</code> (returns value or <code>None</code> if missing, marking hit as most recently used) and <code>put(key, value)</code> (inserts/updates and evicts the least recently used entry if over <code>capacity</code>). If <code>capacity &lt;= 0</code>, store nothing.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>c = QueryCache(2)</code><br><code>c.put(&quot;a&quot;, 1); c.put(&quot;b&quot;, 2)</code><br><code>c.get(&quot;a&quot;)       # 1  (&quot;a&quot; is now most recent, &quot;b&quot; is oldest)</code><br><code>c.put(&quot;c&quot;, 3)    # evicts &quot;b&quot;!</code><br><code>c.get(&quot;b&quot;)       # None</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write a class <code>QueryCache(capacity)</code> using <code>OrderedDict</code> with <code>get(key)</code> (returns value or <code>None</code> if missing, marking hit as most recently used) and <code>put(key, value)</code> (inserts/updates and evicts the least recently used entry if over <code>capacity</code>). If <code>capacity &lt;= 0</code>, store nothing.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>c = QueryCache(2)</code><br>  <code>c.put(&quot;a&quot;, 1); c.put(&quot;b&quot;, 2)</code><br>  <code>c.get(&quot;a&quot;)       # 1  (&quot;a&quot; is now most recent, &quot;b&quot; is oldest)</code>
+</div>
 <pre><code>c = QueryCache(2)
 c.put("a", 1); c.put("b", 2)
 c.get("a")       # 1  ("a" is now most recent, "b" is oldest)
@@ -208,7 +214,10 @@ class QueryCache:
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">put("c",3) → len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">evicts "b" → order: ["a", "c"]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

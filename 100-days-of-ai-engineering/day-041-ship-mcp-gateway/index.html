@@ -113,13 +113,13 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 
 <h2>9 · Coding question: peak concurrent requests (Sweep-Line)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: sweep-line events, sorting. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Sweep-Line Pattern (Peak Concurrency / Meeting Rooms II)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Sweep-Line Pattern (Peak Concurrency / Meeting Rooms II)</b><br>
 <b>What is Sweep-Line?</b> Given intervals <code>[start, end)</code> of active requests, instead of checking every timestamp, convert each interval into two events: <code>(start, +1)</code> (request starts) and <code>(end, -1)</code> (request finishes)!<br>
 <b>How it works in O(n log n):</b><br>
 1. Sort all events by time; on a tie at the same timestamp, put <code>-1</code> (end) <b>before</b> <code>+1</code> (start) since half-open <code>[start, end)</code> means an ending request frees its slot before a new one starts.<br>
@@ -133,9 +133,15 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort events by (time, delta)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">−1 comes before +1 at the same timestamp</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Sweep: cur += delta; best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log n) time, O(n) space</text>
 </svg>
-<div class="box key"><b>Task.</b> Given <code>intervals</code>, a list of <code>[start, end]</code> request spans (half-open <code>[start, end)</code>, so <code>[0, 5]</code> and <code>[5, 10]</code> do <b>not</b> overlap), write <code>max_concurrent(intervals)</code> returning the peak number of requests running simultaneously. Return <code>0</code> if empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_concurrent([[0, 5], [2, 8], [5, 10]])  # 2  ([0,5] ends at 5 before [5,10] starts)</code><br><code>max_concurrent([[1, 4], [2, 3], [2, 5]])   # 3</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given <code>intervals</code>, a list of <code>[start, end]</code> request spans (half-open <code>[start, end)</code>, so <code>[0, 5]</code> and <code>[5, 10]</code> do <b>not</b> overlap), write <code>max_concurrent(intervals)</code> returning the peak number of requests running simultaneously. Return <code>0</code> if empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>max_concurrent([[0, 5], [2, 8], [5, 10]])  # 2  ([0,5] ends at 5 before [5,10] starts)</code><br>  <code>max_concurrent([[1, 4], [2, 3], [2, 5]])   # 3</code>
+</div>
 <pre><code>max_concurrent([[0, 5], [2, 8], [5, 10]])  # 2  ([0,5] ends at 5 before [5,10] starts)
 max_concurrent([[1, 4], [2, 3], [2, 5]])   # 3</code></pre>
 
@@ -181,7 +187,10 @@ assert max_concurrent([]) == 0, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(8,−1) → cur=1 · (10,−1) → cur=0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return best = 2</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

@@ -92,13 +92,13 @@ print(result["messages"][-1].content)</code></pre>
 
 <h2>9 · Coding question (with today’s DSA: directed graph cycle detection)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(V + E)</span>
+  <span class="pill pill-space">Optimal Space: O(V)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: directed graph, 3-color DFS cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Directed Graph Cycle Detection (3-Color DFS)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Directed Graph Cycle Detection (3-Color DFS)</b><br>
 <b>Why isn’t a single <code>seen</code> set enough for directed cycles?</b> In Day 16’s diamond graph (<code>A→B, A→C, B→D, C→D</code>), reaching <code>D</code> twice is <i>not</i> a cycle! A cycle only exists if you reach a node that is <b>currently on your active recursion path</b>.<br>
 <b>How 3-Color DFS solves it in O(V + E):</b><br>
 • <code>0</code> (Unvisited): never seen.<br>
@@ -106,7 +106,7 @@ print(result["messages"][-1].content)</code></pre>
 • <code>2</code> (Done / Safe): finished exploring all descendants; no cycle from here.<br>
 If we see an edge to a <code>1</code> (Visiting) node → <b>Cycle detected!</b><br>
 <b>Interview trigger:</b> “Detect cycle in directed graph / course prerequisites / circular agent transitions” → 3-Color DFS!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
 <svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: 3-color DFS cycle detection">
 <defs><marker id="ad28p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad28p)"><path d="M185 52 L105 92"/><path d="M105 138 L255 138"/><path d="M265 92 L185 52" stroke-dasharray="4 3"/></g>
@@ -115,9 +115,15 @@ If we see an edge to a <code>1</code> (Visiting) node → <b>Cycle detected!</b>
 <rect class="s5 svg-pulse" x="200" y="94" width="140" height="44" rx="10"/><text x="270" y="120" text-anchor="middle" font-size="12" font-weight="700">③ C → hits A (1)!</text>
 <rect class="s3 svg-pulse" x="45" y="176" width="280" height="54" rx="10"/><text x="185" y="198" text-anchor="middle" font-size="12" font-weight="700">Edge to state=1 → Cycle! Return True</text><text x="185" y="216" text-anchor="middle" font-size="11">All neighbors safe → mark state=2 (Done)</text>
 </svg>
-<div class="box key"><b>Task.</b> An agent transition graph <code>transitions</code> maps each node name to a list of next node names. Write <code>has_cycle(transitions)</code> returning <code>True</code> if there is any directed cycle anywhere in the graph, and <code>False</code> if it is a DAG (no cycles). Handle disconnected components and self-loops (<code>"a": ["a"]</code>).</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>has_cycle({&quot;plan&quot;: [&quot;act&quot;], &quot;act&quot;: [&quot;obs&quot;], &quot;obs&quot;: [&quot;plan&quot;]})  # True  (loop!)</code><br><code>has_cycle({&quot;a&quot;: [&quot;b&quot;, &quot;c&quot;], &quot;b&quot;: [&quot;d&quot;], &quot;c&quot;: [&quot;d&quot;], &quot;d&quot;: []}) # False (diamond DAG)</code><br><code>has_cycle({&quot;x&quot;: [&quot;x&quot;]})                                        # True  (self-loop)</code></div>
+<div class="box key dsa-card"><b>Task.</b> An agent transition graph <code>transitions</code> maps each node name to a list of next node names. Write <code>has_cycle(transitions)</code> returning <code>True</code> if there is any directed cycle anywhere in the graph, and <code>False</code> if it is a DAG (no cycles). Handle disconnected components and self-loops (<code>"a": ["a"]</code>).</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>has_cycle({&quot;plan&quot;: [&quot;act&quot;], &quot;act&quot;: [&quot;obs&quot;], &quot;obs&quot;: [&quot;plan&quot;]})  # True  (loop!)</code><br>  <code>has_cycle({&quot;a&quot;: [&quot;b&quot;, &quot;c&quot;], &quot;b&quot;: [&quot;d&quot;], &quot;c&quot;: [&quot;d&quot;], &quot;d&quot;: []}) # False (diamond DAG)</code><br>  <code>has_cycle({&quot;x&quot;: [&quot;x&quot;]})                                        # True  (self-loop)</code>
+</div>
 <pre><code>has_cycle({"plan": ["act"], "act": ["obs"], "obs": ["plan"]})  # True  (loop!)
 has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) # False (diamond DAG)
 has_cycle({"x": ["x"]})                                        # True  (self-loop)</code></pre>
@@ -136,10 +142,10 @@ assert has_cycle({}) is False, "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
 <pre><code>def has_cycle(transitions):
     state = {}  # 0/missing: unvisited, 1: visiting, 2: done
 
@@ -168,7 +174,10 @@ assert has_cycle({}) is False, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Back-edge found → return True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">agent transition has a cycle</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

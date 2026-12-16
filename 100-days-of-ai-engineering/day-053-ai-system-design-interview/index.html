@@ -94,13 +94,13 @@ class SystemSizing(BaseModel):
 
 <h2>9 · Coding question (with today’s DSA: LRU Cache)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: <code>OrderedDict</code> / hash map + doubly linked list, O(1) get &amp; put. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — LRU Cache (Hash Map + Doubly Linked List / <code>OrderedDict</code>)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — LRU Cache (Hash Map + Doubly Linked List / <code>OrderedDict</code>)</b><br>
 <b>How does an LRU (Least Recently Used) Cache run in O(1)?</b><br>
 In an AI gateway prompt/embedding cache of capacity <code>C</code>, we need:<br>
 • <code>get(key)</code>: return value (or <code>-1</code>) and mark <code>key</code> as <b>most recently used</b> in <b>O(1)</b>.<br>
@@ -115,9 +115,15 @@ Python’s <code>collections.OrderedDict</code> is a hash map + doubly linked li
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(k, v): set cache[k] = v + move_to_end(k)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">updates position to MRU end</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(cache) &gt; cap: popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts LRU head in O(1)</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>simulate_lru(capacity, ops)</code> where <code>ops</code> is a list of operations: <code>("get", key)</code> or <code>("put", key, val)</code>. Return a list containing the integer result of every <code>"get"</code> operation (<code>-1</code> if not found).</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>simulate_lru(2, [(&quot;put&quot;,1,10), (&quot;put&quot;,2,20), (&quot;get&quot;,1), (&quot;put&quot;,3,30), (&quot;get&quot;,2), (&quot;get&quot;,3)])</code><br><code># get(1)-&gt;10 makes 1 MRU (2 is LRU); put(3,30) evicts 2; get(2)-&gt;-1; get(3)-&gt;30 =&gt; [10, -1, 30]</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_lru(capacity, ops)</code> where <code>ops</code> is a list of operations: <code>("get", key)</code> or <code>("put", key, val)</code>. Return a list containing the integer result of every <code>"get"</code> operation (<code>-1</code> if not found).</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>simulate_lru(2, [(&quot;put&quot;,1,10), (&quot;put&quot;,2,20), (&quot;get&quot;,1), (&quot;put&quot;,3,30), (&quot;get&quot;,2), (&quot;get&quot;,3)])</code><br>  <code># get(1)-&gt;10 makes 1 MRU (2 is LRU); put(3,30) evicts 2; get(2)-&gt;-1; get(3)-&gt;30 =&gt; [10, -1, 30]</code>
+</div>
 <pre><code>simulate_lru(2, [("put",1,10), ("put",2,20), ("get",1), ("put",3,30), ("get",2), ("get",3)])
 # get(1)->10 makes 1 MRU (2 is LRU); put(3,30) evicts 2; get(2)->-1; get(3)->30 => [10, -1, 30]</code></pre>
 
@@ -174,7 +180,10 @@ def simulate_lru(capacity, ops):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get(2) → -1, get(3) → 30</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [10, -1, 30] in O(1)/op</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

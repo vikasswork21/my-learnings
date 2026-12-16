@@ -98,20 +98,20 @@ async def main():
 
 <h2>9 · Coding question (with today’s DSA: Run-Length Encoding)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Easy · 15 min · skills: two pointers / linear scan, streaming frame compression. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Run-Length Encoding (Consecutive Grouping Scan)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Run-Length Encoding (Consecutive Grouping Scan)</b><br>
 <b>Why use Run-Length Encoding (RLE)?</b> Realtime VAD/video streams emit long runs of identical states (e.g., <code>["SILENCE", "SILENCE", "SILENCE", "SPEECH"]</code>). RLE compresses consecutive repeats into <code>(value, count)</code> pairs in a single <b>O(n)</b> pass!<br>
 <b>How it works:</b><br>
 1. Track the current run’s <code>cur = items[0]</code> and <code>count = 1</code>.<br>
 2. For each next item: if equal to <code>cur</code>, increment <code>count</code>; otherwise append <code>(cur, count)</code> and reset <code>cur, count = item, 1</code>.<br>
 3. Don’t forget to flush the final <code>(cur, count)</code> after the loop!<br>
 <b>Interview trigger:</b> “Compress consecutive duplicates / group adjacent identical frames” → Single-Pass Run-Length Scan!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Run-length encoding scan">
 <defs><marker id="ad46p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad46p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -119,9 +119,15 @@ async def main():
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Same as cur? count += 1 : emit (cur, count)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reset cur = x, count = 1 on change</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Flush final (cur, count) after loop</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(k) output runs</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>encode_runs(frames)</code> that takes a list of frame labels (e.g. <code>["S", "S", "V", "S"]</code>) and returns a list of <code>(label, count)</code> tuples for each consecutive run. Return <code>[]</code> for an empty list.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>encode_runs([&quot;S&quot;, &quot;S&quot;, &quot;S&quot;, &quot;V&quot;, &quot;V&quot;, &quot;S&quot;])  # [(&quot;S&quot;, 3), (&quot;V&quot;, 2), (&quot;S&quot;, 1)]</code><br><code>encode_runs([])                               # []</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>encode_runs(frames)</code> that takes a list of frame labels (e.g. <code>["S", "S", "V", "S"]</code>) and returns a list of <code>(label, count)</code> tuples for each consecutive run. Return <code>[]</code> for an empty list.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>encode_runs([&quot;S&quot;, &quot;S&quot;, &quot;S&quot;, &quot;V&quot;, &quot;V&quot;, &quot;S&quot;])  # [(&quot;S&quot;, 3), (&quot;V&quot;, 2), (&quot;S&quot;, 1)]</code><br>  <code>encode_runs([])                               # []</code>
+</div>
 <pre><code>encode_runs(["S", "S", "S", "V", "V", "S"])  # [("S", 3), ("V", 2), ("S", 1)]
 encode_runs([])                               # []</code></pre>
 
@@ -139,10 +145,10 @@ assert encode_runs([]) == [], "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def encode_runs(frames):
     if not frames:
         return []
@@ -169,7 +175,10 @@ assert encode_runs([]) == [], "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">End of loop: flush ("S", 1)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [("S", 3), ("V", 2), ("S", 1)]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

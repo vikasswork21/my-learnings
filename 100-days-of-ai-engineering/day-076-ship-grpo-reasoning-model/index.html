@@ -109,20 +109,20 @@ def split_reasoning(text: str) -&gt; dict[str, str]:
 
 <h2>9 · Coding question (with today’s DSA: House Robber 1D DP)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(n·m)</span>
+  <span class="pill pill-space">Optimal Space: O(n·m)</span>
 </div>
 <p class="mut">Medium · 15 min · skills: O(1)-space linear DP, non-adjacent max sum. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — House Robber (O(1)-Space Linear DP)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — House Robber (O(1)-Space Linear DP)</b><br>
 <b>Problem:</b> Given non-negative values <code>nums</code>, pick a subset with <b>no two adjacent indices</b> to maximize total sum.<br>
 At index <code>i</code>, you have two choices:<br>
 • Skip <code>nums[i]</code> → keep <code>prev1</code> (best up to <code>i - 1</code>).<br>
 • Take <code>nums[i]</code> → <code>prev2 + nums[i]</code> (best up to <code>i - 2</code> plus current).<br>
 Update <code>prev2, prev1 = prev1, max(prev1, prev2 + x)</code> in <b>O(n)</b> time and <b>O(1)</b> space!<br>
 <b>Interview trigger:</b> “Max sum with no two adjacent elements” → Two-Variable Rolling DP!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: House Robber O(1) DP">
 <defs><marker id="ad76p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad76p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -130,9 +130,15 @@ Update <code>prev2, prev1 = prev1, max(prev1, prev2 + x)</code> in <b>O(n)</b> t
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each x: cur = max(prev1, prev2 + x)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">skip x vs. take x + non-adjacent best</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Shift prev2, prev1 = prev1, cur</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return prev1 in O(n) time, O(1) space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>max_non_adjacent(nums)</code> returning the maximum sum of non-adjacent elements in <code>nums</code>. Return <code>0</code> if empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)</code><br><code>max_non_adjacent([2, 1, 1, 2])     # 4   (2 + 2)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>max_non_adjacent(nums)</code> returning the maximum sum of non-adjacent elements in <code>nums</code>. Return <code>0</code> if empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)</code><br>  <code>max_non_adjacent([2, 1, 1, 2])     # 4   (2 + 2)</code>
+</div>
 <pre><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)
 max_non_adjacent([2, 1, 1, 2])     # 4   (2 + 2)</code></pre>
 
@@ -150,10 +156,10 @@ assert max_non_adjacent([]) == 0, "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
 <pre><code>def max_non_adjacent(nums):
     prev2 = prev1 = 0
     for x in nums:
@@ -172,7 +178,10 @@ assert max_non_adjacent([]) == 0, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">x=1 → max(11, 11+1) = 12 → returns 12</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

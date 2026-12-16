@@ -154,13 +154,13 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 
 <h2>9 · Coding question: is the streamed JSON complete?</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Easy · 15 min · skills: stack. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>list</code> as a Stack (LIFO: Last-In, First-Out)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>list</code> as a Stack (LIFO: Last-In, First-Out)</b><br>
 <b>What is a Stack?</b> Imagine a stack of plates: you can only add a plate to the top (<b>push</b>) or take the top plate off (<b>pop</b>). The last item pushed is the first item popped (LIFO).<br>
 <b>Python operations &amp; cost:</b><br>
 • Create: <code>stack = []</code><br>
@@ -175,9 +175,15 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Closer ), ], } → check stack.pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">empty or mismatch? return False immediately</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ End of string → return not stack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">leftover openers mean stream was cut off</text>
 </svg>
-<div class="box key"><b>Task.</b> A stream can stop halfway, leaving you with an incomplete JSON answer. Before you try to parse it, run a quick check. Write <code>brackets_balanced(text)</code> that returns <code>True</code> if every opening bracket <code>(</code> <code>[</code> <code>{</code> in the text is closed by the matching closing bracket in the right order, and <code>False</code> otherwise. Ignore every other character. An empty string is balanced. Use a stack.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2]}&#x27;)    # True</code><br><code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2&#x27;)      # False  (the stream was cut off: two brackets never closed)</code><br><code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2}&#x27;)     # False  (the ] was never closed before the })</code><br><code>brackets_balanced(&#x27;}{&#x27;)               # False  (a closing bracket with nothing open)</code><br><code>brackets_balanced(&#x27;&#x27;)                 # True</code></div>
+<div class="box key dsa-card"><b>Task.</b> A stream can stop halfway, leaving you with an incomplete JSON answer. Before you try to parse it, run a quick check. Write <code>brackets_balanced(text)</code> that returns <code>True</code> if every opening bracket <code>(</code> <code>[</code> <code>{</code> in the text is closed by the matching closing bracket in the right order, and <code>False</code> otherwise. Ignore every other character. An empty string is balanced. Use a stack.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2]}&#x27;)    # True</code><br>  <code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2&#x27;)      # False  (the stream was cut off: two brackets never closed)</code><br>  <code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2}&#x27;)     # False  (the ] was never closed before the })</code>
+</div>
 <pre><code>brackets_balanced('{"a": [1, 2]}')    # True
 brackets_balanced('{"a": [1, 2')      # False  (the stream was cut off: two brackets never closed)
 brackets_balanced('{"a": [1, 2}')     # False  (the ] was never closed before the })
@@ -248,7 +254,10 @@ for text in ["a(b[c]d)e", "x(", "x)", "{a:[b,(c)]}", "{a:[b,(c])}"]:
 </svg>
 <div class="box why"><b>A limit to know about.</b> This simple version also counts brackets inside quoted strings, such as <code>{"a": "(smile"}</code>. In real code, just call <code>json.loads</code> inside a try block and treat the error as an incomplete answer. This check is a quick, cheap pre-filter, and it is the classic stack exercise.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

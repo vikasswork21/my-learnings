@@ -95,13 +95,13 @@ async def generate(prompt: str):
 
 <h2>9 · Coding question (with today’s DSA: Consistent Hashing Ring)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: sorted ring + <code>bisect_left</code>, deterministic hashing. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Consistent Hashing Ring (<code>bisect</code> on Sorted Ring)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Consistent Hashing Ring (<code>bisect</code> on Sorted Ring)</b><br>
 <b>Why Consistent Hashing?</b> Suppose you shard a distributed prompt/KV cache across <code>N</code> nodes. Using <code>hash(key) % N</code> moves almost every key when a node joins/leaves. On a <b>Consistent Hashing Ring</b> (0 to <code>2³² - 1</code>):<br>
 1. Hash each node onto the ring and sort their positions.<br>
 2. Hash each key onto the ring and use <code>bisect_left</code> to find the first node position <code>&gt;= key_hash</code> (wrapping around to index <code>0</code> if past the largest node).<br>
@@ -115,9 +115,15 @@ When a node is added or removed, only keys in its immediate arc move!<br>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② idx = bisect_left(positions, h(key))</text><text x="185" y="126" text-anchor="middle" font-size="11.5">O(log N) binary search clockwise</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If idx == len(ring): wrap to idx = 0</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns assigned node_id</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>route_keys(nodes, keys)</code> using deterministic SHA-256 hashing (<code>int.from_bytes(hashlib.sha256(s.encode()).digest()[:4], "big")</code>). Place each node in <code>nodes</code> at its hash position, sort the ring, and return a dict <code>{key: assigned_node}</code> using clockwise lookup (<code>bisect_left</code>, wrapping to index <code>0</code>). Return <code>{}</code> if <code>nodes</code> is empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>res = route_keys([&quot;node-a&quot;, &quot;node-b&quot;, &quot;node-c&quot;], [&quot;u1&quot;, &quot;u2&quot;])</code><br><code># deterministic mapping; adding &quot;node-d&quot; keeps most keys on the same node!</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>route_keys(nodes, keys)</code> using deterministic SHA-256 hashing (<code>int.from_bytes(hashlib.sha256(s.encode()).digest()[:4], "big")</code>). Place each node in <code>nodes</code> at its hash position, sort the ring, and return a dict <code>{key: assigned_node}</code> using clockwise lookup (<code>bisect_left</code>, wrapping to index <code>0</code>). Return <code>{}</code> if <code>nodes</code> is empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>res = route_keys([&quot;node-a&quot;, &quot;node-b&quot;, &quot;node-c&quot;], [&quot;u1&quot;, &quot;u2&quot;])</code><br>  <code># deterministic mapping; adding &quot;node-d&quot; keeps most keys on the same node!</code>
+</div>
 <pre><code>res = route_keys(["node-a", "node-b", "node-c"], ["u1", "u2"])
 # deterministic mapping; adding "node-d" keeps most keys on the same node!</code></pre>
 
@@ -169,7 +175,10 @@ def route_keys(nodes, keys):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Add n4: only keys in n4’s arc move!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">most existing cache keys stay warm</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

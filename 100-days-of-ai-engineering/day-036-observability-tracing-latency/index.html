@@ -90,13 +90,13 @@ with tracer.start_as_current_span("rag_request") as root:
 
 <h2>9 · Coding question (with today’s DSA: monotonic deque / sliding window max)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(1)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: monotonic decreasing <code>collections.deque</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Monotonic Deque (Sliding Window Maximum in O(n))</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Monotonic Deque (Sliding Window Maximum in O(n))</b><br>
 <b>Why not call <code>max(window)</code> on every slide?</b> Calling <code>max()</code> on a window of size <code>k</code> takes <b>O(n·k)</b>. A <b>Monotonic Decreasing Deque</b> stores <i>indices</i> of candidates in decreasing value order so the window maximum is always at <code>dq[0]</code> in <b>O(1)</b>!<br>
 <b>How it works in O(n) total:</b><br>
 1. Before pushing index <code>i</code>, pop from the <b>back</b> (<code>dq.pop()</code>) while <code>nums[dq[-1]] &lt;= nums[i]</code> (smaller older values can never be the max while <code>nums[i]</code> is in the window!).<br>
@@ -112,9 +112,15 @@ with tracer.start_as_current_span("rag_request") as root:
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Evict expired head: if dq[0] &lt;= i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dq.popleft() (fell out of left edge)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Front dq[0] is max of window!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each index pushed &amp; popped at most once → O(n)</text>
 </svg>
-<div class="box key"><b>Task.</b> Given a list of request latencies <code>latencies</code> (ms) and window size <code>k</code>, write <code>max_window_latency(latencies, k)</code> returning a list of the maximum latency in each contiguous window of size <code>k</code> in <b>O(n)</b> time. Return <code>[]</code> if <code>k &lt;= 0</code> or <code>k &gt; len(latencies)</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i></div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]</code><br><code>max_window_latency([10, 20], 3)                   # []</code></div>
+<div class="box key dsa-card"><b>Task.</b> Given a list of request latencies <code>latencies</code> (ms) and window size <code>k</code>, write <code>max_window_latency(latencies, k)</code> returning a list of the maximum latency in each contiguous window of size <code>k</code> in <b>O(n)</b> time. Return <code>[]</code> if <code>k &lt;= 0</code> or <code>k &gt; len(latencies)</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]</code><br>  <code>max_window_latency([10, 20], 3)                   # []</code>
+</div>
 <pre><code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]
 max_window_latency([10, 20], 3)                   # []</code></pre>
 
@@ -166,7 +172,10 @@ def max_window_latency(latencies, k):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4(200): 3 &gt; 4−3=1 (still valid) → dq=[3, 4]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">out=[450, 800, 800]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

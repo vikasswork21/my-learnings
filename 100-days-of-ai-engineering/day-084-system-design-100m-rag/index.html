@@ -86,18 +86,18 @@ def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhe
 
 <h2>9 · Coding question (with today’s DSA: Search in Rotated Sorted Array)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(log n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+  <span class="pill pill-time">Optimal Time: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: modified binary search, sorted-half detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Search in Rotated Sorted Array (<code>O(log n)</code>)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Search in Rotated Sorted Array (<code>O(log n)</code>)</b><br>
 When a sorted array is rotated at an unknown pivot (e.g. <code>[4, 5, 6, 7, 0, 1, 2]</code>), at least <b>one half</b> around <code>mid</code> (either <code>[lo..mid]</code> or <code>[mid..hi]</code>) is <b>guaranteed to be normally sorted</b>!<br>
 1. If <code>nums[lo] &lt;= nums[mid]</code>: left half is sorted. Check if <code>nums[lo] &lt;= target &lt; nums[mid]</code> to go left, else go right.<br>
 2. Else: right half is sorted. Check if <code>nums[mid] &lt; target &lt;= nums[hi]</code> to go right, else go left.<br>
 <b>Interview trigger:</b> “Search target in rotated sorted array in O(log n)” → Sorted-Half Binary Search!<br>
-<b>Under the Hood (Python):</b> Python's <code>bisect</code> module (<code>bisect_left</code> / <code>bisect_right</code>) implements C-level binary search in <b>O(log n)</b>. Beyond sorted arrays, binary search applies to any <b>monotonic predicate</b> <code>feasible(mid)</code>.</div>
+<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Search in rotated sorted array">
 <defs><marker id="ad84p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad84p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -105,9 +105,15 @@ When a sorted array is rotated at an unknown pivot (e.g. <code>[4, 5, 6, 7, 0, 1
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Left sorted (nums[lo] ≤ nums[mid])?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if target in [lo..mid): hi=mid-1 else lo=mid+1</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else right half [mid..hi] is sorted</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) time, O(1) space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>search_rotated(nums, target)</code> returning the index of <code>target</code> in a rotated sorted array of distinct integers, or <code>-1</code> if not found.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever a linear scan checks sorted items or searches for a minimum valid threshold, halving the search space cuts <b>O(n)</b> down to <b>O(log n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>search_rotated([4, 5, 6, 7, 0, 1, 2], 0)  # 4</code><br><code>search_rotated([4, 5, 6, 7, 0, 1, 2], 3)  # -1</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>search_rotated(nums, target)</code> returning the index of <code>target</code> in a rotated sorted array of distinct integers, or <code>-1</code> if not found.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>search_rotated([4, 5, 6, 7, 0, 1, 2], 0)  # 4</code><br>  <code>search_rotated([4, 5, 6, 7, 0, 1, 2], 3)  # -1</code>
+</div>
 <pre><code>search_rotated([4, 5, 6, 7, 0, 1, 2], 0)  # 4
 search_rotated([4, 5, 6, 7, 0, 1, 2], 3)  # -1</code></pre>
 
@@ -125,10 +131,10 @@ assert search_rotated([], 5) == -1, "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Linearly scanning from left to right takes <b>O(n)</b> time.</p>
+  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Search · Bounds & Answer Space)</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>def search_rotated(nums, target):
     lo, hi = 0, len(nums) - 1
     while lo &lt;= hi:
@@ -159,7 +165,10 @@ assert search_rotated([], 5) == -1, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo=4, hi=4, mid=4 → nums[4]==0 → returns 4</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) time</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Infinite loop when <code>lo = mid</code> with <code>mid = (lo + hi) // 2</code>.<br>2. Wrong loop condition (<code>lo &lt; hi</code> vs <code>lo &lt;= hi</code>).</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

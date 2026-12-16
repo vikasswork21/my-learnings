@@ -70,13 +70,13 @@ store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-s
 
 <h2>Coding question: fast keyword inverted index</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Easy–medium · 15–20 min · this powers the sparse keyword leg of your RAG retriever. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Inverted Index with <code>defaultdict(set)</code> (Python)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Inverted Index with <code>defaultdict(set)</code> (Python)</b><br>
 <b>What is an Inverted Index?</b> Instead of scanning every document word-by-word on every query (<b>O(total words)</b>), build a <code>dict</code> mapping each lowercase word → the <code>set</code> of document IDs containing it! Then any multi-word query is an <b>O(1)</b> lookup + set intersection (<code>&amp;</code>).<br>
 <b>Python operations:</b><br>
 • Build: <code>idx = defaultdict(set)</code> · <code>idx[word].add(doc_id)</code><br>
@@ -90,9 +90,15 @@ store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-s
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Query terms: intersect sets (AND)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">hits = idx[terms[0]].copy(); hits &amp;= idx[t]</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return sorted(hits)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) lookup per query term instead of scanning all docs</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>build_index(docs)</code> where <code>docs</code> maps <code>doc_id</code> → <code>text</code>, returning a dict mapping each lowercase word (<code>r"\w+"</code>) to a <code>set</code> of <code>doc_id</code>s. Then write <code>search_all(index, query)</code> returning a sorted list of <code>doc_id</code>s that contain <b>every</b> word in <code>query</code> (case-insensitive). Return <code>[]</code> if <code>query</code> has no words or any word is missing.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>docs = {&quot;d1&quot;: &quot;Error ERR-4092 on gateway&quot;, &quot;d2&quot;: &quot;Gateway refund policy&quot;, &quot;d3&quot;: &quot;Refund within 30 days&quot;}</code><br><code>idx = build_index(docs)</code><br><code>search_all(idx, &quot;gateway refund&quot;)  # [&quot;d2&quot;]</code><br><code>search_all(idx, &quot;ERR-4092&quot;)        # [&quot;d1&quot;]  (words split on \w+: &quot;err&quot;, &quot;4092&quot;)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>build_index(docs)</code> where <code>docs</code> maps <code>doc_id</code> → <code>text</code>, returning a dict mapping each lowercase word (<code>r"\w+"</code>) to a <code>set</code> of <code>doc_id</code>s. Then write <code>search_all(index, query)</code> returning a sorted list of <code>doc_id</code>s that contain <b>every</b> word in <code>query</code> (case-insensitive). Return <code>[]</code> if <code>query</code> has no words or any word is missing.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>idx = build_index(docs)</code><br>  <code>search_all(idx, &quot;gateway refund&quot;)  # [&quot;d2&quot;]</code><br>  <code>search_all(idx, &quot;ERR-4092&quot;)        # [&quot;d1&quot;]  (words split on \w+: &quot;err&quot;, &quot;4092&quot;)</code>
+</div>
 <pre><code>docs = {"d1": "Error ERR-4092 on gateway", "d2": "Gateway refund policy", "d3": "Refund within 30 days"}
 idx = build_index(docs)
 search_all(idx, "gateway refund")  # ["d2"]
@@ -157,7 +163,10 @@ def search_all(index, query):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(["d2"])</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2"]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

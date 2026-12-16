@@ -100,14 +100,14 @@ const spin=()=>{let r=Math.random(),i=0;while(i<W.length-1&&r>W[i][1]){r-=W[i][1
 box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let k=0;k<20;k++)spin();if(a==='0'){c.fill(0);n=0;last.textContent=''}draw();if(n)ML.award('spin-d1',3,'Wheel spun')};draw()})</script>
 <h2>10 · Coding question: a tiny next-token predictor</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency Table (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency Table (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(u)</span>
 </div>
 <p class="mut">15–20 min · skills: <code>dict</code>, <code>defaultdict</code>, <code>Counter</code>, <code>zip</code>. <b>Attempt it first</b>, then open the hint, then the progressive solutions.</p>
 
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>dict</code>, <code>defaultdict</code> &amp; <code>Counter</code></b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>dict</code>, <code>defaultdict</code> &amp; <code>Counter</code></b><br>
 <b>How Python <code>dict</code> works under the hood:</b> CPython implements <code>dict</code> as a <b>compact hash table with open addressing</b>. When you do <code>model["the"]</code>, Python computes <code>hash("the")</code>, masks it to a table slot, and jumps directly there in <span class="c-ana">O(1) average time</span> (amortized; worst-case <code>O(n)</code> only on pathological hash collisions). Since Python 3.7+, <code>dict</code> also preserves <b>insertion order</b> — which is why <code>max()</code> naturally breaks ties in favor of the word seen first!<br>
 <b>Why <code>defaultdict(Counter)</code>?</b> A plain <code>dict</code> raises <code>KeyError</code> on missing keys. <code>Counter</code> defaults missing counts to <code>0</code>, and <code>defaultdict(Counter)</code> lazily creates an empty <code>Counter</code> the first time a prefix word is seen.<br>
 <b>When to use vs. avoid:</b> Use hash maps for <span class="c-why">O(1) frequency counting, grouping, and complement lookups</span>. Avoid when you need sorted key order or range queries (use <code>bisect</code>/trees instead).<br>
@@ -121,7 +121,7 @@ box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let
 <rect class="s3 svg-pulse" x="25" y="178" width="330" height="58" rx="10"/><text x="190" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Loop n times: append max follower</text><text x="190" y="222" text-anchor="middle" font-size="11.5">out = [start] → lookup out[-1] → break if None</text>
 </svg>
 
-<div class="box key"><b>Problem Statement.</b> Write three functions that mimic an LLM in the simplest possible way (looking only at the <i>previous word</i>):<br>
+<div class="box key dsa-card"><b>Problem Statement.</b> Write three functions that mimic an LLM in the simplest possible way (looking only at the <i>previous word</i>):<br>
 • <code>build_model(text)</code>: count, for each word, which words follow it and how often.<br>
 • <code>predict_next(model, word)</code>: return the most frequent follower, or <code>None</code> if nothing follows <code>word</code>. On a tie, return the follower <b>seen first</b>.<br>
 • <code>generate(model, start, n)</code>: start at <code>start</code> and append up to <code>n</code> predicted next words, stopping early on <code>None</code>. Return words joined by spaces.<br>
@@ -137,7 +137,7 @@ box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let
 <code>predict_next(model, "fish")</code> → <code>None</code> (nothing follows <code>"fish"</code>).<br>
 <code>generate(model, "fish", 4)</code> → <code>"fish"</code> (stops immediately after 0 extensions).</div>
 
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>
+<div class="box ana"><b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
 If we only stored the raw word list and scanned the entire text every time <code>predict_next</code> is called, generating <code>n</code> tokens would take <span class="c-warn">O(n · W)</span> time. Instead, spot the <span class="c-ana">Frequency Table (Hashing)</span> pattern: do <b>one O(W) pass</b> with <code>zip(words, words[1:])</code> to pre-aggregate counts into <code>model[cur][nxt]</code>. Then every <code>predict_next</code> is a fast lookup over just that word's followers!</div>
 <pre><code>text = "the cat sat on the mat the cat ate the fish"
 model = build_model(text)

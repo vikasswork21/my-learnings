@@ -124,13 +124,13 @@ assert "paris" in reply and "lyon" not in reply</code></pre>
 
 <h2>9 · Coding question: score a failure test set</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: sets, dicts, regular expressions. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python <code>set</code> (Hash Set &amp; O(1) Membership)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>set</code> (Hash Set &amp; O(1) Membership)</b><br>
 <b>What is a <code>set</code>?</b> An unordered collection of unique items backed by a hash table. Checking <code>x in s</code> takes <b>O(1)</b> average time (vs. <b>O(n)</b> for a <code>list</code>).<br>
 <b>Python operations &amp; algebra:</b><br>
 • Create: <code>seen = set()</code> or <code>w = {"paris", "france"}</code> (note: <code>{}</code> is an empty <code>dict</code>, not a set!)<br>
@@ -145,9 +145,15 @@ assert "paris" in reply and "lyon" not in reply</code></pre>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check subset &amp; empty intersection</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ok = (must &lt;= w) and not (banned &amp; w)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Aggregate pass/total per category</text><text x="185" y="202" text-anchor="middle" font-size="11.5">compute round(wins / total, 2)</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>score_cases(cases, answers)</code>. Each case is a dict with <code>id</code>, <code>category</code>, <code>must</code> (words that must appear) and <code>must_not</code> (words that must not appear). <code>answers</code> maps a case id to the model’s answer text (a missing answer counts as an empty string). A case passes when <b>every</b> <code>must</code> word is in the answer and <b>no</b> <code>must_not</code> word is. Compare whole words, ignoring case. Return a dict with <code>passed</code>, <code>total</code>, <code>failed</code> (case ids, sorted) and <code>by_category</code> (pass rate per category, rounded to 2 decimals).</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>cases = [</code><br><code>  {&quot;id&quot;: &quot;c1&quot;, &quot;category&quot;: &quot;facts&quot;, &quot;must&quot;: [&quot;paris&quot;], &quot;must_not&quot;: [&quot;lyon&quot;]},</code><br><code>  {&quot;id&quot;: &quot;c2&quot;, &quot;category&quot;: &quot;facts&quot;, &quot;must&quot;: [&quot;1947&quot;],  &quot;must_not&quot;: []},</code><br><code>  {&quot;id&quot;: &quot;c3&quot;, &quot;category&quot;: &quot;math&quot;,  &quot;must&quot;: [&quot;56&quot;],    &quot;must_not&quot;: [&quot;54&quot;]},</code><br><code>  {&quot;id&quot;: &quot;c4&quot;, &quot;category&quot;: &quot;cites&quot;, &quot;must&quot;: [&quot;unknown&quot;], &quot;must_not&quot;: [&quot;doi&quot;]},</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>score_cases(cases, answers)</code>. Each case is a dict with <code>id</code>, <code>category</code>, <code>must</code> (words that must appear) and <code>must_not</code> (words that must not appear). <code>answers</code> maps a case id to the model’s answer text (a missing answer counts as an empty string). A case passes when <b>every</b> <code>must</code> word is in the answer and <b>no</b> <code>must_not</code> word is. Compare whole words, ignoring case. Return a dict with <code>passed</code>, <code>total</code>, <code>failed</code> (case ids, sorted) and <code>by_category</code> (pass rate per category, rounded to 2 decimals).</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>score_cases(cases, answers)</code><br>  <code># {&quot;passed&quot;: 2, &quot;total&quot;: 4, &quot;failed&quot;: [&quot;c2&quot;, &quot;c4&quot;],</code><br>  <code>#  &quot;by_category&quot;: {&quot;facts&quot;: 0.5, &quot;math&quot;: 1.0, &quot;cites&quot;: 0.0}}</code>
+</div>
 <pre><code>cases = [
   {"id": "c1", "category": "facts", "must": ["paris"], "must_not": ["lyon"]},
   {"id": "c2", "category": "facts", "must": ["1947"],  "must_not": []},
@@ -233,7 +239,10 @@ def score_cases(cases, answers):
 </svg>
 <div class="box why"><b>What would a real eval do differently?</b> Rules like “contains the word” are crude. Real sets also use exact-match answers, a second model as judge, and human review for the hard cases, and they store results per run so you can compare versions.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

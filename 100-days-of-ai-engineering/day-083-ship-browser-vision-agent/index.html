@@ -106,13 +106,13 @@ def save_step_trace(run_dir: pathlib.Path, step: int, action: dict, error: str |
 
 <h2>9 · Coding question (with today’s DSA: Find Median from Data Stream)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log k)</span>
   <span class="pill pill-space">Optimal Space: O(k)</span>
 </div>
 <p class="mut">Hard · 25 min · skills: Two Heaps (max-heap <code>lo</code> + min-heap <code>hi</code>), <code>O(log n)</code> streaming median. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Streaming Median With Two Heaps</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Streaming Median With Two Heaps</b><br>
 <b>How do you maintain the running median as latency numbers stream in one by one?</b><br>
 Split seen numbers into two balanced halves:<br>
 • <code>lo</code>: a <b>Max-Heap</b> (stored as negated ints in Python’s <code>heapq</code>) holding the smaller half.<br>
@@ -129,9 +129,15 @@ Median is <code>-lo[0]</code> (if odd) or <code>(-lo[0] + hi[0]) / 2</code> (if 
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If len(hi) &gt; len(lo): move min(hi) to lo</text><text x="185" y="126" text-anchor="middle" font-size="11.5">keeps len(lo) ≥ len(hi) within 1</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Median = -lo[0] or (-lo[0] + hi[0]) / 2</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) insert, O(1) median</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>running_medians(nums)</code> returning a list of floats where index <code>i</code> is the median of <code>nums[:i+1]</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>running_medians([1, 2, 3])     # [1.0, 1.5, 2.0]</code><br><code>running_medians([5, 15, 1, 3]) # [5.0, 10.0, 5.0, 4.0]</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>running_medians(nums)</code> returning a list of floats where index <code>i</code> is the median of <code>nums[:i+1]</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>running_medians([1, 2, 3])     # [1.0, 1.5, 2.0]</code><br>  <code>running_medians([5, 15, 1, 3]) # [5.0, 10.0, 5.0, 4.0]</code>
+</div>
 <pre><code>running_medians([1, 2, 3])     # [1.0, 1.5, 2.0]
 running_medians([5, 15, 1, 3]) # [5.0, 10.0, 5.0, 4.0]</code></pre>
 
@@ -182,7 +188,10 @@ def running_medians(nums):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">3 → lo=[-3,-1], hi=[5,15] → (3+5)/2 = 4.0</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [5.0, 10.0, 5.0, 4.0]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

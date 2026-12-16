@@ -89,13 +89,13 @@ def verify_webhook(secret: bytes, body: bytes, sig: str) -&gt; bool:
 
 <h2>9 · Coding question (with today’s DSA: Implement Queue Using Two Stacks)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Easy · 15 min · skills: amortized <code>O(1)</code> queue via two stacks (<code>in_st</code> + <code>out_st</code>). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Queue Using Two Stacks (Amortized O(1))</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Queue Using Two Stacks (Amortized O(1))</b><br>
 <b>How do you build a FIFO Queue using only LIFO Stacks in amortized <code>O(1)</code> per operation?</b><br>
 Keep two stacks: <code>in_st</code> (for pushes) and <code>out_st</code> (for pops/peeks):<br>
 • <code>push(x)</code>: <code>in_st.append(x)</code> in O(1).<br>
@@ -110,9 +110,15 @@ Each element is moved from <code>in_st</code> to <code>out_st</code> at most onc
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Need pop/peek &amp; out_st empty?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">while in_st: out_st.append(in_st.pop())</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop/peek from out_st</text><text x="185" y="202" text-anchor="middle" font-size="11.5">amortized O(1) per op, O(n) space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>simulate_queue(ops)</code> using two Python lists as stacks (only <code>append</code> and <code>pop()</code> from the end—no <code>pop(0)</code> or <code>deque</code>!). Process <code>("push", x)</code>, <code>("pop",)</code>, <code>("peek",)</code>, and <code>("empty",)</code>, returning a list of results for <code>pop</code>, <code>peek</code>, and <code>empty</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>simulate_queue([(&quot;push&quot;,1), (&quot;push&quot;,2), (&quot;peek&quot;,), (&quot;pop&quot;,), (&quot;empty&quot;,)])</code><br><code># [1, 1, False]</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_queue(ops)</code> using two Python lists as stacks (only <code>append</code> and <code>pop()</code> from the end—no <code>pop(0)</code> or <code>deque</code>!). Process <code>("push", x)</code>, <code>("pop",)</code>, <code>("peek",)</code>, and <code>("empty",)</code>, returning a list of results for <code>pop</code>, <code>peek</code>, and <code>empty</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>simulate_queue([(&quot;push&quot;,1), (&quot;push&quot;,2), (&quot;peek&quot;,), (&quot;pop&quot;,), (&quot;empty&quot;,)])</code><br>  <code># [1, 1, False]</code>
+</div>
 <pre><code>simulate_queue([("push",1), ("push",2), ("peek",), ("pop",), ("empty",)])
 # [1, 1, False]</code></pre>
 
@@ -167,7 +173,10 @@ assert simulate_queue([("empty",)]) == [True], "initially empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop() → 1, out_st=[2] → empty() → False</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [1, 1, False]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

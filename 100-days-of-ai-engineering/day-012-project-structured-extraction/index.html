@@ -99,20 +99,20 @@ def ask(text, errors):
 
 <h2>Coding question: the extract loop</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(h)</span>
+  <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 25 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Bounded State Retry Loop &amp; Callables (Python)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Bounded State Retry Loop &amp; Callables (Python)</b><br>
 <b>What is a callable dependency?</b> Passing a function <code>ask(text, errors)</code> as an argument lets you swap a real LLM client for a scripted fake function in unit tests—zero mocks needed.<br>
 <b>Python operations:</b><br>
 • Guard: <code>if max_tries &lt; 1: raise ValueError(...)</code><br>
 • Bounded loop: <code>for attempt in range(1, max_tries + 1):</code><br>
 • Early return on success: <code>if not errors: return {"ok": True, ...}</code><br>
 <b>Interview Pattern — <i>Bounded Retry with State Carry-Over</i>:</b> Never write <code>while True:</code> around external calls—cap iterations and carry the previous failure state into the next try.<br>
-<b>Under the Hood (Python):</b> Every tree problem breaks down into what information flows <b>down</b> (parameters/bounds) and what flows <b>up</b> (return values from <code>left</code> and <code>right</code> subtrees). Recursive DFS uses <b>O(h)</b> call-stack space (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).</div>
+<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bounded retry loop with error feedback">
 <defs><marker id="ad12p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad12p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -120,9 +120,15 @@ def ask(text, errors):
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② reply = ask(text, errors); errors = validate(reply)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if not errors: return {"ok": True, ...}</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Cap reached? Return {"ok": False, ...}</text><text x="185" y="202" text-anchor="middle" font-size="11.5">never loop forever; surface last_errors</text>
 </svg>
-<div class="box key"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Write the base case first (<code>if not node: return ...</code>), solve <code>left</code> and <code>right</code> subtrees, then combine them at the current node.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>good = {&quot;merchant&quot;: &quot;Paradise Biryani&quot;, &quot;paid_on&quot;: &quot;2026-11-12&quot;, &quot;amount&quot;: 480, &quot;category&quot;: &quot;food&quot;}</code><br><code>bad  = dict(good, paid_on=&quot;12 Nov 2026&quot;)</code><br><code>def scripted(replies):              # a fake model: returns the replies one by one</code><br><code>    it = iter(replies)</code><br><code>    return lambda text, errors: next(it)</code></div>
+<div class="box key dsa-card"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>bad  = dict(good, paid_on=&quot;12 Nov 2026&quot;)</code><br>  <code>def scripted(replies):              # a fake model: returns the replies one by one</code><br>  <code>    it = iter(replies)</code>
+</div>
 <pre><code>good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
 bad  = dict(good, paid_on="12 Nov 2026")
 
@@ -222,10 +228,10 @@ assert raised, "max_tries below 1 raises ValueError"</script></div>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Repeatedly recomputing subtree heights or searching from the root at every node degrades <b>O(n)</b> traversals to <b>O(n²)</b>.</p>
+  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Trees & BST · DFS / Traversal)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(h)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
 <pre><code>import re
 from datetime import date
 
@@ -284,7 +290,10 @@ def extract(text, ask, max_tries=2):
 </svg>
 <div class="box why"><b>Next weekend:</b> the FastAPI endpoint calls <code>extract</code> and turns <code>ok: False</code> into a clear error response, so this function will not change.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Confusing the value returned to the parent (e.g. subtree height) with the global answer (e.g. diameter).<br>2. Missing <code>None</code> child guards.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

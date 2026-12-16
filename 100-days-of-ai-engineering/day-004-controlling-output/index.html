@@ -124,13 +124,13 @@ creative = init_chat_model("openai:gpt-4o", temperature=0.8, top_p=0.9)</code></
 
 <h2>10 · Coding question: build the sampler’s probabilities</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: lists, sorting, sets, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Index Sorting &amp; <code>set</code> Intersection</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Index Sorting &amp; <code>set</code> Intersection</b><br>
 <b>Why sort indices instead of values?</b> If you sort <code>probs</code> directly, you lose which token index each probability belonged to. Instead, sort <code>range(n)</code> by value:<br>
 <code>order = sorted(range(n), key=lambda i: probs[i], reverse=True)</code> → <b>O(n log n)</b><br>
 <b>What is a <code>set</code>?</b> An unordered collection of unique items with <b>O(1)</b> membership (<code>i in keep</code>) and fast intersection (<code>keep &amp;= nucleus</code> keeps only items in both sets).<br>
@@ -143,9 +143,15 @@ creative = init_chat_model("openai:gpt-4o", temperature=0.8, top_p=0.9)</code></
 <rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Sort indices by prob descending</text><text x="185" y="138" text-anchor="middle" font-size="11.5">keep = set(order[:top_k]) &amp; nucleus(top_p)</text>
 <rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Zero dropped &amp; renormalize kept</text><text x="185" y="222" text-anchor="middle" font-size="11.5">probs[i] / sum(kept) if i in keep else 0.0</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>sample_probs(logits, temperature, top_k=None, top_p=None)</code> that returns the final probability for each token (same order as <code>logits</code>), with no randomness. Steps: 1) if <code>temperature == 0</code>, return a one-hot list on the highest logit. 2) divide logits by temperature and apply softmax. 3) if <code>top_k</code> is set, keep only the k most likely. 4) if <code>top_p</code> is set, keep the smallest top set whose probabilities add up to at least p (measured on the step-2 probabilities). 5) set removed tokens to 0 and renormalise the rest so they sum to 1.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>logits = [2.0, 1.0, 0.0]</code><br><code>sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]</code><br><code>sample_probs(logits, 1.0, top_k=2)    # [0.731, 0.269, 0.0]</code><br><code>sample_probs(logits, 1.0, top_p=0.6)  # [1.0, 0.0, 0.0]  (first token alone already covers 0.665)</code><br><code>sample_probs(logits, 0.5)             # [0.867, 0.117, 0.016]  (sharper)</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>sample_probs(logits, temperature, top_k=None, top_p=None)</code> that returns the final probability for each token (same order as <code>logits</code>), with no randomness. Steps: 1) if <code>temperature == 0</code>, return a one-hot list on the highest logit. 2) divide logits by temperature and apply softmax. 3) if <code>top_k</code> is set, keep only the k most likely. 4) if <code>top_p</code> is set, keep the smallest top set whose probabilities add up to at least p (measured on the step-2 probabilities). 5) set removed tokens to 0 and renormalise the rest so they sum to 1.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]</code><br>  <code>sample_probs(logits, 1.0, top_k=2)    # [0.731, 0.269, 0.0]</code><br>  <code>sample_probs(logits, 1.0, top_p=0.6)  # [1.0, 0.0, 0.0]  (first token alone already covers 0.665)</code>
+</div>
 <pre><code>logits = [2.0, 1.0, 0.0]
 
 sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]
@@ -219,7 +225,10 @@ def sample_probs(logits, temperature, top_k=None, top_p=None):
 </svg>
 <div class="box why"><b>How does this become one token?</b> Draw a random number and walk the probabilities until the running total passes it (the “Sample ×20” button above does exactly this).</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

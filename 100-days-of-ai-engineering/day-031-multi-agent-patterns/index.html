@@ -92,13 +92,13 @@ supervisor = create_agent("openai:gpt-4o", tools=[ask_billing, ask_shipping])</c
 
 <h2>9 · Coding question (with today’s DSA: Dijkstra’s weighted shortest path)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n log k)</span>
   <span class="pill pill-space">Optimal Space: O(k)</span>
 </div>
 <p class="mut">Medium · 20–25 min · skills: weighted directed graph, <code>heapq</code> priority queue, Dijkstra’s algorithm. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Dijkstra’s Algorithm (Weighted Shortest Path with <code>heapq</code>)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Dijkstra’s Algorithm (Weighted Shortest Path with <code>heapq</code>)</b><br>
 <b>Why doesn’t Day 17’s BFS work when edges have different costs?</b> BFS assumes every hop costs <code>1</code>. When routing across agents/models has different latency or dollar weights (e.g., hop A costs 2 ms, hop B costs 10 ms), a 2-hop path (cost 4) can beat a 1-hop path (cost 10)!<br>
 <b>How Dijkstra works in O((V + E) log V):</b><br>
 1. Keep <code>dist = {start: 0}</code> and a min-heap <code>pq = [(0, start)]</code>.<br>
@@ -114,9 +114,15 @@ supervisor = create_agent("openai:gpt-4o", tools=[ask_billing, ask_shipping])</c
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If u == target: return d (optimal!)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if d &gt; dist[u]: continue (stale entry)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Relax edges: d + w &lt; dist.get(v, inf)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">update dist[v] and heappush((d + w, v))</text>
 </svg>
-<div class="box key"><b>Task.</b> In a multi-agent network, <code>graph</code> maps each agent to a list of <code>(neighbor, cost)</code> tuples (non-negative integer costs). Write <code>cheapest_route(graph, start, target)</code> using Dijkstra’s algorithm to return the minimum total cost from <code>start</code> to <code>target</code>, or <code>-1</code> if unreachable or <code>start</code> is missing.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>g = {&quot;sup&quot;: [(&quot;bill&quot;, 10), (&quot;triage&quot;, 2)], &quot;triage&quot;: [(&quot;bill&quot;, 3)], &quot;bill&quot;: []}</code><br><code>cheapest_route(g, &quot;sup&quot;, &quot;bill&quot;)    # 5  (sup -&amp;gt; triage -&amp;gt; bill = 2+3 &amp;lt; 10)</code><br><code>cheapest_route(g, &quot;sup&quot;, &quot;sup&quot;)     # 0</code><br><code>cheapest_route(g, &quot;bill&quot;, &quot;sup&quot;)    # -1</code></div>
+<div class="box key dsa-card"><b>Task.</b> In a multi-agent network, <code>graph</code> maps each agent to a list of <code>(neighbor, cost)</code> tuples (non-negative integer costs). Write <code>cheapest_route(graph, start, target)</code> using Dijkstra’s algorithm to return the minimum total cost from <code>start</code> to <code>target</code>, or <code>-1</code> if unreachable or <code>start</code> is missing.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>g = {&quot;sup&quot;: [(&quot;bill&quot;, 10), (&quot;triage&quot;, 2)], &quot;triage&quot;: [(&quot;bill&quot;, 3)], &quot;bill&quot;: []}</code><br>  <code>cheapest_route(g, &quot;sup&quot;, &quot;bill&quot;)    # 5  (sup -&amp;gt; triage -&amp;gt; bill = 2+3 &amp;lt; 10)</code><br>  <code>cheapest_route(g, &quot;sup&quot;, &quot;sup&quot;)     # 0</code>
+</div>
 <pre><code>g = {"sup": [("bill", 10), ("triage", 2)], "triage": [("bill", 3)], "bill": []}
 cheapest_route(g, "sup", "bill")    # 5  (sup -&gt; triage -&gt; bill = 2+3 &lt; 10)
 cheapest_route(g, "sup", "sup")     # 0
@@ -175,7 +181,10 @@ def cheapest_route(graph, start, target):
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop (5, "bill") == target → return 5!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(10, "bill") is never even needed</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

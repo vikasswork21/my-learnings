@@ -95,13 +95,13 @@ class LoRALinear(nn.Module):
 
 <h2>9 · Coding question (with today’s DSA: Edit Distance / Levenshtein DP)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-time">Optimal Time: O(n·m)</span>
+  <span class="pill pill-space">Optimal Space: O(n·m)</span>
 </div>
 <p class="mut">Medium · 25 min · skills: 2D/1D Dynamic Programming, string alignment &amp; eval metrics. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Edit Distance (Levenshtein 2D DP)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Edit Distance (Levenshtein 2D DP)</b><br>
 <b>Where does Edit Distance show up in AI?</b> Measuring how much a user edited an AI draft (implicit feedback!), fuzzy deduplication, and OCR/ASR Word Error Rate!<br>
 <b>How it works in O(m · n):</b><br>
 Define <code>dp[i][j]</code> = min edits (insert, delete, replace) to turn <code>a[:i]</code> into <code>b[:j]</code>:<br>
@@ -109,7 +109,7 @@ Define <code>dp[i][j]</code> = min edits (insert, delete, replace) to turn <code
 • If <code>a[i-1] == b[j-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code> (free match!).<br>
 • Else: <code>1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])</code> (delete, insert, replace).<br>
 <b>Interview trigger:</b> “Minimum operations (insert/delete/replace) to transform string A into B” → Edit Distance DP!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Edit Distance 2D DP">
 <defs><marker id="ad56p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad56p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -117,9 +117,15 @@ Define <code>dp[i][j]</code> = min edits (insert, delete, replace) to turn <code
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Equal chars? copy diagonal dp[i-1][j-1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">zero cost when a[i-1] == b[j-1]</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else 1 + min(top, left, diag)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[m][n] in O(m · n)</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>edit_distance(a, b)</code> returning the minimum number of single-character insertions, deletions, or substitutions required to transform string <code>a</code> into string <code>b</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>edit_distance(&quot;lora&quot;, &quot;dora&quot;)    # 1 (replace &#x27;l&#x27; -&gt; &#x27;d&#x27;)</code><br><code>edit_distance(&quot;kitten&quot;, &quot;sitting&quot;) # 3</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>edit_distance(a, b)</code> returning the minimum number of single-character insertions, deletions, or substitutions required to transform string <code>a</code> into string <code>b</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>edit_distance(&quot;lora&quot;, &quot;dora&quot;)    # 1 (replace &#x27;l&#x27; -&gt; &#x27;d&#x27;)</code><br>  <code>edit_distance(&quot;kitten&quot;, &quot;sitting&quot;) # 3</code>
+</div>
 <pre><code>edit_distance("lora", "dora")    # 1 (replace 'l' -> 'd')
 edit_distance("kitten", "sitting") # 3</code></pre>
 
@@ -137,10 +143,10 @@ assert edit_distance("same", "same") == 0, "identical"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
 <pre><code>def edit_distance(a, b):
     dp = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
@@ -165,7 +171,10 @@ assert edit_distance("same", "same") == 0, "identical"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">'o', 'r', 'a' match diagonally → +0 cost</text><text x="185" y="184" text-anchor="middle" font-size="11.5">final dp[-1] = 1</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

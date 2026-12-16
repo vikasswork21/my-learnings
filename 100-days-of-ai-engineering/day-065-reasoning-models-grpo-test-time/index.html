@@ -92,13 +92,13 @@ cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length
 
 <h2>9 · Coding question (with today’s DSA: Evaluate Reverse Polish Notation)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: Stack expression evaluation, integer truncation toward zero. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Expression Evaluation with a Stack (RPN)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Expression Evaluation with a Stack (RPN)</b><br>
 <b>Why Reverse Polish Notation (RPN)?</b> In postfix notation (<code>["2", "1", "+", "3", "*"]</code>), operators follow their operands—so no parentheses or precedence rules are needed! Just use a single <b>Stack</b>:<br>
 • Number? Push <code>int(tok)</code> onto <code>stack</code>.<br>
 • Operator? Pop <code>b = stack.pop()</code> then <code>a = stack.pop()</code> (order matters for <code>-</code> and <code>/</code>!), compute <code>a op b</code>, and push the result!<br>
@@ -112,9 +112,15 @@ Note: Python’s <code>//</code> floors toward <code>-inf</code>, whereas RPN di
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Operator? b = pop(), a = pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">use int(a / b) to truncate toward zero</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push result; return stack[0] at end</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
 </svg>
-<div class="box key"><b>Task.</b> Write <code>eval_rpn(tokens)</code> evaluating an arithmetic expression in Reverse Polish Notation (operators <code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"/"</code>, where division truncates toward zero).</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>eval_rpn([&quot;2&quot;, &quot;1&quot;, &quot;+&quot;, &quot;3&quot;, &quot;*&quot;])            # 9  ((2 + 1) * 3)</code><br><code>eval_rpn([&quot;4&quot;, &quot;13&quot;, &quot;5&quot;, &quot;/&quot;, &quot;+&quot;])          # 6  (4 + int(13 / 5))</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write <code>eval_rpn(tokens)</code> evaluating an arithmetic expression in Reverse Polish Notation (operators <code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"/"</code>, where division truncates toward zero).</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>eval_rpn([&quot;2&quot;, &quot;1&quot;, &quot;+&quot;, &quot;3&quot;, &quot;*&quot;])            # 9  ((2 + 1) * 3)</code><br>  <code>eval_rpn([&quot;4&quot;, &quot;13&quot;, &quot;5&quot;, &quot;/&quot;, &quot;+&quot;])          # 6  (4 + int(13 / 5))</code>
+</div>
 <pre><code>eval_rpn(["2", "1", "+", "3", "*"])            # 9  ((2 + 1) * 3)
 eval_rpn(["4", "13", "5", "/", "+"])          # 6  (4 + int(13 / 5))</code></pre>
 
@@ -161,7 +167,10 @@ assert eval_rpn(["42"]) == 42, "single number"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">End of tokens: return st[0] = 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) single-pass evaluation</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

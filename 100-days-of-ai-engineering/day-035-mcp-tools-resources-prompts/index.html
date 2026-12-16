@@ -91,18 +91,18 @@ def refund_policy() -&gt; str:
 
 <h2>9 · Coding question (with today’s DSA: Trie / Prefix Tree)</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+  <span class="pill pill-space">Optimal Space: O(h)</span>
 </div>
 <p class="mut">Medium · 20–25 min · skills: Trie (prefix tree) with nested dicts. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Trie (Prefix Tree) in Python</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Trie (Prefix Tree) in Python</b><br>
 <b>What is a Trie?</b> A tree where each edge is one character, so words sharing a prefix (like MCP tool names <code>"git_status"</code>, <code>"git_diff"</code>, <code>"git_log"</code>) share the same path from the root!<br>
 <b>Why use a Trie instead of scanning a list?</b> Checking if a prefix exists or autocompleting takes <b>O(L)</b> where <code>L</code> is the prefix length—independent of how many thousands of words are stored!<br>
 <b>Python representation:</b> Each node is a <code>dict</code> of child characters + an <code>"#"</code> (or <code>is_end</code>) marker.<br>
 <b>Interview trigger:</b> “Autocomplete / prefix search / word dictionary / spell checker” → Trie (Prefix Tree)!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
+<b>Under the Hood (Python):</b> Every tree problem breaks down into what information flows <b>down</b> (parameters/bounds) and what flows <b>up</b> (return values from <code>left</code> and <code>right</code> subtrees). Recursive DFS uses <b>O(h)</b> call-stack space (<code>O(log n)</code> balanced, <code>O(n)</code> skewed).</div>
 <svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Trie prefix tree for tool names">
 <defs><marker id="ad35p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad35p)"><path d="M185 48 V74"/><path d="M185 114 L105 148"/><path d="M185 114 L265 148"/><path d="M105 190 V206"/></g>
@@ -112,9 +112,15 @@ def refund_policy() -&gt; str:
 <rect class="s3 svg-pulse" x="195" y="150" width="150" height="40" rx="9"/><text x="270" y="175" text-anchor="middle" font-size="12" font-weight="700">③ "log" (# end)</text>
 <rect class="s4 svg-pulse" x="45" y="208" width="280" height="34" rx="9"/><text x="185" y="229" text-anchor="middle" font-size="11.5" font-weight="700">④ Walk prefix once → DFS subtree for matches!</text>
 </svg>
-<div class="box key"><b>Task.</b> Write a <code>ToolTrie</code> class with <code>insert(word)</code> and <code>starts_with(prefix)</code> returning a <b>sorted</b> list of all inserted tool names starting with <code>prefix</code>. If no tool matches, return <code>[]</code>.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>t = ToolTrie()</code><br><code>for name in [&quot;git_status&quot;, &quot;git_diff&quot;, &quot;db_query&quot;]:</code><br><code>    t.insert(name)</code><br><code>t.starts_with(&quot;git_&quot;)  # [&quot;git_diff&quot;, &quot;git_status&quot;]</code><br><code>t.starts_with(&quot;mcp_&quot;)  # []</code></div>
+<div class="box key dsa-card"><b>Task.</b> Write a <code>ToolTrie</code> class with <code>insert(word)</code> and <code>starts_with(prefix)</code> returning a <b>sorted</b> list of all inserted tool names starting with <code>prefix</code>. If no tool matches, return <code>[]</code>.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Write the base case first (<code>if not node: return ...</code>), solve <code>left</code> and <code>right</code> subtrees, then combine them at the current node.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>t = ToolTrie()</code><br>  <code>    t.insert(name)</code><br>  <code>t.starts_with(&quot;git_&quot;)  # [&quot;git_diff&quot;, &quot;git_status&quot;]</code>
+</div>
 <pre><code>t = ToolTrie()
 for name in ["git_status", "git_diff", "db_query"]:
     t.insert(name)
@@ -145,10 +151,10 @@ assert t.starts_with("") == ["db_query", "git", "git_diff", "git_status"], "empt
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
+  <p>Repeatedly recomputing subtree heights or searching from the root at every node degrades <b>O(n)</b> traversals to <b>O(n²)</b>.</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Trees & BST · DFS / Traversal)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(h)</span></div>
 <pre><code>class ToolTrie:
     def __init__(self):
         self.root = {}
@@ -187,7 +193,10 @@ assert t.starts_with("") == ["db_query", "git", "git_diff", "git_status"], "empt
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(out)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">["git", "git_diff", "git_status"]</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Confusing the value returned to the parent (e.g. subtree height) with the global answer (e.g. diameter).<br>2. Missing <code>None</code> child guards.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

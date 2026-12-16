@@ -72,20 +72,20 @@ agent = create_agent(
 
 <h2>Coding question: max value without adjacent conflicts</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
   <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+  <span class="pill pill-time">Optimal Time: O(n·m)</span>
+  <span class="pill pill-space">Optimal Space: O(n·m)</span>
 </div>
 <p class="mut">Medium · 20 min · skills: 1D dynamic programming (House Robber pattern). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — 1D Dynamic Programming (Non-Adjacent Max / House Robber Pattern)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 1D Dynamic Programming (Non-Adjacent Max / House Robber Pattern)</b><br>
 <b>What is 1D DP?</b> When you make a sequence of choices along a list and each choice depends only on the previous two states, you don’t need a 2D table—just two rolling variables: <code>prev2</code> and <code>prev1</code> (<b>O(1)</b> space!).<br>
 <b>How the recurrence works:</b> At index <code>i</code> with value <code>v</code>, you either:<br>
 • <b>Take</b> <code>v</code> (must skip <code>i - 1</code>): total = <code>prev2 + v</code><br>
 • <b>Skip</b> <code>v</code>: total = <code>prev1</code><br>
 So <code>cur = max(prev1, prev2 + v)</code>!<br>
 <b>Interview trigger:</b> “Max sum / reward where you cannot pick two adjacent items” → 1D DP (<code>prev2, prev1</code>) in <b>O(n)</b> time, <b>O(1)</b> space!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
+<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
 <svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 1D DP non-adjacent max">
 <defs><marker id="ad33p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad33p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
@@ -93,9 +93,15 @@ So <code>cur = max(prev1, prev2 + v)</code>!<br>
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Choice: take (prev2 + v) vs. skip (prev1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur = max(prev1, prev2 + v)</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Shift: prev2, prev1 = prev1, cur</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
 </svg>
-<div class="box key"><b>Task.</b> You have a sequence of candidate agent actions with priority scores <code>values</code> (non-negative ints), where adjacent actions conflict and cannot both be auto-approved. Write <code>max_non_adjacent(values)</code> returning the maximum total score without picking any two adjacent items. Return <code>0</code> if empty.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)</code><br><code>max_non_adjacent([5, 1, 1, 5])     # 10  (5 + 5)</code><br><code>max_non_adjacent([])               # 0</code></div>
+<div class="box key dsa-card"><b>Task.</b> You have a sequence of candidate agent actions with priority scores <code>values</code> (non-negative ints), where adjacent actions conflict and cannot both be auto-approved. Write <code>max_non_adjacent(values)</code> returning the maximum total score without picking any two adjacent items. Return <code>0</code> if empty.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)</code><br>  <code>max_non_adjacent([5, 1, 1, 5])     # 10  (5 + 5)</code><br>  <code>max_non_adjacent([])               # 0</code>
+</div>
 <pre><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)
 max_non_adjacent([5, 1, 1, 5])     # 10  (5 + 5)
 max_non_adjacent([])               # 0</code></pre>
@@ -114,10 +120,10 @@ assert max_non_adjacent([]) == 0, "empty"</script>
 <details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
+  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
 </div>
 <div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
+  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
 <pre><code>def max_non_adjacent(values):
     prev2, prev1 = 0, 0
     for v in values:
@@ -136,7 +142,10 @@ assert max_non_adjacent([]) == 0, "empty"</script>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">v=1 → max(11, 11+1)=12</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 12</text>
 </svg>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>

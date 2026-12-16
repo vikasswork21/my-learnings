@@ -134,13 +134,13 @@
 
 <h2>9 · Coding question: score an eval run</h2>
 <div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Striver 180)</span>
+  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
   <span class="pill pill-easy">Easy–Medium</span>
   <span class="pill pill-time">Optimal Time: O(n)</span>
   <span class="pill pill-space">Optimal Space: O(n)</span>
 </div>
 <p class="mut">Medium · 20 min · this is the report behind your README numbers. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def"><b>DSA Deep-Dive (Medium Depth) — Python Bucketing &amp; Rate Aggregation (<code>dict</code> Counters)</b><br>
+<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Bucketing &amp; Rate Aggregation (<code>dict</code> Counters)</b><br>
 <b>What is Bucketing?</b> Grouping items into mutually exclusive categories (<code>failed</code>, <code>valid_but_wrong</code>, <code>correct</code>) in one <b>O(n)</b> pass using a fixed-key <code>dict</code>.<br>
 <b>Python operations:</b><br>
 • Initialize: <code>counts = {"correct": 0, "valid_but_wrong": 0, "failed": 0}</code><br>
@@ -154,9 +154,15 @@
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Bucket into 3 mutually exclusive counts</text><text x="185" y="126" text-anchor="middle" font-size="11.5">failed → valid_but_wrong → correct</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Compute pass_rate = round(correct / total, 2)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return 0.0 safely when cases is empty</text>
 </svg>
-<div class="box key"><b>Task.</b> Yesterday’s <code>validate</code> and <code>extract</code> are given. Write <code>run_eval(cases, ask, max_tries=2)</code>. Each case is a dict with <code>"text"</code> and <code>"expected"</code>. Run <code>extract</code> on every case and return a dict with <code>correct</code>, <code>valid_but_wrong</code>, <code>failed</code>, <code>total</code> and <code>pass_rate</code>. A case is <b>failed</b> if extraction did not succeed, <b>valid but wrong</b> if it succeeded but the data differs from <code>expected</code>, and <b>correct</b> otherwise. <code>pass_rate</code> is <code>correct / total</code> rounded to 2 decimals, or <code>0.0</code> when there are no cases.</div>
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (TakeUforward Style):</b><br>Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.</div>
-<div class="tuf-ex"><b>Example Walkthrough:</b><br><code>cases = [{&quot;text&quot;: &quot;t1&quot;, &quot;expected&quot;: good1}, {&quot;text&quot;: &quot;t2&quot;, &quot;expected&quot;: good2},</code><br><code>         {&quot;text&quot;: &quot;t3&quot;, &quot;expected&quot;: good1}, {&quot;text&quot;: &quot;t4&quot;, &quot;expected&quot;: good2}]</code><br><code># the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2</code><br><code>run_eval(cases, ask)</code><br><code># {&quot;correct&quot;: 2, &quot;valid_but_wrong&quot;: 1, &quot;failed&quot;: 1, &quot;total&quot;: 4, &quot;pass_rate&quot;: 0.5}</code></div>
+<div class="box key dsa-card"><b>Task.</b> Yesterday’s <code>validate</code> and <code>extract</code> are given. Write <code>run_eval(cases, ask, max_tries=2)</code>. Each case is a dict with <code>"text"</code> and <code>"expected"</code>. Run <code>extract</code> on every case and return a dict with <code>correct</code>, <code>valid_but_wrong</code>, <code>failed</code>, <code>total</code> and <code>pass_rate</code>. A case is <b>failed</b> if extraction did not succeed, <b>valid but wrong</b> if it succeeded but the data differs from <code>expected</code>, and <b>correct</b> otherwise. <code>pass_rate</code> is <code>correct / total</code> rounded to 2 decimals, or <code>0.0</code> when there are no cases.</div>
+<div class="box ana dsa-card">
+  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
+  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+</div>
+<div class="tuf-ex">
+  <b>Example Walkthrough:</b><br>
+  <code># the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2</code><br>  <code>run_eval(cases, ask)</code><br>  <code># {&quot;correct&quot;: 2, &quot;valid_but_wrong&quot;: 1, &quot;failed&quot;: 1, &quot;total&quot;: 4, &quot;pass_rate&quot;: 0.5}</code>
+</div>
 <pre><code>cases = [{"text": "t1", "expected": good1}, {"text": "t2", "expected": good2},
          {"text": "t3", "expected": good1}, {"text": "t4", "expected": good2}]
 # the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2
@@ -324,7 +330,10 @@ def run_eval(cases, ask, max_tries=2):
 </svg>
 <div class="box why"><b>Where this goes:</b> the dict it returns is the “7 of 10 correct” line in your README, and next weekend’s API can expose the same numbers.</div>
 </div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.</div>
+<div class="box warn dsa-card">
+  <b>Common Beginner Traps:</b><br>
+  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
+</div>
 </details>
 
 <h2>⚡ Quick quiz</h2>
