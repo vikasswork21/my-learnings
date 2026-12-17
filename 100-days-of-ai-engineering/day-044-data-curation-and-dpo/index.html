@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Data quality &gt; quantity:</mark> 1,000 diverse, clean, deduplicated examples routinely beat 50,000 noisy scraped rows.</li><li>Always <mark>decontaminate</mark> your training set against your eval/test set—if eval questions leak into training, your benchmark scores are fake!</li><li><mark>DPO (Direct Preference Optimization)</mark> trains on <code>(prompt, chosen, rejected)</code> triplets directly, avoiding PPO’s separate reward model.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 43’s <b>FBAR</b> acronym and explain why LoRA matrix <i>B</i> starts at zero. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Fine-tuning fails most often from <mark>dirty training data</mark>, not model size. Curating a dataset means <mark>deduplicating</mark> repeats, <mark>decontaminating</mark> against eval splits, and—when you need style or refusal alignment—running <mark>DPO</mark> on chosen-vs-rejected pairs.</div>
 <div class="scroll"><table>
@@ -25,23 +27,59 @@
 <tr><td>DPO triplets: <code>{"prompt": ..., "chosen": ..., "rejected": ...}</code>.</td><td>A preference pair (chosen vs. rejected) from my app: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: dataset curation, decontamination, SFT, and DPO alignment">
+<div class="svg-lab" id="lab-d44-flow">
+  <div class="svg-lab-head"><b>🧠 Interactive Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="d44-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="d44-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: dataset curation, decontamination, SFT, and DPO alignment">
 <defs><marker id="a44" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a44)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Collect &amp; filter raw logs</text><text x="165" y="58" text-anchor="middle" font-size="12">drop broken JSON, empty, or toxic rows</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Deduplicate &amp; balance</text><text x="165" y="148" text-anchor="middle" font-size="12">remove repeats; cover all edge cases</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Decontaminate vs. eval</text><text x="165" y="238" text-anchor="middle" font-size="12">zero overlap with held-out test set</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Train SFT (form &amp; skill)</text><text x="165" y="328" text-anchor="middle" font-size="12">LoRA on clean (prompt, response) pairs</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Align with DPO (optional)</text><text x="165" y="418" text-anchor="middle" font-size="12">nudge toward chosen, away from rejected</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.4s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Collect &amp; filter raw logs</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">drop broken JSON, empty, or toxic rows</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Deduplicate &amp; balance</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">remove repeats; cover all edge cases</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Decontaminate vs. eval</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">zero overlap with held-out test set</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Train SFT (form &amp; skill)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">LoRA on clean (prompt, response) pairs</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Align with DPO (optional)</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">nudge toward chosen, away from rejected</text></g>
 </svg>
+  <div class="svg-lab-note" id="d44-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Decontamination = not giving students the exact exam paper as homework.</b> If your practice workbook contains the exact 20 test questions, getting 100% on exam day proves memorization, not real-world skill.</div>
 <div class="box ana"><b>DPO vs. PPO RLHF = showing “good plate vs. burnt plate” directly.</b> Instead of training a separate food-critic robot (reward model) to grade dishes and then coaching the chef (PPO), DPO simply shows pairs of <i>chosen</i> vs. <i>rejected</i> dishes and nudges the chef’s hands straight away.</div>
 </div>
 
+<div class="svg-lab" id="lab-d44-decontam">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test (Predict First!): Data Quality vs. Quantity</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d44-pred">
+    <span class="mut" style="align-self:center">Your training set accidentally contains 50 exact eval questions. Train loss hits 0.05 and eval hits 99%. What is true?</span>
+    <button data-p="a">Model mastered the domain</button>
+    <button data-p="b">Eval score is leaked &amp; fake</button>
+    <button data-p="c">DPO fixed it</button>
+  </div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-c="raw">Raw Logs (50,000 rows)</button>
+    <button data-c="dedup">Deduplicated (8,000 rows)</button>
+    <button data-c="clean">Decontaminated + Balanced (1,000 ✓)</button>
+  </div>
+  <svg viewBox="0 0 540 140" role="img" aria-label="Dataset curation stages comparing row count vs real-world accuracy">
+    <text x="14" y="24" font-size="11.5" font-weight="700">Dataset Size vs. Real-World Generalization:</text>
+    <rect x="14" y="34" width="510" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="34" width="500" height="24" rx="6" class="s5 svg-bar" id="d44-c-size"/>
+    <text x="24" y="50" font-size="11" font-weight="700" id="d44-c-slbl">50,000 rows (40% duplicates, broken JSON, eval leaks)</text>
+    <rect x="14" y="70" width="510" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="70" width="210" height="24" rx="6" class="s5 svg-bar" id="d44-c-acc"/>
+    <text x="24" y="86" font-size="11" font-weight="700" id="d44-c-albl">Production Accuracy: 54% (memorized noise)</text>
+    <text x="14" y="120" font-size="11" fill="var(--mut)" id="d44-c-sub">1,000 clean, deduplicated, decontaminated examples routinely beat 50,000 noisy scraped rows.</text>
+  </svg>
+  <div class="svg-lab-note" id="d44-c-note">Make a prediction above, then click through the 3 curation stages to see why less data produces higher accuracy.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Decontamination</b><br>Checking for exact or near-duplicate overlap between training data and evaluation/test benchmarks and removing any leaked items from training.</div>
@@ -55,6 +93,26 @@
 dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_size=4)
 # trainer = DPOTrainer(model=sft_model, args=dpo_args, train_dataset=pref_ds)</code></pre>
 
+<div class="svg-lab" id="lab-d44-dpo">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: PPO vs. DPO &amp; Beta (β) Drift Control</b><span class="pill pill-space">Alignment</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-al="ppo">PPO RLHF (4 models)</button>
+    <button data-al="dpo">DPO (Policy + Ref ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">DPO β <input type="range" id="d44-beta" min="0.01" max="0.50" step="0.05" value="0.11" style="width:90px"> <b id="d44-beta-n">0.11</b></label>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Comparison of PPO vs DPO alignment architecture and beta slider">
+    <rect x="14" y="16" width="160" height="58" rx="8" class="s1"/><text x="94" y="40" text-anchor="middle" font-size="11.5" font-weight="700">(prompt, chosen, rejected)</text><text x="94" y="58" text-anchor="middle" font-size="10.5">Preference triplet</text>
+    <path d="M178 45H228" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M178,45 L228,45"/></circle>
+    <rect x="232" y="16" width="294" height="58" rx="8" class="s5" id="d44-al-box"/><text x="379" y="40" text-anchor="middle" font-size="12" font-weight="700" id="d44-al-t">PPO: Policy + Ref + Reward + Critic (4× VRAM)</text><text x="379" y="58" text-anchor="middle" font-size="10.5" id="d44-al-s">Unstable training loop &amp; reward hacking risk</text>
+    <text x="14" y="104" font-size="11.5" font-weight="700">Policy Drift vs. Reference Model (controlled by β):</text>
+    <rect x="14" y="114" width="510" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="114" width="200" height="22" rx="6" class="s3 svg-bar" id="d44-b-bar"/>
+    <text x="24" y="129" font-size="11" font-weight="700" id="d44-b-lbl">β = 0.11: Balanced — nudges toward chosen without gibberish ✓</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why do 1,000 clean, diverse examples beat 50,000 noisy ones?</b><br>Pretrained LLMs already know language and facts; SFT only needs to steer format, tone, and task boundaries. Noisy or contradictory labels confuse gradient updates.</div>
@@ -66,6 +124,7 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Training on un-decontaminated eval questions · Ignoring rising validation loss (overfitting) · Running DPO with <code>beta</code> too small (model collapses into repetitive gibberish) · Mixing conflicting labels in SFT.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — FDCD:</b> <i>Prepare fine-tuning data with FDCD.</i><br><b>F</b>ilter junk · <b>D</b>eduplicate repeats · <b>C</b>lean/decontaminate evals · <b>D</b>PO on chosen vs. rejected.</div>
 <div class="box ana" data-palace data-e="🧹,👯,🚧,📈,⚖️"><b>Memory palace: five stops in a test kitchen</b>
@@ -75,6 +134,7 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 <li><b>Thermometer:</b> Stops baking the moment validation loss rises — <i>Early stopping</i>.</li>
 <li><b>Two plates:</b> “Serve this, never that” — <i>DPO chosen vs. rejected</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Audit 10 sample training rows against your eval set: check format validity, duplicates, and any accidental overlap:</p>
 <div class="scroll"><table>
@@ -83,6 +143,7 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 <tr><td>Exact or near overlap with eval</td><td>___ / 10</td><td>Remove from train</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: greedy interval scheduling)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
@@ -165,17 +226,99 @@ assert max_jobs([]) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is dataset decontamination?","o":["Compressing JSONL files","Removing any training examples that overlap with your eval/test benchmarks","Using 4-bit quantization","Adding random noise"],"a":1,"e":"Contaminated eval data produces fake high benchmark scores that fail in production."},{"q":"How does DPO simplify preference alignment compared to classic PPO RLHF?","o":["DPO skips training completely","DPO optimizes directly on (prompt, chosen, rejected) pairs without a separate reward model","DPO only works on images","DPO requires 0 GPUs"],"a":1,"e":"DPO avoids training and tuning a separate reward model + PPO loop."},{"q":"What does rising validation loss while training loss falls indicate?","o":["Underfitting","Overfitting—the model is memorizing training examples","Perfect generalization","Network timeout"],"a":1,"e":"Stop early or add more diverse data when validation loss starts rising."},{"q":"Why sort by END time in greedy interval scheduling?","o":["Python sorts only by second element","Finishing the current job as early as possible leaves maximum time for remaining jobs","Sorting by start time is O(n²)","It removes duplicates"],"a":1,"e":"Earliest finish time is provably optimal for max non-overlapping intervals."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how to curate a fine-tuning dataset and when to apply DPO after SFT. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Filter broken or contradictory rows, deduplicate repeats so the model doesn’t overfit one phrasing, and decontaminate strictly against your held-out eval set. Run LoRA SFT first to teach format and domain skill while watching validation loss, then run DPO on (prompt, chosen, rejected) preference pairs to refine tone, conciseness, or refusal behavior without a separate reward model.</details>
 <div data-teach data-prompt="Explain to someone why 1,000 clean, decontaminated examples beat 50,000 noisy ones, and how DPO works."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Clean, deduplicated, diverse data beats sheer volume.</li><li>Always decontaminate training data against evals.</li><li>Use DPO on <code>(prompt, chosen, rejected)</code> pairs after SFT.</li></ol></div>
 <p class="mut">Tomorrow (Day 45, Wed 3 Feb): Open-weights serving — vLLM, PagedAttention, Continuous Batching &amp; Quantization. DSA: KV page-table allocator.</p>
 <div class="nav"><a href="../day-043-lora-qlora-peft/">← Day 43</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. 5-step flowchart active recall
+  const d44Note=ML.$('#d44-note');
+  const d44Info={
+    1:'<b>① Filter raw logs:</b> Drop broken JSON, empty replies, and toxic/off-topic rows before anything else.',
+    2:'<b>② Deduplicate &amp; balance:</b> Remove exact and fuzzy repeats so the model doesn’t overfit one template.',
+    3:'<b>③ Decontaminate vs. eval:</b> Check exact + n-gram overlap against your held-out eval set and purge leaks.',
+    4:'<b>④ Train SFT:</b> Run LoRA/QLoRA on clean <code>(prompt, response)</code> pairs while watching validation loss.',
+    5:'<b>⑤ Align with DPO:</b> Nudge the SFT model toward <code>chosen</code> and away from <code>rejected</code> using <code>beta</code>.'
+  };
+  ML.$('#lab-d44-flow').addEventListener('click',e=>{
+    if(e.target.id==='d44-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d44-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      d44Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d44-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      d44Note.innerHTML=d44Info[nd.dataset.step];
+    }
+  });
+
+  // 2. Decontam Predict-First + Contrastive
+  const cData={
+    raw:[500,'s5','50,000 rows (40% duplicates, broken JSON, eval leaks)',210,'s5','Production Accuracy: 54% (memorized noise)'],
+    dedup:[220,'s4','8,000 rows (unique templates, still has eval overlap)',360,'s4','Production Accuracy: 76% (better, but eval score inflated)'],
+    clean:[85,'s3','1,000 clean rows (0% eval overlap, balanced edge cases ✓)',470,'s3','Production Accuracy: 91% (honest evals + strong generalization ✓)']
+  };
+  ML.$('#lab-d44-decontam').addEventListener('click',e=>{
+    const p=e.target.dataset.p,c=e.target.dataset.c;
+    if(p){
+      ML.$$('#d44-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d44-c-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> The model just memorized the leaked test answers—your 99% eval score is fake and will collapse in production.':'❌ <b>Not quite!</b> Training on leaked eval questions measures memorization, not generalization—the 99% score is fake.';
+      ML.award('d44-pred',2,'Predicted eval contamination');
+    }
+    if(c){
+      ML.$$('#lab-d44-decontam [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+      const [sw,sc,sl,aw,ac,al]=cData[c];
+      ML.$('#d44-c-size').setAttribute('width',sw); ML.$('#d44-c-size').setAttribute('class','svg-bar '+sc); ML.$('#d44-c-slbl').textContent=sl;
+      ML.$('#d44-c-acc').setAttribute('width',aw); ML.$('#d44-c-acc').setAttribute('class','svg-bar '+ac); ML.$('#d44-c-albl').textContent=al;
+    }
+  });
+
+  // 3. PPO vs DPO + Beta slider
+  const betaEl=ML.$('#d44-beta');
+  const updBeta=()=>{
+    const b=+betaEl.value; ML.$('#d44-beta-n').textContent=b.toFixed(2);
+    const bar=ML.$('#d44-b-bar'),lbl=ML.$('#d44-b-lbl');
+    if(b<0.06){
+      bar.setAttribute('width',480); bar.setAttribute('class','svg-bar s5');
+      lbl.textContent='β = '+b.toFixed(2)+': Too small! Model drifts into repetitive gibberish';
+    }else if(b<=0.25){
+      bar.setAttribute('width',220); bar.setAttribute('class','svg-bar s3');
+      lbl.textContent='β = '+b.toFixed(2)+': Balanced — nudges toward chosen without collapse ✓';
+    }else{
+      bar.setAttribute('width',95); bar.setAttribute('class','svg-bar s4');
+      lbl.textContent='β = '+b.toFixed(2)+': Very conservative — barely moves from SFT reference';
+    }
+  };
+  ML.$('#lab-d44-dpo').addEventListener('click',e=>{
+    const al=e.target.dataset.al; if(!al)return;
+    ML.$$('#lab-d44-dpo [data-al]').forEach(b=>b.classList.toggle('on',b.dataset.al===al));
+    if(al==='ppo'){
+      ML.$('#d44-al-box').setAttribute('class','s5');
+      ML.$('#d44-al-t').textContent='PPO: Policy + Ref + Reward + Critic (4× VRAM)';
+      ML.$('#d44-al-s').textContent='Unstable training loop & reward hacking risk';
+    }else{
+      ML.$('#d44-al-box').setAttribute('class','s3');
+      ML.$('#d44-al-t').textContent='DPO: Policy + Frozen Ref only (2× VRAM) ✓';
+      ML.$('#d44-al-s').textContent='Direct closed-form loss on chosen vs. rejected pairs';
+    }
+  });
+  betaEl.oninput=updBeta; updBeta();
+});
+</script>
 </main></body></html>

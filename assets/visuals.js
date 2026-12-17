@@ -6,8 +6,8 @@ const st=document.createElement('style');
 st.textContent='.vz{margin:1.1em 0}.vz figcaption{font-weight:700;font-size:.9rem;color:var(--mut);text-align:center;margin-bottom:.4em}.vz .ft{text-align:center;color:var(--mut);font-size:.85rem;margin-top:.3em}.vz svg{display:block;margin:0 auto;height:auto}.vz .m{fill:var(--fg);opacity:.72}svg[data-steps]{max-width:min(100%,483px)!important}'+
  '.mm-bar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:.45em;font-size:.8rem;color:var(--mut)}'+
  '.mm-bar button{padding:.2em .65em;font-size:.82rem;border-radius:6px}'+
- '.mm-vp{overflow:hidden;border:1px solid var(--bd);border-radius:12px;background:var(--card);touch-action:none;cursor:grab;user-select:none}'+
- '.mm-vp.drag{cursor:grabbing}.mm-vp svg{max-width:100%!important;width:100%}.mm-b{cursor:pointer;transition:opacity .2s}.mm-b.dim{opacity:.28}'+
+ '.mm-vp{overflow:hidden;border:1px solid var(--bd);border-radius:12px;background:var(--card);touch-action:none;cursor:default;user-select:none}'+
+ '.mm-vp svg{max-width:100%!important;width:100%}.mm-b{cursor:pointer;transition:opacity .2s}.mm-b.dim{opacity:.28}'+
  '.vz rect.f1{fill:#cfe2ff;stroke:#5b8def}.vz rect.f2{fill:#e1d4fb;stroke:#8a63e0}.vz rect.f3{fill:#c9efd9;stroke:#34a56b}.vz rect.f4{fill:#ffe6a0;stroke:#e0a800}.vz rect.f5{fill:#ffd0d0;stroke:#e05555}.vz rect[class^=f]{stroke-width:1.6}'+
  '@media (prefers-color-scheme:dark){.vz rect.f1{fill:#1f3a66;stroke:#4f86e0}.vz rect.f2{fill:#3a2b66;stroke:#8a63e0}.vz rect.f3{fill:#1c4a33;stroke:#34a56b}.vz rect.f4{fill:#5a4710;stroke:#c99700}.vz rect.f5{fill:#5a2222;stroke:#e05555}}';
 document.head.append(st);
@@ -78,7 +78,7 @@ const mindmap=o=>{const MW=640,MH=400,cols=['s1','s5','s3','s4'],strokes=['var(-
   cards+=`<g class="mm-b" data-bi="${i}">${R(x,y,cw,ch,cols[i],12)}${T(x+12,y+22,br.h,{s:13,b:1})}${lines.map((l,k)=>T(x+12,y+44+k*16,l,{s:11,m:1})).join('')}</g>`;
  });
  const hub=`${R(235,166,170,68,'s2',14)}${T(320,196,o.center[0],{s:14,a:'middle',b:1})}${o.center[1]?T(320,216,o.center[1],{s:11,a:'middle',m:1}):''}`;
- return `<figure class="vz mm"><figcaption>${o.cap}</figcaption><div class="mm-bar"><button type="button" data-z="-1">−</button><button type="button" data-z="0">Reset</button><button type="button" data-z="1">+</button><span>Drag to pan · Scroll to zoom · Click branch to focus</span></div><div class="mm-vp"><svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="${o.cap}"><g class="mm-g">${curves}${cards}${hub}</g></svg></div>${o.foot?`<div class="ft">${o.foot}</div>`:''}</figure>`;
+ return `<figure class="vz mm"><figcaption>${o.cap}</figcaption><div class="mm-bar"><button type="button" data-z="-1">−</button><button type="button" data-z="0">Reset</button><button type="button" data-z="1">+</button><button type="button" data-rec="1">🙈 Recall</button><span>Scroll to zoom · Click branch to focus</span></div><div class="mm-vp"><svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="${o.cap}"><g class="mm-g">${curves}${cards}${hub}</g></svg></div>${o.foot?`<div class="ft">${o.foot}</div>`:''}</figure>`;
 };
 
 const summary=o=>{const SW=560,cw=256,ch=116,gap=16,x0=16,y0=42,cols=['s1','s5','s3','s4'];
@@ -1743,12 +1743,12 @@ $$('.mm').forEach(figEl=>{
  let sc=1,tx=0,ty=0,drag=false,moved=false,sx=0,sy=0,stx=0,sty=0,focus=null;
  const apply=()=>{g.setAttribute('transform',`translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${sc.toFixed(3)})`)};
  const zoom=(f,cx=320,cy=200)=>{const nsc=Math.max(.6,Math.min(2.8,sc*f)),r=nsc/sc;tx=cx-(cx-tx)*r;ty=cy-(cy-ty)*r;sc=nsc;apply();if(window.ML)ML.award('mm-'+P,3,'Mind map explored')};
- $('.mm-bar',figEl).onclick=e=>{const z=e.target.dataset.z;if(z==='1')zoom(1.25);if(z==='-1')zoom(.8);if(z==='0'){sc=1;tx=0;ty=0;focus=null;$$('.mm-b',g).forEach(b=>b.classList.remove('dim'));apply()}};
+ $('.mm-bar',figEl).onclick=e=>{const z=e.target.dataset.z;if(z==='1')zoom(1.25);if(z==='-1')zoom(.8);if(z==='0'){sc=1;tx=0;ty=0;focus=null;$$('.mm-b',g).forEach(b=>b.classList.remove('dim','rev'));vp.classList.remove('mm-recall');apply()}if(e.target.dataset.rec){const on=vp.classList.toggle('mm-recall');e.target.classList.toggle('on',on);if(!on)$$('.mm-b',g).forEach(b=>b.classList.remove('rev'))}};
  vp.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*640,cy=(e.clientY-r.top)/r.height*400;zoom(e.deltaY<0?1.12:.89,cx,cy)},{passive:false});
  vp.addEventListener('pointerdown',e=>{drag=true;moved=false;sx=e.clientX;sy=e.clientY;stx=tx;sty=ty;vp.classList.add('drag');vp.setPointerCapture(e.pointerId)});
  vp.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(e.clientX-sx)*(640/r.width),dy=(e.clientY-sy)*(400/r.height);if(Math.hypot(dx,dy)>4)moved=true;tx=stx+dx;ty=sty+dy;apply()});
  vp.addEventListener('pointerup',e=>{if(!drag)return;drag=false;vp.classList.remove('drag');if(moved){if(window.ML)ML.award('mm-'+P,3,'Mind map explored');return}
-  const b=e.target.closest('.mm-b');if(b){const bi=b.dataset.bi;focus=focus===bi?null:bi;$$('.mm-b',g).forEach(x=>x.classList.toggle('dim',focus!==null&&x.dataset.bi!==focus))}});
+  const b=e.target.closest('.mm-b');if(b){if(vp.classList.contains('mm-recall')){b.classList.toggle('rev');return}const bi=b.dataset.bi;focus=focus===bi?null:bi;$$('.mm-b',g).forEach(x=>x.classList.toggle('dim',focus!==null&&x.dataset.bi!==focus))}});
  vp.addEventListener('pointercancel',()=>{drag=false;vp.classList.remove('drag')});
 });
 

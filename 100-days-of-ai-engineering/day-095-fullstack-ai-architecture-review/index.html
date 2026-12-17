@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Every production AI system is built from <mark>5 connected layers</mark>: (1) Edge/DLP Gateway, (2) Cache &amp; Router, (3) Retrieval/Agent Runtime (RAG/GraphRAG + MCP/A2A), (4) Model Serving (API or vLLM/QLoRA/GRPO), and (5) Evals + Red-Team + Feedback Flywheel.</li><li>Always apply the <mark>cheapest lever first</mark>: Prompting &amp; Caching → Hybrid RAG → Routing → Fine-Tuning (QLoRA/DPO/GRPO).</li><li>Never ship without <mark>deterministic tests, golden evals, PII scrubbing, and rollbackable configs</mark>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 94’s <b>METF</b> acronym and explain why take-home assignments need an offline mock mode. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Across 95 days you’ve mastered the entire AI Engineering stack. Today connects all pieces into a <mark>single end-to-end production checklist</mark>—so in any interview or architecture review, you can trace a request from user click to GPU KV-cache and back through the data flywheel.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>3. Serving, Evals &amp; Flywheel</td><td>Circuit breaker, vLLM PagedAttention, CI pass^k + red-team + 5% judge: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-arch-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Cheapest Lever First (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="ar95-pred">
+    <span class="mut" style="align-self:center">RAG assistant has 3.2s p95 &amp; 14% wrong-doc answers. Teammate proposes fine-tuning a 70B model immediately. Predict best first move:</span>
+    <button data-p="a">Launch 70B QLoRA run now</button>
+    <button data-p="b">Fix hybrid RAG + prefix cache first</button>
+    <button data-p="c">Raise temperature to 1.2</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated escalation ladder from prefix cache and hybrid RAG to fine-tuning">
+    <defs><marker id="ms95" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="68" rx="10" class="s1"/>
+    <text x="94" y="36" text-anchor="middle" font-size="12" font-weight="700">SYMPTOM</text>
+    <text x="94" y="55" text-anchor="middle" font-size="11">3.2s p95 latency</text>
+    <text x="94" y="71" text-anchor="middle" font-size="10" fill="var(--mut)">14% wrong-doc RAG</text>
+    <path d="M179 48H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms95)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M179,48 L236,48"/></circle>
+    <rect x="240" y="14" width="146" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="313" y="40" text-anchor="middle" font-size="12" font-weight="700" id="ar95-mid-t">70B Fine-Tune</text>
+    <text x="313" y="60" text-anchor="middle" font-size="10.5" id="ar95-mid-s">weeks + still wrong docs</text>
+    <path d="M388 48H422" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms95)"/>
+    <rect x="426" y="14" width="102" height="68" rx="10" class="s5" id="ar95-out-box"/>
+    <text x="477" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="ar95-out-t">$18/1k tok</text>
+    <text x="477" y="60" text-anchor="middle" font-size="10" id="ar95-out-s">3.1s p95 (stuck)</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Monthly Inference Cost at Selected Traffic Scale:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="380" height="24" rx="6" class="s5 svg-bar" id="ar95-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="ar95-bar-lbl">10x traffic · 70B Fine-Tune: $18,000/mo · wrong-doc bug unfixed</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)">Escalation ladder: Prompt + Prefix Cache → Hybrid RAG + Pre-ACL → Mini Router → Fine-Tune (QLoRA/GRPO).</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="ft">Jump to 70B Fine-Tune</button>
+    <button data-mode="ladder">Escalation Ladder (Cache+RAG) ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Traffic <input type="range" id="ar95-tx" min="1" max="20" value="10" style="width:90px"> <b id="ar95-tx-n">10x</b></label>
+  </div>
+  <div class="svg-lab-note" id="ar95-note">Make a prediction above, or toggle <b>Jump to 70B Fine-Tune</b> vs. <b>Escalation Ladder</b> and drag Traffic.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Unified 5-Layer Full-Stack AI Architecture">
+<div class="svg-lab" id="lab-arch-recall">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Layer GCRSF</button>
+      <button data-z="macro">3-Zone Macro</button>
+      <button id="arch-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="arch-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Edge and Cache to RAG and Agents to Serving and Flywheel">
+      <defs><marker id="mm95" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">1. Edge+Cache</text><text x="72" y="68" text-anchor="middle" font-size="11">DLP + 429 + Router</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm95)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">2. RAG+Agent</text><text x="231" y="67" text-anchor="middle" font-size="10.5">pre-ACL + MCP/A2A</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm95)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">3. Serve+Eval</text><text x="389" y="68" text-anchor="middle" font-size="11">vLLM + Flywheel</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Layer GCRSF</b> above to zoom into all 5 layers.</p>
+  </div>
+<svg data-steps id="arch-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Unified 5-Layer Full-Stack AI Architecture">
 <defs><marker id="a95" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a95)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Edge Gateway &amp; Security</text><text x="165" y="58" text-anchor="middle" font-size="12">auth · DLP scrub · RPM/TPM · 429 guard</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; Model Router</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix cache · mini vs frontier</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Retrieval + Agent Mesh</text><text x="165" y="238" text-anchor="middle" font-size="12">pre-ACL RAG/GraphRAG · MCP + A2A + HITL</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Resilient Model Serving</text><text x="165" y="328" text-anchor="middle" font-size="12">multi-region breaker · vLLM / AWQ / Live</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Evals, Lineage &amp; Flywheel</text><text x="165" y="418" text-anchor="middle" font-size="12">CI gates · 5% online judge · active learning</text>
+<circle r="4" fill="var(--anab)"><animateMotion dur="3s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Edge Gateway &amp; Security</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">auth · DLP scrub · RPM/TPM · 429 guard</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; Model Router</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix cache · mini vs frontier</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Retrieval + Agent Mesh</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">pre-ACL RAG/GraphRAG · MCP + A2A + HITL</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Resilient Model Serving</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">multi-region breaker · vLLM / AWQ / Live</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Evals, Lineage &amp; Flywheel</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">CI gates · 5% online judge · active learning</text></g>
 </svg>
+  <div class="svg-lab-note" id="arch-note">Click any layer ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Full-Stack AI = a modern commercial airliner.</b> The engines (LLMs) are only one component—you also need navigation (RAG/GraphRAG), air traffic control (Gateway/429/Breaker), black-box telemetry (OTEL + Lineage), and flight simulators (CI Evals + Red-Team).</div>
 <div class="box ana"><b>Escalation ladder = fixing a house before rebuilding the foundation.</b> Always try prompt/prefix caching and RAG before fine-tuning, and always verify with evals before deploying!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; pre-launch readiness check</h2>
 <div class="grid">
 <div class="box def"><b>Production Readiness Review (PRR)</b><br>Pre-launch checklist verifying SLAs (TTFT/p95), security (DLP/ACLs/ASR), DR failover, cost alerts, and rollback flags.</div>
@@ -52,6 +116,27 @@ def is_prod_ready(checks: dict[str, bool]) -&gt; bool:
     required = ("dlp_enabled", "acl_prefilter", "breaker_tested", "ci_evals_green", "rollback_flag")
     return all(checks.get(k, False) for k in required)</code></pre>
 
+<div class="svg-lab" id="lab-arch-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Which Stack Layer Catches Which Incident?</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="leak">“Cross-Tenant Data Leak”</button>
+    <button data-q="storm">“429 Storm + Latency Spike”</button>
+    <button data-q="regress">“Silent Quality Regression”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Contrastive comparison of incident triage across Gateway/ACL, Serving/Breaker, and Evals/Flywheel">
+    <rect x="10" y="12" width="125" height="36" rx="8" class="s1"/><text x="72" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Gateway + Pre-ACL</text>
+    <path d="M139 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="cmp95-gw-b" class="s3"/><text x="354" y="34" text-anchor="middle" font-size="11.5" id="cmp95-gw-t">✓ Blocks unauthorized chunks BEFORE LLM sees them</text>
+    <rect x="10" y="60" width="125" height="36" rx="8" class="s4"/><text x="72" y="82" text-anchor="middle" font-size="11.5" font-weight="700">Serving + Breaker</text>
+    <path d="M139 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="cmp95-sv-b" class="s5"/><text x="354" y="82" text-anchor="middle" font-size="11.5" id="cmp95-sv-t">✗ Too late — context already entered prompt</text>
+    <rect x="10" y="108" width="125" height="36" rx="8" class="s5"/><text x="72" y="130" text-anchor="middle" font-size="11.5" font-weight="700">Evals + Flywheel</text>
+    <path d="M139 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="cmp95-ev-b" class="s4"/><text x="354" y="130" text-anchor="middle" font-size="11.5" id="cmp95-ev-t">~ Red-team suite detects, but cannot enforce ACL</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why review all 5 layers together instead of optimizing one layer in isolation?</b><br>Making retrieval 50 ms faster doesn’t help if uncached prompts or synchronous tool calls add 3 seconds downstream.</div>
@@ -63,6 +148,7 @@ def is_prod_ready(checks: dict[str, bool]) -&gt; bool:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Treating the LLM as the whole system · Skipping security/ACL/DLP checks until after launch · Deploying without rollback flags or golden evals.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — GCRSF:</b> <i>Recall the 5-layer AI stack with GCRSF.</i><br><b>G</b>ateway (DLP/429) · <b>C</b>ache &amp; Router · <b>R</b>AG/Agents (MCP/A2A) · <b>S</b>erving (Breaker/vLLM) · <b>F</b>lywheel &amp; Evals.</div>
 <div class="box ana" data-palace data-e="🛡️,🔀,🕸️,⚡,🔁"><b>Memory palace: five stops across your AI Tower</b>
@@ -72,6 +158,7 @@ def is_prod_ready(checks: dict[str, bool]) -&gt; bool:
 <li><b>Engine room:</b> Multi-region breaker + vLLM — <i>Serving</i>.</li>
 <li><b>Observatory roof:</b> CI evals + online judge + flywheel — <i>Flywheel</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Map one concrete tool/pattern from this course to each of the 5 layers:</p>
 <div class="scroll"><table>
@@ -82,6 +169,7 @@ def is_prod_ready(checks: dict[str, bool]) -&gt; bool:
 <tr><td>4. Serving &amp; Evals/Flywheel</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Rotate Image 90° In-Place)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -161,17 +249,99 @@ assert rotate_matrix([]) == [], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What are the 5 connected layers of a production AI system?","o":["Gateway/Security, Cache/Router, Retrieval/Agents, Resilient Serving, and Evals/Flywheel","Only prompts and CSS","Only vector DB and GPU","Only Docker"],"a":0,"e":"Production AI connects security, routing, retrieval/agents, serving, and continuous evals."},{"q":"Which adaptation lever should you almost always apply BEFORE fine-tuning?","o":["Prompting, prefix caching, hybrid RAG, and mini-model routing","Building a custom CUDA kernel","Training from scratch","Disabling evals"],"a":0,"e":"Start with the cheapest, fastest reversible levers first."},{"q":"Why keep Gateway, Retriever, Agent, and Model Serving modular?","o":["So you can swap models, embeddings, or self-host vLLM without rewriting business logic","To increase latency","To skip unit tests","To disable tracing"],"a":0,"e":"Clean boundaries future-proof your architecture."},{"q":"How do you rotate an N×N matrix 90° clockwise in-place in O(1) extra space?","o":["Transpose across the main diagonal, then reverse each row","Reverse twice","Sort each column","Copy to a new matrix"],"a":0,"e":"Transpose + row.reverse() achieves 90° clockwise rotation cleanly in-place."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Give a 60-second end-to-end tour of the 5-layer Production AI Architecture from user click to data flywheel.</b></p>
 <details><summary>Model answer</summary>Requests enter a stateless Gateway enforcing auth, DLP/PII scrubbing, RPM/TPM quotas, and 429 backpressure. A Cache &amp; Router layer hits static-prefix or semantic caches and routes easy tasks to mini models. The Retrieval &amp; Agent layer runs pre-ACL hybrid/GraphRAG and MCP/A2A tools with HITL gates, calling multi-region model endpoints or vLLM behind circuit breakers. Finally, CI evals, red-teaming, and 5% online judges feed active-learning fixes back into golden sets.</details>
 <div data-teach data-prompt="Walk a peer through all 5 GCRSF layers of a production AI system in 60 seconds."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Connect all 5 layers: Gateway, Cache/Router, RAG/Agents, Serving, and Flywheel.</li><li>Apply prompting, caching, RAG, and routing before custom training.</li><li>Enforce DLP, pre-ACLs, golden evals, and rollback flags from day one.</li></ol></div>
 <p class="mut">Tomorrow (Day 96, Fri 26 Mar): Week 14 Recap + Final Capstone Polish: Live Demo &amp; Portfolio Audit. DSA: Serialize &amp; Deserialize Binary Tree.</p>
 <div class="nav"><a href="../day-094-take-home-assignment-playbook/">← Day 94</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  // 1. Predict-First Escalation Ladder
+  let arMode='ft';
+  const txEl=ML.$('#ar95-tx');
+  const upd95=()=>{
+    const tx=+txEl.value; ML.$('#ar95-tx-n').textContent=tx+'x';
+    const bar=ML.$('#ar95-bar');
+    if(arMode==='ft'){
+      const w=Math.min(508, Math.max(90, Math.round((tx/20)*508)));
+      bar.setAttribute('width',w); bar.setAttribute('class','svg-bar s5');
+      ML.$('#ar95-bar-lbl').textContent=`${tx}x traffic · 70B Fine-Tune: $${(tx*1800).toLocaleString()}/mo · wrong-doc bug unfixed`;
+      ML.$('#ar95-mid-t').textContent='70B Fine-Tune'; ML.$('#ar95-mid-s').textContent='weeks + still wrong docs';
+      ML.$('#ar95-out-box').setAttribute('class','s5'); ML.$('#ar95-out-t').textContent='$18/1k tok'; ML.$('#ar95-out-s').textContent='3.1s p95 (stuck)';
+    }else{
+      const w=Math.min(508, Math.max(50, Math.round((tx/20)*160)));
+      bar.setAttribute('width',w); bar.setAttribute('class','svg-bar s3');
+      ML.$('#ar95-bar-lbl').textContent=`${tx}x traffic · Cache+Hybrid RAG+Router: $${(tx*280).toLocaleString()}/mo ✓`;
+      ML.$('#ar95-mid-t').textContent='Cache + Hybrid RAG'; ML.$('#ar95-mid-s').textContent='pre-ACL + mini router';
+      ML.$('#ar95-out-box').setAttribute('class','s3'); ML.$('#ar95-out-t').textContent='$2.80/1k ✓'; ML.$('#ar95-out-s').textContent='0.9s p95 · 96% acc';
+    }
+  };
+  ML.$('#lab-arch-pred').addEventListener('click',e=>{
+    const p=e.target.dataset.p, m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#ar95-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#ar95-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Fine-tuning won’t fix stale/wrong retrieved chunks. Prefix caching + Hybrid RAG fixes both latency and accuracy first.':'❌ <b>Not quite!</b> Always climb the cheapest-lever-first ladder — click <b>Escalation Ladder</b> to compare cost &amp; p95.';
+      ML.award('d95-pred',2,'Predicted cheapest lever first');
+    }
+    if(m){
+      arMode=m; ML.$$('#lab-arch-pred [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); upd95();
+    }
+  });
+  txEl.oninput=upd95;
+
+  // 2. Zoom-In Schema & Active Recall
+  const aNote=ML.$('#arch-note'), aSvg=ML.$('#arch-svg'), aMacro=ML.$('#arch-macro');
+  const aInfo={
+    1:'<b>① Edge Gateway:</b> Enforces auth, DLP/PII scrubbing, RPM/TPM quotas, and 429 backpressure.',
+    2:'<b>② Cache &amp; Router:</b> Hits static-prefix/semantic caches and routes simple queries to mini models.',
+    3:'<b>③ Retrieval + Agents:</b> Pre-ACL Hybrid/GraphRAG + MCP tools + A2A hop limits + HITL gates.',
+    4:'<b>④ Resilient Serving:</b> Multi-region circuit breakers, vLLM PagedAttention, and AWQ quantization.',
+    5:'<b>⑤ Evals &amp; Flywheel:</b> CI <code>pass^k</code> gates, 5% online LLM judge, and active-learning datasets.'
+  };
+  ML.$('#lab-arch-recall').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-arch-recall [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      aSvg.style.display=z==='zoom'?'block':'none'; aMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='arch-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#arch-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      aNote.textContent=on?'Memory test ON: tap each “???” box to recall its GCRSF layer!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#arch-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); aNote.innerHTML=aInfo[nd.dataset.step];
+    }
+  });
+
+  // 3. Contrastive Comparison
+  const cmp95={
+    leak:[['s3','✓ Blocks unauthorized chunks BEFORE LLM sees them'],['s5','✗ Too late — context already entered prompt'],['s4','~ Red-team suite detects, but cannot enforce ACL']],
+    storm:[['s4','~ RPM/TPM quotas shed excess load at edge'],['s3','✓ Circuit breaker fails over + bounded Semaphore'],['s5','✗ Logs latency after users already timed out']],
+    regress:[['s5','✗ Traffic passes normally — does not grade quality'],['s5','✗ Healthy 200 OKs even if answers degrade'],['s3','✓ CI golden evals + 5% online judge catch drift']]
+  };
+  ML.$('#lab-arch-cmp').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-arch-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [gw,sv,ev]=cmp95[q];
+    ML.$('#cmp95-gw-b').setAttribute('class',gw[0]); ML.$('#cmp95-gw-t').textContent=gw[1];
+    ML.$('#cmp95-sv-b').setAttribute('class',sv[0]); ML.$('#cmp95-sv-t').textContent=sv[1];
+    ML.$('#cmp95-ev-b').setAttribute('class',ev[0]); ML.$('#cmp95-ev-t').textContent=ev[1];
+  };
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Always climb the ladder: <mark>Prompting first → RAG for knowledge → Fine-tuning last</mark> (for style, format, latency, or cost).</li><li><mark>Fine-tuning teaches form &amp; behavior</mark>, NOT reliable up-to-date facts—never fine-tune to replace RAG on changing documents.</li><li><mark>Knowledge distillation</mark> uses a strong teacher model to label clean examples for fine-tuning a cheap, fast student model (e.g., 8B).</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 41’s <b>DBLC</b> acronym and explain why half-open sweep-line sorts <code>-1</code> before <code>+1</code> at equal timestamps. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Teams often jump to fine-tuning expecting the model to “memorize company docs”—and get hallucinations instead. Use <mark>RAG</mark> when the model needs <b>external or changing knowledge</b>, and use <mark>fine-tuning</mark> when you want a smaller model to master a <b>specific format, domain tone, or tool-calling pattern</b> at 10× lower cost.</div>
 <div class="scroll"><table>
@@ -25,22 +27,52 @@
 <tr><td>Chat SFT format: JSONL rows of <code>{"messages": [...]}</code>.</td><td>Minimum clean examples to start an SFT experiment (hundreds–thousands): ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing between Prompting, RAG, and Fine-Tuning">
+<div class="svg-lab" id="lab-d42-flow">
+  <div class="svg-lab-head"><b>🧠 Interactive Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="d42-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="d42-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing between Prompting, RAG, and Fine-Tuning">
 <defs><marker id="a42" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a42)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Try Prompting + Evals first</text><text x="165" y="58" text-anchor="middle" font-size="12">zero/few-shot + structured output</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Missing facts or stale data?</text><text x="165" y="148" text-anchor="middle" font-size="12">add RAG (hybrid search + citations)</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Need style, speed, or lower $?</text><text x="165" y="238" text-anchor="middle" font-size="12">fine-tune small student model (SFT)</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Curate / distill JSONL dataset</text><text x="165" y="328" text-anchor="middle" font-size="12">teacher outputs filtered by evals</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare vs. prompt baseline</text><text x="165" y="418" text-anchor="middle" font-size="12">only ship if student beats cost/quality</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.4s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Try Prompting + Evals first</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">zero/few-shot + structured output</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Missing facts or stale data?</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">add RAG (hybrid search + citations)</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Need style, speed, or lower $?</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">fine-tune small student model (SFT)</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Curate / distill JSONL dataset</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">teacher outputs filtered by evals</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare vs. prompt baseline</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">only ship if student beats cost/quality</text></g>
 </svg>
+  <div class="svg-lab-note" id="d42-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>RAG vs. Fine-tuning = open-book exam vs. muscle memory.</b> Giving a chef today’s new menu prices on a printed sheet is <b>RAG</b> (fast to update, citable). Training an apprentice for 3 months to plate biryani in your exact style without a 2-page instruction sheet is <b>Fine-tuning</b>.</div>
 </div>
 
+<div class="svg-lab" id="lab-d42-distill">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading (Predict First!): Knowledge Distillation Pipeline</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl" id="d42-pred">
+    <span class="mut" style="align-self:center">15% of the frontier teacher’s synthetic outputs have subtle JSON errors. If you skip filtering and train the 8B student, what happens?</span>
+    <button data-p="a">Student auto-corrects them</button>
+    <button data-p="b">Student learns &amp; repeats the errors</button>
+    <button data-p="c">Loss drops to zero</button>
+  </div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Teacher (70B+)</button>
+    <button data-f="1">2. Eval Filter</button>
+    <button data-f="2">3. JSONL Dataset</button>
+    <button data-f="3">4. Student (8B · 10× cheaper)</button>
+  </div>
+  <svg viewBox="0 0 520 130" role="img" aria-label="Knowledge distillation pipeline from frontier teacher to 8B student">
+    <g id="d42-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d42-fade-note">Make a prediction above, or click steps 1–4 to trace how knowledge distillation shrinks frontier quality into a fast 8B student.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Fine-tuning (SFT)</b><br>Updating model weights on curated <code>(prompt, ideal_response)</code> pairs so the model internalizes a format, domain jargon, or skill.</div>
@@ -60,6 +92,7 @@ row = {
 }
 print(json.dumps(row))</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why is RAG better than fine-tuning for teaching a model company policies?</b><br>Policies change every month, require exact citations, and must respect tenant permissions. RAG updates in seconds by re-indexing a chunk; fine-tuning requires retraining and still hallucinates dates/numbers.</div>
@@ -71,6 +104,29 @@ print(json.dumps(row))</code></pre>
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Fine-tuning as a substitute for RAG on changing facts · Fine-tuning before building an eval set · Training on unverified synthetic teacher outputs · Overfitting on 20 examples and causing catastrophic forgetting.</div>
 
+<div class="svg-lab" id="lab-d42-ladder">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Prompting vs. RAG vs. Fine-Tuning (SFT)</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="hr">“Daily changing HR policies”</button>
+    <button data-q="json">“10M/day strict 8B JSON extractor”</button>
+    <button data-q="proto">“Quick MVP with 5 examples”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side by side comparison of Prompting, RAG, and Fine-Tuning">
+    <rect x="10" y="12" width="110" height="36" rx="8" class="s1"/><text x="65" y="34" text-anchor="middle" font-size="12" font-weight="700">Prompting</text>
+    <path d="M124 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="d42-p-b" class="s5"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="d42-p-t">✗ Context window overflows with 500 PDFs</text>
+
+    <rect x="10" y="60" width="110" height="36" rx="8" class="s2"/><text x="65" y="82" text-anchor="middle" font-size="12" font-weight="700">RAG</text>
+    <path d="M124 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="d42-r-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="d42-r-t">✓ Instant updates + exact policy citations</text>
+
+    <rect x="10" y="108" width="110" height="36" rx="8" class="s3"/><text x="65" y="130" text-anchor="middle" font-size="12" font-weight="700">Fine-Tuning</text>
+    <path d="M124 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="d42-f-b" class="s5"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="d42-f-t">✗ Stale immediately; hallucinates dates</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — PRF-D:</b> <i>Climb the adaptation ladder with PRF-D.</i><br><b>P</b>rompt first · <b>R</b>AG for facts · <b>F</b>ine-tune for form/speed · <b>D</b>istill teacher → student.</div>
 <div class="box ana" data-palace data-e="📝,📖,🥋,👨‍🏫,📉"><b>Memory palace: five stops at a culinary school</b>
@@ -80,6 +136,7 @@ print(json.dumps(row))</code></pre>
 <li><b>Master chef:</b> Writes clean recipes for the apprentice — <i>Knowledge distillation</i>.</li>
 <li><b>Tasting judge:</b> Apprentice must beat the baseline score — <i>Compare to baseline</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Classify 3 tasks into <b>Prompting</b>, <b>RAG</b>, or <b>Fine-Tuning</b> and explain why:</p>
 <div class="scroll"><table>
@@ -88,6 +145,7 @@ print(json.dumps(row))</code></pre>
 <tr><td>High-volume 8B classifier matching custom JSON</td><td>________</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: backtracking — subsets)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -173,17 +231,88 @@ assert all_feature_sets([]) == [[]], "empty -> [ [] ]"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"When should you choose RAG instead of fine-tuning?","o":["When you need a shorter prompt","When the model needs fresh, changing, or citable external facts","When you want a specific JSON tone only","Never"],"a":1,"e":"RAG handles changing facts and citations; fine-tuning teaches style, format, and behavior."},{"q":"What is knowledge distillation?","o":["Deleting old model weights","Training a fast small student model on filtered outputs from a strong teacher model","Using 4-bit quantization only","Running binary search"],"a":1,"e":"Distillation transfers frontier quality into a cheaper, faster student model."},{"q":"Why must you filter teacher-generated synthetic examples before SFT?","o":["To make the file bigger","So the student model does not learn the teacher’s occasional mistakes","Python requires sorted JSONL","To disable evals"],"a":1,"e":"Clean, eval-filtered training data is essential for SFT quality."},{"q":"Why append path[:] instead of path in backtracking?","o":["path[:] is faster","Without copying, every entry in res points to the same list that ends up empty after pop()","Python forbids append(path)","To sort automatically"],"a":1,"e":"Lists are mutable references; always snapshot with path[:] or list(path)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>When do you use Prompting vs. RAG vs. Fine-Tuning, and how does distillation fit in? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Start with prompting and evals as your baseline. Add RAG whenever the model needs fresh, private, or citable knowledge. Reach for fine-tuning last—when you need strict format/style adherence or want to distill a frontier teacher model’s behavior into a fast, cheap 8B student model.</details>
 <div data-teach data-prompt="Explain to someone using the open-book exam vs. muscle memory analogy when to use RAG vs. fine-tuning."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Ladder: Prompting → RAG (facts) → Fine-tuning (form/speed/cost).</li><li>Never fine-tune to replace RAG on changing facts.</li><li>Distill clean, eval-filtered teacher outputs into fast student models.</li></ol></div>
 <p class="mut">Tomorrow (Day 43, Mon 1 Feb): LoRA, QLoRA &amp; Parameter-Efficient Fine-Tuning (PEFT). DSA: low-rank matrix addition.</p>
 <div class="nav"><a href="../day-041-ship-mcp-gateway/">← Day 41</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. 5-step flowchart active recall
+  const d42Note=ML.$('#d42-note');
+  const d42Info={
+    1:'<b>① Prompting + Evals:</b> Always start with zero/few-shot prompting and build a real eval set before touching weights.',
+    2:'<b>② Add RAG:</b> When the model lacks fresh, private, or citable facts, retrieve chunks at runtime instead of retraining.',
+    3:'<b>③ Fine-tune (SFT):</b> When you need consistent formatting, domain style, or 10× lower cost/latency on a small 8B model.',
+    4:'<b>④ Curate / distill JSONL:</b> Use a strong teacher model to generate examples, then filter strictly by schema/eval checks.',
+    5:'<b>⑤ Compare vs. baseline:</b> Only ship the fine-tuned student if it beats your prompting+RAG baseline on cost or quality.'
+  };
+  ML.$('#lab-d42-flow').addEventListener('click',e=>{
+    if(e.target.id==='d42-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d42-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      d42Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d42-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      d42Note.innerHTML=d42Info[nd.dataset.step];
+    }
+  });
+
+  // 2. Distillation Predict-First + Concreteness Fading
+  const fStage=ML.$('#d42-fade-stage'),fNote=ML.$('#d42-fade-note');
+  const fViews=[
+    `<rect x="20" y="24" width="170" height="78" rx="10" class="s1"/><text x="105" y="54" text-anchor="middle" font-size="13" font-weight="700">Frontier Teacher</text><text x="105" y="74" text-anchor="middle" font-size="11">70B+ · Slow &amp; pricey</text><path d="M196 63H262" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="268" y="24" width="230" height="78" rx="10" class="s2"/><text x="383" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Generates 2,000 synthetic rows</text><text x="383" y="74" text-anchor="middle" font-size="11">~85% accurate, ~15% subtle bugs</text>`,
+    `<rect x="20" y="24" width="160" height="78" rx="10" class="s2"/><text x="100" y="54" text-anchor="middle" font-size="12.5" font-weight="700">2,000 Raw Rows</text><text x="100" y="74" text-anchor="middle" font-size="11">Mixed quality</text><path d="M186 63H238" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="244" y="24" width="120" height="78" rx="10" class="s4 svg-pulse"/><text x="304" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Eval Filter</text><text x="304" y="74" text-anchor="middle" font-size="11">Schema + Judge</text><path d="M370 63H405" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="410" y="24" width="96" height="78" rx="10" class="s3"/><text x="458" y="54" text-anchor="middle" font-size="12.5" font-weight="700">1,700</text><text x="458" y="74" text-anchor="middle" font-size="11">Clean ✓</text>`,
+    `<rect x="20" y="20" width="480" height="88" rx="10" class="s1"/><text x="260" y="45" text-anchor="middle" font-size="12.5" font-weight="700">Chat SFT JSONL Row</text><text x="260" y="68" text-anchor="middle" font-size="11">{"messages": [{"role":"system","content":"Extract JSON"},</text><text x="260" y="86" text-anchor="middle" font-size="11">{"role":"user","content":"..."},{"role":"assistant","content":"{...}"}]}</text>`,
+    `<text x="18" y="38" font-size="12" font-weight="700">Teacher (70B)</text><rect x="120" y="24" width="350" height="20" rx="5" class="s5"/><text x="478" y="38" font-size="11" font-weight="700">$$$</text><text x="18" y="82" font-size="12" font-weight="700">Student (8B)</text><rect x="120" y="68" width="45" height="20" rx="5" class="s3 svg-bar"/><text x="175" y="82" font-size="11.5" font-weight="700">10× cheaper &amp; faster · same JSON accuracy ✓</text>`
+  ];
+  const fNotes=[
+    'Step 1: Frontier teacher labels 2,000 domain examples—fast to bootstrap, too expensive for production traffic.',
+    'Step 2: Deterministic JSON/regex checks + LLM-as-judge drop the 15% noisy outputs before training.',
+    'Step 3: Clean pairs are formatted into newline-delimited <code>{"messages": [...]}</code> JSONL rows.',
+    'Step 4: The 8B student learns the exact format with a 20-token prompt, slashing cost &amp; latency 10×.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d42-distill [data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  setF(0);
+  ML.$('#lab-d42-distill').addEventListener('click',e=>{
+    const p=e.target.dataset.p,f=e.target.dataset.f;
+    if(p){
+      ML.$$('#d42-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      fNote.innerHTML=p==='b'?'✅ <b>Spot on!</b> Garbage in, garbage out—the student memorizes and repeats the teacher’s 15% errors.':'❌ <b>Not quite!</b> SFT trains the student to imitate every training row, so unfiltered teacher errors get baked in.';
+      ML.award('d42-pred',2,'Predicted distillation filtering');
+    }
+    if(f!==undefined)setF(+f);
+  });
+
+  // 3. Contrastive Switcher: Prompting vs RAG vs Fine-Tuning
+  const ladData={
+    hr:[['s5','✗ Context window overflows with 500 PDFs'],['s3','✓ Instant updates + exact policy citations'],['s5','✗ Stale immediately; hallucinates dates']],
+    json:[['s4','~ Works, but 2,000-token prompt costs 10×'],['s5','✗ Retrieval adds latency without helping format'],['s3','✓ 8B model nails schema with 20-token prompt']],
+    proto:[['s3','✓ Ship & test in 10 minutes with zero GPU setup'],['s4','~ Overkill before validating user demand'],['s5','✗ Slowest path — no eval baseline yet!']]
+  };
+  ML.$('#lab-d42-ladder').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-d42-ladder button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [p,r,f]=ladData[q];
+    ML.$('#d42-p-b').setAttribute('class',p[0]); ML.$('#d42-p-t').textContent=p[1];
+    ML.$('#d42-r-b').setAttribute('class',r[0]); ML.$('#d42-r-t').textContent=r[1];
+    ML.$('#d42-f-b').setAttribute('class',f[0]); ML.$('#d42-f-t').textContent=f[1];
+  };
+});
+</script>
 </main></body></html>

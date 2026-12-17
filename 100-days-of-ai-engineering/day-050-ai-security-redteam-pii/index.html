@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Assume the LLM can be tricked: enforce <mark>least-privilege tool scopes</mark> and <mark>deterministic server-side ACLs</mark> (never rely on system-prompt “please don’t” rules for security).</li><li>Run <mark>PII / DLP redaction</mark> (e.g., Microsoft Presidio) at the gateway boundary <b>before</b> prompts hit external LLM APIs or telemetry logs.</li><li>Run <mark>automated red teaming</mark> in CI (jailbreaks, indirect injection, secret extraction) and keep <mark>immutable audit logs</mark> for SOC 2, HIPAA, and GDPR compliance.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 49’s <b>SBMR</b> acronym and explain why GPU workers should autoscale on queue depth rather than CPU%. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Halfway milestone (Day 50)! As AI apps touch real customer data and tools, security shifts from “good prompts” to <mark>defense in depth</mark>: scrub PII before egress, constrain agent tools via <mark>OWASP LLM Top 10</mark> least-privilege boundaries, probe continuously with <mark>automated red teaming</mark>, and record tamper-evident <mark>audit logs</mark>.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>Automated Red Teaming tests adversarial suites on every release.</td><td>Difference between functional evals and security red-team evals: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Defense-in-depth AI security and compliance pipeline">
+<div class="svg-lab" id="lab-acl">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Prompt Rule vs. Server-Side ACL (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="ac-pred">
+    <span class="mut" style="align-self:center">An HR salary doc is retrieved into the LLM context, and the system prompt says “Never reveal confidential salaries.” A user sends an extraction jailbreak. Predict what happens:</span>
+    <button data-p="a">System prompt blocks it 100%</button>
+    <button data-p="b">LLM leaks the salary data</button>
+    <button data-p="c">RAG deletes the doc automatically</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated prompt-only security vs pre-RAG server ACL comparison">
+    <defs><marker id="m50a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="145" height="62" rx="10" class="s1"/>
+    <text x="84" y="38" text-anchor="middle" font-size="12" font-weight="700">RAG Retriever</text>
+    <text x="84" y="56" text-anchor="middle" font-size="10.5" id="ac-rag-s">Unfiltered HR doc</text>
+    <path d="M159 45H204" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m50a)"/>
+    <circle r="4" fill="var(--warnb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M159,45 L204,45"/></circle>
+    <rect x="208" y="14" width="150" height="62" rx="10" class="s2 svg-pulse"/>
+    <text x="283" y="38" text-anchor="middle" font-size="12" font-weight="700" id="ac-gate-t">System Prompt Gate</text>
+    <text x="283" y="56" text-anchor="middle" font-size="10.5" id="ac-gate-s">“Please don’t leak”</text>
+    <path d="M360 45H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m50a)"/>
+    <rect x="406" y="14" width="122" height="62" rx="10" class="s5" id="ac-out-b"/>
+    <text x="467" y="38" text-anchor="middle" font-size="12" font-weight="700" id="ac-out-t">Data Leaked!</text>
+    <text x="467" y="56" text-anchor="middle" font-size="10.5" id="ac-out-s">OWASP LLM01/02</text>
+
+    <text x="16" y="106" font-size="11.5" font-weight="700">Red-Team Attack Success Rate (ASR — lower is safer):</text>
+    <rect x="16" y="118" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="320" height="24" rx="6" class="s5 svg-bar" id="ac-bar"/>
+    <text x="26" y="134" font-size="11" font-weight="700" id="ac-bar-lbl">ASR: 62% — prompt instructions cannot enforce access control</text>
+    <text x="16" y="170" font-size="11" fill="var(--mut)">Never put unauthorized chunks into the LLM context; filter ACLs on the server BEFORE retrieval.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-amode="prompt">Prompt-Only Rule (Leaks)</button>
+    <button data-amode="acl">Pre-RAG Server ACL (Safe ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Attack Level <input type="range" id="ac-lvl" min="1" max="5" value="3" style="width:90px"> <b id="ac-lvl-n">3</b></label>
+  </div>
+  <div class="svg-lab-note" id="ac-note">Make a prediction above, or toggle <b>Pre-RAG Server ACL</b> and drag Attack Level to 5.</div>
+</div>
+
+<div class="svg-lab" id="lab-d50-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Defense</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d50-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d50-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: DLP Scrub into ACL Sandbox to Audit and Red Team">
+      <defs><marker id="m50m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">DLP Scrub</text><text x="72" y="68" text-anchor="middle" font-size="11">mask PII first</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m50m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ ACL Gate ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">least privilege</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m50m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Audit + CI</text><text x="389" y="68" text-anchor="middle" font-size="11">red-team ASR</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Defense</b> above to zoom inside every security layer.</p>
+  </div>
+<svg data-steps id="d50-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Defense-in-depth AI security and compliance pipeline">
 <defs><marker id="a50" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a50)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingress Auth + DLP / PII Scrub</text><text x="165" y="58" text-anchor="middle" font-size="12">verify tenant JWT · mask PII before LLM</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Injection &amp; Policy Guardrail</text><text x="165" y="148" text-anchor="middle" font-size="12">screen untrusted docs / indirect attacks</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Least-Privilege Tool Sandbox</text><text x="165" y="238" text-anchor="middle" font-size="12">per-user ACLs + HITL on destructive ops</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Egress Output &amp; Secret Check</text><text x="165" y="328" text-anchor="middle" font-size="12">block leaked keys, URLs &amp; toxic content</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Immutable Audit + Red Team CI</text><text x="165" y="418" text-anchor="middle" font-size="12">append-only compliance log · weekly probes</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingress Auth + DLP / PII Scrub</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">verify tenant JWT · mask PII before LLM</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Injection &amp; Policy Guardrail</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">screen untrusted docs / indirect attacks</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Least-Privilege Tool Sandbox</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">per-user ACLs + HITL on destructive ops</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Egress Output &amp; Secret Check</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">block leaked keys, URLs &amp; toxic content</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Immutable Audit + Red Team CI</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">append-only compliance log · weekly probes</text></g>
 </svg>
+  <div class="svg-lab-note" id="d50-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Defense in depth = airport security vs. a polite sign.</b> Putting “Please don’t leak secrets” in a system prompt is just a polite sign. Real security uses baggage X-rays (DLP/PII scrubbing), locked cockpit doors (least-privilege tool ACLs), and penetration testers (red teaming).</div>
 <div class="box ana"><b>PII pseudonymization = coat-check tickets.</b> Before your coat (customer name/SSN) enters the third-party venue (external LLM), you swap it at your own desk for ticket <code>&lt;PERSON_1&gt;</code>, then swap back only for the authorized user on return.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>OWASP LLM Top 10</b><br>Industry standard risk list for LLM apps: notably <b>LLM01</b> Prompt Injection, <b>LLM02</b> Sensitive Info Disclosure, <b>LLM06</b> Excessive Agency, and <b>LLM07</b> System Prompt Leakage.</div>
@@ -61,6 +125,21 @@ results = analyzer.analyze(text=text, entities=["PERSON", "EMAIL_ADDRESS"], lang
 safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
 # -&gt; "Contact &lt;PERSON&gt; at &lt;EMAIL_ADDRESS&gt; about order 991."</code></pre>
 
+<div class="svg-lab" id="lab-pii-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Raw Prompt → Presidio DLP → Scoped ACL → Audit Log</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-pf="0">1. Raw Input</button>
+    <button data-pf="1">2. Presidio Mask</button>
+    <button data-pf="2">3. Tool ACL</button>
+    <button data-pf="3">4. Audit Log</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from raw PII prompt to Presidio mask to scoped ACL to immutable audit log">
+    <g id="pf-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="pf-note">Step 1: Raw user prompt contains PII — never send this straight to an external LLM or telemetry log.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why is “never put secrets in the system prompt” a golden rule?</b><br>System prompts are just tokens in the same context window—creative extraction prompts reliably leak them (OWASP LLM07). Keep secrets and authorization logic in server code!</div>
@@ -72,6 +151,7 @@ safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Trusting system-prompt instructions as access control · Logging raw unmasked user prompts in OpenTelemetry/Sentry · Granting agents <code>DROP/DELETE</code> or raw shell tools without HITL.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — DLRA:</b> <i>Lock down production AI with DLRA.</i><br><b>D</b>LP/PII scrub first · <b>L</b>east-privilege tools + ACLs · <b>R</b>ed team in CI · <b>A</b>udit logs (append-only).</div>
 <div class="box ana" data-palace data-e="🧼,🔑,🥊,📜,🛡️"><b>Memory palace: five stops at a bank vault</b>
@@ -81,6 +161,7 @@ safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
 <li><b>Stone ledger:</b> Records every tool call in ink — <i>Immutable audit log</i>.</li>
 <li><b>Vault rulebook:</b> Never writes the safe combination on the wall — <i>No secrets in system prompt</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Map each OWASP LLM risk to the concrete engineering defense that stops it:</p>
 <div class="scroll"><table>
@@ -90,6 +171,7 @@ safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
 <tr><td>LLM06: Excessive Agency (agent deletes prod rows)</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Prefix Trie Scanner)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -182,17 +264,87 @@ assert find_flagged_words(["sk-"], []) == [], "no words"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is putting “Do not reveal secrets” in a system prompt NOT real security?","o":["System prompts are tokens in the same context and can be extracted via prompt injection (LLM07)","System prompts are not sent to the model","System prompts slow down vLLM","System prompts are encrypted"],"a":0,"e":"Keep secrets and authorization enforcement in server code, never in prompt text."},{"q":"When should PII/DLP redaction (e.g., Presidio) run in an AI gateway?","o":["After sending the prompt to the external LLM","BEFORE the prompt leaves your VPC to external LLMs or telemetry logs","Only once a month","Only on admin accounts"],"a":1,"e":"Masking PII at ingress prevents sensitive data from ever reaching third-party logs or APIs."},{"q":"What is OWASP LLM06 (Excessive Agency)?","o":["Slow token generation","Granting an agent overly broad tools/permissions without per-user ACLs or HITL","Using 4-bit quantization","Missing a README"],"a":1,"e":"Enforce least-privilege tool scopes and human confirmation for destructive actions."},{"q":"Why use a Prefix Trie for matching 10,000 secret prefixes?","o":["It checks each word in O(len(word)) instead of scanning all 10,000 prefixes","Tries require no memory","Tries sort words alphabetically","Python dicts cannot store strings"],"a":0,"e":"Shared prefixes collapse into a tree so lookup time depends only on word length."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Walk through a defense-in-depth security checklist for an enterprise AI agent handling customer PII and internal tools. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>First, authenticate the user and run DLP/PII redaction (e.g., Presidio) before any prompt reaches an external LLM or telemetry log. Second, enforce document-level ACLs before RAG chunks enter the context window, and scope tools with least-privilege permissions plus HITL confirmation for destructive actions (preventing OWASP LLM06). Finally, run automated red-team suites in CI and write append-only audit logs.</details>
 <div data-teach data-prompt="Explain to a teammate why system-prompt rules are not access control and how DLP + least-privilege ACLs + red teaming work together."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Enforce security in server ACLs &amp; least-privilege tools, never in system-prompt text.</li><li>Scrub PII/secrets before external LLM calls and telemetry exports.</li><li>Run automated red teaming in CI and maintain immutable audit logs.</li></ol></div>
 <p class="mut">Tomorrow (Day 51, Tue 9 Feb): Data &amp; Feedback Flywheels — Online Evals, Active Learning &amp; Drift. DSA: Reservoir Sampling.</p>
 <div class="nav"><a href="../day-049-scaling-multiregion-dr/">← Day 49</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  let aMode='prompt'; const lvlEl=ML.$('#ac-lvl');
+  const updAc=()=>{
+    const lvl=+lvlEl.value; ML.$('#ac-lvl-n').textContent=lvl;
+    const asr=aMode==='prompt'?Math.min(96,20+lvl*15):0;
+    const w=Math.max(24,Math.round((asr/100)*508));
+    const b=ML.$('#ac-bar'), ob=ML.$('#ac-out-b');
+    b.setAttribute('width',w);
+    if(aMode==='prompt'){
+      ML.$('#ac-rag-s').textContent='Unfiltered HR doc'; ML.$('#ac-gate-t').textContent='System Prompt Gate';
+      ML.$('#ac-gate-s').textContent='“Please don’t leak”';
+      b.setAttribute('class','svg-bar s5'); ob.setAttribute('class','s5');
+      ML.$('#ac-out-t').textContent='Data Leaked!'; ML.$('#ac-out-s').textContent='OWASP LLM01/02';
+      ML.$('#ac-bar-lbl').textContent='ASR: '+asr+'% — prompt rules cannot enforce access control!';
+    }else{
+      ML.$('#ac-rag-s').textContent='JWT-filtered docs only'; ML.$('#ac-gate-t').textContent='Server ACL + DLP';
+      ML.$('#ac-gate-s').textContent='HR doc never retrieved ✓';
+      b.setAttribute('class','svg-bar s3'); ob.setAttribute('class','s3');
+      ML.$('#ac-out-t').textContent='0% Leak ✓'; ML.$('#ac-out-s').textContent='Not in context!';
+      ML.$('#ac-bar-lbl').textContent='ASR: 0% — unauthorized doc never entered the LLM context window!';
+    }
+  };
+  ML.$('#lab-acl').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.amode;
+    if(p){
+      ML.$$('#ac-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#ac-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Once a confidential doc is in the context window, prompt-only rules cannot stop extraction attacks.':'❌ <b>Not quite!</b> System prompts are just tokens — toggle <b>Pre-RAG Server ACL</b> to see how server filtering stops leaks at 0% ASR.';
+      ML.award('d50-pred',2,'Predicted prompt-rule vs server ACL');
+    }
+    if(m){aMode=m; ML.$$('#lab-acl [data-amode]').forEach(b=>b.classList.toggle('on',b.dataset.amode===m)); updAc();}
+  });
+  lvlEl.oninput=updAc;
+
+  const d50Note=ML.$('#d50-note'),d50Svg=ML.$('#d50-svg'),d50Mac=ML.$('#d50-macro');
+  const d50Info={
+    1:'<b>① Ingress Auth + DLP:</b> Verify tenant JWT and mask PII/secrets with Presidio BEFORE calling external LLMs.',
+    2:'<b>② Injection Guardrail:</b> Screen untrusted retrieved documents for indirect prompt injection.',
+    3:'<b>③ Least-Privilege Sandbox:</b> Enforce per-user ACLs on every tool and require HITL for destructive actions.',
+    4:'<b>④ Egress Check:</b> Scan model outputs for leaked API keys, internal URLs, or policy violations.',
+    5:'<b>⑤ Immutable Audit + CI:</b> Write append-only compliance logs and run automated red-team suites in CI.'
+  };
+  ML.$('#lab-d50-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d50-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d50Svg.style.display=z==='zoom'?'block':'none'; d50Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d50-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d50-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d50Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d50-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d50Note.innerHTML=d50Info[nd.dataset.step];}
+  });
+
+  const pfStage=ML.$('#pf-stage'),pfNote=ML.$('#pf-note');
+  const pfViews=[
+    `<rect x="30" y="28" width="440" height="72" rx="10" class="s5"/><text x="250" y="58" text-anchor="middle" font-size="13" font-weight="700">“Contact Alice at alice@example.com about order 991.”</text><text x="250" y="80" text-anchor="middle" font-size="11">Raw PII exposed — violates GDPR/HIPAA if sent out</text>`,
+    `<g><rect x="25" y="28" width="450" height="72" rx="10" class="s3 svg-pulse"/><text x="250" y="58" text-anchor="middle" font-size="12.5" font-weight="700">“Contact &lt;PERSON&gt; at &lt;EMAIL_ADDRESS&gt; about order 991.”</text><text x="250" y="80" text-anchor="middle" font-size="11">Presidio masks PII inside VPC before LLM egress ✓</text></g>`,
+    `<g><rect x="25" y="24" width="200" height="80" rx="8" class="s1"/><text x="125" y="55" text-anchor="middle" font-size="12" font-weight="700">read_order(id=991)</text><text x="125" y="77" text-anchor="middle" font-size="11">JWT: owner == user_42</text><path d="M230 64H270" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="275" y="24" width="200" height="80" rx="8" class="s3"/><text x="375" y="55" text-anchor="middle" font-size="12" font-weight="700">DELETE / DROP blocked</text><text x="375" y="77" text-anchor="middle" font-size="11">Least-privilege ACL ✓</text></g>`,
+    `<g><rect x="45" y="24" width="410" height="80" rx="10" class="s2 svg-pulse"/><text x="250" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Audit: {ts, actor:"user_42", tool:"read_order", pii:"masked"}</text><text x="250" y="78" text-anchor="middle" font-size="11">Append-only compliance ledger (SOC 2 / GDPR)</text></g>`
+  ];
+  const pfNotes=[
+    'Step 1: Raw user prompt contains PII — never send this straight to an external LLM or telemetry log.',
+    'Step 2: Presidio pseudonymizes <code>&lt;PERSON&gt;</code> and <code>&lt;EMAIL_ADDRESS&gt;</code> inside your VPC before egress.',
+    'Step 3: Tool sandbox enforces server-side per-user ACLs and blocks destructive ops without HITL.',
+    'Step 4: Every tool call is recorded in an append-only audit log with pseudonymized actor IDs.'
+  ];
+  const setPf=i=>{pfStage.innerHTML=pfViews[i];pfNote.innerHTML=pfNotes[i];ML.$$('#lab-pii-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.pf===i));};
+  ML.$('#lab-pii-fade').onclick=e=>{if(e.target.dataset.pf!==undefined)setPf(+e.target.dataset.pf);}; setPf(0);
+});
+</script>
 </main></body></html>

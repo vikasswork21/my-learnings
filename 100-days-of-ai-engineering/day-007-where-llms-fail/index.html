@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An LLM writes what is likely, not what is true, so it can state false things fluently (a hallucination).</li><li>Ground answers (retrieve sources, ask for citations, allow “I don’t know”) and verify risky facts and maths with tools.</li><li>Keep a failure test set of tricky prompts with pass rules and re-run it after every change.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 4’s sampling flow (scores, ÷ temperature, softmax, trim, sample) and say TKP. Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A model has no built-in fact checker. It continues text with what is <mark>likely</mark>, so when it doesn’t know, it fills the gap with something that <mark>sounds right</mark>. You can’t remove that, but you can <mark>ground</mark> the model and <mark>measure</mark> where it fails.</div>
 <div class="scroll"><table>
@@ -24,6 +26,7 @@
 <tr><td>A failure test set = fixed tricky prompts with pass rules, re-run after each change.</td><td>3 tricky prompts for my own work: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: how a confident wrong answer appears">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -35,6 +38,49 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Looks right, may be wrong</text><text x="165" y="418" text-anchor="middle" font-size="12">nobody warned you</text>
 </svg>
 
+<div class="svg-lab" id="lab-grounding">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Ungrounded Guessing vs. Grounded RAG</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="gr-pred">
+    <span class="mut" style="align-self:center">Ask: “What is the refund window for Order #9921?” with NO retrieved policy doc. Predict:</span>
+    <button data-p="a">Says “I don’t know”</button>
+    <button data-p="b">Invents “30 days”</button>
+    <button data-p="c">Checks database</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated ungrounded guessing vs grounded RAG pipeline">
+    <defs><marker id="mgr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="64" rx="10" class="s1"/>
+    <text x="94" y="37" text-anchor="middle" font-size="12" font-weight="700">USER QUERY</text>
+    <text x="94" y="57" text-anchor="middle" font-size="11">“Refund window #9921?”</text>
+    <rect x="12" y="92" width="165" height="54" rx="10" class="s5" id="gr-doc-box"/>
+    <text x="94" y="114" text-anchor="middle" font-size="11.5" font-weight="700" id="gr-doc-t">NO CONTEXT (ø)</text>
+    <text x="94" y="132" text-anchor="middle" font-size="10.5" id="gr-doc-s">Model relies on memory</text>
+    <path d="M179 46H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mgr)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M179,46 L236,46"/></circle>
+    <path d="M179 119L236 68" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" id="gr-doc-path" opacity="0.25" marker-end="url(#mgr)"/>
+    <circle r="4.5" fill="var(--anab)" id="gr-doc-dot" opacity="0"><animateMotion dur="1.7s" repeatCount="indefinite" path="M179,119 L236,68"/></circle>
+    <rect x="240" y="20" width="100" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="290" y="48" text-anchor="middle" font-size="13" font-weight="700">LLM</text>
+    <text x="290" y="68" text-anchor="middle" font-size="10" id="gr-llm-sub">temp = 0.7 · guessing</text>
+    <path d="M342 56H386" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mgr)"/>
+    <circle r="4.5" fill="var(--warnb)" id="gr-out-dot"><animateMotion dur="1.4s" repeatCount="indefinite" path="M342,56 L386,56"/></circle>
+    <rect x="390" y="14" width="138" height="84" rx="10" class="s5" id="gr-out-box"/>
+    <text x="459" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="gr-out-t">“30 days full</text>
+    <text x="459" y="56" text-anchor="middle" font-size="11.5" font-weight="700" id="gr-out-t2">refund!”</text>
+    <text x="459" y="78" text-anchor="middle" font-size="10" id="gr-out-s">✗ Hallucinated</text>
+    <text x="14" y="172" font-size="11.5" font-weight="700">Fluency vs. Grounded Truth:</text>
+    <rect x="14" y="182" width="514" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="182" width="460" height="22" rx="6" class="s5 svg-bar" id="gr-bar"/>
+    <text x="24" y="197" font-size="11" font-weight="700" id="gr-bar-lbl">Fluency: 92% (Sounds sure!) · Grounded Truth: ✗ False</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-gm="ungrounded">Ungrounded (Memory only)</button>
+    <button data-gm="temp0">Ungrounded (temp = 0)</button>
+    <button data-gm="grounded">Grounded (RAG + “I don’t know” ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="gr-note">Make a prediction above, then toggle between <b>Ungrounded</b>, <b>temp = 0</b>, and <b>Grounded (RAG)</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Hallucination = the confident auto driver.</b> You ask for a street he doesn’t know. He never says “no idea”; he gives smooth, confident directions anyway. The tone tells you nothing about whether he’s right.</div>
@@ -42,6 +88,7 @@
 <div class="box ana"><b>Failure test set = mock tests before the exam.</b> You don’t wait for the real exam to find your weak chapters; you practise on the same tricky questions each time and watch the score.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Hallucination</b><br>A fluent, confident output that is false or not supported by any source.</div>
@@ -52,6 +99,7 @@
 <div class="box def"><b>Pass rate</b><br>Passed cases divided by total cases, overall and per category.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: spot the made-up fact</h2>
 <div class="demo" id="spot"><p class="mut">Six confident statements. Tap <b>True</b> or <b>Made up</b>. A model would say all six with the same calm confidence.</p><div id="sq"></div></div>
 <script>addEventListener('DOMContentLoaded',()=>{const Q=[
@@ -68,6 +116,7 @@ box.onclick=e=>{const d=e.target.dataset;if(d.n){i++;show();return}
  if(d.v!==undefined&&!box.dataset.l){box.dataset.l=1;const g=(d.v==='1')===Q[i][1];if(g)sc++;ML.$('.fb2',box).innerHTML=(g?'✅ ':'❌ ')+Q[i][2]+' <button class="mini" data-n="1">Next →</button>'}};
 show()})</script>
 
+<hr class="sec-sep">
 <h2>5 · Six common failures and what helps</h2>
 <div class="scroll"><table>
 <tr><th>Failure</th><th>Looks like</th><th>How to catch it</th></tr>
@@ -87,6 +136,39 @@ show()})</script>
 <tr><td>Measure</td><td>A failure test set run after every change</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-taxonomy">
+  <div class="svg-lab-head"><b>🎯 Interactive Motion: 6 Failure Modes &amp; Guardrails</b><span class="pill pill-time">Failure Taxonomy</span></div>
+  <div class="svg-lab-ctl" id="tax-ctl">
+    <button class="on" data-tx="0">Facts</button>
+    <button data-tx="1">Citations</button>
+    <button data-tx="2">Maths</button>
+    <button data-tx="3">Stale</button>
+    <button data-tx="4">Long Input</button>
+    <button data-tx="5">Instructions</button>
+  </div>
+  <svg viewBox="0 0 540 130" role="img" aria-label="Animated failure mode to guardrail diagram">
+    <defs><marker id="mtx" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="20" width="150" height="76" rx="10" class="s1"/>
+    <text x="85" y="42" text-anchor="middle" font-size="11" font-weight="700" id="tx-p-h">TRICKY PROMPT</text>
+    <text x="85" y="61" text-anchor="middle" font-size="10.5" id="tx-p-1">“When did Company X</text>
+    <text x="85" y="77" text-anchor="middle" font-size="10.5" id="tx-p-2">launch Product Y?”</text>
+    <path d="M162 58H194" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtx)"/>
+    <circle r="4" fill="var(--warnb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M162,58 L194,58"/></circle>
+    <rect x="198" y="20" width="150" height="76" rx="10" class="s5 svg-pulse"/>
+    <text x="273" y="42" text-anchor="middle" font-size="11" font-weight="700" id="tx-f-h">MODEL FAILS</text>
+    <text x="273" y="61" text-anchor="middle" font-size="10.5" id="tx-f-1">Invents plausible date</text>
+    <text x="273" y="77" text-anchor="middle" font-size="10.5" id="tx-f-2">with high confidence</text>
+    <path d="M350 58H382" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtx)"/>
+    <circle r="4" fill="var(--anab)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M350,58 L382,58"/></circle>
+    <rect x="386" y="20" width="144" height="76" rx="10" class="s3"/>
+    <text x="458" y="42" text-anchor="middle" font-size="11" font-weight="700" id="tx-g-h">GUARDRAIL + RULE</text>
+    <text x="458" y="61" text-anchor="middle" font-size="10.5" id="tx-g-1">Ground in retrieved doc</text>
+    <text x="458" y="77" text-anchor="middle" font-size="10.5" id="tx-g-2">assert "2023" in ans</text>
+  </svg>
+  <div class="svg-lab-note" id="tax-note"><b>Facts:</b> Model guesses rare dates from pattern memory. Fix: retrieve the source doc and check the exact fact in your failure test set.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why do LLMs hallucinate?</b><br>They are trained to continue text plausibly and have no fact-checking step. When the real answer isn’t in their numbers, they fill the gap with words that fit the pattern of a good answer.</div>
@@ -97,6 +179,7 @@ show()})</script>
 </div>
 <div class="box warn"><b>Pitfalls:</b> trusting a confident tone · testing only easy prompts · grading by eye every time instead of with rules · changing three things at once so you can’t tell what helped.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym: GAVE</b> → “<b>G</b>ood <b>A</b>nswers <b>V</b>alue <b>E</b>vidence” = <b>G</b>round it, <b>A</b>sk for sources, <b>V</b>erify with tools, <b>E</b>valuate with a test set.</div>
 <div class="box ana" data-palace data-e="🕴️,📚,🔍,🧪,📊"><b>Memory palace: a detective’s office, 5 stops.</b>
@@ -106,6 +189,7 @@ show()})</script>
 <li><b>Lab bench:</b> ten tricky questions in a row, each lamp turns red or green. <i>(Failure test set)</i></li>
 <li><b>Exit scoreboard:</b> yesterday’s score and today’s score side by side; an alarm rings if today is lower. <i>(Regression)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Build a failure test set (15 min)</h2>
 <p>Write one tricky prompt per category and the rule that counts as a pass. Run them on any model and tick the result:</p>
 <div class="scroll"><table><tr><th>Category</th><th>Prompt idea</th><th>Pass rule</th><th>Result</th></tr>
@@ -122,6 +206,7 @@ model = init_chat_model("openai:gpt-4o", temperature=0)
 reply = model.invoke("What is the capital of France?").content.lower()
 assert "paris" in reply and "lyon" not in reply</code></pre>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: score a failure test set</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -245,17 +330,69 @@ def score_cases(cases, answers):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is a hallucination?","o":["A crash in the API","A fluent, confident output that is false or unsupported","A very long answer","A slow response"],"a":1,"e":"The problem is the mix of fluency and falseness: the tone gives no warning."},{"q":"Which change best reduces made-up facts about your company’s documents?","o":["Raise the temperature","Retrieve the relevant text and answer only from it","Make the prompt shorter","Tell the model to sound confident"],"a":1,"e":"Grounding puts the facts in the window, so the model can read them instead of guessing."},{"q":"Why keep a failure test set?","o":["To make the model faster","To re-run the same tricky prompts after each change and spot regressions","To lower the cost per token","To avoid writing prompts"],"a":1,"e":"A fixed set makes results comparable from one version to the next."},{"q":"Which test best catches fake citations?","o":["A maths word problem","Ask for a reference on an obscure claim and check it can say it does not know","A long summary","A greeting"],"a":1,"e":"You want to see whether it invents a plausible source or admits it has none."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Your RAG chatbot gave a confident answer that isn’t in the documents. Explain why it happened, name two fixes, and say how you would stop it coming back.</b></p>
 <details><summary>Model answer</summary>The model predicts likely text and has no built-in fact check, so when the answer wasn’t in the context it filled the gap with something plausible. Two fixes: tell it to answer only from the retrieved passages and to say “I don’t know” otherwise, and require a quoted citation for each claim that you verify. To stop it coming back, add the failing prompt to a failure test set with a pass rule, and re-run the whole set after every prompt or retrieval change to catch regressions.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, why LLMs hallucinate and how a failure test set helps."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Likely is not true: fluent false answers happen.</li><li>Ground it, ask for sources, verify with tools.</li><li>Failure test set: tricky prompts, pass rules, re-run each change.</li></ol></div>
 <p class="mut">Tomorrow (Day 8, Mon 28 Dec): choosing a model, and how pre-training, SFT and RLHF shape its behaviour.</p>
 <div class="nav"><a href="../day-006-ship-the-playground/">← Day 6</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const gr=ML.$('#lab-grounding');
+  const grModes={
+    ungrounded:{dc:'s5',dt:'NO CONTEXT (ø)',ds:'Model relies on memory',op:'0.25',do:'0',ls:'temp = 0.7 · guessing',oc:'s5',ot1:'“30 days full',ot2:'refund!”',os:'✗ Hallucinated',bw:'460',bc:'s5 svg-bar',bl:'Fluency: 92% (Sounds sure!) · Grounded Truth: ✗ False',note:'Without retrieved context, the model fills the gap with a plausible-sounding policy (“30 days”).'},
+    temp0:{dc:'s5',dt:'NO CONTEXT (ø)',ds:'temp=0 still has no facts',op:'0.25',do:'0',ls:'temp = 0 · deterministic',oc:'s5',ot1:'“30 days full',ot2:'refund!”',os:'✗ Still Hallucinated',bw:'460',bc:'s5 svg-bar',bl:'Fluency: 92% · temp=0 only makes the wrong guess repeatable!',note:'<b>Trap:</b> <code>temperature=0</code> removes randomness, not hallucinations. A missing fact is still missing.'},
+    grounded:{dc:'s3',dt:'RETRIEVED DOC §3',ds:'“14-day return window”',op:'1',do:'1',ls:'Reads Doc §3 + IDK rule',oc:'s3',ot1:'“14 days per',ot2:'Policy §3.”',os:'✓ Grounded & Cited',bw:'485',bc:'s3 svg-bar',bl:'Fluency: 92% · Grounded Truth: ✓ Verified against Doc §3',note:'✅ <b>Grounding works:</b> the policy sits in the context window, so the model quotes §3 instead of guessing.'}
+  };
+  gr.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.gm;
+    if(p){
+      ML.$$('#gr-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#gr-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without a retrieved doc, an LLM invents a fluent “30 days” instead of saying it doesn’t know.':'❌ <b>Not quite!</b> Base/chat LLMs have no database and rarely say “I don’t know” unless instructed and grounded.';
+      ML.award('d7-pred',2,'Predicted hallucination');
+    }
+    if(m){
+      ML.$$('#lab-grounding [data-gm]').forEach(b=>b.classList.toggle('on',b.dataset.gm===m));
+      const d=grModes[m];
+      ML.$('#gr-doc-box').setAttribute('class',d.dc);
+      ML.$('#gr-doc-t').textContent=d.dt; ML.$('#gr-doc-s').textContent=d.ds;
+      ML.$('#gr-doc-path').setAttribute('opacity',d.op); ML.$('#gr-doc-dot').setAttribute('opacity',d.do);
+      ML.$('#gr-llm-sub').textContent=d.ls;
+      ML.$('#gr-out-box').setAttribute('class',d.oc);
+      ML.$('#gr-out-t').textContent=d.ot1; ML.$('#gr-out-t2').textContent=d.ot2; ML.$('#gr-out-s').textContent=d.os;
+      ML.$('#gr-bar').setAttribute('width',d.bw); ML.$('#gr-bar').setAttribute('class',d.bc);
+      ML.$('#gr-bar-lbl').textContent=d.bl; ML.$('#gr-note').innerHTML=d.note;
+    }
+  });
+
+  const txData=[
+    ['“When did Company X','launch Product Y?”','Invents plausible date','with high confidence','Ground in retrieved doc','assert "2023" in ans','<b>Facts:</b> Model guesses rare dates from pattern memory. Fix: retrieve the source doc and assert the exact fact.'],
+    ['“Cite a 2024 paper','proving X works.”','Formats fake authors +','fake DOI URL cleanly','Require retrieved quote','verify URL / DOI exists','<b>Citations:</b> Model knows the <i>shape</i> of a citation. Fix: only cite retrieved IDs and verify links.'],
+    ['“What is 384 × 729','minus 15% tax?”','Guesses arithmetic','steps with wrong total','Call Python / calculator','assert ans == 237945.6','<b>Maths:</b> Next-token prediction is not a calculator. Fix: offload arithmetic to a code or calculator tool.'],
+    ['“Who won yesterday’s','IPL match?”','Answers from stale','training-cutoff memory','Use live search tool or','say "after my cutoff"','<b>Stale knowledge:</b> Weights freeze at the training cutoff. Fix: search live data or allow “I don’t know”.'],
+    ['20-page log with 1','error on page 11','Misses middle detail','(“lost in the middle”)','Chunk + retrieve top-k','test middle-of-doc fact','<b>Long input:</b> Models can overlook facts buried in long prompts. Fix: retrieve relevant chunks first.'],
+    ['“Reply in JSON with','exactly 3 words.”','Adds “Sure! Here is…”','or outputs 5 words','Use schema + validator','check len(words) == 3','<b>Instructions:</b> Free-text prompts drift. Fix: enforce schemas (Day 10) and check rules mechanically.']
+  ];
+  ML.$('#tax-ctl').addEventListener('click',e=>{
+    const i=e.target.dataset.tx; if(i===undefined)return;
+    ML.$$('#tax-ctl button').forEach(b=>b.classList.toggle('on',b.dataset.tx===i));
+    const d=txData[+i];
+    ML.$('#tx-p-1').textContent=d[0]; ML.$('#tx-p-2').textContent=d[1];
+    ML.$('#tx-f-1').textContent=d[2]; ML.$('#tx-f-2').textContent=d[3];
+    ML.$('#tx-g-1').textContent=d[4]; ML.$('#tx-g-2').textContent=d[5];
+    ML.$('#tax-note').innerHTML=d[6];
+    ML.award('d7-tax',2,'Explored failure modes');
+  });
+});
+</script>
 </main></body></html>

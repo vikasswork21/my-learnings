@@ -13,10 +13,12 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Project 1 is a text-to-JSON extractor someone can run in 2 minutes: a schema, validation, a retry loop, tests and a README.</li><li>Pass the model in as a function, so tests can use a fake one with scripted replies and prove the failure paths.</li><li>Measure, don’t assume: run 10 messy receipts and count how many are valid, and how many are valid but wrong.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 2 recap</h2>
 <p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 7–11 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
 <div data-recap data-from="2026-12-27" data-to="2026-12-31" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 1: Structured Extraction</h2>
 <div class="box key"><b>Goal.</b> A small tool that takes a messy receipt text such as “paid 480 rs at paradise biryani, 12/11” and returns <mark>clean, checked data</mark>: merchant, date, amount and category. It uses Day 10 (<mark>schemas and validation</mark>), Day 9 (API calls) and Day 7 (<mark>testing for failures</mark>), and it is the second repo on your portfolio.</div>
 
@@ -30,6 +32,21 @@
 <rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Retry with the error</text><text x="165" y="328" text-anchor="middle" font-size="12">only if invalid, max 2 tries</text>
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return the result</text><text x="165" y="418" text-anchor="middle" font-size="12">clean data, or a clear error</text>
 </svg>
+
+<div class="svg-lab" id="lab-d12-pipeline">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Messy Receipt → Schema Validation → Clean JSON</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Messy Text</button>
+    <button data-f="1">2. Structured Call</button>
+    <button data-f="2">3. Pydantic Validate</button>
+    <button data-f="3">4. Clean JSON</button>
+  </div>
+  <svg viewBox="0 0 540 140" role="img" aria-label="Messy receipt transforming through structured call and validation into clean JSON">
+    <defs><marker id="md12p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <g id="d12-pipe-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d12-pipe-note">Step 1: Unstructured human text enters — <b>“paid 480 rs at paradise biryani, 12/11”</b>.</div>
+</div>
 
 <h3>Build steps (tick as you go)</h3>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
@@ -67,7 +84,43 @@ def ask(text, errors):
 <div class="box def"><b>Retry cap</b><br>The maximum number of attempts before you stop and return a clear error.</div>
 </div>
 
-<h3>The “why?” ladder</h3>
+<div class="svg-lab" id="lab-d12-retry">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Bounded Retry Loop (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d12-pred">
+    <span class="mut" style="align-self:center">Fake <code>ask</code> returns <code>[bad_date, good]</code> with <code>max_tries=2</code>. Predict what <code>extract()</code> returns:</span>
+    <button data-p="a">Fails on try 1</button>
+    <button data-p="b">Retries with error → {ok: True, tries: 2}</button>
+    <button data-p="c">Loops forever</button>
+  </div>
+  <svg viewBox="0 0 540 210" role="img" aria-label="Animated bounded retry loop with error feedback">
+    <defs><marker id="md12r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="16" width="130" height="64" rx="10" class="s1"/>
+    <text x="79" y="42" text-anchor="middle" font-size="12" font-weight="700">Try 1: ask(text, [])</text>
+    <text x="79" y="62" text-anchor="middle" font-size="10.5" id="d12-r1-sub">returns good dict</text>
+    <path d="M146 48H202" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md12r)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.8s" repeatCount="indefinite" path="M146,48 L202,48"/></circle>
+    <rect x="206" y="16" width="128" height="64" rx="10" class="s2 svg-pulse" id="d12-v-box"/>
+    <text x="270" y="42" text-anchor="middle" font-size="12" font-weight="700">validate(reply)</text>
+    <text x="270" y="62" text-anchor="middle" font-size="10.5" id="d12-v-sub">errors = []</text>
+    <path d="M336 48H392" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md12r)"/>
+    <rect x="396" y="16" width="130" height="64" rx="10" class="s3" id="d12-out-box"/>
+    <text x="461" y="42" text-anchor="middle" font-size="12" font-weight="700" id="d12-out-t">{"ok": True}</text>
+    <text x="461" y="62" text-anchor="middle" font-size="10.5" id="d12-out-s">tries: 1</text>
+    <path id="d12-loop-path" d="M270 82V114H79V84" stroke="var(--warnb)" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md12r)" style="opacity:.25"/>
+    <rect x="120" y="102" width="210" height="22" rx="11" class="s4" id="d12-err-pill" style="opacity:.25"/>
+    <text x="225" y="117" text-anchor="middle" font-size="10.5" font-weight="700" id="d12-err-lbl">No retry needed</text>
+    <text x="16" y="156" font-size="11.5" font-weight="700">Token &amp; Latency Budget (max_tries = 2):</text>
+    <rect x="16" y="166" width="508" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="166" width="190" height="22" rx="6" class="s3 svg-bar" id="d12-rbar"/>
+    <text x="26" y="181" font-size="11" font-weight="700" id="d12-rbar-lbl">1 call · 1× cost · clean data</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-sc="good">Scripted [good]</button>
+    <button data-sc="recover">Scripted [bad, good]</button>
+    <button data-sc="fail">Scripted [bad, bad]</button>
+  </div>
+  <div class="svg-lab-note" id="d12-rnote">Make a prediction above, or switch between scripted fake-model sequences to watch the retry loop.</div>
+</div>
 <div data-flash>
 <div class="box why"><b>Why pass the model in as a function instead of calling it inside extract?</b><br>Tests can then hand in a fake model with scripted replies: no key, no cost, no waiting, and the same result every time. Swapping providers later means changing one function (Day 9).</div>
 <div class="box why"><b>Why test with a fake model that gives bad replies on purpose?</b><br>The failure paths, which are invalid, retry and give up, are the code that matters. Real models rarely fail on demand, so scripted failures are how you prove the loop works.</div>
@@ -76,6 +129,30 @@ def ask(text, errors):
 <div class="box why"><b>Why keep the API key in an environment variable?</b><br>The repo is public, and anything committed to git can be read by anyone (Day 9). The code reads the key at run time and the repo never contains it.</div>
 </div>
 <div class="box warn"><b>Pitfalls:</b> testing only with a real model · committing an API key · retrying forever · treating “valid” as “correct” and never measuring · hard-coding the model name in many places · skipping the README until “later”.</div>
+
+<div class="svg-lab" id="lab-d12-double">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Real LLM vs. Fake <code>ask()</code> Test Double</b><span class="pill pill-time">Dependency Injection</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-dbl="fake">Fake ask() (Unit Tests ✓)</button>
+    <button data-dbl="real">Real LLM (Eval &amp; Prod)</button>
+  </div>
+  <svg viewBox="0 0 540 120" role="img" aria-label="Comparing fake ask test double with real LLM call">
+    <defs><marker id="md12d" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="24" width="145" height="68" rx="10" class="s1"/>
+    <text x="86" y="52" text-anchor="middle" font-size="12" font-weight="700">extract(text, ask)</text>
+    <text x="86" y="72" text-anchor="middle" font-size="10.5">same loop code</text>
+    <path d="M161 58H215" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md12d)"/>
+    <circle r="4.5" fill="var(--anab)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M161,58 L215,58"/></circle>
+    <rect x="219" y="24" width="140" height="68" rx="10" class="s3 svg-pulse" id="d12-dbl-box"/>
+    <text x="289" y="52" text-anchor="middle" font-size="12" font-weight="700" id="d12-dbl-t">scripted([bad, good])</text>
+    <text x="289" y="72" text-anchor="middle" font-size="10.5" id="d12-dbl-s">0 ms · $0 · no key</text>
+    <path d="M361 58H400" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md12d)"/>
+    <rect x="404" y="24" width="122" height="68" rx="10" class="s2" id="d12-dbl-out"/>
+    <text x="465" y="52" text-anchor="middle" font-size="11.5" font-weight="700" id="d12-dbl-ot">Proves retry</text>
+    <text x="465" y="72" text-anchor="middle" font-size="10.5" id="d12-dbl-os">100% repeatable</text>
+  </svg>
+  <div class="svg-lab-note" id="d12-dbl-note"><b>Fake <code>ask()</code>:</b> Scripts exact failures on demand so pytest proves <code>validate()</code>, retry carry-over, and <code>max_tries</code> without spending a cent.</div>
+</div>
 
 <h3>README checklist</h3>
 <div class="scroll"><table>
@@ -88,6 +165,7 @@ def ask(text, errors):
 <tr><td>Next steps</td><td>A FastAPI endpoint, an error response, more fields (next weekend)</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>Memory hooks</h2>
 <div class="box key"><b>Project steps: STEP</b> → “<b>S</b>amosa <b>T</b>astes <b>E</b>xtra <b>P</b>erfect” = <b>S</b>chema, <b>T</b>ests with a fake model (and the loop), <b>E</b>xtract with a real model, <b>P</b>rove it (eval set and README).</div>
 <div class="box ana" data-palace data-e="📬,📝,🎭,🔑,📊"><b>Memory palace: a post office near Koti, 5 stops.</b>
@@ -97,6 +175,7 @@ def ask(text, errors):
 <li><b>Real clerk’s window:</b> a real clerk behind the glass, with the key locked in a drawer. <i>(Real model, key in an environment variable)</i></li>
 <li><b>Scoreboard:</b> a board reads “valid 8, correct 7” next to a thick book titled README. <i>(Eval set and README)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question: the extract loop</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -120,6 +199,21 @@ def ask(text, errors):
 <rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② reply = ask(text, errors); errors = validate(reply)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if not errors: return {"ok": True, ...}</text>
 <rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Cap reached? Return {"ok": False, ...}</text><text x="185" y="202" text-anchor="middle" font-size="11.5">never loop forever; surface last_errors</text>
 </svg>
+
+<div class="svg-lab" id="lab-d12-pipeline">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Messy Receipt → Schema Validation → Clean JSON</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Messy Text</button>
+    <button data-f="1">2. Structured Call</button>
+    <button data-f="2">3. Pydantic Validate</button>
+    <button data-f="3">4. Clean JSON</button>
+  </div>
+  <svg viewBox="0 0 540 140" role="img" aria-label="Messy receipt transforming through structured call and validation into clean JSON">
+    <defs><marker id="md12p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <g id="d12-pipe-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d12-pipe-note">Step 1: Unstructured human text enters — <b>“paid 480 rs at paradise biryani, 12/11”</b>.</div>
+</div>
 <div class="box key dsa-card"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
 <div class="box ana dsa-card">
   <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
@@ -288,6 +382,21 @@ def extract(text, ask, max_tries=2):
 <rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Try 2: ask(text, errors) → paid_on="2026-11-12"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">validate → [] (valid!)</text>
 <rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return early: {"ok": True, "data": ..., "tries": 2}</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(if Try 2 also failed, return ok: False + errors)</text>
 </svg>
+
+<div class="svg-lab" id="lab-d12-pipeline">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Messy Receipt → Schema Validation → Clean JSON</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Messy Text</button>
+    <button data-f="1">2. Structured Call</button>
+    <button data-f="2">3. Pydantic Validate</button>
+    <button data-f="3">4. Clean JSON</button>
+  </div>
+  <svg viewBox="0 0 540 140" role="img" aria-label="Messy receipt transforming through structured call and validation into clean JSON">
+    <defs><marker id="md12p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <g id="d12-pipe-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d12-pipe-note">Step 1: Unstructured human text enters — <b>“paid 480 rs at paradise biryani, 12/11”</b>.</div>
+</div>
 <div class="box why"><b>Next weekend:</b> the FastAPI endpoint calls <code>extract</code> and turns <code>ok: False</code> into a clear error response, so this function will not change.</div>
 </div>
 <div class="box warn dsa-card">
@@ -296,17 +405,86 @@ def extract(text, ask, max_tries=2):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why pass the model call into extract as a function?","o":["It makes the model faster","Tests can swap in a fake model with scripted replies","It removes the need for validation","It lowers the token price"],"a":1,"e":"A fake model makes tests free, fast and repeatable, and it proves the retry and give-up paths."},{"q":"When every try fails validation, what should extract do?","o":["Return a clear failure with the last validation errors","Return the last reply anyway","Retry forever","Crash with no message"],"a":0,"e":"A clean failure with the errors lets the caller show a message or queue the item for a person."},{"q":"Why must the API key stay out of the repo?","o":["Keys make the code slower","Anything committed to a public repo can be read by anyone","GitHub rejects keys","Tests need the key"],"a":1,"e":"Read the key from an environment variable at run time, so the repo never contains it."},{"q":"What does an eval set of messy receipts show that validation alone cannot?","o":["Whether the schema is valid Python","Whether answers that pass validation are also correct","How fast the CPU is","Which model is cheapest"],"a":1,"e":"Valid is not the same as correct, so you need known answers to count the valid-but-wrong cases."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check (say it aloud)</h2>
 <p><b>Explain your project in 30 seconds to an interviewer: what it does, one design choice, and one thing you would add next.</b></p>
 <details><summary>Model answer</summary>It turns messy receipt text into validated JSON with a merchant, a date, an amount and a category. I pass the model in as a function, so my tests use a fake model with scripted good and bad replies and prove the retry loop and the give-up path without an API key. I also measured it on 10 messy receipts and counted valid against truly correct. Next I would wrap it in a FastAPI endpoint that returns a clear error when extraction fails.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, your week 2 in 2 minutes: from choosing a model and calling an API to structured output, tools, and what you started building today."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>A text-to-JSON extractor: schema, validation, retry loop, tests and a README someone can run in 2 minutes.</li><li>Pass the model in as a function so a fake one can test the failure paths (STEP).</li><li>Measure valid against correct on 10 messy receipts.</li></ol></div>
 <p class="mut">Tomorrow (Day 13, Sat 2 Jan): the Month 1 recap (quiz and flip cards for Days 1 to 12) and a weekend review. Project 1 continues next weekend with the FastAPI endpoint, tests and README.</p>
 <div class="nav"><a href="../day-011-tool-calling-by-hand/">← Day 11</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. Messy receipt -> schema validation -> clean JSON
+  const pStage=ML.$('#d12-pipe-stage'),pNote=ML.$('#d12-pipe-note');
+  const pViews=[
+    `<rect x="30" y="34" width="480" height="68" rx="10" class="s1"/><text x="270" y="62" text-anchor="middle" font-size="14" font-weight="700">“paid 480 rs at paradise biryani, 12/11”</text><text x="270" y="84" text-anchor="middle" font-size="11.5" fill="var(--mut)">Free-form receipt text: no types, ambiguous date, mixed currency</text>`,
+    `<rect x="16" y="28" width="160" height="80" rx="10" class="s1"/><text x="96" y="62" text-anchor="middle" font-size="12" font-weight="700">ask(text, [])</text><text x="96" y="82" text-anchor="middle" font-size="10.5">LLM + Receipt schema</text><path d="M178 68H240" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#md12p)"/><rect x="244" y="28" width="280" height="80" rx="10" class="s2 svg-pulse"/><text x="384" y="54" text-anchor="middle" font-size="12" font-weight="700">Candidate Dict</text><text x="384" y="74" text-anchor="middle" font-size="10.5">merchant: "Paradise Biryani", paid_on: "2026-11-12"</text><text x="384" y="92" text-anchor="middle" font-size="10.5">amount: 480, category: "food"</text>`,
+    `<rect x="16" y="24" width="115" height="88" rx="10" class="s2"/><text x="73" y="60" text-anchor="middle" font-size="11.5" font-weight="700">merchant</text><text x="73" y="80" text-anchor="middle" font-size="10.5">str ≠ "" ✓</text><rect x="145" y="24" width="120" height="88" rx="10" class="s2"/><text x="205" y="60" text-anchor="middle" font-size="11.5" font-weight="700">paid_on</text><text x="205" y="80" text-anchor="middle" font-size="10.5">YYYY-MM-DD ✓</text><rect x="279" y="24" width="115" height="88" rx="10" class="s2"/><text x="336" y="60" text-anchor="middle" font-size="11.5" font-weight="700">amount</text><text x="336" y="80" text-anchor="middle" font-size="10.5">&gt; 0 int/float ✓</text><rect x="408" y="24" width="116" height="88" rx="10" class="s3 svg-pulse"/><text x="466" y="60" text-anchor="middle" font-size="11.5" font-weight="700">category</text><text x="466" y="80" text-anchor="middle" font-size="10.5">in Literal ✓</text>`,
+    `<rect x="40" y="24" width="460" height="90" rx="10" class="s3 svg-pulse"/><text x="270" y="50" text-anchor="middle" font-size="13" font-weight="700">{"ok": True, "tries": 1, "data": { ... }}</text><text x="270" y="72" text-anchor="middle" font-size="11">"merchant": "Paradise Biryani", "paid_on": "2026-11-12"</text><text x="270" y="92" text-anchor="middle" font-size="11">"amount": 480, "category": "food"</text>`
+  ];
+  const pNotes=[
+    'Step 1: Unstructured human text enters — <b>“paid 480 rs at paradise biryani, 12/11”</b>.',
+    'Step 2: <code>ask(text, errors)</code> asks the LLM to fill the <code>Receipt</code> Pydantic schema.',
+    'Step 3: <code>validate(reply)</code> checks types, non-empty strings, ISO dates, positive amounts, and allowed categories.',
+    'Step 4: Validation returns <code>[]</code> (zero errors), so <code>extract()</code> returns clean, typed JSON!'
+  ];
+  const setPipe=i=>{pStage.innerHTML=pViews[i];pNote.innerHTML=pNotes[i];ML.$$('#lab-d12-pipeline button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d12-pipeline').onclick=e=>{if(e.target.dataset.f!==undefined)setPipe(+e.target.dataset.f)}; setPipe(0);
+
+  // 2. Bounded Retry Loop
+  const rLab=ML.$('#lab-d12-retry');
+  const rSc={
+    good:{r1:'returns good dict',v:'errors = []',vc:'s2 svg-pulse',oc:'s3',ot:'{"ok": True}',os:'tries: 1',lp:'.25',el:'No retry needed',bw:190,bc:'s3',bl:'1 call · 1× cost · clean data',nt:'<b>Scripted [good]:</b> Valid on attempt 1, so the loop returns immediately without wasting a retry.'},
+    recover:{r1:'paid_on: "12 Nov"',v:'1 error carried',vc:'s4 svg-pulse',oc:'s3',ot:'{"ok": True}',os:'tries: 2',lp:'1',el:'Retry 2: pass errors to ask()',bw:350,bc:'s4',bl:'2 calls · 2× cost · fixed on try 2',nt:'<b>Scripted [bad, good]:</b> Try 1 fails date validation; <code>extract()</code> feeds the error string into Try 2 and succeeds.'},
+    fail:{r1:'paid_on: "12 Nov"',v:'still invalid!',vc:'s5 svg-pulse',oc:'s5',ot:'{"ok": False}',os:'tries: 2 (cap)',lp:'1',el:'Cap hit (max_tries=2) → stop',bw:508,bc:'s5',bl:'2 calls · cap reached · clear error returned',nt:'<b>Scripted [bad, bad]:</b> Try 2 also fails. Instead of looping forever, <code>extract()</code> stops at <code>max_tries=2</code> and surfaces <code>last_errors</code>.'}
+  };
+  rLab.onclick=e=>{
+    const p=e.target.dataset.p,sc=e.target.dataset.sc;
+    if(p){
+      ML.$$('#d12-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d12-rnote').innerHTML=p==='b'?'✅ <b>Spot on!</b> Try 1 fails validation, Try 2 receives the error and succeeds with <code>{"ok": True, "tries": 2}</code>.':'❌ <b>Not quite!</b> Because <code>max_tries=2</code>, it carries the error into Try 2 and returns <code>{"ok": True, "tries": 2}</code>.';
+      ML.award('d12-pred',2,'Predicted retry loop');
+    }
+    if(sc){
+      ML.$$('#lab-d12-retry [data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));
+      const d=rSc[sc];
+      ML.$('#d12-r1-sub').textContent=d.r1; ML.$('#d12-v-sub').textContent=d.v;
+      ML.$('#d12-v-box').setAttribute('class',d.vc); ML.$('#d12-out-box').setAttribute('class',d.oc);
+      ML.$('#d12-out-t').textContent=d.ot; ML.$('#d12-out-s').textContent=d.os;
+      ML.$('#d12-loop-path').style.opacity=d.lp; ML.$('#d12-err-pill').style.opacity=d.lp;
+      ML.$('#d12-err-lbl').textContent=d.el;
+      ML.$('#d12-rbar').setAttribute('width',d.bw); ML.$('#d12-rbar').setAttribute('class','svg-bar '+d.bc);
+      ML.$('#d12-rbar-lbl').textContent=d.bl; ML.$('#d12-rnote').innerHTML=d.nt;
+    }
+  };
+
+  // 3. Fake ask vs Real LLM
+  ML.$('#lab-d12-double').onclick=e=>{
+    const d=e.target.dataset.dbl; if(!d)return;
+    ML.$$('#lab-d12-double button').forEach(b=>b.classList.toggle('on',b.dataset.dbl===d));
+    if(d==='fake'){
+      ML.$('#d12-dbl-box').setAttribute('class','s3 svg-pulse');
+      ML.$('#d12-dbl-t').textContent='scripted([bad, good])'; ML.$('#d12-dbl-s').textContent='0 ms · $0 · no key';
+      ML.$('#d12-dbl-out').setAttribute('class','s2');
+      ML.$('#d12-dbl-ot').textContent='Proves retry'; ML.$('#d12-dbl-os').textContent='100% repeatable';
+      ML.$('#d12-dbl-note').innerHTML='<b>Fake <code>ask()</code>:</b> Scripts exact failures on demand so pytest proves <code>validate()</code>, retry carry-over, and <code>max_tries</code> without spending a cent.';
+    }else{
+      ML.$('#d12-dbl-box').setAttribute('class','s4 svg-pulse');
+      ML.$('#d12-dbl-t').textContent='structured_model.invoke()'; ML.$('#d12-dbl-s').textContent='~800 ms · $$ · API key';
+      ML.$('#d12-dbl-out').setAttribute('class','s1');
+      ML.$('#d12-dbl-ot').textContent='Real extraction'; ML.$('#d12-dbl-os').textContent='Needs eval set';
+      ML.$('#d12-dbl-note').innerHTML='<b>Real LLM:</b> Reads <code>OPENAI_API_KEY</code> from env. Great for real receipts &amp; evals, terrible for fast unit tests because failures are unpredictable.';
+    }
+  };
+});
+</script>
 </main></body></html>

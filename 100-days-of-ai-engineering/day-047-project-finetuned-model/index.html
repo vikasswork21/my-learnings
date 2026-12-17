@@ -13,23 +13,88 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 7 connects <mark>Adaptation Strategy</mark> (distill/SFT), <mark>QLoRA + DPO</mark> (parameter-efficient training &amp; preference alignment), and <mark>vLLM Serving</mark> (PagedAttention + 4-bit quantization).</li><li>Always freeze a <mark>decontaminated holdout eval set</mark> before training so you can prove your fine-tuned adapter actually beats the base model.</li><li>Merge your LoRA weights into the base checkpoint (or serve as a dynamic LoRA adapter in <code>vllm</code>) with zero extra serving latency.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 7 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 42–46. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-31" data-to="2027-02-04" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 6: Fine-Tuned &amp; Quantized Domain Model</h2>
 <div class="box key"><b>Goal.</b> Take an open-weights 3B–8B model (e.g., Qwen 2.5 or Llama 3.1), curate &amp; deduplicate 500–1,000 domain JSON/reasoning pairs, run <b>QLoRA SFT + DPO</b>, merge the adapter, and compare accuracy + latency against the untuned base model.</div>
 
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 6 Fine-Tuned and Quantized Domain Model">
+<div class="svg-lab" id="lab-leak">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Eval Contamination Trap (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="lk-pred">
+    <span class="mut" style="align-self:center">You skip n-gram decontamination and 30% of your 100-item eval set leaks into SFT training. Predict what happens:</span>
+    <button data-p="a">Model generalizes 30% better</button>
+    <button data-p="b">Eval score spikes falsely while prod stays flat</button>
+    <button data-p="c">QLoRA runs out of VRAM</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated contaminated vs decontaminated eval comparison">
+    <defs><marker id="m47l" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="150" height="62" rx="10" class="s1"/>
+    <text x="87" y="38" text-anchor="middle" font-size="12" font-weight="700">Train + Eval Split</text>
+    <text x="87" y="56" text-anchor="middle" font-size="10.5" id="lk-ov-lbl">Overlap: 30% leaked</text>
+    <path d="M164 45H212" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m47l)"/>
+    <circle r="4" fill="var(--warnb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M164,45 L212,45"/></circle>
+    <rect x="216" y="14" width="130" height="62" rx="10" class="s2 svg-pulse"/>
+    <text x="281" y="38" text-anchor="middle" font-size="12" font-weight="700">QLoRA SFT</text>
+    <text x="281" y="56" text-anchor="middle" font-size="10.5" id="lk-mem">Memorizes leaked Qs</text>
+    <path d="M348 45H392" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m47l)"/>
+    <rect x="396" y="14" width="132" height="62" rx="10" class="s5" id="lk-res-box"/>
+    <text x="462" y="38" text-anchor="middle" font-size="12" font-weight="700" id="lk-res-t">Fake 91% Eval</text>
+    <text x="462" y="56" text-anchor="middle" font-size="10.5" id="lk-res-s">Prod still ~68% ✗</text>
+
+    <text x="16" y="106" font-size="11.5" font-weight="700">Reported Eval Score vs. True Production Accuracy:</text>
+    <rect x="16" y="116" width="508" height="20" rx="5" fill="var(--bg)"/>
+    <rect x="16" y="116" width="440" height="20" rx="5" class="s5 svg-bar" id="lk-bar-eval"/>
+    <text x="24" y="130" font-size="10.5" font-weight="700" id="lk-eval-txt">Reported Eval: 91% (inflated by memorization)</text>
+
+    <rect x="16" y="144" width="508" height="20" rx="5" fill="var(--bg)"/>
+    <rect x="16" y="144" width="320" height="20" rx="5" class="s3 svg-bar" id="lk-bar-prod"/>
+    <text x="24" y="158" font-size="10.5" font-weight="700" id="lk-prod-txt">True Unseen Prod: 68%</text>
+    <text x="16" y="188" font-size="11" fill="var(--mut)">Decontaminate with exact + MinHash + n-gram checks BEFORE locking your 100-item holdout.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-lmode="leak">Contaminated Eval (Trap)</button>
+    <button data-lmode="clean">Decontaminated Holdout (True Lift ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Overlap <input type="range" id="lk-ov" min="0" max="50" value="30" style="width:90px"> <b id="lk-ov-n">30%</b></label>
+  </div>
+  <div class="svg-lab-note" id="lk-note">Make a prediction above, or toggle <b>Decontaminated Holdout</b> and drag the Overlap slider.</div>
+</div>
+
+<div class="svg-lab" id="lab-d47-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Pipeline</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d47-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d47-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Curate and Baseline into QLoRA plus DPO to Merge and vLLM">
+      <defs><marker id="m47m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="125" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Curate + Base</text><text x="74" y="68" text-anchor="middle" font-size="10.5">dedup + baseline</text>
+      <path d="M139 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m47m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ QLoRA+DPO ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">&lt;1% params</text>
+      <path d="M288 53H322" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m47m)"/>
+      <rect x="326" y="22" width="122" height="62" rx="10" class="s5"/><text x="387" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Merge + vLLM</text><text x="387" y="68" text-anchor="middle" font-size="10.5">AWQ + re-eval</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Pipeline</b> above to zoom inside every stage.</p>
+  </div>
+<svg data-steps id="d47-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 6 Fine-Tuned and Quantized Domain Model">
 <defs><marker id="a47" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a47)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate &amp; decontaminate</text><text x="165" y="58" text-anchor="middle" font-size="12">dedup train · lock 100-item eval set</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Baseline eval (untuned)</text><text x="165" y="148" text-anchor="middle" font-size="12">measure base schema &amp; task accuracy</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ QLoRA SFT + DPO pass</text><text x="165" y="238" text-anchor="middle" font-size="12">4-bit NF4 base · train &lt;1% adapter params</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Merge &amp; 4-bit quantize</text><text x="165" y="328" text-anchor="middle" font-size="12">merge_and_unload() → AWQ/GGUF</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Serve on vLLM + re-eval</text><text x="165" y="418" text-anchor="middle" font-size="12">verify quality jump &amp; tokens/sec</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate &amp; decontaminate</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">dedup train · lock 100-item eval set</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Baseline eval (untuned)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">measure base schema &amp; task accuracy</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ QLoRA SFT + DPO pass</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">4-bit NF4 base · train &lt;1% adapter params</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Merge &amp; 4-bit quantize</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">merge_and_unload() → AWQ/GGUF</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Serve on vLLM + re-eval</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">verify quality jump &amp; tokens/sec</text></g>
 </svg>
+  <div class="svg-lab-note" id="d47-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
 <div class="box ana"><b>Analogy: custom-tailoring a suit before shipping it.</b> First take exact measurements (baseline eval), trim loose threads from the fabric (curation + decontamination), tailor only the seams (QLoRA + DPO), press them flat (<code>merge_and_unload</code>), and pack it in a travel bag (4-bit AWQ) for fast delivery (vLLM).</div>
 
@@ -51,6 +116,20 @@ peft_model = PeftModel.from_pretrained(base, "./outputs/domain-qlora-dpo")
 merged = peft_model.merge_and_unload()
 merged.save_pretrained("./outputs/domain-merged")</code></pre>
 
+<div class="svg-lab" id="lab-lora-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Full W₀ → LoRA → QLoRA → Merged</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-lf="0">1. Full Fine-Tune</button>
+    <button data-lf="1">2. LoRA (B·A)</button>
+    <button data-lf="2">3. QLoRA (NF4)</button>
+    <button data-lf="3">4. merge_and_unload()</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from full fine-tuning to LoRA to QLoRA to merged weights">
+    <g id="lf-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="lf-note">Step 1: Full fine-tuning updates 100% of <code>W₀</code> — optimizer states need ~64 GB+ VRAM for an 8B model.</div>
+</div>
+
 <h3>The “why?” ladder</h3>
 <div data-flash>
 <div class="box why"><b>Why run the baseline eval on the untuned model BEFORE training?</b><br>Without a before-score on the exact same held-out test set, you cannot tell whether fine-tuning improved accuracy or just wasted GPU hours.</div>
@@ -70,6 +149,7 @@ merged.save_pretrained("./outputs/domain-merged")</code></pre>
 <li><b>Hydraulic press:</b> Fuses adapter + shrinks to 4-bit — <i>Merge &amp; quantize</i>.</li>
 <li><b>Wind tunnel:</b> Serves via vLLM and proves the lift — <i>Eval on vLLM</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question (with today’s DSA: Top-K Frequent Tokens via Heap)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -150,17 +230,87 @@ def top_k_tokens(tokens, k):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why run eval.py on the untuned base model before QLoRA training?","o":["To warm up the tokenizer","To establish a baseline score on the exact same held-out test set","To delete the training data","To skip decontamination"],"a":1,"e":"You can only prove fine-tuning helped by comparing against the untuned baseline on a clean holdout."},{"q":"What does merge_and_unload() do to a LoRA adapter?","o":["Deletes the base model","Folds (α/r)BA into W0 so serving has zero adapter overhead","Converts text to audio","Runs DPO automatically"],"a":1,"e":"Merging combines the adapter delta into the base weights for standard zero-overhead inference."},{"q":"Why is a too-high learning rate dangerous during DPO?","o":["It speeds up tokenization","It can collapse the policy model into repetitive text or forget general skills","It disables LoRA","It increases VRAM 10×"],"a":1,"e":"DPO uses very small learning rates (e.g., 5e-6) to gently steer preferences without breaking the SFT model."},{"q":"Why use a heap instead of full sorting for Top-K frequent tokens?","o":["Sorting is O(u log u) while a size-k heap is O(u log k)","Heaps do not need counts","Sorting fails on strings","Heaps use zero memory"],"a":0,"e":"When k << u (unique tokens), a bounded heap avoids sorting the entire tail."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Walk through your Project 6 pipeline from raw logs to a merged, evaluated model. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>First curate and deduplicate training pairs while locking a decontaminated 100-item eval set. Measure the untuned base model on that eval set, train a 4-bit QLoRA SFT adapter followed by a low-LR DPO pass, merge the adapter into the base weights with <code>merge_and_unload()</code>, and re-run the eval suite before quantizing and serving on vLLM.</details>
 <div data-teach data-prompt="Explain to a teammate why you lock the eval set and run a baseline score before touching LoRA hyperparameters."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Curate, deduplicate, and decontaminate before training.</li><li>Benchmark untuned baseline vs. QLoRA SFT + DPO on the same holdout.</li><li>Merge LoRA weights before quantizing and serving on vLLM.</li></ol></div>
 <p class="mut">Tomorrow (Day 48, Sat 6 Feb): Project 6 Day 2 — Quantize, Serve on vLLM, Benchmark + Week 7 Interview Prep (5 Technical + 1 HR).</p>
 <div class="nav"><a href="../day-046-multimodal-voice-realtime/">← Day 46</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  let lMode='leak'; const ovEl=ML.$('#lk-ov');
+  const updLk=()=>{
+    const ov=lMode==='clean'?0:+ovEl.value;
+    ML.$('#lk-ov-n').textContent=ov+'%';
+    ML.$('#lk-ov-lbl').textContent=ov===0?'Overlap: 0% (Clean ✓)':'Overlap: '+ov+'% leaked';
+    const rep=Math.min(99,68+Math.round(ov*0.75)),prod=lMode==='clean'?84:68;
+    const be=ML.$('#lk-bar-eval'),bp=ML.$('#lk-bar-prod');
+    be.setAttribute('width',Math.round((rep/100)*508));
+    bp.setAttribute('width',Math.round((prod/100)*508));
+    if(lMode==='clean'){
+      be.setAttribute('class','svg-bar s3'); ML.$('#lk-eval-txt').textContent='Clean Holdout Eval: 84% (honest lift ✓)';
+      ML.$('#lk-prod-txt').textContent='True Unseen Prod: 84% (matches eval!)';
+      ML.$('#lk-mem').textContent='Learns real patterns'; ML.$('#lk-res-box').setAttribute('class','s3');
+      ML.$('#lk-res-t').textContent='Honest 84% Eval'; ML.$('#lk-res-s').textContent='Matches Prod ✓';
+    }else{
+      be.setAttribute('class','svg-bar s5'); ML.$('#lk-eval-txt').textContent='Reported Eval: '+rep+'% (inflated by '+ov+'% leak)';
+      ML.$('#lk-prod-txt').textContent='True Unseen Prod: 68% (no real gain!)';
+      ML.$('#lk-mem').textContent='Memorizes leaked Qs'; ML.$('#lk-res-box').setAttribute('class','s5');
+      ML.$('#lk-res-t').textContent='Fake '+rep+'% Eval'; ML.$('#lk-res-s').textContent='Prod still ~68% ✗';
+    }
+  };
+  ML.$('#lab-leak').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.lmode;
+    if(p){
+      ML.$$('#lk-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#lk-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Leaked eval items get memorized, inflating your eval score while real production accuracy stays flat.':'❌ <b>Not quite!</b> Memorizing leaked eval items fakes a high eval score without helping unseen production inputs.';
+      ML.award('d47-pred',2,'Predicted eval contamination trap');
+    }
+    if(m){lMode=m; ML.$$('#lab-leak [data-lmode]').forEach(b=>b.classList.toggle('on',b.dataset.lmode===m)); updLk();}
+  });
+  ovEl.oninput=()=>{lMode='leak'; ML.$$('#lab-leak [data-lmode]').forEach(b=>b.classList.toggle('on',b.dataset.lmode==='leak')); updLk();};
+
+  const d47Note=ML.$('#d47-note'),d47Svg=ML.$('#d47-svg'),d47Mac=ML.$('#d47-macro');
+  const d47Info={
+    1:'<b>① Curate &amp; Decontaminate:</b> Deduplicate training pairs and lock a clean 100-item holdout eval set.',
+    2:'<b>② Baseline Eval:</b> Measure untuned base model accuracy BEFORE training so you have a true before-score.',
+    3:'<b>③ QLoRA + DPO:</b> Freeze 4-bit NF4 base weights, train &lt;1% adapter params with SFT, then align with low-LR DPO.',
+    4:'<b>④ Merge &amp; Quantize:</b> Fold <code>(α/r)BA</code> into <code>W₀</code> via <code>merge_and_unload()</code>, then quantize to 4-bit AWQ/GGUF.',
+    5:'<b>⑤ Serve + Re-Eval:</b> Serve on vLLM and verify both quality lift and tokens/sec on the same holdout.'
+  };
+  ML.$('#lab-d47-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d47-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d47Svg.style.display=z==='zoom'?'block':'none'; d47Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d47-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d47-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d47Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d47-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d47Note.innerHTML=d47Info[nd.dataset.step];}
+  });
+
+  const lfStage=ML.$('#lf-stage'),lfNote=ML.$('#lf-note');
+  const lfViews=[
+    `<rect x="40" y="24" width="420" height="78" rx="10" class="s5"/><text x="250" y="56" text-anchor="middle" font-size="14" font-weight="700">W₀ (100% trainable · 16-bit)</text><text x="250" y="80" text-anchor="middle" font-size="11.5">8B params + Adam states ≈ 64+ GB VRAM</text>`,
+    `<g><rect x="25" y="24" width="210" height="78" rx="10" class="s1"/><text x="130" y="56" text-anchor="middle" font-size="13" font-weight="700">W₀ Frozen (16-bit)</text><text x="130" y="78" text-anchor="middle" font-size="11">16 GB base weights</text><text x="255" y="68" font-size="18" font-weight="700">+</text><rect x="280" y="24" width="195" height="78" rx="10" class="s3 svg-pulse"/><text x="377" y="56" text-anchor="middle" font-size="13" font-weight="700">(α/r) · B · A</text><text x="377" y="78" text-anchor="middle" font-size="11">&lt;1% trainable params</text></g>`,
+    `<g><rect x="25" y="24" width="210" height="78" rx="10" class="s2"/><text x="130" y="56" text-anchor="middle" font-size="13" font-weight="700">W₀ Frozen (4-bit NF4)</text><text x="130" y="78" text-anchor="middle" font-size="11">~4.5 GB · fits 16 GB GPU!</text><text x="255" y="68" font-size="18" font-weight="700">+</text><rect x="280" y="24" width="195" height="78" rx="10" class="s3 svg-pulse"/><text x="377" y="56" text-anchor="middle" font-size="13" font-weight="700">LoRA (BF16)</text><text x="377" y="78" text-anchor="middle" font-size="11">paged optimizers</text></g>`,
+    `<g><rect x="75" y="24" width="350" height="78" rx="10" class="s3 svg-pulse"/><text x="250" y="54" text-anchor="middle" font-size="14" font-weight="700">W_merged = W₀ + (α/r)BA</text><text x="250" y="78" text-anchor="middle" font-size="11.5">Zero adapter overhead → ready for 4-bit AWQ + vLLM</text></g>`
+  ];
+  const lfNotes=[
+    'Step 1: Full fine-tuning updates 100% of <code>W₀</code> — optimizer states need ~64+ GB VRAM for an 8B model.',
+    'Step 2: LoRA freezes <code>W₀</code> and trains only low-rank matrices <code>B · A</code> (&lt;1% of params).',
+    'Step 3: QLoRA quantizes frozen <code>W₀</code> to 4-bit NF4, fitting an 8B fine-tune on a single 16–24 GB GPU.',
+    'Step 4: <code>merge_and_unload()</code> folds the adapter back into <code>W₀</code> for zero-overhead serving.'
+  ];
+  const setLf=i=>{lfStage.innerHTML=lfViews[i];lfNote.innerHTML=lfNotes[i];ML.$$('#lab-lora-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.lf===i));};
+  ML.$('#lab-lora-fade').onclick=e=>{if(e.target.dataset.lf!==undefined)setLf(+e.target.dataset.lf);}; setLf(0);
+});
+</script>
 </main></body></html>

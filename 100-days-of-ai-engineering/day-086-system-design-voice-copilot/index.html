@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Keep <mark>voice-to-voice latency under 400 ms</mark> by terminating <mark>WebRTC</mark> at the nearest regional Edge POP / SFU before bridging over private backbone to your model region.</li><li>Use <mark>non-blocking async tool execution</mark> + spoken filler acks (“Checking your calendar now…”) so a 2-second DB query never creates awkward dead air.</li><li>Send screen/camera frames at <mark>1 fps (or on-change keyframe diff)</mark> instead of 30 fps to slash multimodal token burn by 30×.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 85’s <b>IQFW</b> acronym and explain why multi-tenant gateways enforce both RPM and TPM. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Designing a global <mark>Voice &amp; Screen-Sharing Copilot</mark> is an exercise in strict millisecond budgeting: 50 ms WebRTC edge hop + 40 ms VAD/endpointing + 200 ms native multimodal TTFT + 30 ms jitter buffer. Every extra TCP hop, blocking tool call, or 30-fps video stream breaks conversational flow.</div>
 <div class="scroll"><table>
@@ -25,23 +27,86 @@
 <tr><td>User shares 1080p 60Hz screen during a 10-minute call.</td><td>Send 720p keyframes at 1 fps (or on DOM/pixel diff): ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-d86-budget">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Sub-400ms Voice &amp; Vision Pipeline (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d86-pred">
+    <span class="mut" style="align-self:center">Tokyo user pauses 350 ms after “Um, check my…” on a static screen. With Central DC + 300ms VAD + 30fps, predict:</span>
+    <button data-p="a">Cuts off mid-thought &amp; burns 30× tokens</button>
+    <button data-p="b">Zero lag &amp; cheap</button>
+    <button data-p="c">Audio speeds up</button>
+  </div>
+  <svg viewBox="0 0 540 225" role="img" aria-label="Animated voice copilot latency and token budget diagram">
+    <defs><marker id="md86" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="132" height="68" rx="10" class="s1"/>
+    <text x="78" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d86-in-t">Tokyo Browser</text>
+    <text x="78" y="56" text-anchor="middle" font-size="10.5" id="d86-in-s">30 fps screen + audio</text>
+    <path d="M146 48H206" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md86)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M146,48 L206,48"/></circle>
+    <rect x="210" y="14" width="142" height="68" rx="10" class="s5 svg-pulse" id="d86-mid-b"/>
+    <text x="281" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d86-mid-t">Central US DC</text>
+    <text x="281" y="56" text-anchor="middle" font-size="10.5" id="d86-mid-s">+180ms RTT · 300ms VAD</text>
+    <path d="M354 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md86)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s5" id="d86-out-b"/>
+    <text x="467" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d86-out-t">Cut off + Lag!</text>
+    <text x="467" y="56" text-anchor="middle" font-size="10.5" id="d86-out-s">Dead air on tool call</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Voice-to-Voice TTFA Budget (Target &lt; 400 ms):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="430" height="24" rx="6" class="s5 svg-bar" id="d86-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="d86-bar-lbl">TTFA: 620 ms (Over 400ms budget · 30× vision burn)</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="d86-sub">Toggle ESKA Edge and drag Tool Delay to see how async spoken acks keep perceived latency low.</text>
+    <rect x="16" y="190" width="508" height="24" rx="6" class="s4" id="d86-ack-b"/>
+    <text x="270" y="206" text-anchor="middle" font-size="11" font-weight="700" id="d86-ack-t">Blocking tool call → user hears awkward silence</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="naive">Naive Central (30fps · 300ms VAD)</button>
+    <button data-mode="eska">ESKA Edge (1fps diff · Semantic VAD ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Tool Delay <input type="range" id="d86-delay" min="0" max="2000" step="200" value="400" style="width:90px"> <b id="d86-delay-n">400ms</b></label>
+  </div>
+  <div class="svg-lab-note" id="d86-note">Predict first above, then switch to <b>ESKA Edge</b> and slide Tool Delay up to 2,000 ms.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Global Low-Latency Voice Copilot Architecture">
+<div class="svg-lab" id="lab-d86-arch">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step ESKA</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d86-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d86-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Edge WebRTC into Multimodal Session to Async Tools">
+      <defs><marker id="md86m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="125" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Edge SFU + VAD</text><text x="74" y="68" text-anchor="middle" font-size="10.5">Opus + 1fps diff</text>
+      <path d="M139 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md86m)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ Live Model ]</text><text x="235" y="67" text-anchor="middle" font-size="10.5">~200ms audio out</text>
+      <path d="M296 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md86m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s4"/><text x="390" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Async + TTFA</text><text x="390" y="68" text-anchor="middle" font-size="10.5">spoken ack + p95</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step ESKA</b> above to zoom into all five pipeline stages.</p>
+  </div>
+<svg data-steps id="d86-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Global Low-Latency Voice Copilot Architecture">
 <defs><marker id="a86" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a86)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Nearest WebRTC Edge POP</text><text x="165" y="58" text-anchor="middle" font-size="12">Opus UDP + AEC + 1fps screen diff</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Semantic Turn / VAD Engine</text><text x="165" y="148" text-anchor="middle" font-size="12">barge-in cancel + flush playback</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Native Multimodal Session</text><text x="165" y="238" text-anchor="middle" font-size="12">audio+image in → audio out (~200ms)</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async Tool Worker Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">non-blocking DB/API + spoken ack</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Transcript + Latency Telemetry</text><text x="165" y="418" text-anchor="middle" font-size="12">log TTFA (time-to-first-audio) p95</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Nearest WebRTC Edge POP</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">Opus UDP + AEC + 1fps screen diff</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Semantic Turn / VAD Engine</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">barge-in cancel + flush playback</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Native Multimodal Session</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">audio+image in → audio out (~200ms)</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async Tool Worker Pool</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">non-blocking DB/API + spoken ack</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Transcript + Latency Telemetry</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">log TTFA (time-to-first-audio) p95</text></g>
 </svg>
+  <div class="svg-lab-note" id="d86-arch-note">Tap any box ①–⑤ to inspect its role, or click <b>🙈 Test Memory</b> to blank out titles and recall ESKA.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>WebRTC Edge POP = a local cell tower connecting to fiber optic backbone.</b> Instead of yelling across the ocean over choppy Wi-Fi, your browser connects via UDP to a tower 20 ms away, which forwards audio cleanly over dedicated fiber.</div>
 <div class="box ana"><b>Semantic turn detection vs. fixed silence timer = a human listener vs. a stopwatch.</b> If someone pauses for 400 ms after saying “Um, let me check…”, a dumb 300 ms silence timer interrupts them! Semantic VAD waits when the sentence is clearly incomplete and responds fast when it’s done.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>SFU (Selective Forwarding Unit)</b><br>Media server (e.g. LiveKit) routing low-latency WebRTC audio/video streams between clients and backend AI workers at regional edge POPs.</div>
@@ -57,6 +122,7 @@ async def run_voice_tool(session, tool_fn, *args):
     await session.say("Checking that for you now.")
     return await task</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why track TTFA (Time to First Audio) p95 instead of just average LLM latency?</b><br>Average latency hides 1.5-second tail spikes caused by cold connections, long tool calls, or aggressive jitter buffers that ruin conversation feel.</div>
@@ -68,6 +134,24 @@ async def run_voice_tool(session, tool_fn, *args):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Streaming 30 fps raw screen video into a VLM · Blocking the audio loop on synchronous HTTP tool calls · Using a rigid 300 ms silence timer that interrupts users mid-sentence.</div>
 
+<div class="svg-lab" id="lab-d86-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Naive Pipeline vs. ESKA Voice Copilot</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="pause">“Um, let me check…” (400ms pause)</button>
+    <button data-q="tool">Calendar API takes 1,800 ms</button>
+    <button data-q="screen">Static screen for 20 seconds</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Contrastive comparison of Naive vs ESKA voice copilot">
+    <rect x="10" y="12" width="130" height="38" rx="8" class="s5"/><text x="75" y="35" text-anchor="middle" font-size="12" font-weight="700">Naive Pipeline</text>
+    <path d="M144 31H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="12" width="308" height="38" rx="8" id="d86-nv-b" class="s5"/><text x="356" y="35" text-anchor="middle" font-size="11.5" id="d86-nv-t">✗ 300ms timer cuts user off mid-sentence</text>
+    <rect x="10" y="62" width="130" height="38" rx="8" class="s3"/><text x="75" y="85" text-anchor="middle" font-size="12" font-weight="700">ESKA Copilot</text>
+    <path d="M144 81H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="62" width="308" height="38" rx="8" id="d86-es-b" class="s3"/><text x="356" y="85" text-anchor="middle" font-size="11.5" id="d86-es-t">✓ Semantic VAD waits for incomplete thought</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — ESKA:</b> <i>Design sub-400ms voice copilots with ESKA.</i><br><b>E</b>dge WebRTC SFU · <b>S</b>emantic turn + barge-in · <b>K</b>eyframe 1-fps diff · <b>A</b>sync tool acks.</div>
 <div class="box ana" data-palace data-e="📡,🧠,🖼️,⚡,⏱️"><b>Memory palace: five stops at an air-traffic radio tower</b>
@@ -77,6 +161,7 @@ async def run_voice_tool(session, tool_fn, *args):
 <li><b>Co-pilot runner:</b> Fetches DB data while pilot speaks — <i>Async tool</i>.</li>
 <li><b>TTFA gauge:</b> Keeps p95 under 400 ms — <i>TTFA telemetry</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Budget a <b>400 ms TTFA</b> voice pipeline by assigning realistic target ms to each stage:</p>
 <div class="scroll"><table>
@@ -86,6 +171,7 @@ async def run_voice_tool(session, tool_fn, *args):
 <tr><td>Return Audio + Jitter Buffer</td><td>________ ms (~80 ms)</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Trapping Rain Water)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -171,17 +257,96 @@ assert trap_water([]) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why terminate WebRTC at a regional Edge SFU rather than one central datacenter?","o":["It minimizes UDP packet loss and jitter over the public internet before bridging on fiber","WebRTC only works in 1 region","It disables audio","It skips VAD"],"a":0,"e":"Close edge POPs keep audio crisp and TTFA low globally."},{"q":"How should a screen-sharing copilot avoid burning 30× extra vision tokens?","o":["Send frames at 1 fps or only when pixels/DOM change above a diff threshold","Send 60 fps 4K PNGs","Disable screenshots completely","Convert images to MP3"],"a":0,"e":"Keyframe diffing eliminates redundant static frames."},{"q":"Why combine acoustic VAD with semantic turn detection?","o":["So the AI doesn’t interrupt natural 'um...' pauses while still replying fast at true turn ends","To increase latency to 5 seconds","To disable barge-in","To skip Opus encoding"],"a":0,"e":"Semantic cues distinguish mid-thought pauses from completed turns."},{"q":"In Trapping Rain Water Two Pointers, why can we compute water on the shorter side immediately?","o":["The taller wall on the opposite side guarantees water won’t spill out that way","Because arrays are sorted","Both sides are always equal","To use O(n) extra arrays"],"a":0,"e":"Water level at the shorter side is bounded by its own side’s running max."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Design a global sub-400ms Voice &amp; Screen-Sharing Copilot and budget its latency &amp; vision token cost. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Terminate WebRTC (Opus + AEC) at regional Edge SFUs and send screen updates only at 1 fps or on visual diff. Pair acoustic VAD with semantic turn detection and instant barge-in buffer flushing into a native multimodal session (~220 ms TTFA). Run tool calls asynchronously with spoken filler acks, and track p95 TTFA alongside text transcripts.</details>
 <div data-teach data-prompt="Explain to a peer how Edge SFUs, semantic turn detection, and 1-fps keyframe diffs keep a voice copilot fast and affordable."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Terminate WebRTC at regional Edge SFUs for low-jitter global TTFA.</li><li>Pair semantic turn detection with barge-in and non-blocking async tool acks.</li><li>Throttle screen/video frames to 1 fps or visual-change keyframes.</li></ol></div>
 <p class="mut">Tomorrow (Day 87, Wed 17 Mar): Debugging Production AI Incidents — Postmortems, Rollbacks &amp; Canary Deploys. DSA: First Bad Version.</p>
 <div class="nav"><a href="../day-085-system-design-multi-tenant-billing/">← Day 85</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const lab=ML.$('#lab-d86-budget'),delEl=ML.$('#d86-delay');
+  let mode='naive';
+  const upd=()=>{
+    const d=+delEl.value; ML.$('#d86-delay-n').textContent=d+'ms';
+    const base=mode==='naive'?420:260;
+    const ttfa=mode==='naive'?base+d:base;
+    const w=Math.min(508,Math.max(120,Math.round(ttfa/1200*508)));
+    const bar=ML.$('#d86-bar');
+    bar.setAttribute('width',w);
+    bar.setAttribute('class','svg-bar '+(ttfa<=400?'s3':'s5'));
+    ML.$('#d86-bar-lbl').textContent=mode==='naive'?`TTFA: ${ttfa} ms (Over 400ms budget · 30× vision burn)`:`TTFA: ${ttfa} ms (Sub-400ms ✓ · 1fps keyframe diff)`;
+    if(mode==='naive'){
+      ML.$('#d86-in-s').textContent='30 fps screen + audio';
+      ML.$('#d86-mid-b').setAttribute('class','s5 svg-pulse');
+      ML.$('#d86-mid-t').textContent='Central US DC';
+      ML.$('#d86-mid-s').textContent='+180ms RTT · 300ms VAD';
+      ML.$('#d86-out-b').setAttribute('class','s5');
+      ML.$('#d86-out-t').textContent='Cut off + Lag!';
+      ML.$('#d86-out-s').textContent=d>0?`${d}ms dead air on tool`:'30× wasted frames';
+      ML.$('#d86-ack-b').setAttribute('class','s5');
+      ML.$('#d86-ack-t').textContent=d>0?`Blocking tool (${d}ms) → awkward silence`:'No async ack needed at 0ms, but 30fps still burns tokens';
+    }else{
+      ML.$('#d86-in-s').textContent='1 fps pixel-diff + Opus';
+      ML.$('#d86-mid-b').setAttribute('class','s3 svg-pulse');
+      ML.$('#d86-mid-t').textContent='Tokyo Edge SFU';
+      ML.$('#d86-mid-s').textContent='20ms hop · Semantic VAD';
+      ML.$('#d86-out-b').setAttribute('class','s3');
+      ML.$('#d86-out-t').textContent='260ms TTFA ✓';
+      ML.$('#d86-out-s').textContent='30× fewer vision tokens';
+      ML.$('#d86-ack-b').setAttribute('class','s3');
+      ML.$('#d86-ack-t').textContent=d>0?`Async task (${d}ms) + immediate “Checking that now…” (<260ms)`:'Direct native audio response in 260 ms ✓';
+    }
+  };
+  lab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d86-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d86-note').innerHTML=p==='a'?'✅ <b>Correct!</b> A rigid 300 ms timer cuts off the 350 ms “Um…” pause, +180 ms RTT blows past 400 ms, and 30 fps burns 30× tokens.':'❌ <b>Not quite!</b> Central RTT + 300 ms VAD + 30 fps cuts off the user and burns 30× vision tokens.';
+      ML.award('d86-pred',2,'Predicted voice copilot bottleneck');
+    }
+    if(m){mode=m;ML.$$('#lab-d86-budget [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));upd();}
+  });
+  delEl.oninput=upd; upd();
+
+  const aNote=ML.$('#d86-arch-note'),aSvg=ML.$('#d86-svg'),aMacro=ML.$('#d86-macro');
+  const aInfo={
+    1:'<b>① Nearest WebRTC Edge POP:</b> Terminates Opus UDP close to user (~20ms) with AEC and 1-fps screen diffing.',
+    2:'<b>② Semantic Turn / VAD:</b> Combines acoustic VAD + prosody so “um…” pauses aren’t interrupted; flushes audio on barge-in.',
+    3:'<b>③ Native Multimodal Session:</b> Streams audio+keyframes directly to the model (~200ms TTFA) without STT→LLM→TTS hops.',
+    4:'<b>④ Async Tool Worker Pool:</b> Runs slow DB/API calls via <code>asyncio.create_task</code> while speaking a quick filler ack.',
+    5:'<b>⑤ Transcript + Telemetry:</b> Logs text transcripts for evals and tracks p95 TTFA under 400 ms.'
+  };
+  ML.$('#lab-d86-arch').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d86-arch [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));aSvg.style.display=z==='zoom'?'block':'none';aMacro.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d86-blank'){const on=e.target.classList.toggle('on');ML.$$('#d86-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));aNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its ESKA stage!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d86-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');aNote.innerHTML=aInfo[nd.dataset.step];}
+  });
+
+  const cmpData={
+    pause:[['s5','✗ 300ms timer cuts user off mid-sentence'],['s3','✓ Semantic VAD waits for incomplete thought']],
+    tool:[['s5','✗ Blocks audio loop for 1,800 ms of dead air'],['s3','✓ Speaks “Checking now…” while task runs async']],
+    screen:[['s5','✗ Sends 600 identical frames (30× token burn)'],['s3','✓ Keyframe diff skips static frames (0 extra tokens)']]
+  };
+  ML.$('#lab-d86-cmp').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-d86-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [nv,es]=cmpData[q];
+    ML.$('#d86-nv-b').setAttribute('class',nv[0]); ML.$('#d86-nv-t').textContent=nv[1];
+    ML.$('#d86-es-b').setAttribute('class',es[0]); ML.$('#d86-es-t').textContent=es[1];
+  };
+});
+</script>
 </main></body></html>

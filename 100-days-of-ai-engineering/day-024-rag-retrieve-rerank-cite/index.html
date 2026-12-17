@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Use a <mark>two-stage funnel</mark>: retrieve top-30 fast with hybrid search, then <mark>rerank</mark> down to top-5 with a cross-encoder.</li><li>Pass chunk IDs into the prompt and require <mark>inline citations</mark> (e.g., <code>[doc-12]</code>) plus an explicit <code>UNKNOWN</code> fallback if no chunk answers the question.</li><li><mark>Lost in the middle:</mark> put the highest-ranked chunks at the top and bottom of the context block, not buried in the center.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 23’s <b>HBR</b> acronym and write down the RRF formula from memory. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Stuffing 30 noisy chunks into an LLM prompt wastes tokens and causes hallucinations. A <mark>cross-encoder reranker</mark> reads the query and each candidate chunk <i>together</i> to pick the sharpest top-5, and a grounded prompt forces the model to <mark>cite its sources</mark> or say <code>UNKNOWN</code>.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>Wrap retrieved chunks in XML tags labelled as untrusted data (Day 18).</td><td>Why retrieved PDFs still need prompt-injection protection: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-funnel">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Two-Stage Retrieval Funnel (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="fn-pred">
+    <span class="mut" style="align-self:center">A cross-encoder reads <code>[query + chunk]</code> together for every candidate. Running it directly on <b>1,000,000 docs</b> instead of top-30 takes:</span>
+    <button data-p="a">~5 ms (same as bi-encoder)</button>
+    <button data-p="b">Minutes / hours (1M full passes!)</button>
+    <button data-p="c">Zero extra compute</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated two-stage RAG retrieval and cross-encoder reranking funnel">
+    <defs><marker id="mfn1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="130" height="72" rx="10" class="s1"/>
+    <text x="77" y="36" text-anchor="middle" font-size="12" font-weight="700">1,000,000 DOCS</text>
+    <text x="77" y="56" text-anchor="middle" font-size="11" id="fn-s1-l1">Bi-encoder + BM25</text>
+    <text x="77" y="74" text-anchor="middle" font-size="10.5" id="fn-s1-l2">→ shortlist top 30</text>
+    <path d="M144 50H194" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mfn1)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M144,50 L194,50"/></circle>
+    <rect x="198" y="14" width="170" height="72" rx="10" class="s2 svg-pulse" id="fn-mbox"/>
+    <text x="283" y="36" text-anchor="middle" font-size="12" font-weight="700" id="fn-mt">CROSS-ENCODER</text>
+    <text x="283" y="56" text-anchor="middle" font-size="11" id="fn-ml1">Scores 30 pairs</text>
+    <text x="283" y="74" text-anchor="middle" font-size="10.5" id="fn-ml2">keeps sharpest top 5</text>
+    <path d="M370 50H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mfn1)"/>
+    <rect x="412" y="14" width="116" height="72" rx="10" class="s3" id="fn-rbox"/>
+    <text x="470" y="44" text-anchor="middle" font-size="13" font-weight="700" id="fn-lat">~85 ms</text>
+    <text x="470" y="66" text-anchor="middle" font-size="10.5" font-weight="700" id="fn-stat">Fast + Sharp ✓</text>
+    <text x="16" y="116" font-size="11.5" font-weight="700">Reranker Latency &amp; Precision Budget (Stage-1 Top-K = <tspan id="fn-k-svg">30</tspan>):</text>
+    <rect x="16" y="128" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="128" width="95" height="24" rx="6" class="s3 svg-bar" id="fn-bar"/>
+    <text x="26" y="144" font-size="11" font-weight="700" id="fn-bar-lbl">2-Stage (30 → 5): ~85 ms · high precision</text>
+    <text x="16" y="178" font-size="11" fill="var(--mut)" id="fn-sub">Bi-encoder pre-computes 1M doc vectors; cross-encoder only runs on the top-30 shortlist.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-fm="two">2-Stage Funnel (✓)</button>
+    <button data-fm="one">1-Stage Cross-Encoder on 1M (✗)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Stage-1 K <input type="range" id="fn-k" min="10" max="50" step="10" value="30" style="width:85px"> <b id="fn-kn">30</b></label>
+  </div>
+  <div class="svg-lab-note" id="fn-note">Make a prediction above, then toggle between <b>2-Stage Funnel</b> and <b>1-Stage Cross-Encoder</b> or drag Stage-1 K.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: two-stage RAG pipeline with retrieve, rerank, cite, answer">
+<div class="svg-lab" id="lab-d24-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step RAG</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d24-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d24-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Query into Retrieve and Rerank to Cited Answer">
+      <defs><marker id="md24" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="115" height="62" rx="10" class="s1"/><text x="69" y="49" text-anchor="middle" font-size="13" font-weight="700">Query</text><text x="69" y="68" text-anchor="middle" font-size="11">rewritten</text>
+      <path d="M129 53H167" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md24)"/>
+      <rect x="171" y="16" width="122" height="74" rx="12" class="s2 svg-pulse"/><text x="232" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ 30 → Top 5 ]</text><text x="232" y="67" text-anchor="middle" font-size="10.5">retrieve + rerank</text>
+      <path d="M295 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md24)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">Cited Answer</text><text x="391" y="68" text-anchor="middle" font-size="11">[doc_id] verified</text>
+    </svg>
+  </div>
+<svg data-steps id="d24-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: two-stage RAG pipeline with retrieve, rerank, cite, answer">
 <defs><marker id="a24" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a24)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Hybrid retrieve (top 30)</text><text x="165" y="58" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cross-encoder rerank</text><text x="165" y="148" text-anchor="middle" font-size="12">score (query, chunk) pairs → keep top 5</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assemble grounded prompt</text><text x="165" y="238" text-anchor="middle" font-size="12">labelled &lt;doc id="..."&gt; tags + fallback</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Generate with citations</text><text x="165" y="328" text-anchor="middle" font-size="12">temperature=0 · cite [doc_id]</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify citations</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs exist in retrieved set</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Hybrid retrieve (top 30)</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cross-encoder rerank</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">score (query, chunk) pairs → keep top 5</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assemble grounded prompt</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">labelled &lt;doc id="..."&gt; tags + fallback</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Generate with citations</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">temperature=0 · cite [doc_id]</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify citations</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs exist in retrieved set</text></g>
 </svg>
+  <div class="svg-lab-note" id="d24-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Two-stage retrieval = resume screening + technical interview.</b> An HR filter (bi-encoder) scans 10,000 resumes in seconds to shortlist 30 candidates. Then a senior engineer (cross-encoder) reads those 30 carefully side-by-side with the job spec to pick the top 5.</div>
 <div class="box ana"><b>Citations = footnotes in a court brief.</b> Every claim must point to an exhibit ID (<code>[doc-4]</code>). If no exhibit supports the claim, the lawyer says “not in evidence” (<code>UNKNOWN</code>) instead of inventing a fact.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Cross-encoder reranker</b><br>A model that feeds <code>[query + chunk]</code> together through attention layers to output a high-precision relevance score.</div>
@@ -60,6 +124,92 @@ msgs = [
 ]
 print(model.invoke(msgs).content)</code></pre>
 
+<div class="svg-lab" id="lab-d24-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: 30 Hits → Reranked Top-5 → &lt;doc&gt; Sandbox → Verified [id]</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. 30 Noisy Hits</button>
+    <button data-f="1">2. Reranked Top-5</button>
+    <button data-f="2">3. &lt;doc&gt; Sandbox</button>
+    <button data-f="3">4. Verify [id]</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading across retrieve, rerank, prompt assembly, and citation verification">
+    <g id="d24-fstage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d24-fnote">Step 1: Hybrid search returns 30 candidates—high recall, but noisy chunks sit mixed in.</div>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+  // Lab 1: Two-Stage Funnel
+  let fnMode='two';
+  const kEl=ML.$('#fn-k');
+  const updFn=()=>{
+    const k=+kEl.value; ML.$('#fn-kn').textContent=k; ML.$('#fn-k-svg').textContent=k;
+    const b=ML.$('#fn-bar'),mbox=ML.$('#fn-mbox'),rbox=ML.$('#fn-rbox');
+    if(fnMode==='two'){
+      const ms=40+Math.round(k*1.5);
+      ML.$('#fn-s1-l1').textContent='Bi-encoder + BM25'; ML.$('#fn-s1-l2').textContent=`→ shortlist top ${k}`;
+      mbox.setAttribute('class','s2 svg-pulse'); ML.$('#fn-mt').textContent='CROSS-ENCODER';
+      ML.$('#fn-ml1').textContent=`Scores ${k} pairs`; ML.$('#fn-ml2').textContent='keeps sharpest top 5';
+      rbox.setAttribute('class','s3'); ML.$('#fn-lat').textContent=`~${ms} ms`; ML.$('#fn-stat').textContent='Fast + Sharp ✓';
+      b.setAttribute('width',Math.min(260,ms*2)); b.setAttribute('class','svg-bar s3');
+      ML.$('#fn-bar-lbl').textContent=`2-Stage (${k} → 5): ~${ms} ms · high precision`;
+      ML.$('#fn-sub').textContent=`Bi-encoder pre-computes 1M doc vectors; cross-encoder only runs on the top-${k} shortlist.`;
+    }else{
+      ML.$('#fn-s1-l1').textContent='No bi-encoder filter'; ML.$('#fn-s1-l2').textContent='passes all 1,000,000';
+      mbox.setAttribute('class','s5 svg-pulse'); ML.$('#fn-mt').textContent='CROSS-ENCODER';
+      ML.$('#fn-ml1').textContent='1,000,000 full passes!'; ML.$('#fn-ml2').textContent='cannot pre-compute vectors';
+      rbox.setAttribute('class','s5'); ML.$('#fn-lat').textContent='~18 mins'; ML.$('#fn-stat').textContent='TIMEOUT ✗';
+      b.setAttribute('width','508'); b.setAttribute('class','svg-bar s5');
+      ML.$('#fn-bar-lbl').textContent='1-Stage Cross-Encoder on 1M docs: ~18 minutes per query (Unusable!)';
+      ML.$('#fn-sub').textContent='Cross-encoders attend across [query + doc] jointly, so they cannot index documents ahead of time.';
+    }
+  };
+  ML.$('#lab-funnel').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.fm;
+    if(p){
+      ML.$$('#fn-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#fn-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Cross-encoders cannot pre-compute document vectors—scoring 1M pairs takes minutes!':'❌ <b>Not quite!</b> Running a cross-encoder on 1M pairs means 1M full transformer passes—toggle <b>1-Stage</b> to see.';
+      ML.award('d24-pred',2,'Predicted cross-encoder bottleneck');
+    }
+    if(m){fnMode=m; ML.$$('#lab-funnel [data-fm]').forEach(b=>b.classList.toggle('on',b.dataset.fm===m)); updFn();}
+  });
+  kEl.oninput=updFn;
+
+  // Lab 2: Zoom-In Schema & Active Recall
+  const d24Note=ML.$('#d24-note'),d24Svg=ML.$('#d24-svg'),d24Mac=ML.$('#d24-macro');
+  const d24Info={
+    1:'<b>① Hybrid retrieve (top 30):</b> Fast Stage-1 funnel using pre-filtered dense + BM25 + RRF.',
+    2:'<b>② Cross-encoder rerank:</b> Reads <code>(query, chunk)</code> together to pick the sharpest top 5.',
+    3:'<b>③ Grounded prompt:</b> Wraps chunks in <code>&lt;doc id="..."&gt;</code> tags and adds an <code>UNKNOWN</code> fallback.',
+    4:'<b>④ Generate with citations:</b> Uses <code>temperature=0</code> and requires inline <code>[doc_id]</code> tags.',
+    5:'<b>⑤ Verify citations:</b> Python regex confirms every cited ID actually came from <code>top_5</code>.'
+  };
+  ML.$('#lab-d24-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d24-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d24Svg.style.display=z==='zoom'?'block':'none'; d24Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d24-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d24-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d24Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d24-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d24Note.innerHTML=d24Info[nd.dataset.step];}
+  });
+
+  // Lab 3: Concreteness Fading
+  const d24FStage=ML.$('#d24-fstage'),d24FNote=ML.$('#d24-fnote');
+  const d24FViews=[
+    `<g><rect x="20" y="24" width="460" height="80" rx="10" class="s1"/><text x="250" y="54" text-anchor="middle" font-size="13" font-weight="700">Stage 1: 30 Hybrid Candidates</text><text x="250" y="78" text-anchor="middle" font-size="11.5">[doc-7] [doc-12] [doc-2] [doc-19] … (high recall, noisy order)</text></g>`,
+    `<g><rect x="20" y="22" width="215" height="84" rx="10" class="s2"/><text x="127" y="52" text-anchor="middle" font-size="12.5" font-weight="700">Cross-Encoder Top-5</text><text x="127" y="74" text-anchor="middle" font-size="11">#1 [doc-12] · #2 [doc-4] …</text><path d="M238 64H272" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="276" y="22" width="204" height="84" rx="10" class="s4"/><text x="378" y="52" text-anchor="middle" font-size="12.5" font-weight="700">Lost-in-Middle Guard</text><text x="378" y="74" text-anchor="middle" font-size="11">Best chunks at top &amp; bottom</text></g>`,
+    `<g><rect x="30" y="20" width="440" height="88" rx="10" class="s3"/><text x="250" y="48" text-anchor="middle" font-size="12.5" font-weight="700">&lt;doc id="doc-12"&gt;Refunds within 30 days…&lt;/doc&gt;</text><text x="250" y="72" text-anchor="middle" font-size="11">Treated as untrusted data (guards against indirect prompt injection)</text></g>`,
+    `<g><rect x="20" y="24" width="215" height="80" rx="10" class="s3"/><text x="127" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Answer + [doc-12] ✓</text><text x="127" y="76" text-anchor="middle" font-size="11">ID in top_5 → verified!</text><rect x="265" y="24" width="215" height="80" rx="10" class="s5"/><text x="372" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Fake [doc-99] or Missing</text><text x="372" y="76" text-anchor="middle" font-size="11">Blocked → return UNKNOWN</text></g>`
+  ];
+  const d24FNotes=[
+    'Step 1: Hybrid search returns 30 candidates—high recall, but noisy chunks sit mixed in.',
+    'Step 2: Cross-encoder reranks down to top 5, placing the strongest evidence at the start and end of context.',
+    'Step 3: Wrapping each chunk in <code>&lt;doc id="..."&gt;</code> isolates untrusted text from system instructions.',
+    'Step 4: Python verifies every <code>[id]</code> exists in <code>top_5</code>; if no chunk answers, the model replies <code>UNKNOWN</code>.'
+  ];
+  const setD24F=i=>{d24FStage.innerHTML=d24FViews[i];d24FNote.innerHTML=d24FNotes[i];ML.$$('#lab-d24-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d24-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setD24F(+e.target.dataset.f)}; setD24F(0);
+});</script>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why is a cross-encoder more accurate than a bi-encoder, and why can’t it replace it?</b><br>A cross-encoder lets query tokens attend directly to document tokens, catching subtle relationships. But it cannot pre-compute document vectors, so running it on 1M docs would take minutes—hence the 2-stage funnel (30 → 5).</div>
@@ -71,6 +221,7 @@ print(model.invoke(msgs).content)</code></pre>
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Running cross-encoder on the whole corpus · Skipping query rewriting in multi-turn chat · Trusting <code>[doc-id]</code> citations without verifying IDs in code · Stuffing 30 un-reranked chunks into the prompt.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — RCVF:</b> <i>Every RAG answer needs RCVF.</i><br><b>R</b>etrieve (top 30) · <b>C</b>ross-encode rerank (top 5) · <b>V</b>erify citations · <b>F</b>allback <code>UNKNOWN</code>.</div>
 <div class="box ana" data-palace data-e="📥,🔬,📎,✅,🤷"><b>Memory palace: five stops at a newsroom desk</b>
@@ -80,6 +231,7 @@ print(model.invoke(msgs).content)</code></pre>
 <li><b>Fact-checker’s ruler:</b> Confirms every cited ID is on the desk — <i>Citation verification</i>.</li>
 <li><b>Blank stamp:</b> “Not in our sources” — <i>UNKNOWN fallback</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Take 1 multi-turn follow-up question (“What about for annual plans?”) and test what your retriever returns <b>without</b> vs. <b>with</b> query rewriting:</p>
 <div class="scroll"><table>
@@ -88,6 +240,7 @@ print(model.invoke(msgs).content)</code></pre>
 <tr><td>Rewritten standalone query</td><td>Yes / No</td><td>Yes / No</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: merging k sorted lists with <code>heapq</code>)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
@@ -184,14 +337,17 @@ def merge_top_docs(shards, limit):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use a cross-encoder reranker after hybrid retrieval?","o":["It is faster than HNSW","It scores (query, chunk) pairs together with full attention for higher precision on the top 30","It replaces chunking","It lowers embedding dimensions"],"a":1,"e":"Bi-encoders retrieve top-30 fast; cross-encoders rerank those 30 accurately down to top-5."},{"q":"Why verify cited [doc_id] tags in Python after generation?","o":["Models sometimes invent plausible-looking IDs that were not retrieved","Python requires regex on all strings","To increase temperature","To skip metadata"],"a":0,"e":"A quick ID check guarantees citations point to real retrieved chunks."},{"q":"Why does a multi-turn RAG chatbot need query rewriting?","o":["To shorten the system prompt","Follow-up questions like “What about India?” lack context for vector search unless rewritten","To disable BM25","To avoid embeddings"],"a":1,"e":"Rewriting turns elliptical follow-ups into standalone search queries."},{"q":"What is the heap size in a K-way merge of K sorted shards?","o":["O(N²)","O(N)","At most K (one head element per shard)","O(1)"],"a":2,"e":"Only the current head of each non-empty shard sits in the heap at any time."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Walk through a production RAG request from user question to verified cited answer. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Rewrite any multi-turn follow-up into a standalone query, run pre-filtered hybrid retrieval (dense HNSW + BM25 fused with RRF) for top-30 chunks, rerank down to top-5 with a cross-encoder, place them in delimited XML tags with a strict citation + UNKNOWN fallback prompt, and verify in code that every cited ID came from the top-5 set.</details>
 <div data-teach data-prompt="Explain to someone why two-stage retrieval (bi-encoder + cross-encoder) gives both speed and accuracy, and why citation verification matters."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Two-stage funnel: fast hybrid top-30 → cross-encoder top-5.</li><li>Require inline <code>[id]</code> citations + <code>UNKNOWN</code> fallback.</li><li>Verify cited IDs in Python and rewrite follow-up queries.</li></ol></div>

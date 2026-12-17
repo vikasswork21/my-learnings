@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Always run your <mark>post-quantization eval</mark> after converting to 4-bit AWQ/GGUF—never assume 4-bit keeps 100% of BF16 accuracy.</li><li>Publish a <mark>3-row comparison table</mark> in your README: Base Model vs. Merged LoRA/DPO (BF16) vs. 4-bit vLLM (accuracy, TTFT, tokens/sec, VRAM).</li><li>Point your existing OpenAI/LangChain client at <mark><code>http://localhost:8000/v1</code></mark> and tag <mark><code>v0.1</code></mark> with model card + reproducible training config.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Open yesterday’s Project 6 repo. Check your untuned baseline score vs. your merged QLoRA+DPO score.</div>
 
+<hr class="sec-sep">
 <h2>1 · Build &amp; ship steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Quantize merged model to 4-bit (AWQ for vLLM GPU or GGUF Q4_K_M for local) (25 min)</li>
@@ -24,23 +26,85 @@
 <li>Write a clean <b>Model Card + README</b> with Base vs. Tuned vs. Quantized metrics &amp; tag <code>v0.1</code> (25 min)</li>
 </ul>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 6 tuned model">
+<div class="svg-lab" id="lab-quant">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: 4-Bit Quantization &amp; KV-Cache Headroom (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="qt-pred">
+    <span class="mut" style="align-self:center">You compress a 7B BF16 model to 4-bit AWQ without re-running evals. Predict which failure shows up first:</span>
+    <button data-p="a">General English fluency collapses</button>
+    <button data-p="b">Strict JSON syntax / rare tokens degrade</button>
+    <button data-p="c">Tokenizer vocabulary shrinks</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated BF16 vs 4-bit AWQ VRAM and KV-cache concurrency comparison">
+    <defs><marker id="m48q" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="145" height="62" rx="10" class="s1"/>
+    <text x="84" y="38" text-anchor="middle" font-size="12" font-weight="700" id="qt-wt-t">7B Weights: BF16</text>
+    <text x="84" y="56" text-anchor="middle" font-size="10.5" id="qt-wt-s">14.0 GB VRAM</text>
+    <path d="M159 45H208" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m48q)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M159,45 L208,45"/></circle>
+    <rect x="212" y="14" width="145" height="62" rx="10" class="s2 svg-pulse"/>
+    <text x="284" y="38" text-anchor="middle" font-size="12" font-weight="700">vLLM PagedAttention</text>
+    <text x="284" y="56" text-anchor="middle" font-size="10.5" id="qt-kv-s">8 concurrent users</text>
+    <path d="M359 45H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m48q)"/>
+    <rect x="406" y="14" width="122" height="62" rx="10" class="s4" id="qt-out-b"/>
+    <text x="467" y="38" text-anchor="middle" font-size="12" font-weight="700" id="qt-out-t">17.2 / 24 GB</text>
+    <text x="467" y="56" text-anchor="middle" font-size="10.5" id="qt-out-s">~42 tok/s</text>
+
+    <text x="16" y="106" font-size="11.5" font-weight="700">24 GB GPU VRAM Budget (Weights + Concurrent KV Cache):</text>
+    <rect x="16" y="118" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="364" height="24" rx="6" class="s4 svg-bar" id="qt-bar"/>
+    <text x="26" y="134" font-size="11" font-weight="700" id="qt-bar-lbl">17.2 GB / 24 GB used (14.0 GB weights + 3.2 GB KV)</text>
+    <text x="16" y="170" font-size="11" fill="var(--mut)" id="qt-sub">4-bit AWQ shrinks weights from 14 GB to ~4.2 GB, leaving huge KV-cache headroom — just verify JSON evals!</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-qmode="bf16">Merged BF16 (14 GB)</button>
+    <button data-qmode="awq">4-bit AWQ (4.2 GB ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Concurrent Users <input type="range" id="qt-usr" min="1" max="32" value="8" style="width:90px"> <b id="qt-usr-n">8</b></label>
+  </div>
+  <div class="svg-lab-note" id="qt-note">Make a prediction above, or toggle <b>4-bit AWQ</b> and drag Concurrent Users to 32.</div>
+</div>
+
+<div class="svg-lab" id="lab-d48-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Release</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d48-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d48-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: 4-bit AWQ into vLLM /v1 to Eval and Model Card">
+      <defs><marker id="m48m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">4-bit AWQ</text><text x="72" y="68" text-anchor="middle" font-size="11">shrink merged</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m48m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ vLLM /v1 ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">PagedAttention</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m48m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Eval + Card</text><text x="389" y="68" text-anchor="middle" font-size="11">tag v0.1</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Release</b> above to zoom inside every release step.</p>
+  </div>
+<svg data-steps id="d48-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 6 tuned model">
 <defs><marker id="a48" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a48)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Quantize merged weights</text><text x="165" y="58" text-anchor="middle" font-size="12">4-bit AWQ / FP8 or GGUF Q4_K_M</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Launch vLLM /v1 server</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention + continuous batching</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Re-run holdout evals</text><text x="165" y="238" text-anchor="middle" font-size="12">verify 4-bit didn’t break JSON/logic</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Benchmark tokens/sec</text><text x="165" y="328" text-anchor="middle" font-size="12">compare VRAM, TTFT &amp; p95</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Publish Model Card &amp; v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible config + eval table</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Quantize merged weights</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">4-bit AWQ / FP8 or GGUF Q4_K_M</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Launch vLLM /v1 server</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention + continuous batching</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Re-run holdout evals</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">verify 4-bit didn’t break JSON/logic</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Benchmark tokens/sec</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">compare VRAM, TTFT &amp; p95</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Publish Model Card &amp; v0.1</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible config + eval table</text></g>
 </svg>
+  <div class="svg-lab-note" id="d48-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Post-quantization eval = test-driving after swapping to lighter tires.</b> Lighter 4-bit weights make the car faster and burn less fuel (VRAM), but you still run a braking test to make sure handling didn’t degrade.</div>
 <div class="box ana"><b>Model Card = nutrition label for your fine-tuned model.</b> It tells teammates what data went in, what evals it passed, and known limitations before anyone deploys it to production.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; benchmark snippet</h2>
 <div class="grid">
 <div class="box def"><b>Model Card</b><br>Structured documentation next to model weights: base model, training dataset summary, LoRA/DPO hyperparameters, eval scores, and out-of-scope warnings.</div>
@@ -58,6 +122,7 @@ resp = client.chat.completions.create(
 )
 print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.completion_tokens}")</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why compare Base vs. Merged BF16 vs. 4-bit AWQ in one table?</b><br>It isolates two separate effects: how much accuracy came from fine-tuning, and how much speed/VRAM came from quantization (with any accuracy trade-off).</div>
@@ -68,6 +133,29 @@ print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Publishing accuracy numbers without stating the sample size · Forgetting to benchmark concurrent requests · Leaving training scripts without pinned library versions.</div>
 
+<div class="svg-lab" id="lab-serve-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Frontier API vs. Merged BF16 vs. 4-Bit vLLM</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-sq="json">“Domain JSON extraction accuracy”</button>
+    <button data-sq="vram">“24 GB GPU with 25 concurrent users”</button>
+    <button data-sq="cost">“1M requests/month unit cost”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of Frontier API, Merged BF16, and 4-bit AWQ vLLM">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Untuned 7B Base</text>
+    <path d="M134 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="sc-base-b" class="s5"/><text x="359" y="34" text-anchor="middle" font-size="11" id="sc-base-t">✗ ~64% schema accuracy · drifts on format</text>
+
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="11.5" font-weight="700">Merged BF16</text>
+    <path d="M134 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="sc-bf-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11" id="sc-bf-t">✓ ~92% accuracy · gold reference</text>
+
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s3"/><text x="70" y="130" text-anchor="middle" font-size="11.5" font-weight="700">4-bit AWQ vLLM</text>
+    <path d="M134 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="sc-awq-b" class="s3"/><text x="359" y="130" text-anchor="middle" font-size="11" id="sc-awq-t">✓ ~91% accuracy · verify with eval.py</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — QSEM:</b> <i>Ship Project 6 cleanly with QSEM.</i><br><b>Q</b>uantize to 4-bit · <b>S</b>erve on vLLM <code>/v1</code> · <b>E</b>val + benchmark · <b>M</b>odel Card + tag <code>v0.1</code>.</div>
 <div class="box ana" data-palace data-e="🗜️,🔌,🧪,📋,🏷️"><b>Memory palace: five stops at a model release bay</b>
@@ -77,6 +165,7 @@ print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.
 <li><b>Nutrition label:</b> Prints base, data, and limits — <i>Model Card</i>.</li>
 <li><b>Release stamp:</b> Tags <code>v0.1</code> on GitHub — <i>Shipped!</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Module 7 (Fine-Tuning, LoRA/QLoRA, DPO, vLLM, Realtime Voice)? (2) Which ML or DSA pattern needs another rep? (3) One goal for Module 8 (Production Scaling, Security, Career &amp; System Design).</p>
 <div class="scroll"><table>
@@ -108,6 +197,7 @@ print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.
 <div class="box ana"><b>🤝 Week 7 HR Question: “Tell me about a time you had to make a trade-off between quality, speed, and cost.”</b>
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Calling a frontier model for high-volume domain extraction met accuracy targets but blew past our latency and unit-cost budget. <b>Task:</b> Cut inference cost and latency by at least 5× while keeping schema accuracy above our eval threshold. <b>Action:</b> Distilled 800 verified teacher examples, fine-tuned a compact 7B QLoRA+DPO adapter, quantized to 4-bit AWQ on vLLM, and verified every stage against a locked decontaminated eval suite. <b>Result:</b> Cut per-request cost and p95 latency dramatically while matching the frontier baseline on domain accuracy.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Binary Search on Answer)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -191,17 +281,81 @@ assert min_rate([], 5) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must you re-run eval.py AFTER 4-bit AWQ quantization?","o":["Quantization can subtly degrade strict JSON or domain logic","Quantization always improves accuracy","vLLM requires eval.py to boot","To reset the tokenizer"],"a":0,"e":"Compressing weights from 16-bit to 4-bit must be verified on your held-out eval suite."},{"q":"What belongs in your Project 6 README benchmark table?","o":["Only the final 4-bit score","Base Model vs. Merged LoRA/DPO vs. 4-bit vLLM (accuracy, TTFT, tokens/sec, VRAM)","Only training loss","Raw training data"],"a":1,"e":"Comparing all three rows isolates the gain from tuning vs. the speed/VRAM gain from quantization."},{"q":"Why include a Model Card with Project 6?","o":["It documents base model, data, hyperparameters, evals, and limits for teammates","It speeds up CUDA kernels","It replaces unit tests","It disables quantization"],"a":0,"e":"A Model Card makes fine-tuned artifacts auditable and reproducible."},{"q":"When can you use Binary Search on Answer (min_rate)?","o":["Whenever the feasibility check is monotonic in the candidate value","Only on sorted input arrays","Only when k=1","Only on graphs"],"a":0,"e":"If rate r works and every rate > r also works, binary search finds the minimum feasible rate in O(n log M)."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Deliver a 45-second pitch for Project 6 as if an interviewer asked “Walk me through a model you fine-tuned and deployed.”</b></p>
 <details><summary>Model answer</summary>I started by locking a decontaminated 100-item eval set and measuring the untuned 3B/7B base model. I curated and deduplicated ~500 SFT pairs plus 200 DPO preference pairs, trained a 4-bit QLoRA adapter, merged it back into the base weights, quantized to 4-bit AWQ, and served it via vLLM’s OpenAI-compatible <code>/v1</code> endpoint—improving domain accuracy while cutting cost and latency.</details>
 <div data-teach data-prompt="Practice your 45-second Project 6 walkthrough aloud and explain why you tested both before and after quantization."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Always re-eval after 4-bit quantization.</li><li>Publish Base vs. Tuned vs. Quantized metrics in your README.</li><li>Lock in Week 7 Interview + HR stories before starting Week 8.</li></ol></div>
 <p class="mut">Tomorrow (Day 49, Sun 7 Feb): Week 8 · Production Architecture: Scaling, Multi-Region &amp; Disaster Recovery. DSA: Consistent Hashing Ring.</p>
 <div class="nav"><a href="../day-047-project-finetuned-model/">← Day 47</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  let qMode='bf16'; const uEl=ML.$('#qt-usr');
+  const updQt=()=>{
+    const u=+uEl.value; ML.$('#qt-usr-n').textContent=u;
+    const wt=qMode==='bf16'?14.0:4.2, kv=+(u*0.4).toFixed(1), tot=+(wt+kv).toFixed(1);
+    const pct=Math.min(100,Math.round((tot/24)*100)), w=Math.max(30,Math.round((pct/100)*508));
+    const oom=tot>24;
+    ML.$('#qt-wt-t').textContent=qMode==='bf16'?'7B Weights: BF16':'7B Weights: 4-bit AWQ';
+    ML.$('#qt-wt-s').textContent=wt.toFixed(1)+' GB VRAM';
+    ML.$('#qt-kv-s').textContent=u+' concurrent users';
+    const b=ML.$('#qt-bar'), ob=ML.$('#qt-out-b');
+    b.setAttribute('width',w);
+    b.setAttribute('class','svg-bar '+(oom?'s5':qMode==='awq'?'s3':'s4'));
+    ob.setAttribute('class',oom?'s5':qMode==='awq'?'s3':'s4');
+    ML.$('#qt-out-t').textContent=oom?'OOM (>24 GB)':tot+' / 24 GB';
+    ML.$('#qt-out-s').textContent=oom?'Reduce batch!':(qMode==='awq'?'~115 tok/s ✓':'~42 tok/s');
+    ML.$('#qt-bar-lbl').textContent=tot+' GB / 24 GB ('+wt.toFixed(1)+' GB weights + '+kv+' GB KV)'+(oom?' — OOM!':'');
+  };
+  ML.$('#lab-quant').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.qmode;
+    if(p){
+      ML.$$('#qt-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#qt-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Aggressive 4-bit quantization can break strict JSON brackets or rare domain tokens even when prose looks fluent.':'❌ <b>Not quite!</b> General prose often looks fine while strict JSON syntax breaks first — always re-run <code>eval.py</code>!';
+      ML.award('d48-pred',2,'Predicted quantization degradation');
+    }
+    if(m){qMode=m; ML.$$('#lab-quant [data-qmode]').forEach(b=>b.classList.toggle('on',b.dataset.qmode===m)); updQt();}
+  });
+  uEl.oninput=updQt;
+
+  const d48Note=ML.$('#d48-note'),d48Svg=ML.$('#d48-svg'),d48Mac=ML.$('#d48-macro');
+  const d48Info={
+    1:'<b>① Quantize:</b> Convert merged BF16 weights to 4-bit AWQ (GPU) or GGUF Q4_K_M (local CPU/Metal).',
+    2:'<b>② Launch vLLM:</b> Serve via OpenAI-compatible <code>/v1</code> with PagedAttention and continuous batching.',
+    3:'<b>③ Re-run Evals:</b> Verify 4-bit quantization preserved strict JSON and domain reasoning accuracy.',
+    4:'<b>④ Benchmark:</b> Measure TTFT, tokens/sec, and VRAM headroom under concurrent requests.',
+    5:'<b>⑤ Model Card + v0.1:</b> Publish Base vs. Merged vs. Quantized metrics and pin reproducible configs.'
+  };
+  ML.$('#lab-d48-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d48-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d48Svg.style.display=z==='zoom'?'block':'none'; d48Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d48-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d48-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d48Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d48-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d48Note.innerHTML=d48Info[nd.dataset.step];}
+  });
+
+  const sData={
+    json:[['s5','✗ ~64% schema accuracy · drifts on format'],['s3','✓ ~92% accuracy · gold reference'],['s3','✓ ~91% accuracy · verify with eval.py']],
+    vram:[['s5','✗ 14 GB weights + OOM at 25 users'],['s5','✗ 14 GB weights + 10 GB KV = 24 GB OOM'],['s3','✓ 4.2 GB weights + 10 GB KV = 14.2 GB ✓']],
+    cost:[['s4','~ Cheap per token, but fails accuracy'],['s4','~ Needs larger/more GPUs for throughput'],['s3','✓ Highest tok/s per GPU · lowest unit cost']]
+  };
+  ML.$('#lab-serve-cmp').onclick=e=>{
+    const q=e.target.dataset.sq; if(!q)return;
+    ML.$$('#lab-serve-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.sq===q));
+    const [b,bf,a]=sData[q];
+    ML.$('#sc-base-b').setAttribute('class',b[0]); ML.$('#sc-base-t').textContent=b[1];
+    ML.$('#sc-bf-b').setAttribute('class',bf[0]); ML.$('#sc-bf-t').textContent=bf[1];
+    ML.$('#sc-awq-b').setAttribute('class',a[0]); ML.$('#sc-awq-t').textContent=a[1];
+  };
+});
+</script>
 </main></body></html>

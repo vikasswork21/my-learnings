@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Stream LLM tokens to the browser using <mark>Server-Sent Events (SSE)</mark> via FastAPI <code>StreamingResponse</code> (<code>data: ...\n\n</code>) with <code>X-Accel-Buffering: no</code> behind Nginx.</li><li>Build <mark>slim multi-stage Docker images</mark> running as a non-root user, injecting API keys at runtime—never baked into <code>Dockerfile</code> or layers.</li><li>Wire <mark>CI eval gates</mark> (unit tests with fake models + golden regression set) on every pull request so broken prompts never reach production.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 38’s <b>COHF</b> acronym and explain why an OPEN circuit breaker fails over in 0 ms. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Shipping an AI service means three things: <mark>streamed UX</mark> over SSE so users see words in under 1 second, a <mark>secure slim container</mark> that starts fast without leaked secrets, and <mark>automated CI evals</mark> that stop regressions before merge.</div>
 <div class="scroll"><table>
@@ -25,23 +27,76 @@
 <tr><td>CI gate: pytest (fake models) + prompt/RAG eval threshold check.</td><td>Two checks my GitHub Actions workflow runs on every PR: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-sse-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: SSE Streaming vs. Proxy Buffering (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="sse-pred">
+    <span class="mut" style="align-self:center">FastAPI yields tokens every 80 ms, but Nginx lacks <code>X-Accel-Buffering: no</code>. Predict what the user sees:</span>
+    <button data-p="a">Smooth word-by-word stream</button>
+    <button data-p="b">Blank screen for 3.2s, then whole reply dumps at once</button>
+    <button data-p="c">404 Not Found</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated SSE streaming vs Nginx proxy buffering">
+    <defs><marker id="m39" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="24" width="120" height="58" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="12.5" font-weight="700">FastAPI /stream</text><text x="74" y="67" text-anchor="middle" font-size="10.5">yields every 80ms</text>
+    <path d="M136 53H194" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m39)"/>
+    <rect x="198" y="24" width="144" height="58" rx="10" class="s5 svg-pulse" id="sse-px-box"/><text x="270" y="49" text-anchor="middle" font-size="12.5" font-weight="700" id="sse-px-t">Nginx (Buffered)</text><text x="270" y="67" text-anchor="middle" font-size="10.5" id="sse-px-s">Holds chunks in RAM!</text>
+    <path d="M344 53H396" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" id="sse-p2" marker-end="url(#m39)"/>
+    <rect x="400" y="24" width="126" height="58" rx="10" class="s5" id="sse-br-box"/><text x="463" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Browser UI</text><text x="463" y="67" text-anchor="middle" font-size="10.5" id="sse-br-s">Blank 3.2s → dump</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Perceived Time-To-First-Token (TTFT):</text>
+    <rect x="16" y="124" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="124" width="440" height="24" rx="6" class="s5 svg-bar" id="sse-bar"/>
+    <text x="26" y="140" font-size="11" font-weight="700" id="sse-bar-lbl">3,200 ms TTFT · Streaming defeated by proxy buffer ✗</text>
+    <text x="16" y="170" font-size="11" fill="var(--mut)">Add header <code>X-Accel-Buffering: no</code> so Nginx flushes each <code>data: ...\n\n</code> frame immediately.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="buf">Buffered (Default Nginx ✗)</button>
+    <button data-mode="unbuf">X-Accel-Buffering: no ✓</button>
+  </div>
+  <div class="svg-lab-note" id="sse-note">Make a prediction above, or toggle between <b>Buffered</b> and <b>X-Accel-Buffering: no</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: CI eval gate to Docker container and SSE streaming deploy">
+<div class="svg-lab" id="lab-deploy-zoom">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Deploy</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="dep-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="dep-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: CI Eval Gate to Slim Docker to Live SSE">
+      <defs><marker id="mm39" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">CI Eval Gate</text><text x="72" y="68" text-anchor="middle" font-size="11">pytest + golden set</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm39)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s2 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Slim Docker ]</text><text x="235" y="67" text-anchor="middle" font-size="10.5">non-root · runtime env</text>
+      <path d="M296 53H334" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm39)"/>
+      <rect x="338" y="22" width="110" height="62" rx="10" class="s4"/><text x="393" y="49" text-anchor="middle" font-size="13" font-weight="700">SSE + /healthz</text><text x="393" y="68" text-anchor="middle" font-size="11">live token stream</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Deploy</b> above to inspect each stage.</p>
+  </div>
+<svg data-steps id="dep-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: CI eval gate to Docker container and SSE streaming deploy">
 <defs><marker id="a39" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a39)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pull Request → CI Tests</text><text x="165" y="58" text-anchor="middle" font-size="12">pytest + fake-model regression evals</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build slim Docker image</text><text x="165" y="148" text-anchor="middle" font-size="12">multi-stage · non-root · no secrets</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Deploy + /healthz check</text><text x="165" y="238" text-anchor="middle" font-size="12">inject API keys via runtime secrets</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE chunks</text><text x="165" y="328" text-anchor="middle" font-size="12">data: {token}\n\n · no proxy buffering</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">zero-downtime rollback if needed</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pull Request → CI Tests</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">pytest + fake-model regression evals</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build slim Docker image</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">multi-stage · non-root · no secrets</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Deploy + /healthz check</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">inject API keys via runtime secrets</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE chunks</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">data: {token}\n\n · no proxy buffering</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; alert on p95</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">zero-downtime rollback if needed</text></g>
 </svg>
+  <div class="svg-lab-note" id="dep-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>SSE streaming vs. buffered proxy = live cricket commentary vs. waiting for the newspaper.</b> Streaming sends every ball live (<code>data: ...\n\n</code>). If a reverse proxy (Nginx) buffers responses until full, it’s like holding all commentary until the match ends—defeating streaming completely!</div>
 <div class="box ana"><b>Multi-stage Docker build = cooking vs. plating.</b> You don’t ship the whole messy prep counter, peelings, and compiler tools to the dining table—you prep in stage 1 and copy only the finished dish (<code>.venv</code> / wheels) into the clean slim stage 2 container.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>SSE (Server-Sent Events)</b><br>Standard one-way HTTP stream (<code>text/event-stream</code>) where the server pushes chunks formatted as <code>data: payload\n\n</code>.</div>
@@ -68,6 +123,20 @@ async def stream_chat(prompt: str):
     return StreamingResponse(event_gen(), media_type="text/event-stream",
                              headers={"X-Accel-Buffering": "no"})</code></pre>
 
+<div class="svg-lab" id="lab-docker-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Bloated Image → Multi-Stage Slim → Secure Runtime</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Naive Single-Stage</button>
+    <button data-f="1">2. Multi-Stage Slim</button>
+    <button data-f="2">3. Non-Root + Runtime Secrets ✓</button>
+  </div>
+  <svg viewBox="0 0 500 120" role="img" aria-label="Docker image optimization from bloated to slim and secure">
+    <g id="d39-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d39-fade-note">Step 1: Single-stage <code>python:3.12</code> ships compilers (1.4 GB), runs as <code>root</code>, and leaks <code>ENV API_KEY</code> in <code>docker history</code>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why use SSE instead of WebSockets for standard LLM token streaming?</b><br>Token streaming is one-way (server → browser). <mark>SSE</mark> works over plain HTTP/2 with automatic browser reconnects and zero WebSocket state-management overhead.</div>
@@ -79,6 +148,7 @@ async def stream_chat(prompt: str):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Calling an LLM inside <code>/healthz</code> · Baking API keys into Docker layers · Forgetting <code>X-Accel-Buffering: no</code> on SSE · Merging prompt edits without running CI eval gates.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — SDHC:</b> <i>Deploy AI services cleanly with SDHC.</i><br><b>S</b>SE stream (no proxy buffer) · <b>D</b>ocker slim non-root · <b>H</b>ealthz without LLM · <b>C</b>I eval gate.</div>
 <div class="box ana" data-palace data-e="📡,🐳,🔑,💓,🚦"><b>Memory palace: five stops at a shipping dock</b>
@@ -88,6 +158,7 @@ async def stream_chat(prompt: str):
 <li><b>Pulse check:</b> Quick green light without waking the LLM — <i>/healthz</i>.</li>
 <li><b>Harbor gate:</b> Blocks any ship that fails inspection — <i>CI eval gate</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Check your latest project repo against this 4-item production readiness checklist:</p>
 <div class="scroll"><table>
@@ -96,6 +167,35 @@ async def stream_chat(prompt: str):
 <tr><td><code>.dockerignore</code> excludes <code>.env</code> and <code>.venv</code></td><td>Yes / No</td><td>Create <code>.dockerignore</code></td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-sse-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: SSE Streaming vs. Proxy Buffering (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="sse-pred">
+    <span class="mut" style="align-self:center">FastAPI yields tokens every 80 ms, but Nginx lacks <code>X-Accel-Buffering: no</code>. Predict what the user sees:</span>
+    <button data-p="a">Smooth word-by-word stream</button>
+    <button data-p="b">Blank screen for 3.2s, then whole reply dumps at once</button>
+    <button data-p="c">404 Not Found</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated SSE streaming vs Nginx proxy buffering">
+    <defs><marker id="m39" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="24" width="120" height="58" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="12.5" font-weight="700">FastAPI /stream</text><text x="74" y="67" text-anchor="middle" font-size="10.5">yields every 80ms</text>
+    <path d="M136 53H194" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m39)"/>
+    <rect x="198" y="24" width="144" height="58" rx="10" class="s5 svg-pulse" id="sse-px-box"/><text x="270" y="49" text-anchor="middle" font-size="12.5" font-weight="700" id="sse-px-t">Nginx (Buffered)</text><text x="270" y="67" text-anchor="middle" font-size="10.5" id="sse-px-s">Holds chunks in RAM!</text>
+    <path d="M344 53H396" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" id="sse-p2" marker-end="url(#m39)"/>
+    <rect x="400" y="24" width="126" height="58" rx="10" class="s5" id="sse-br-box"/><text x="463" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Browser UI</text><text x="463" y="67" text-anchor="middle" font-size="10.5" id="sse-br-s">Blank 3.2s → dump</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Perceived Time-To-First-Token (TTFT):</text>
+    <rect x="16" y="124" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="124" width="440" height="24" rx="6" class="s5 svg-bar" id="sse-bar"/>
+    <text x="26" y="140" font-size="11" font-weight="700" id="sse-bar-lbl">3,200 ms TTFT · Streaming defeated by proxy buffer ✗</text>
+    <text x="16" y="170" font-size="11" fill="var(--mut)">Add header <code>X-Accel-Buffering: no</code> so Nginx flushes each <code>data: ...\n\n</code> frame immediately.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="buf">Buffered (Default Nginx ✗)</button>
+    <button data-mode="unbuf">X-Accel-Buffering: no ✓</button>
+  </div>
+  <div class="svg-lab-note" id="sse-note">Make a prediction above, or toggle between <b>Buffered</b> and <b>X-Accel-Buffering: no</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: queue using two stacks)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -182,17 +282,88 @@ assert run_queue_ops([]) == [], "empty ops"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why add X-Accel-Buffering: no to a FastAPI SSE StreamingResponse?","o":["To compress JSON","To stop reverse proxies like Nginx from buffering tokens until the stream ends","To enable WebSockets","To cache prompts"],"a":1,"e":"Without disabling proxy buffering, users see a blank screen until the full reply completes."},{"q":"Why should /healthz never call an LLM?","o":["Load balancers ping it every few seconds—calling an LLM wastes money and causes false restarts","FastAPI forbids async in /healthz","Docker blocks HTTP","It disables OpenTelemetry"],"a":0,"e":"Keep /healthz fast, free, and dependency-light."},{"q":"Where should API keys be supplied to a Dockerized AI service?","o":["Hardcoded in Dockerfile ENV","Injected at runtime via environment/secret manager","Committed in config.py","Inside the system prompt"],"a":1,"e":"Secrets baked into Dockerfile layers can be read from image history."},{"q":"Why is a two-stack FIFO queue amortized O(1) per operation?","o":["Python lists pop(0) in O(1)","Each element is poured from in_stack to out_stack at most once","It uses binary search","It skips empty checks"],"a":1,"e":"Every item moves at most once between stacks, averaging O(1) per op."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Walk through deploying a production AI API: CI gates, Docker security, and SSE streaming. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Every PR runs unit tests with fake models and regression evals as a CI gate. Approved builds package into a slim multi-stage Docker image running as a non-root user with runtime-injected secrets and a cheap /healthz route. Tokens stream over SSE (data: ...\n\n) with proxy buffering disabled, while traces monitor p95 latency.</details>
 <div data-teach data-prompt="Explain to someone how SSE streaming works behind a reverse proxy and why multi-stage Docker builds matter."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Stream via SSE (<code>X-Accel-Buffering: no</code>) with a cheap <code>/healthz</code>.</li><li>Slim multi-stage Docker, non-root user, runtime secrets only.</li><li>Enforce CI eval gates on every PR before deploy.</li></ol></div>
 <p class="mut">Tomorrow (Day 40, Fri 29 Jan): Week 6 Recap + Project 5: Production MCP Server + Observable Gateway.</p>
 <div class="nav"><a href="../day-038-gateways-fallbacks-circuit-breakers/">← Day 38</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const sse=ML.$('#lab-sse-predict');
+  const setSse=m=>{
+    if(m==='buf'){
+      ML.$('#sse-px-box').setAttribute('class','s5 svg-pulse'); ML.$('#sse-px-t').textContent='Nginx (Buffered)'; ML.$('#sse-px-s').textContent='Holds chunks in RAM!';
+      ML.$('#sse-br-box').setAttribute('class','s5'); ML.$('#sse-br-s').textContent='Blank 3.2s → dump';
+      ML.$('#sse-bar').setAttribute('width',440); ML.$('#sse-bar').setAttribute('class','svg-bar s5');
+      ML.$('#sse-bar-lbl').textContent='3,200 ms TTFT · Streaming defeated by proxy buffer ✗';
+    }else{
+      ML.$('#sse-px-box').setAttribute('class','s3'); ML.$('#sse-px-t').textContent='Nginx (No Buffer)'; ML.$('#sse-px-s').textContent='Flushes immediately ✓';
+      ML.$('#sse-br-box').setAttribute('class','s3 svg-pulse'); ML.$('#sse-br-s').textContent='Live tokens every 80ms';
+      ML.$('#sse-bar').setAttribute('width',64); ML.$('#sse-bar').setAttribute('class','svg-bar s3');
+      ML.$('#sse-bar-lbl').textContent='220 ms TTFT · Smooth real-time streaming ✓';
+    }
+  };
+  sse.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#sse-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#sse-note').innerHTML=p==='b'?'✅ <b>Nailed it!</b> Nginx buffers small chunks by default, holding all tokens for 3.2s until the stream ends.':'❌ <b>Not quite!</b> Without <code>X-Accel-Buffering: no</code>, Nginx buffers the stream until completion, causing a 3.2s blank wait.';
+      ML.award('d39-pred',2,'Predicted SSE proxy buffering');
+    }
+    if(m){ML.$$('#lab-sse-predict [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); setSse(m);}
+  });
+
+  const dNote=ML.$('#dep-note'),dSvg=ML.$('#dep-svg'),dMacro=ML.$('#dep-macro');
+  const sInfo={
+    1:'<b>① CI Eval Gate:</b> Runs fast <code>pytest</code> unit tests with fake models + golden RAG regression checks on every PR.',
+    2:'<b>② Slim Docker:</b> Multi-stage build copies only runtime wheels into <code>python:3.12-slim</code> under a non-root user.',
+    3:'<b>③ /healthz &amp; Secrets:</b> Injects API keys at runtime; load balancer pings cheap <code>/healthz</code> (never calls LLM).',
+    4:'<b>④ SSE Streaming:</b> Pushes <code>data: {token}\\n\\n</code> frames with <code>X-Accel-Buffering: no</code>.',
+    5:'<b>⑤ Trace &amp; Rollback:</b> Watches p95 latency and triggers instant rollback if error rates spike.'
+  };
+  ML.$('#lab-deploy-zoom').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-deploy-zoom [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      dSvg.style.display=z==='zoom'?'block':'none'; dMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='dep-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#dep-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      dNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#dep-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); dNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#d39-fade-stage'),fNote=ML.$('#d39-fade-note');
+  const fViews=[
+    `<rect x="20" y="20" width="460" height="36" rx="8" class="s5"/><text x="250" y="43" text-anchor="middle" font-size="12.5" font-weight="700">1.4 GB Image · gcc + pip cache + root + ENV OPENAI_API_KEY</text><rect x="20" y="72" width="460" height="22" rx="6" class="s5"/><text x="250" y="87" text-anchor="middle" font-size="11">Slow cold starts · Secrets readable via docker history</text>`,
+    `<rect x="20" y="20" width="220" height="36" rx="8" class="s4"/><text x="130" y="43" text-anchor="middle" font-size="12" font-weight="700">Builder (discarded)</text><path d="M244 38H280" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="284" y="20" width="196" height="36" rx="8" class="s2"/><text x="382" y="43" text-anchor="middle" font-size="12" font-weight="700">Slim Runtime (180 MB)</text><rect x="20" y="72" width="140" height="22" rx="6" class="s3"/><text x="170" y="87" font-size="11">87% smaller container!</text>`,
+    `<rect x="20" y="20" width="290" height="36" rx="8" class="s3"/><text x="165" y="43" text-anchor="middle" font-size="12" font-weight="700">USER appuser (non-root) · 180 MB</text><rect x="322" y="20" width="158" height="36" rx="8" class="s1"/><text x="401" y="43" text-anchor="middle" font-size="12" font-weight="700">Runtime Secrets ✓</text><rect x="20" y="72" width="460" height="22" rx="6" class="s3"/><text x="250" y="87" text-anchor="middle" font-size="11" font-weight="700">Fast cold start · Least privilege · Zero secrets in image layers</text>`
+  ];
+  const fNotes=[
+    'Step 1: Single-stage <code>python:3.12</code> ships compilers (1.4 GB), runs as <code>root</code>, and leaks <code>ENV API_KEY</code> in <code>docker history</code>.',
+    'Step 2: Multi-stage build compiles dependencies in Stage 1 and copies only <code>.venv</code> into <code>python:3.12-slim</code> (180 MB).',
+    'Step 3: Adding <code>USER appuser</code> and injecting API keys at runtime locks down both image layers and container privileges.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-docker-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i));};
+  ML.$('#lab-docker-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f);}; setF(0);
+});
+</script>
 </main></body></html>

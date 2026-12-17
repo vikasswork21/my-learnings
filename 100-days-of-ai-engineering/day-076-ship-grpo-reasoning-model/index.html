@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Publish a <mark>3-way comparison</mark> (Untuned Base vs. SFT-only vs. GRPO) showing both <code>pass@1</code> accuracy and average thinking-token length.</li><li>Serve your merged GRPO model behind <mark>vLLM with a reasoning parser</mark> (splitting <code>&lt;think&gt;</code> trace from final <code>&lt;answer&gt;</code>) and a max thinking-token budget.</li><li>Lock in Week 11’s <mark>5 Technical Q&amp;As + 1 HR story</mark> covering Vision RAG, Code Sandboxes, Edge SLMs, Personalization, and Streaming UX.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Open yesterday’s Project 10 repo. Check your unit-tested <code>rewards.py</code> and GRPO checkpoint accuracy.</div>
 
+<hr class="sec-sep">
 <h2>1 · Build &amp; ship steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Merge GRPO LoRA adapter and evaluate Base vs. SFT vs. GRPO on the 100-item holdout (25 min)</li>
@@ -24,23 +26,82 @@
 <li>Add Model Card, offline reward CI tests (<code>pytest</code>), and tag <code>v0.1</code> (20 min)</li>
 </ul>
 
+<div class="svg-lab" id="lab-budget">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Thinking-Token Budget &amp; Parser Fallback (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="b76-pred">
+    <span class="mut" style="align-self:center">GRPO emits 1,100 <code>&lt;think&gt;</code> tokens before <code>&lt;answer&gt;</code>, and <code>max_tokens=1024</code>. Predict:</span>
+    <button data-p="a">Emits &lt;answer&gt; anyway</button>
+    <button data-p="b">Truncates mid-&lt;think&gt;; fallback needed</button>
+    <button data-p="c">vLLM auto-extends cap</button>
+  </div>
+  <svg viewBox="0 0 540 210" role="img" aria-label="Animated GRPO thinking token budget and parser fallback">
+    <defs><marker id="m76b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="16" width="145" height="66" rx="10" class="s1"/>
+    <text x="86" y="42" text-anchor="middle" font-size="12" font-weight="700">GRPO Model</text>
+    <text x="86" y="61" text-anchor="middle" font-size="10.5" id="b76-gen">Emits ~1,100 tok</text>
+    <path d="M161 49H210" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m76b)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M161,49 L210,49"/></circle>
+    <rect x="214" y="16" width="136" height="66" rx="10" class="s2 svg-pulse"/>
+    <text x="282" y="42" text-anchor="middle" font-size="12" font-weight="700">vLLM Parser</text>
+    <text x="282" y="61" text-anchor="middle" font-size="10.5" id="b76-cap">max_tokens = 1024</text>
+    <path d="M352 49H392" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m76b)"/>
+    <rect x="396" y="16" width="130" height="66" rx="10" class="s5" id="b76-out-box"/>
+    <text x="461" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="b76-out-t">Truncated!</text>
+    <text x="461" y="61" text-anchor="middle" font-size="10.5" id="b76-out-s">No &lt;answer&gt; tag</text>
+    <text x="16" y="118" font-size="11.5" font-weight="700">Thinking Token Budget Utilization (drag slider):</text>
+    <rect x="16" y="130" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="130" width="260" height="24" rx="6" class="s5 svg-bar" id="b76-bar"/>
+    <text x="26" y="146" font-size="11" font-weight="700" id="b76-bar-lbl">Budget 1024 tok → 107% used (Truncated mid-&lt;think&gt;)</text>
+    <text x="16" y="182" font-size="11" fill="var(--mut)" id="b76-sub">Always set max_tokens above p95 thinking length AND handle missing &lt;answer&gt; tags gracefully.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="naive">Naive Parser (Crashes/Empty)</button>
+    <button data-mode="safe">Fallback Parser + Budget ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">max_tokens <input type="range" id="b76-sl" min="512" max="2048" step="256" value="1024" style="width:95px"> <b id="b76-sl-n">1024</b></label>
+  </div>
+  <div class="svg-lab-note" id="b76-note">Predict above, then toggle <b>Fallback Parser + Budget ✓</b> or drag <code>max_tokens</code>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 10 GRPO Reasoning Model">
+<div class="svg-lab" id="lab-d76">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step MPBC</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d76-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d76-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Merge checkpoint to vLLM parser to Tagged v0.1">
+      <defs><marker id="m76m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="13" font-weight="700">3-Way Eval</text><text x="73" y="68" text-anchor="middle" font-size="10.5">Base / SFT / GRPO</text>
+      <path d="M136 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m76m)"/>
+      <rect x="178" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="13" font-weight="700">[ vLLM ]</text><text x="233" y="67" text-anchor="middle" font-size="10.5">parse + cap</text>
+      <path d="M290 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m76m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s5"/><text x="390" y="49" text-anchor="middle" font-size="13" font-weight="700">Ship v0.1</text><text x="390" y="68" text-anchor="middle" font-size="10.5">pytest CI + card</text>
+    </svg>
+  </div>
+<svg data-steps id="d76-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 10 GRPO Reasoning Model">
 <defs><marker id="a76" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a76)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Merge &amp; 3-Way Holdout Eval</text><text x="165" y="58" text-anchor="middle" font-size="12">Base vs. SFT vs. GRPO pass@1</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Parse &lt;think&gt; vs &lt;answer&gt;</text><text x="165" y="148" text-anchor="middle" font-size="12">clean UX separation on vLLM /v1</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Cap Thinking Token Budget</text><text x="165" y="238" text-anchor="middle" font-size="12">bound p95 latency &amp; cost</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Reward CI + Model Card</text><text x="165" y="328" text-anchor="middle" font-size="12">offline pytest on rewards.py</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Case Study</text><text x="165" y="418" text-anchor="middle" font-size="12">RLVR portfolio proof shipped</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Merge &amp; 3-Way Holdout Eval</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">Base vs. SFT vs. GRPO pass@1</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Parse &lt;think&gt; vs &lt;answer&gt;</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">clean UX separation on vLLM /v1</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Cap Thinking Token Budget</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">bound p95 latency &amp; cost</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Reward CI + Model Card</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">offline pytest on rewards.py</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Case Study</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">RLVR portfolio proof shipped</text></g>
 </svg>
+  <div class="svg-lab-note" id="d76-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Parsing <code>&lt;think&gt;</code> vs. <code>&lt;answer&gt;</code> = hiding kitchen prep behind swinging doors.</b> Customers want the plated dish (<code>&lt;answer&gt;</code>) upfront and can peek into the kitchen (<code>&lt;think&gt;</code>) via a collapsible toggle if they want to verify the steps.</div>
 <div class="box ana"><b>Base vs. SFT vs. GRPO table = a before/during/after fitness chart.</b> It proves how much lift came from supervised format imitation (SFT) vs. verifiable reinforcement learning (GRPO).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; reasoning parser snippet</h2>
 <div class="grid">
 <div class="box def"><b>Reasoning Trace Separation</b><br>Splitting internal <code>&lt;think&gt;...&lt;/think&gt;</code> tokens from the user-facing <code>&lt;answer&gt;</code> so UIs can show progressive disclosure cleanly.</div>
@@ -57,6 +118,30 @@ def split_reasoning(text: str) -&gt; dict[str, str]:
         "answer": ans.group(1).strip() if ans else text.strip(),
     }</code></pre>
 
+<div class="svg-lab" id="lab-models">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Untuned Base vs. SFT-Only vs. GRPO (RLVR)</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="0">1. Untuned Base</button>
+    <button data-m="1">2. SFT-Only</button>
+    <button data-m="2">3. GRPO (RLVR)</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Contrastive comparison of Base vs SFT vs GRPO accuracy and token length">
+    <text x="14" y="28" font-size="12" font-weight="700">pass@1 Accuracy</text>
+    <rect x="135" y="14" width="290" height="20" rx="5" fill="var(--bg)"/>
+    <rect x="135" y="14" width="75" height="20" rx="5" class="s5 svg-bar" id="m76-acc-b"/>
+    <text x="435" y="29" font-size="12" font-weight="700" id="m76-acc-t">24%</text>
+    <text x="14" y="64" font-size="12" font-weight="700">Avg Think Tokens</text>
+    <rect x="135" y="50" width="290" height="20" rx="5" fill="var(--bg)"/>
+    <rect x="135" y="50" width="40" height="20" rx="5" class="s1 svg-bar" id="m76-tok-b"/>
+    <text x="435" y="65" font-size="12" font-weight="700" id="m76-tok-t">45 tok</text>
+    <rect x="14" y="88" width="492" height="54" rx="9" class="s5" id="m76-box"/>
+    <text x="260" y="110" text-anchor="middle" font-size="12" font-weight="700" id="m76-title">Base Model: guesses answer directly without &lt;think&gt; structure</text>
+    <text x="260" y="130" text-anchor="middle" font-size="11" id="m76-out">“The answer is 42.” (misses multi-step constraint)</text>
+  </svg>
+  <div class="svg-lab-note" id="m76-note">Switch between Base, SFT-Only, and GRPO to see why format imitation (SFT) ≠ verified reasoning (GRPO).</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why compare SFT-only vs. GRPO on the exact same holdout set?</b><br>SFT teaches the <code>&lt;think&gt;</code> format, while GRPO teaches self-correction and verification—comparing both proves RLVR added real reasoning lift.</div>
@@ -67,6 +152,7 @@ def split_reasoning(text: str) -&gt; dict[str, str]:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Publishing GRPO scores without an SFT/Base comparison · Letting uncapped <code>&lt;think&gt;</code> blocks exhaust <code>max_tokens</code> before emitting <code>&lt;answer&gt;</code> · Returning raw unparsed <code>&lt;think&gt;</code> tags to end users.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — MPBC:</b> <i>Ship Project 10 cleanly with MPBC.</i><br><b>M</b>erge + 3-way eval · <b>P</b>arse <code>&lt;think&gt;/&lt;answer&gt;</code> · <b>B</b>udget tokens · <b>C</b>I rewards + <code>v0.1</code>.</div>
 <div class="box ana" data-palace data-e="📊,✂️,⏱️,🧪,🏷️"><b>Memory palace: five stops at a reasoning lab</b>
@@ -76,6 +162,7 @@ def split_reasoning(text: str) -&gt; dict[str, str]:
 <li><b>Green CI badge:</b> Tests <code>rewards.py</code> offline — <i>CI gate</i>.</li>
 <li><b>Release tag:</b> Tags <code>v0.1</code> with Model Card — <i>Shipped!</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Week 11 (Vision RAG, Code Sandboxes, Edge SLMs, Personalization, Streaming UX, GRPO)? (2) Which stack/heap/DP pattern needs another rep? (3) One goal for Week 12 (Distributed Training/Inference, Agentic Evals, Governance &amp; Coding Sprints).</p>
 <div class="scroll"><table>
@@ -107,6 +194,7 @@ def split_reasoning(text: str) -&gt; dict[str, str]:
 <div class="box ana"><b>🤝 Week 11 HR Question: “Tell me about a time you solved an ambiguous technical problem with measurable metrics.”</b>
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our 1.5B–3B small language model struggled on multi-step structured reasoning tasks, but upgrading to a 70B API blew latency and cost budgets. <b>Task:</b> Improve reasoning accuracy on a compact model with objective proof. <b>Action:</b> Built a pure-Python unit-tested verifiable reward harness, ran <code>trl.GRPOTrainer</code> with LoRA, and benchmarked Base vs. SFT vs. GRPO on a 100-item holdout while tracking token length and parsing <code>&lt;think&gt;/&lt;answer&gt;</code> cleanly. <b>Result:</b> Achieved a clear <code>pass@1</code> jump on a single GPU with bounded inference latency.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: House Robber 1D DP)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -184,17 +272,88 @@ assert max_non_adjacent([]) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why publish Base vs. SFT vs. GRPO side by side in Project 10?","o":["It isolates how much lift came from format SFT vs. verifiable RLVR reasoning","It hides training time","It disables vLLM","To skip holdout evals"],"a":0,"e":"3-way evaluation proves GRPO’s reasoning improvement objectively."},{"q":"Why parse <think>...</think> separately from <answer>...</answer> in serving?","o":["So APIs/UIs show clean answers upfront while keeping reasoning collapsible","Because JSON forbids XML","To double token count","To disable streaming"],"a":0,"e":"Progressive disclosure keeps UX clean without hiding reasoning traces."},{"q":"Why keep offline pytest tests for rewards.py in CI?","o":["They verify your reward logic deterministically without needing a GPU runner","GitHub Actions requires GPUs","To skip Model Cards","To disable LoRA"],"a":0,"e":"Pure-Python reward tests catch scoring bugs on every commit."},{"q":"What space complexity does House Robber DP achieve with prev2, prev1?","o":["O(1)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Only the last two states are needed at each step."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Deliver a 45-second pitch for Project 10 covering verifiable rewards, GRPO, and serving.</b></p>
 <details><summary>Model answer</summary>I built a verifiable reward harness in Python—unit-tested in CI for both <code>&lt;think&gt;/&lt;answer&gt;</code> formatting and deterministic execution correctness—and trained a 1.5B/3B SLM using <code>trl.GRPOTrainer</code> with LoRA on a single GPU. Comparing Base vs. SFT vs. GRPO on a 100-item holdout showed a clear <code>pass@1</code> gain, served cleanly via vLLM with reasoning-trace parsing and a capped thinking budget.</details>
 <div data-teach data-prompt="Practice your 45-second Project 10 pitch aloud, highlighting Base vs. SFT vs. GRPO and thinking-token budgets."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Benchmark Base vs. SFT vs. GRPO on accuracy AND token length.</li><li>Parse <code>&lt;think&gt;</code> vs. <code>&lt;answer&gt;</code> behind a capped token budget.</li><li>Master Week 11’s Vision RAG, Code Agents, Edge AI, Personalization &amp; UX Q&amp;As.</li></ol></div>
 <p class="mut">Tomorrow (Day 77, Sun 7 Mar): Week 12 · Distributed Training &amp; Inference (DDP, FSDP &amp; Tensor Parallelism). DSA: Subarray Sum Equals K.</p>
 <div class="nav"><a href="../day-075-project-grpo-reasoning-slm/">← Day 75</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const bSl=ML.$('#b76-sl');let bMode='naive';
+  const updB=()=>{
+    const cap=+bSl.value;ML.$('#b76-sl-n').textContent=cap;
+    ML.$('#b76-cap').textContent='max_tokens = '+cap;
+    const pct=Math.min(100,Math.round(1100/cap*100)),w=Math.round(508*pct/100);
+    const trunc=cap<1100;
+    ML.$('#b76-bar').setAttribute('width',w);
+    ML.$('#b76-bar').setAttribute('class','svg-bar '+(trunc?(bMode==='safe'?'s4':'s5'):'s3'));
+    ML.$('#b76-bar-lbl').textContent=`Budget ${cap} tok → ${Math.round(1100/cap*100)}% used (${trunc?'Truncated mid-<think>':'Fits <think> + <answer> ✓'})`;
+    if(!trunc){
+      ML.$('#b76-out-box').setAttribute('class','s3');
+      ML.$('#b76-out-t').textContent='Clean Split ✓';
+      ML.$('#b76-out-s').textContent='<think> + <answer>';
+    }else if(bMode==='safe'){
+      ML.$('#b76-out-box').setAttribute('class','s4');
+      ML.$('#b76-out-t').textContent='Fallback Used';
+      ML.$('#b76-out-s').textContent='Graceful text return';
+    }else{
+      ML.$('#b76-out-box').setAttribute('class','s5');
+      ML.$('#b76-out-t').textContent='Truncated!';
+      ML.$('#b76-out-s').textContent='No <answer> tag';
+    }
+  };
+  ML.$('#lab-budget').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#b76-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#b76-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Generation stops mid-<code>&lt;think&gt;</code>, so your parser needs a fallback AND a budget above p95 reasoning length.':'❌ <b>Not quite!</b> vLLM stops hard at <code>max_tokens=1024</code> mid-thought — test <b>Fallback Parser + Budget ✓</b> or slide <code>max_tokens</code> to 1280+.';
+      ML.award('d76-pred',2,'Predicted GRPO token budget truncation');
+    }
+    if(m){bMode=m;ML.$$('#lab-budget [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updB()}
+  });
+  bSl.oninput=updB;updB();
+
+  const dNote=ML.$('#d76-note'),dSvg=ML.$('#d76-svg'),dMac=ML.$('#d76-macro');
+  const sInfo={
+    1:'<b>① Merge &amp; 3-Way Eval:</b> Benchmark Untuned Base, SFT-only, and GRPO on the exact same 100-item holdout.',
+    2:'<b>② Parse &lt;think&gt; vs &lt;answer&gt;:</b> Separate internal reasoning trace from the final answer for clean UI disclosure.',
+    3:'<b>③ Cap Thinking Budget:</b> Bound <code>max_tokens</code> so runaway reasoning chains never blow p95 latency.',
+    4:'<b>④ Reward CI + Model Card:</b> Run offline <code>pytest</code> on <code>rewards.py</code> edge cases in GitHub Actions.',
+    5:'<b>⑤ Tag v0.1:</b> Publish efficiency table (accuracy vs. tokens) and tag your release.'
+  };
+  ML.$('#lab-d76').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d76 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));dSvg.style.display=z==='zoom'?'block':'none';dMac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='d76-blank'){const on=e.target.classList.toggle('on');ML.$$('#d76-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));dNote.textContent=on?'Memory test ON: tap each “???” box to recall its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d76-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');dNote.innerHTML=sInfo[nd.dataset.step]}
+  });
+
+  const mData=[
+    [70,'24%',35,'45 tok','s5','Base Model: guesses answer directly without <think> structure','“The answer is 42.” (misses multi-step constraint)','Base skips reasoning chains and fails multi-step constraints.'],
+    [138,'48%',110,'190 tok','s4','SFT-Only: imitates <think> format, but rarely self-corrects','“<think>Step 1... so 41.</think><answer>41</answer>” (plausible, wrong)','SFT learns the XML tags, yet still makes unverified arithmetic slips.'],
+    [226,'78%',195,'340 tok','s3','GRPO (RLVR): verifies intermediate steps & self-corrects ✓','“<think>Wait, check mod 7... retry → 37.</think><answer>37</answer>”','GRPO rewards verifiable correctness, trading moderate extra tokens for +30% pass@1!']
+  ];
+  ML.$('#lab-models').onclick=e=>{
+    const m=e.target.dataset.m;if(m===undefined)return;
+    ML.$$('#lab-models button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    const [aw,at,tw,tt,cls,ti,out,nt]=mData[+m];
+    ML.$('#m76-acc-b').setAttribute('width',aw);ML.$('#m76-acc-b').setAttribute('class',cls+' svg-bar');ML.$('#m76-acc-t').textContent=at;
+    ML.$('#m76-tok-b').setAttribute('width',tw);ML.$('#m76-tok-t').textContent=tt;
+    ML.$('#m76-box').setAttribute('class',cls);ML.$('#m76-title').textContent=ti;ML.$('#m76-out').textContent=out;
+    ML.$('#m76-note').textContent=nt;
+  };
+});
+</script>
 </main></body></html>

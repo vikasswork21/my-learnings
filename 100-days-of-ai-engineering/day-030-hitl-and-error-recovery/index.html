@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Use <mark>Human-in-the-Loop (HITL)</mark> gates (<code>interrupt()</code> + checkpointer) before irreversible actions like refunds, emails, or DB writes.</li><li><mark>Tool error recovery:</mark> catch expected tool failures and return a clear <code>ToolMessage</code> hint so the agent can self-correct instead of crashing.</li><li>Enforce <mark>idempotency keys</mark> on write tools so resuming or retrying a paused step never charges or sends twice.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 29’s <b>SNCR</b> acronym and explain why <code>PostgresSaver</code> replaces <code>InMemorySaver</code> in production. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Real agents hit two messy realities: <mark>tools fail</mark> (timeouts, missing IDs) and <mark>some actions are too risky to run unsupervised</mark>. Returning structured error hints lets the agent recover, while LangGraph’s <mark><code>interrupt()</code></mark> pauses execution cleanly until a human approves.</div>
 <div class="scroll"><table>
@@ -25,23 +27,48 @@
 <tr><td>Idempotency key prevents duplicate side effects on retry/resume.</td><td>Why retrying a payment tool without an idempotency key is dangerous: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Human-in-the-loop pause, approve, and resume">
+<div class="svg-lab" id="lab-hitl30">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step HITL</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="hitl30-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="hitl30-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Propose Write into Pause and Approve to Idempotent Execute">
+      <defs><marker id="mm30" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Propose Write</text><text x="72" y="68" text-anchor="middle" font-size="11">refund / email</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm30)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ interrupt() ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">save + human OK</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm30)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Execute Once</text><text x="389" y="68" text-anchor="middle" font-size="11">idempotency key</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step HITL</b> above to zoom inside the approval flow.</p>
+  </div>
+<svg data-steps id="hitl30-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Human-in-the-loop pause, approve, and resume">
 <defs><marker id="a30" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a30)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Agent proposes write tool</text><text x="165" y="58" text-anchor="middle" font-size="12">e.g. issue_refund(order_id, ₹480)</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hit interrupt() gate</text><text x="165" y="148" text-anchor="middle" font-size="12">checkpoint saved to DB; execution pauses</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Human reviews &amp; decides</text><text x="165" y="238" text-anchor="middle" font-size="12">approve, edit args, or reject</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Command(resume=...)</text><text x="165" y="328" text-anchor="middle" font-size="12">resumes exact thread_id from checkpoint</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Execute idempotently</text><text x="165" y="418" text-anchor="middle" font-size="12">safe even if retried; return result</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Agent proposes write tool</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">e.g. issue_refund(order_id, ₹480)</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hit interrupt() gate</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">checkpoint saved to DB; execution pauses</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Human reviews &amp; decides</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">approve, edit args, or reject</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Command(resume=...)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">resumes exact thread_id from checkpoint</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Execute idempotently</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">safe even if retried; return result</text></g>
 </svg>
+  <div class="svg-lab-note" id="hitl30-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>HITL <code>interrupt()</code> = a bank teller’s manager override key.</b> The teller can check balances all day (read-only tools), but for a ₹50,000 transfer (write tool), the terminal pauses and waits for the manager’s key turn—and remembers the exact form on screen even if the manager walks over 10 minutes later.</div>
 <div class="box ana"><b>Idempotency key = a stamped invoice number.</b> If the network hiccups and you submit “Pay invoice #INV-99” twice, the bank sees #INV-99 was already paid and returns the receipt without charging twice.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Human-in-the-Loop (HITL)</b><br>Pausing an agent before sensitive actions so a human can approve, edit arguments, or reject.</div>
@@ -60,6 +87,7 @@ def approve_refund(state):
 # Later, after human clicks Approve in UI:
 # graph.invoke(Command(resume={"approved": True}), config={"configurable": {"thread_id": "t-1"}})</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does HITL require a checkpointer?</b><br>A human might take 5 seconds or 5 hours to click “Approve”. Without a checkpointer saving the graph state to disk/DB, the server cannot pause and resume that exact <code>thread_id</code>.</div>
@@ -71,6 +99,66 @@ def approve_refund(state):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Calling <code>interrupt()</code> without a checkpointer · Putting HITL on read-only search tools · Swallowing fatal auth errors (401) as recoverable · Running payment/email tools without idempotency keys.</div>
 
+<div class="svg-lab" id="lab-idem30">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Idempotency Keys on Retry (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="idem30-pred">
+    <span class="mut" style="align-self:center">Network times out after refund <code>#INV-99</code> (₹480) succeeds. Agent retries the tool call. Predict WITHOUT an idempotency key:</span>
+    <button data-p="a">Returns cached receipt</button>
+    <button data-p="b">Refunds ₹480 TWICE!</button>
+    <button data-p="c">Pauses for HITL</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated idempotency key vs duplicate charge on retry">
+    <defs><marker id="mi30" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="150" height="68" rx="10" class="s1"/>
+    <text x="87" y="36" text-anchor="middle" font-size="12" font-weight="700">TOOL RETRY #2</text>
+    <text x="87" y="55" text-anchor="middle" font-size="11">issue_refund(₹480)</text>
+    <text x="87" y="72" text-anchor="middle" font-size="10" fill="var(--mut)" id="idem30-key-lbl">key="INV-99"</text>
+    <path d="M164 48H210" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mi30)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M164,48 L210,48"/></circle>
+    <rect x="214" y="14" width="144" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="286" y="38" text-anchor="middle" font-size="12" font-weight="700" id="idem30-chk1">Idempotency Store</text>
+    <text x="286" y="58" text-anchor="middle" font-size="10.5" id="idem30-chk2">INV-99 already paid ✓</text>
+    <path d="M360 48H396" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mi30)"/>
+    <rect x="400" y="14" width="128" height="68" rx="10" class="s3" id="idem30-out"/>
+    <text x="464" y="42" text-anchor="middle" font-size="12" font-weight="700" id="idem30-o1">SAFE: ₹480 ✓</text>
+    <text x="464" y="61" text-anchor="middle" font-size="10.5" id="idem30-o2">Returned receipt</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Total Amount Charged / Refunded:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="170" height="24" rx="6" class="s3 svg-bar" id="idem30-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="idem30-bar-lbl">2 attempts · ₹480 total (Executed exactly once!)</text>
+    <text x="16" y="174" font-size="11" fill="var(--mut)">Idempotency keys guarantee that network retries or resumed checkpoints never double-execute side effects.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="idem">With Idempotency Key ✓</button>
+    <button data-mode="noidem">No Key (Double-Charge Risk)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Attempts <input type="range" id="idem30-att" min="1" max="3" value="2" style="width:80px"> <b id="idem30-an">2</b></label>
+  </div>
+  <div class="svg-lab-note" id="idem30-note">Make a prediction above, or toggle <b>With Idempotency Key</b> vs <b>No Key</b> and drag the Attempts slider.</div>
+</div>
+
+<div class="svg-lab" id="lab-gate30">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Auto-Run vs. HITL Gate vs. Recoverable Error</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-e="read">search_docs("refund policy")</button>
+    <button data-e="write">issue_refund("ORD-42", 480)</button>
+    <button data-e="bad">lookup_order("BAD-ID")</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of Auto-Run, HITL Gate, and Recoverable Error">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="12" font-weight="700">Auto-Run (Read)</text>
+    <path d="M134 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="g30-r-b" class="s3"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="g30-r-t">✓ Runs immediately — zero side effects</text>
+
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700">HITL interrupt()</text>
+    <path d="M134 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="g30-h-b" class="s4"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="g30-h-t">~ Unnecessary friction on read-only search</text>
+
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s3"/><text x="70" y="130" text-anchor="middle" font-size="12" font-weight="700">ToolMessage Hint</text>
+    <path d="M134 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="g30-e-b" class="s1"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="g30-e-t">• Returns matching policy snippets</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — PAIR:</b> <i>Safe agents come as a PAIR.</i><br><b>P</b>ause writes with <code>interrupt()</code> · <b>A</b>llow human edit/approve · <b>I</b>dempotency keys on writes · <b>R</b>ecoverable errors back to LLM.</div>
 <div class="box ana" data-palace data-e="✋,🔑,🔄,🧾,🛡️"><b>Memory palace: five stops at a bank counter</b>
@@ -80,6 +168,7 @@ def approve_refund(state):
 <li><b>Invoice stamp:</b> “#INV-99 PAID” prevents double charge — <i>Idempotency key</i>.</li>
 <li><b>Fast lane:</b> Balance checks pass straight through — <i>Read-only tools stay automatic</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Classify 4 tools in your project into <b>Auto-Run (Read)</b> vs. <b>HITL Gate (Write/External)</b>, and write the error hint each should return on bad input:</p>
 <div class="scroll"><table>
@@ -88,6 +177,7 @@ def approve_refund(state):
 <tr><td><code>issue_refund(order_id, amount)</code></td><td>HITL Gate</td><td>“Amount must be &gt; 0 and ≤ order total”</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: connected components in a graph)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -184,17 +274,79 @@ def count_clusters(n, edges):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does LangGraph’s interrupt() require a checkpointer?","o":["To increase model temperature","To persist the paused graph state by thread_id until a human resumes it","To skip tool validation","To compress tokens"],"a":1,"e":"The checkpointer saves the exact state so execution can resume minutes or hours later."},{"q":"How should an agent handle a recoverable tool error like an invalid order ID format?","o":["Crash the server with 500","Return a clear error message in ToolMessage so the LLM can fix its call or ask the user","Retry the exact same bad args 10 times","Delete the database"],"a":1,"e":"Actionable error observations let the agent self-correct gracefully."},{"q":"Why do write/payment tools need idempotency keys?","o":["To make prompts shorter","So retries or resumed steps never execute the side effect twice","To disable HITL","To speed up HNSW"],"a":1,"e":"Idempotency ensures duplicate calls with the same key apply the action at most once."},{"q":"What is the time complexity of counting connected components using BFS/DFS with a visited set?","o":["O(V²)","O(V + E)","O(V log V)","O(E²)"],"a":1,"e":"Each node and edge is visited at most once, giving O(V + E)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>How do you make a tool-using agent safe for write actions and resilient to tool errors? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Keep read-only tools automatic, but gate write or external actions with LangGraph’s interrupt() backed by a persistent checkpointer so a human can approve, edit, or reject before resuming via Command(resume=...). Give write tools idempotency keys so retries never double-execute, and return clear, actionable error messages for recoverable tool failures so the agent can self-correct.</details>
 <div data-teach data-prompt="Explain to someone how Human-in-the-Loop interrupt() works in LangGraph and why idempotency keys matter."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Gate risky write tools with <code>interrupt()</code> + checkpointer + <code>Command(resume=...)</code>.</li><li>Return actionable error hints for recoverable tool failures.</li><li>Use idempotency keys so retries/resumes never double-charge.</li></ol></div>
 <p class="mut">Tomorrow (Day 31, Wed 20 Jan): Multi-agent patterns — supervisor, subagents &amp; handoffs. DSA: Dijkstra / weighted shortest path.</p>
 <div class="nav"><a href="../day-029-langgraph-state-and-memory/">← Day 29</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const hNote=ML.$('#hitl30-note'),hSvg=ML.$('#hitl30-svg'),hMacro=ML.$('#hitl30-macro');
+  const hInfo={
+    1:'<b>① Agent proposes write tool:</b> Model requests a state-changing call like <code>issue_refund(order_id, ₹480)</code>.',
+    2:'<b>② Hit interrupt() gate:</b> LangGraph saves the checkpoint for <code>thread_id</code> to Postgres and pauses execution.',
+    3:'<b>③ Human reviews &amp; decides:</b> Reviewer inspects the proposed args and chooses Approve, Edit, or Reject.',
+    4:'<b>④ Command(resume=...):</b> Resumes the exact paused node with the human’s decision payload.',
+    5:'<b>⑤ Execute idempotently:</b> Runs the write tool with an idempotency key so retries never double-charge.'
+  };
+  ML.$('#lab-hitl30').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-hitl30 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));hSvg.style.display=z==='zoom'?'block':'none';hMacro.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='hitl30-blank'){const on=e.target.classList.toggle('on');ML.$$('#hitl30-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));hNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#hitl30-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');hNote.innerHTML=hInfo[nd.dataset.step]}
+  });
+
+  const iLab=ML.$('#lab-idem30'),aEl=ML.$('#idem30-att');let iMode='idem';
+  const updI=()=>{
+    const a=+aEl.value;ML.$('#idem30-an').textContent=a;
+    const b=ML.$('#idem30-bar');
+    if(iMode==='idem'){
+      ML.$('#idem30-key-lbl').textContent='key="INV-99"';
+      ML.$('#idem30-chk1').textContent='Idempotency Store';ML.$('#idem30-chk2').textContent=a>1?'INV-99 already paid ✓':'New key INV-99';
+      ML.$('#idem30-out').setAttribute('class','s3');ML.$('#idem30-o1').textContent='SAFE: ₹480 ✓';ML.$('#idem30-o2').textContent=a>1?'Returned receipt':'Paid once';
+      b.setAttribute('width',170);b.setAttribute('class','svg-bar s3');
+      ML.$('#idem30-bar-lbl').textContent=`${a} attempt${a>1?'s':''} · ₹480 total (Executed exactly once!)`;
+    }else{
+      ML.$('#idem30-key-lbl').textContent='No idempotency key';
+      ML.$('#idem30-chk1').textContent='No Dedup Check';ML.$('#idem30-chk2').textContent='Treats retry as new!';
+      const tot=480*a;
+      ML.$('#idem30-out').setAttribute('class',a>1?'s5':'s3');ML.$('#idem30-o1').textContent=a>1?`CHARGED ₹${tot} ✗`:'₹480 (1st try)';ML.$('#idem30-o2').textContent=a>1?'Duplicate refund!':'Safe only on try 1';
+      b.setAttribute('width',a*169);b.setAttribute('class','svg-bar '+(a>1?'s5':'s3'));
+      ML.$('#idem30-bar-lbl').textContent=`${a} attempt${a>1?'s':''} · ₹${tot} total ${a>1?'(DOUBLE-CHARGED!)':'(No retry yet)'}`;
+    }
+  };
+  iLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){ML.$$('#idem30-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#idem30-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without an idempotency key, the bank treats the retry as a brand-new refund and charges ₹480 twice!':'❌ <b>Watch out!</b> Without an idempotency key, retrying after a timeout executes the write again—refunding ₹480 twice!';ML.award('d30-pred',2,'Predicted idempotency retry')}
+    if(m){iMode=m;ML.$$('#lab-idem30 [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updI()}
+  });
+  aEl.oninput=updI;
+
+  const gData={
+    read:[['s3','✓ Runs immediately — zero side effects'],['s4','~ Unnecessary friction on read-only search'],['s1','• Returns matching policy snippets']],
+    write:[['s5','✗ Dangerous — irreversible ₹480 write!'],['s3','✓ Pauses at interrupt() for human approval'],['s1','• Executes once via Command(resume=...)']],
+    bad:[['s5','✗ Raw ValueError crashes the agent run'],['s4','~ No human needed — agent can fix typo'],['s3','✓ Returns "Expected ORD-###" so LLM self-corrects']]
+  };
+  ML.$('#lab-gate30').onclick=e=>{
+    const ev=e.target.dataset.e;if(!ev)return;
+    ML.$$('#lab-gate30 button').forEach(b=>b.classList.toggle('on',b.dataset.e===ev));
+    const [r,h,err]=gData[ev];
+    ML.$('#g30-r-b').setAttribute('class',r[0]);ML.$('#g30-r-t').textContent=r[1];
+    ML.$('#g30-h-b').setAttribute('class',h[0]);ML.$('#g30-h-t').textContent=h[1];
+    ML.$('#g30-e-b').setAttribute('class',err[0]);ML.$('#g30-e-t').textContent=err[1];
+  };
+});
+</script>
 </main></body></html>

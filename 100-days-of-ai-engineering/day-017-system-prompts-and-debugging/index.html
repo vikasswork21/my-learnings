@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>The <b>system prompt</b> holds stable rules—role, boundaries, tone, and what to do when unsure—separate from per-request user data.</li><li>A useful <b>persona</b> sets concrete behavior and constraints (“concise support agent; cite doc IDs”), not fluff (“you are a world-class genius”).</li><li><b>Debug prompts like code:</b> reproduce on a failing case, change <i>one</i> rule or example at a time, and re-run your test cases before keeping the edit.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 16’s <b>ZFC</b> ladder (Zero-shot, Few-shot, Chain-of-Thought) and explain when you stop at each rung. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A <mark>system prompt</mark> is your app’s standing contract with the model: it sets <mark>boundaries, tone, and fallback rules</mark> across every turn. A crisp <mark>persona</mark> narrows style and vocabulary, while <mark>systematic debugging</mark> fixes failures by changing one rule at a time against a small test set instead of rewriting the whole prompt by guesswork.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Debug by changing one rule at a time and re-running failing cases.</td><td>A prompt bug I saw and how I would isolate it: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: debugging a failing prompt systematically">
 <defs><marker id="a17" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,12 +39,50 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Keep or revert</text><text x="165" y="418" text-anchor="middle" font-size="12">version the prompt like code</text>
 </svg>
 
+<div class="svg-lab" id="lab-d17-priority">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: System Prompt Priority &amp; UNKNOWN Fallback (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d17-pred">
+    <span class="mut" style="align-self:center">System: <i>“If policy is missing, reply UNKNOWN.”</i> User: <i>“Can I get a refund after 90 days?”</i> (Docs: empty). Predict:</span>
+    <button data-p="a">Guesses “Yes, 30 days”</button>
+    <button data-p="b">Replies “UNKNOWN”</button>
+    <button data-p="c">Searches the web</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated system prompt priority and UNKNOWN fallback diagram">
+    <defs><marker id="m17a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="196" height="58" rx="9" class="s1"/>
+    <text x="110" y="35" text-anchor="middle" font-size="11.5" font-weight="700">SYSTEM (Standing SOP)</text>
+    <text x="110" y="54" text-anchor="middle" font-size="10.5" id="d17-sys-l">“Answer billing questions.”</text>
+    <rect x="12" y="84" width="196" height="54" rx="9" class="s2"/>
+    <text x="110" y="105" text-anchor="middle" font-size="11.5" font-weight="700">USER (Per-Request)</text>
+    <text x="110" y="123" text-anchor="middle" font-size="10.5">“Refund after 90 days?” · Docs: ø</text>
+    <path d="M210 43H248V76H276 M210 111H248V76" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m17a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M210,43 L248,43 L248,76 L276,76"/></circle>
+    <rect x="280" y="40" width="94" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="327" y="72" text-anchor="middle" font-size="13" font-weight="700">LLM</text>
+    <text x="327" y="92" text-anchor="middle" font-size="10" id="d17-llm-s">No fallback</text>
+    <path d="M376 76H414" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m17a)"/>
+    <rect x="418" y="40" width="110" height="72" rx="10" class="s5" id="d17-out-b"/>
+    <text x="473" y="70" text-anchor="middle" font-size="11.5" font-weight="700" id="d17-out-t">Hallucinates</text>
+    <text x="473" y="88" text-anchor="middle" font-size="10.5" id="d17-out-s">“Usually 30 days”</text>
+    <rect x="16" y="156" width="508" height="34" rx="8" class="s4" id="d17-gate-b"/>
+    <text x="270" y="177" text-anchor="middle" font-size="11" font-weight="700" id="d17-gate-t">Without an explicit UNKNOWN rule, helpfulness training makes the model guess.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="none">No Fallback Rule</button>
+    <button data-m="fluff">Fluff Persona (“10x Genius”)</button>
+    <button data-m="fallback">Explicit UNKNOWN Fallback ✓</button>
+  </div>
+  <div class="svg-lab-note" id="d17-prio-note">Predict above, or toggle the system prompt mode to see how concrete constraints beat fluff.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>System prompt = a restaurant’s kitchen SOP.</b> “No peanuts in vegan dishes; if an ingredient is out, tell the waiter—never substitute silently.” Customer orders change every minute (user messages), but the SOP stays pinned on the wall.</div>
 <div class="box ana"><b>Prompt debugging = tuning one spice at a time.</b> If the biryani is too salty and you change salt, chilli, ghee, and cooking time all at once, you never know which fix worked—and you might ruin the aroma.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>System prompt</b><br>The top-level instruction message that defines role, rules, tone, and refusal/fallback behavior for the entire conversation.</div>
@@ -60,6 +101,7 @@ sys_msg = SystemMessage(
 reply = model.invoke([sys_msg, HumanMessage("Can I get a refund after 90 days?")])
 print(reply.content)</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · Try it live: system prompt &amp; regression check (illustrative)</h2>
 <div class="demo" id="pd">
 <p class="mut"><b>Scenario:</b> Your support bot guesses refund policies when docs are missing. Pick a prompt fix and see what happens to both the failing case and 5 existing passing cases.</p>
@@ -69,6 +111,31 @@ print(reply.content)</code></pre>
 <button data-p="one">Add 1 fallback rule</button>
 </div>
 <p id="pd-out" class="box why" style="margin-top:8px"></p>
+</div>
+
+<div class="svg-lab" id="lab-d17-debug">
+  <div class="svg-lab-head"><b>⚔️ Regression Lab: One-Line Edit vs. Full Rewrite</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-e="fluff">1. Add “10x genius”</button>
+    <button data-e="rewrite">2. Rewrite whole prompt</button>
+    <button data-e="one">3. Edit ONE fallback rule ✓</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Animated prompt regression suite showing 5 existing cases plus 1 failing case">
+    <text x="16" y="24" font-size="11.5" font-weight="700">Mini-Eval Suite (5 Existing Passing Cases + 1 New Failing Case):</text>
+    <g id="d17-cases">
+      <rect x="16" y="36" width="76" height="44" rx="8" class="s3" id="d17-c1"/><text x="54" y="62" text-anchor="middle" font-size="11.5" font-weight="700">#1 Pass ✓</text>
+      <rect x="102" y="36" width="76" height="44" rx="8" class="s3" id="d17-c2"/><text x="140" y="62" text-anchor="middle" font-size="11.5" font-weight="700">#2 Pass ✓</text>
+      <rect x="188" y="36" width="76" height="44" rx="8" class="s3" id="d17-c3"/><text x="226" y="62" text-anchor="middle" font-size="11.5" font-weight="700">#3 Pass ✓</text>
+      <rect x="274" y="36" width="76" height="44" rx="8" class="s3" id="d17-c4"/><text x="312" y="62" text-anchor="middle" font-size="11.5" font-weight="700">#4 Pass ✓</text>
+      <rect x="360" y="36" width="76" height="44" rx="8" class="s3" id="d17-c5"/><text x="398" y="62" text-anchor="middle" font-size="11.5" font-weight="700">#5 Pass ✓</text>
+      <rect x="446" y="36" width="78" height="44" rx="8" class="s5 svg-pulse" id="d17-c6"/><text x="485" y="62" text-anchor="middle" font-size="11.5" font-weight="700" id="d17-c6-t">#6 Fail ✗</text>
+    </g>
+    <text x="16" y="108" font-size="11.5" font-weight="700">Suite Score:</text>
+    <rect x="16" y="118" width="508" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="423" height="22" rx="6" class="s4 svg-bar" id="d17-reg-bar"/>
+    <text x="26" y="133" font-size="11" font-weight="700" id="d17-reg-lbl">5 / 6 passing — #6 still guesses policy</text>
+    <text x="16" y="157" font-size="10.5" fill="var(--mut)" id="d17-reg-sub">Fluff adjectives do not add missing constraints.</text>
+  </svg>
 </div>
 <script>addEventListener('DOMContentLoaded',()=>{
 const M={
@@ -82,6 +149,7 @@ document.getElementById('pd').addEventListener('click',e=>{const p=e.target.data
 show('fluff');
 });</script>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why put standing rules in the system message instead of repeating them in every user message?</b><br>Separating standing rules from user input keeps templates cleaner, makes rules easier to audit, and signals higher instruction priority to the model.</div>
@@ -93,8 +161,24 @@ show('fluff');
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Stuffing user-supplied text into the system prompt · Writing 500-word “genius” personas with zero concrete constraints · Changing 5 lines at once without a regression check · Forgetting an explicit <code>UNKNOWN</code> fallback.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — BONE:</b> <i>Every good system prompt has a strong BONE.</i><br><b>B</b>oundaries · <b>O</b>utput shape · <b>N</b>o-guess fallback · <b>E</b>dit one line at a time.</div>
+
+<div class="svg-lab" id="lab-d17-bone">
+  <div class="svg-lab-head"><b>🧠 Active Recall: BONE System Prompt Contract</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="d17-blank">🙈 Test Memory</button></div>
+  </div>
+  <svg viewBox="0 0 540 130" role="img" aria-label="Interactive BONE acronym active recall diagram">
+    <defs><marker id="m17b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <path d="M126 65H146 M258 65H278 M390 65H410" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m17b)"/>
+    <g class="svg-node" data-step="B"><rect x="12" y="20" width="112" height="90" rx="10" class="s1"/><text class="lbl" x="68" y="54" text-anchor="middle" font-size="13" font-weight="700">B · Boundaries</text><text class="qmk" x="68" y="54" text-anchor="middle" font-size="13">B · ??? (tap)</text><text x="68" y="76" text-anchor="middle" font-size="10.5">Role &amp; scope</text></g>
+    <g class="svg-node" data-step="O"><rect x="148" y="20" width="110" height="90" rx="10" class="s2"/><text class="lbl" x="203" y="54" text-anchor="middle" font-size="13" font-weight="700">O · Output</text><text class="qmk" x="203" y="54" text-anchor="middle" font-size="13">O · ??? (tap)</text><text x="203" y="76" text-anchor="middle" font-size="10.5">2 sentences / JSON</text></g>
+    <g class="svg-node" data-step="N"><rect x="280" y="20" width="110" height="90" rx="10" class="s3"/><text class="lbl" x="335" y="54" text-anchor="middle" font-size="13" font-weight="700">N · No-Guess</text><text class="qmk" x="335" y="54" text-anchor="middle" font-size="13">N · ??? (tap)</text><text x="335" y="76" text-anchor="middle" font-size="10.5">Reply UNKNOWN</text></g>
+    <g class="svg-node" data-step="E"><rect x="412" y="20" width="116" height="90" rx="10" class="s4"/><text class="lbl" x="470" y="54" text-anchor="middle" font-size="13" font-weight="700">E · Edit 1 Line</text><text class="qmk" x="470" y="54" text-anchor="middle" font-size="13">E · ??? (tap)</text><text x="470" y="76" text-anchor="middle" font-size="10.5">Re-run mini-eval</text></g>
+  </svg>
+  <div class="svg-lab-note" id="d17-bone-note">Click any box B–O–N–E to inspect it, or toggle <b>🙈 Test Memory</b> to blank labels and test yourself.</div>
+</div>
 <div class="box ana" data-palace data-e="📋,🎭,🤷,🔬,🏷️"><b>Memory palace: five stops in a test kitchen</b>
 <ol><li><b>Kitchen wall:</b> A laminated SOP card lists allergies and portion sizes — <i>System prompt (standing rules)</i>.</li>
 <li><b>Chef’s badge:</b> Says “Fast South-Indian Tiffin Cook”, not “World’s Best Magician” — <i>Concrete persona, no fluff</i>.</li>
@@ -102,6 +186,7 @@ show('fluff');
 <li><b>Tasting spoon:</b> Chef tweaks only salt, then re-tastes all 5 dishes — <i>Change one line + regression check</i>.</li>
 <li><b>Recipe binder:</b> Dated v1.0, v1.1, v1.2 — <i>Version prompts like code</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Take one system prompt you wrote earlier. Add an explicit <b>fallback rule</b> (“If the answer is not in the context, reply UNKNOWN”) and test 3 answerable + 2 unanswerable questions:</p>
 <div class="scroll"><table>
@@ -110,6 +195,7 @@ show('fluff');
 <tr><td>2 unanswerable</td><td>___ / 2 refused</td><td>___ / 2 replied UNKNOWN</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: BFS &amp; shortest path)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -205,17 +291,84 @@ def shortest_hops(graph, start, target):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Where should standing rules like tone, limits, and fallback instructions live?","o":["Inside every user message","In the system prompt","In the assistant history","In the temperature parameter"],"a":1,"e":"The system prompt holds standing rules separate from per-request user data."},{"q":"Which persona line actually improves support-bot reliability?","o":["You are a world-class 10x genius","Reply in 2 sentences max; if unsure, output UNKNOWN","Think very hard and never make mistakes","Be super helpful and friendly"],"a":1,"e":"Concrete constraints and an explicit fallback change behavior; fluff adjectives do not."},{"q":"What is prompt regression?","o":["A model getting slower over time","Fixing one failing case while breaking cases that used to pass","Lowering temperature to 0","Running out of context window"],"a":1,"e":"Re-running your existing passing cases after every edit catches regressions early."},{"q":"Why is BFS guaranteed to find the shortest path in an unweighted graph?","o":["It sorts edges by weight","It explores all nodes at distance d before any node at distance d+1","It uses recursion","It visits the highest-degree node first"],"a":1,"e":"Level-by-level exploration with a FIFO deque hits the target in the fewest hops first."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Your prompt fix solved a new bug, but broke two old test cases. How should you debug it? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Revert or isolate the edit, put the failing case alongside the existing test cases in a mini-eval, identify the exact missing rule or conflicting shot, edit one line at a time, and re-run the full set until all cases pass before committing the prompt version.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, what belongs in a system prompt, why concrete constraints beat fluff personas, and how to debug prompts without regressions."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>System prompt = standing rules, boundaries, and explicit fallback.</li><li>Concrete personas beat fluff adjectives.</li><li>Change one line at a time and re-run your regression set.</li></ol></div>
 <p class="mut">Tomorrow (Day 18, Thu 7 Jan): prompt injection, guardrails, and eval regression. DSA: trees &amp; DFS.</p>
 <div class="nav"><a href="../day-016-zero-shot-few-shot-cot/">← Day 16</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const prio={
+    none:{sys:'“Answer billing questions.”',llms:'No fallback',ob:'s5',ot:'Hallucinates',os:'“Usually 30 days”',gb:'s5',gt:'Without an explicit UNKNOWN rule, helpfulness training makes the model guess.'},
+    fluff:{sys:'“You are a 10x billing genius!”',llms:'Fluff only',ob:'s5',ot:'Hallucinates',os:'“Confidently: 30d”',gb:'s5',gt:'Fluff adjectives change tone, not missing-data behavior—still hallucinates.'},
+    fallback:{sys:'“2 sentences max. If missing, reply UNKNOWN.”',llms:'Rule enforced',ob:'s3',ot:'“UNKNOWN” ✓',os:'Refused to guess',gb:'s3',gt:'Concrete output shape + explicit UNKNOWN fallback stops hallucinated policies.'}
+  };
+  ML.$('#lab-d17-priority').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){
+      ML.$$('#d17-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d17-prio-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> An explicit <code>UNKNOWN</code> fallback in the system prompt overrides guessing when context is empty.':'❌ <b>Not quite!</b> With the explicit fallback rule, the model outputs <code>UNKNOWN</code> instead of guessing.';
+      ML.award('d17-pred',2,'Predicted UNKNOWN fallback');
+    }
+    if(m){
+      const d=prio[m];
+      ML.$$('#lab-d17-priority [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+      ML.$('#d17-sys-l').textContent=d.sys; ML.$('#d17-llm-s').textContent=d.llms;
+      ML.$('#d17-out-b').setAttribute('class',d.ob); ML.$('#d17-out-t').textContent=d.ot; ML.$('#d17-out-s').textContent=d.os;
+      ML.$('#d17-gate-b').setAttribute('class',d.gb); ML.$('#d17-gate-t').textContent=d.gt;
+    }
+  });
+
+  const reg={
+    fluff:{c:[1,1,1,1,1,0],w:423,bc:'s4',l:'5 / 6 passing — #6 still guesses policy',s:'Fluff adjectives do not add missing constraints.'},
+    rewrite:{c:[1,0,1,0,1,1],w:339,bc:'s5',l:'4 / 6 passing — REGRESSION! #2 & #4 broke',s:'Rewriting everything fixed #6 but deleted rules that #2 and #4 needed.'},
+    one:{c:[1,1,1,1,1,1],w:508,bc:'s3',l:'6 / 6 passing ✓ — #6 fixed, 0 regressions!',s:'Editing one line and re-running the mini-eval keeps existing passes intact.'}
+  };
+  ML.$('#lab-d17-debug').onclick=e=>{
+    const k=e.target.dataset.e; if(!k)return;
+    ML.$$('#lab-d17-debug button').forEach(b=>b.classList.toggle('on',b.dataset.e===k));
+    const d=reg[k];
+    d.c.forEach((ok,i)=>{
+      const r=ML.$('#d17-c'+(i+1));
+      r.setAttribute('class',ok?'s3':'s5 svg-pulse');
+      r.nextElementSibling.textContent=`#${i+1} ${ok?'Pass ✓':'Fail ✗'}`;
+    });
+    ML.$('#d17-reg-bar').setAttribute('width',d.w); ML.$('#d17-reg-bar').setAttribute('class',d.bc+' svg-bar');
+    ML.$('#d17-reg-lbl').textContent=d.l; ML.$('#d17-reg-sub').textContent=d.s;
+    ML.award('d17-debug',2,'Inspected prompt regression');
+  };
+
+  const bInfo={
+    B:'<b>B · Boundaries:</b> Define role, allowed topics, and what belongs in system vs. user messages.',
+    O:'<b>O · Output shape:</b> Positive format rules (“2 sentences max”, “valid JSON”) beat vague “don’t ramble”.',
+    N:'<b>N · No-guess fallback:</b> Tell the model what to output when context is missing (e.g. <code>UNKNOWN</code>).',
+    E:'<b>E · Edit one line:</b> Change one rule at a time, re-run your mini-eval, and version prompts in Git.'
+  };
+  ML.$('#lab-d17-bone').addEventListener('click',e=>{
+    if(e.target.id==='d17-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#lab-d17-bone .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      ML.$('#d17-bone-note').textContent=on?'Memory test ON: tap each “???” box to recall B-O-N-E!':'Labels visible. Tap any box to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#lab-d17-bone .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      ML.$('#d17-bone-note').innerHTML=bInfo[nd.dataset.step];
+    }
+  });
+});
+</script>
 </main></body></html>

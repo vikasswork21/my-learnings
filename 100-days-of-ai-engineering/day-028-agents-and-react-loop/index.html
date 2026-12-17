@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A <mark>workflow</mark> follows fixed code steps; an <mark>agent</mark> lets the LLM decide which tool to call next and when to stop.</li><li>The <mark>ReAct loop</mark> repeats <b>Reason → Act (tool call) → Observe (tool result)</b> until the task is solved or a step cap hits.</li><li>Use a plain workflow whenever the path is predictable—reach for an agent only when branching decisions depend on runtime results.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 27’s <b>CAFE</b> acronym and explain why <code>tenant_id</code> must be in the RAG cache key. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">In Day 11 you ran a tool call by hand once. An <mark>AI agent</mark> wraps that tool call inside a <mark>while loop</mark>: the model reasons about the goal, calls a tool, reads the observation, and repeats until it has enough evidence to give a final answer.</div>
 <div class="scroll"><table>
@@ -25,22 +27,47 @@
 <tr><td>LangChain v1: <code>create_agent(model, tools, system_prompt)</code>.</td><td>Two tools I would give an agent in my project: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 500" role="img" aria-label="Flowchart: ReAct agent loop from goal to final answer">
+<div class="svg-lab" id="lab-react28">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step ReAct</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="react28-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="react28-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Goal into ReAct Loop to Final Answer">
+      <defs><marker id="mm28" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">User Goal</text><text x="72" y="68" text-anchor="middle" font-size="11">+ tool schemas</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm28)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ ReAct Loop ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">Reason ↔ Act ↔ Obs</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm28)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Final Answer</text><text x="389" y="68" text-anchor="middle" font-size="11">or step cap hit</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step ReAct</b> above to zoom inside the loop.</p>
+  </div>
+<svg data-steps id="react28-svg" viewBox="0 0 370 500" role="img" aria-label="Flowchart: ReAct agent loop from goal to final answer">
 <defs><marker id="a28" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a28)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M300 312H345V132H306" stroke-dasharray="5 4"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User goal + tool list</text><text x="165" y="58" text-anchor="middle" font-size="12">system prompt + available tools</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reason (LLM decides)</text><text x="165" y="148" text-anchor="middle" font-size="12">need a tool, or ready to answer?</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Act (run tool)</text><text x="165" y="238" text-anchor="middle" font-size="12">your code validates &amp; runs tool</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Observe (tool result)</text><text x="165" y="328" text-anchor="middle" font-size="12">append ToolMessage → loop to ②</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Final answer (or step cap)</text><text x="165" y="418" text-anchor="middle" font-size="12">stop when no tool_calls remain</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M300,312 L345,312 L345,132 L306,132"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User goal + tool list</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">system prompt + available tools</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reason (LLM decides)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">need a tool, or ready to answer?</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Act (run tool)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">your code validates &amp; runs tool</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Observe (tool result)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">append ToolMessage → loop to ②</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Final answer (or step cap)</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">stop when no tool_calls remain</text></g>
 </svg>
+  <div class="svg-lab-note" id="react28-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Workflow vs. Agent = train track vs. Uber driver.</b> A train follows fixed rails (Step A → B → C). An Uber driver checks live traffic (Observe), picks a detour (Act), and repeats until reaching your destination—with a fare meter cap (<code>max_iterations</code>) so they don’t drive forever.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Agent</b><br>An LLM system that dynamically chooses its own sequence of tool calls in a loop until the goal is complete.</div>
@@ -62,6 +89,7 @@ agent = create_agent(
 result = agent.invoke({"messages": [{"role": "user", "content": "Where is ORD-42?"}]})
 print(result["messages"][-1].content)</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why shouldn’t every LLM feature be built as an autonomous agent?</b><br>Agents add latency, token cost, and non-determinism because the model chooses every hop. If the steps are always A → B → C, a deterministic workflow is faster, cheaper, and easier to test.</div>
@@ -73,6 +101,62 @@ print(result["messages"][-1].content)</code></pre>
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Using an agent when a 3-step fixed pipeline would do · Running without a <code>recursion_limit</code> · Giving an agent 25 overlapping tools (overwhelms tool selection) · Crashing on recoverable tool errors.</div>
 
+<div class="svg-lab" id="lab-cap28">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Uncapped Loop vs. <code>recursion_limit</code> (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="cap28-pred">
+    <span class="mut" style="align-self:center">Tool <code>get_order("ORD-X")</code> returns <code>"503 Timeout"</code> on every call. <code>recursion_limit=4</code>. Predict:</span>
+    <button data-p="a">Loops forever until $0</button>
+    <button data-p="b">Stops cleanly at step 4</button>
+    <button data-p="c">Guesses “Delivered”</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated agent loop with and without recursion_limit">
+    <defs><marker id="mc28" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="142" height="68" rx="10" class="s1"/>
+    <text x="83" y="36" text-anchor="middle" font-size="12" font-weight="700">REASON (LLM)</text>
+    <text x="83" y="55" text-anchor="middle" font-size="11">“Retry get_order”</text>
+    <text x="83" y="72" text-anchor="middle" font-size="10" fill="var(--mut)" id="cap28-lim-lbl">recursion_limit = 4</text>
+    <path d="M156 48H206" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mc28)"/>
+    <circle r="4.5" fill="var(--anab)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M156,48 L206,48"/></circle>
+    <rect x="210" y="14" width="150" height="68" rx="10" class="s4 svg-pulse"/>
+    <text x="285" y="38" text-anchor="middle" font-size="12" font-weight="700">ACT + OBSERVE</text>
+    <text x="285" y="58" text-anchor="middle" font-size="11">503 Timeout</text>
+    <path d="M362 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mc28)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s3" id="cap28-out"/>
+    <text x="467" y="42" text-anchor="middle" font-size="12" font-weight="700" id="cap28-o1">HALTED @ 4 ✓</text>
+    <text x="467" y="61" text-anchor="middle" font-size="10.5" id="cap28-o2">Budget protected</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Loop Step &amp; Token Cost Meter:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="220" height="24" rx="6" class="s3 svg-bar" id="cap28-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="cap28-bar-lbl">Step 4 / 4 · ~14k tokens · $0.04 (Stopped safely)</text>
+    <text x="16" y="174" font-size="11" fill="var(--mut)">Every ReAct loop needs a hard step cap so failing tools cannot drain your API budget.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="capped">With recursion_limit=4 ✓</button>
+    <button data-mode="uncapped">Uncapped Loop (Danger)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Step <input type="range" id="cap28-step" min="1" max="8" value="4" style="width:90px"> <b id="cap28-sn">4</b></label>
+  </div>
+  <div class="svg-lab-note" id="cap28-note">Make a prediction above, or toggle <b>With recursion_limit=4</b> vs <b>Uncapped Loop</b> and drag the Step slider.</div>
+</div>
+
+<div class="svg-lab" id="lab-wf-ag28">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Fixed Workflow vs. ReAct Agent</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-t="receipt">“Extract 4 fields from a receipt”</button>
+    <button data-t="incident">“Investigate incident across logs + DB”</button>
+    <button data-t="batch">“Translate 100 product titles”</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Comparison of Fixed Workflow vs ReAct Agent">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="12" font-weight="700">Fixed Workflow</text>
+    <path d="M134 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="wa28-w-b" class="s3"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="wa28-w-t">✓ Best fit — 1 LLM call, fast &amp; deterministic</text>
+
+    <rect x="10" y="62" width="120" height="36" rx="8" class="s2"/><text x="70" y="84" text-anchor="middle" font-size="12" font-weight="700">ReAct Agent</text>
+    <path d="M134 80H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="62" width="302" height="36" rx="8" id="wa28-a-b" class="s5"/><text x="359" y="84" text-anchor="middle" font-size="11.5" id="wa28-a-t">✗ Overkill — adds loop latency &amp; extra cost</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — RAOUL:</b> <i>Keep your agent under control with RAOUL.</i><br><b>R</b>eason · <b>A</b>ct (tool) · <b>O</b>bserve (result) · <b>U</b>ntil done · <b>L</b>imit steps!</div>
 <div class="box ana" data-palace data-e="🧠,🔧,👀,🔄,🛑"><b>Memory palace: five stops in an auto-rickshaw ride</b>
@@ -82,6 +166,7 @@ print(result["messages"][-1].content)</code></pre>
 <li><b>Reroutes:</b> Picks a new lane until arriving — <i>ReAct loop</i>.</li>
 <li><b>Fare meter cap:</b> Stops at ₹500 max — <i>Recursion / step limit</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>List 3 tasks from your work and decide whether each needs a <b>Fixed Workflow</b> or an <b>Agent</b> (and why):</p>
 <div class="scroll"><table>
@@ -90,6 +175,7 @@ print(result["messages"][-1].content)</code></pre>
 <tr><td>Investigate an incident across logs + docs + DB</td><td>________</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: directed graph cycle detection)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -180,17 +266,77 @@ assert has_cycle({}) is False, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"When should you choose a fixed workflow instead of an AI agent?","o":["Never","When the sequence of steps is predictable and does not require dynamic branching","When you want higher latency","When you have 25 tools"],"a":1,"e":"Fixed workflows are faster, cheaper, and more predictable when branching is unnecessary."},{"q":"What does the ReAct loop stand for?","o":["Read + Act","Reason + Act (and Observe in a loop)","Retry + Abort","Render + Answer"],"a":1,"e":"The agent alternates between reasoning, calling a tool, and observing the result."},{"q":"Why is a recursion/step limit mandatory on every agent?","o":["To increase token cost","To prevent infinite tool-calling loops when errors or ambiguity occur","Because Python lacks while loops","To disable docstrings"],"a":1,"e":"A step cap protects your budget and latency if an agent gets stuck."},{"q":"In 3-color DFS on a directed graph, what indicates a cycle?","o":["Reaching a node with state 2 (done)","Reaching a node with state 1 (currently on active path)","Visiting an empty list","Having two edges to the same leaf"],"a":1,"e":"A back-edge to a node still on the active recursion stack (state 1) proves a cycle."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain the ReAct loop, how <code>create_agent</code> works, and when NOT to use an agent. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>An agent runs a Reason-Act-Observe loop where the LLM decides which tool to call, your code runs it and returns the observation, and the loop repeats until a final answer or a step limit. LangChain v1’s create_agent wires this up on top of LangGraph. If the steps are always fixed (A to B to C), skip the agent and use a deterministic workflow for better speed, cost, and reliability.</details>
 <div data-teach data-prompt="Explain to someone the difference between a workflow and an agent, and why every agent needs a step limit."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Workflow = fixed rails; Agent = dynamic loop.</li><li>ReAct = Reason → Act → Observe until done.</li><li>Always cap steps and keep workflows simple when fixed.</li></ol></div>
 <p class="mut">Tomorrow (Day 29, Mon 18 Jan): LangGraph StateGraph, short-term memory &amp; checkpointing. DSA: topological sort (Kahn’s BFS).</p>
 <div class="nav"><a href="../day-027-ship-rag-assistant/">← Day 27</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const rNote=ML.$('#react28-note'),rSvg=ML.$('#react28-svg'),rMacro=ML.$('#react28-macro');
+  const rInfo={
+    1:'<b>① User goal + tool list:</b> System prompt plus each tool’s name, type hints, and docstring.',
+    2:'<b>② Reason:</b> The LLM decides whether it needs another tool call or has enough evidence to answer.',
+    3:'<b>③ Act:</b> Your Python runtime validates arguments and executes the chosen tool.',
+    4:'<b>④ Observe:</b> The tool’s return value (or error hint) is appended as a <code>ToolMessage</code> and loops back to ②.',
+    5:'<b>⑤ Final answer:</b> Loop exits when no <code>tool_calls</code> remain—or halts cleanly when <code>recursion_limit</code> hits.'
+  };
+  ML.$('#lab-react28').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-react28 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));rSvg.style.display=z==='zoom'?'block':'none';rMacro.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='react28-blank'){const on=e.target.classList.toggle('on');ML.$$('#react28-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));rNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#react28-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');rNote.innerHTML=rInfo[nd.dataset.step]}
+  });
+
+  const cLab=ML.$('#lab-cap28'),sEl=ML.$('#cap28-step');let cMode='capped';
+  const updC=()=>{
+    const st=+sEl.value;ML.$('#cap28-sn').textContent=st;
+    const eff=cMode==='capped'?Math.min(st,4):st;
+    const w=Math.min(508,eff*63),tok=eff*3.5,cost=(eff*0.01).toFixed(2);
+    const b=ML.$('#cap28-bar');
+    if(cMode==='capped'){
+      ML.$('#cap28-lim-lbl').textContent='recursion_limit = 4';
+      b.setAttribute('width',w);b.setAttribute('class','svg-bar '+(st>=4?'s3':'s2'));
+      ML.$('#cap28-bar-lbl').textContent=`Step ${eff} / 4 · ~${tok}k tokens · $${cost} (${st>=4?'Stopped safely':'Running'})`;
+      ML.$('#cap28-out').setAttribute('class','s3');ML.$('#cap28-o1').textContent=st>=4?'HALTED @ 4 ✓':'STEP '+eff+' / 4';ML.$('#cap28-o2').textContent='Budget protected';
+    }else{
+      ML.$('#cap28-lim-lbl').textContent='No step limit!';
+      b.setAttribute('width',w);b.setAttribute('class','svg-bar '+(st>=5?'s5':'s4'));
+      ML.$('#cap28-bar-lbl').textContent=`Step ${st} / ∞ · ~${tok}k tokens · $${cost} (Runaway retry!)`;
+      ML.$('#cap28-out').setAttribute('class','s5');ML.$('#cap28-o1').textContent='LOOPING ✗';ML.$('#cap28-o2').textContent='Burning budget!';
+    }
+  };
+  cLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){ML.$$('#cap28-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#cap28-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> <code>recursion_limit=4</code> cuts off the retry loop cleanly at step 4 before it burns your budget.':'❌ <b>Not quite!</b> Because <code>recursion_limit=4</code> is set, LangGraph halts the loop at step 4 instead of running forever.';ML.award('d28-pred',2,'Predicted recursion_limit')}
+    if(m){cMode=m;ML.$$('#lab-cap28 [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updC()}
+  });
+  sEl.oninput=updC;
+
+  const waData={
+    receipt:[['s3','✓ Best fit — 1 LLM call, fast & deterministic'],['s5','✗ Overkill — adds loop latency & extra cost']],
+    incident:[['s5','✗ Fails — path depends on what logs reveal'],['s3','✓ Best fit — dynamically picks log/DB tools']],
+    batch:[['s3','✓ Best fit — predictable A→B batch pipeline'],['s5','✗ Overkill — 100x slower & non-deterministic']]
+  };
+  ML.$('#lab-wf-ag28').onclick=e=>{
+    const t=e.target.dataset.t;if(!t)return;
+    ML.$$('#lab-wf-ag28 button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    const [w,a]=waData[t];
+    ML.$('#wa28-w-b').setAttribute('class',w[0]);ML.$('#wa28-w-t').textContent=w[1];
+    ML.$('#wa28-a-b').setAttribute('class',a[0]);ML.$('#wa28-a-t').textContent=a[1];
+  };
+});
+</script>
 </main></body></html>

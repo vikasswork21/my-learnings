@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Keep your <mark>API gateway stateless</mark> so Kubernetes/Cloud Run can autoscale pods horizontally on CPU/concurrency, while isolating <mark>state</mark> in Postgres/Redis/Vector DBs.</li><li>Decouple long-running ingestion &amp; multi-step agent runs behind an <mark>async job queue + bounded backpressure</mark> (return <code>202 Accepted</code> + <code>429</code> when saturated instead of OOM-crashing).</li><li>Define <mark>RTO</mark> (max downtime) and <mark>RPO</mark> (max data loss) before picking <mark>Active-Active</mark> vs. <mark>Active-Passive</mark> multi-region failover—and test failover drills regularly.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 48’s <b>QSEM</b> acronym and explain why you must re-run evals after 4-bit quantization. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Production AI traffic is spiky, and LLM/GPU regions occasionally brown out. A resilient architecture separates <mark>stateless ingress</mark> (autoscale + health checks), <mark>bounded async queues</mark> (absorb bursts with backpressure), and <mark>replicated state + multi-region model endpoints</mark> so a single zone outage never takes your app down.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>RTO = recovery time; RPO = acceptable data loss window.</td><td>My target RTO/RPO for a customer support agent vs. a batch nightly job: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Multi-region production AI scaling and DR">
+<div class="svg-lab" id="lab-backpressure">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: GPU Autoscaling &amp; 429 Backpressure (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="bp-pred">
+    <span class="mut" style="align-self:center">500 burst requests hit your vLLM service. Host CPU is 14%, but GPU KV-cache is 96% full. Predict what happens if HPA scales on CPU% with an unbounded queue:</span>
+    <button data-p="a">Pods scale up immediately</button>
+    <button data-p="b">HPA never triggers · workers OOM-crash</button>
+    <button data-p="c">Requests finish faster</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated CPU% vs KV% autoscaling and 429 backpressure diagram">
+    <defs><marker id="m49b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="140" height="62" rx="10" class="s1"/>
+    <text x="82" y="38" text-anchor="middle" font-size="12" font-weight="700">Burst Traffic</text>
+    <text x="82" y="56" text-anchor="middle" font-size="10.5" id="bp-rps-t">120 req/s</text>
+    <path d="M154 45H204" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m49b)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M154,45 L204,45"/></circle>
+    <rect x="208" y="14" width="150" height="62" rx="10" class="s2 svg-pulse"/>
+    <text x="283" y="38" text-anchor="middle" font-size="12" font-weight="700" id="bp-hpa-t">HPA: CPU = 14%</text>
+    <text x="283" y="56" text-anchor="middle" font-size="10.5" id="bp-hpa-s">0 new pods added</text>
+    <path d="M360 45H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m49b)"/>
+    <rect x="406" y="14" width="122" height="62" rx="10" class="s5" id="bp-out-b"/>
+    <text x="467" y="38" text-anchor="middle" font-size="12" font-weight="700" id="bp-out-t">503 OOM Crash</text>
+    <text x="467" y="56" text-anchor="middle" font-size="10.5" id="bp-out-s">Queue unbounded</text>
+
+    <text x="16" y="106" font-size="11.5" font-weight="700">In-Flight Queue &amp; KV-Cache Pressure:</text>
+    <rect x="16" y="118" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="380" height="24" rx="6" class="s5 svg-bar" id="bp-bar"/>
+    <text x="26" y="134" font-size="11" font-weight="700" id="bp-bar-lbl">Queue: 120 / 50 cap → Unbounded RAM spike!</text>
+    <text x="16" y="170" font-size="11" fill="var(--mut)">Scale GPU workers on queue depth / KV-cache % and shed excess load early with 429 Retry-After.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-bpmode="cpu">CPU% Scale + Unbounded (Crash)</button>
+    <button data-bpmode="kv">KV% Scale + 429 Cap (Safe ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Incoming RPS <input type="range" id="bp-rps" min="20" max="200" value="120" style="width:90px"> <b id="bp-rps-n">120</b></label>
+  </div>
+  <div class="svg-lab-note" id="bp-note">Make a prediction above, or toggle <b>KV% Scale + 429 Cap</b> and drag Incoming RPS.</div>
+</div>
+
+<div class="svg-lab" id="lab-d49-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Topology</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d49-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d49-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Global LB into Stateless Pods and Queue to Multi-Region Pool">
+      <defs><marker id="m49m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Global LB</text><text x="72" y="68" text-anchor="middle" font-size="11">/healthz failover</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m49m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ HPA + Cap ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">202 / 429</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m49m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Multi-Region</text><text x="389" y="68" text-anchor="middle" font-size="11">RTO / RPO</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Topology</b> above to zoom inside every layer.</p>
+  </div>
+<svg data-steps id="d49-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Multi-region production AI scaling and DR">
 <defs><marker id="a49" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a49)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Global LB + Region Router</text><text x="165" y="58" text-anchor="middle" font-size="12">routes around unhealthy region /healthz</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stateless API Pods (HPA)</text><text x="165" y="148" text-anchor="middle" font-size="12">autoscale on concurrency · zero local state</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bounded Queue + Backpressure</text><text x="165" y="238" text-anchor="middle" font-size="12">fast 202 jobs or 429 Retry-After</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Region Model Pool</text><text x="165" y="328" text-anchor="middle" font-size="12">us-east primary → eu/us-west failover</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Replicated State &amp; DR Drills</text><text x="165" y="418" text-anchor="middle" font-size="12">cross-region DB/vector snapshots (RPO/RTO)</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Global LB + Region Router</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">routes around unhealthy region /healthz</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Stateless API Pods (HPA)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">autoscale on concurrency · zero local state</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bounded Queue + Backpressure</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">fast 202 jobs or 429 Retry-After</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Region Model Pool</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">us-east primary → eu/us-west failover</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Replicated State &amp; DR Drills</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">cross-region DB/vector snapshots (RPO/RTO)</text></g>
 </svg>
+  <div class="svg-lab-note" id="d49-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Stateless pods + shared DB = restaurant waiters + central kitchen whiteboard.</b> Any waiter can serve any table because every order is written on the shared board—if one waiter goes on break (pod restarts), nobody loses their meal.</div>
 <div class="box ana"><b>Backpressure = a bouncer with a velvet rope.</b> Without a rope, 500 guests rush the tiny lobby at once and everyone gets crushed (OOM crash). With a bounded queue and a polite “come back in 10 seconds” (<code>429 + Retry-After</code>), everyone inside gets served smoothly.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Stateless vs. Stateful tier</b><br>Stateless API servers hold zero session memory across requests so they scale/restart freely; state lives in managed Postgres, Redis, or Vector DBs.</div>
@@ -64,6 +128,7 @@ async def generate(prompt: str):
     async with sem:
         return {"ok": True, "prompt_len": len(prompt)}</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why must GPU/vLLM workers autoscale on queue depth or KV-cache utilization rather than CPU%?</b><br>GPU inference servers spend almost zero CPU while GPUs are 100% saturated—CPU-based autoscaling never triggers until requests are already timing out!</div>
@@ -75,6 +140,25 @@ async def generate(prompt: str):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Autoscaling GPU pods on CPU% · Using <code>hash(key) % N</code> for stateful sharded caches · Never testing your DR restore/failover runbook under load.</div>
 
+<div class="svg-lab" id="lab-hash-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Modulo <code>hash(k)%N</code> vs. Consistent Hashing Ring</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-hq="steady">3 Nodes (Steady State)</button>
+    <button data-hq="add">+1 Node Added (3 → 4)</button>
+    <button data-hq="drop">-1 Node Failed (3 → 2)</button>
+  </div>
+  <svg viewBox="0 0 520 120" role="img" aria-label="Comparison of naive modulo hashing vs consistent hashing ring key movement">
+    <rect x="10" y="14" width="130" height="38" rx="8" class="s1"/><text x="75" y="37" text-anchor="middle" font-size="11.5" font-weight="700">hash(k) % N</text>
+    <path d="M144 33H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="14" width="302" height="38" rx="8" id="hc-mod-b" class="s3"/><text x="359" y="37" text-anchor="middle" font-size="11" id="hc-mod-t">0% keys moved (until N changes)</text>
+
+    <rect x="10" y="66" width="130" height="38" rx="8" class="s3"/><text x="75" y="89" text-anchor="middle" font-size="11.5" font-weight="700">Consistent Ring</text>
+    <path d="M144 85H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="66" width="302" height="38" rx="8" id="hc-ring-b" class="s3"/><text x="359" y="89" text-anchor="middle" font-size="11" id="hc-ring-t">0% keys moved · O(log N) bisect</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — SBMR:</b> <i>Scale AI systems safely with SBMR.</i><br><b>S</b>tateless pods · <b>B</b>ackpressure (bounded queue + 429) · <b>M</b>ulti-region endpoints · <b>R</b>TO/RPO + DR drills.</div>
 <div class="box ana" data-palace data-e="🏃,🚧,🌍,⏱️,🧯"><b>Memory palace: five stops at a power grid control room</b>
@@ -84,6 +168,7 @@ async def generate(prompt: str):
 <li><b>Two stopwatches:</b> One for restart time (RTO), one for data gap (RPO) — <i>RTO / RPO</i>.</li>
 <li><b>Monthly fire drill:</b> Pulls the main breaker on purpose — <i>Chaos / DR drill</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each production failure mode to the right architectural safeguard:</p>
 <div class="scroll"><table>
@@ -93,6 +178,7 @@ async def generate(prompt: str):
 <tr><td>Adding 1 cache shard invalidates 90% of keys</td><td>________</td><td>Only ~<code>1/N</code> keys move</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Consistent Hashing Ring)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -181,17 +267,85 @@ def route_keys(nodes, keys):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must API gateway pods remain stateless?","o":["So any pod can handle any request and autoscale/restart without losing user state","Because Postgres cannot store JSON","To disable load balancing","To avoid HTTPS"],"a":0,"e":"Externalizing state to DB/Redis lets orchestrators add or replace pods freely."},{"q":"Why is CPU% a poor autoscaling metric for vLLM GPU workers?","o":["GPU workers use 0% RAM","GPUs can be 100% saturated while host CPU stays low—scale on queue depth or KV% instead","CPU% is always 100%","vLLM does not run on Linux"],"a":1,"e":"Scaling on request queue depth or KV-cache utilization catches GPU saturation before timeouts hit."},{"q":"What do RTO and RPO measure in Disaster Recovery?","o":["Token price and speed","Max acceptable downtime (RTO) and max acceptable data loss (RPO)","GPU temperature and VRAM","Prompt length and temperature"],"a":1,"e":"RTO = recovery time; RPO = data loss window."},{"q":"Why use Consistent Hashing instead of hash(key) % N for distributed caches?","o":["Adding/removing 1 node remaps only ~1/N of keys instead of nearly 100%","Modulo is O(N)","Consistent hashing encrypts keys","Python forbids % on ints"],"a":0,"e":"Minimal key remapping prevents cache-miss stampedes during scaling events."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Design a multi-region, autoscaling architecture for a high-traffic AI assistant with long-running tasks. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Run stateless FastAPI pods behind a global load balancer with region health checks. Return <code>202 Accepted</code> via a bounded async job queue for long tasks and enforce backpressure (<code>429 + Retry-After</code>) when saturated. Autoscale GPU/vLLM workers on queue depth and KV-cache usage rather than CPU%, replicate DB/vector state across regions to meet RPO/RTO targets, and run scheduled failover drills.</details>
 <div data-teach data-prompt="Explain to a teammate why you scale GPU workers on queue depth, enforce 429 backpressure, and use consistent hashing for sharded caches."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Stateless gateway pods + externalized state enable clean horizontal scaling.</li><li>Bounded queues + <code>429</code> backpressure prevent OOM crashes under burst load.</li><li>Multi-region model failover + tested RTO/RPO drills keep services alive during outages.</li></ol></div>
 <p class="mut">Tomorrow (Day 50, Mon 8 Feb): AI Security, Red Teaming, PII &amp; Compliance (OWASP LLM Top 10). DSA: Prefix Trie keyword scanner.</p>
 <div class="nav"><a href="../day-048-ship-finetuned-model/">← Day 48</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  let bpMode='cpu'; const rpsEl=ML.$('#bp-rps');
+  const updBp=()=>{
+    const rps=+rpsEl.value; ML.$('#bp-rps-n').textContent=rps;
+    ML.$('#bp-rps-t').textContent=rps+' req/s';
+    const sat=rps>50, w=Math.min(508,Math.max(40,Math.round((rps/200)*508)));
+    const b=ML.$('#bp-bar'), ob=ML.$('#bp-out-b');
+    b.setAttribute('width',w);
+    if(bpMode==='cpu'){
+      ML.$('#bp-hpa-t').textContent='HPA: CPU = 14%'; ML.$('#bp-hpa-s').textContent='0 new pods added';
+      b.setAttribute('class','svg-bar '+(sat?'s5':'s3')); ob.setAttribute('class',sat?'s5':'s3');
+      ML.$('#bp-out-t').textContent=sat?'503 OOM Crash':'200 OK';
+      ML.$('#bp-out-s').textContent=sat?'Queue unbounded':'Under capacity';
+      ML.$('#bp-bar-lbl').textContent=sat?'Queue: '+rps+' / 50 cap → Unbounded RAM spike!':'Queue: '+rps+' / 50 cap (OK for now)';
+    }else{
+      ML.$('#bp-hpa-t').textContent=sat?'HPA: KV = 94%':'HPA: KV = 45%';
+      ML.$('#bp-hpa-s').textContent=sat?'Scaling +2 GPU pods ✓':'Healthy headroom';
+      b.setAttribute('class','svg-bar '+(sat?'s4':'s3')); ob.setAttribute('class',sat?'s4':'s3');
+      ML.$('#bp-out-t').textContent=sat?'429 Retry-After':'200 / 202 OK';
+      ML.$('#bp-out-s').textContent=sat?'50 served, rest shed':'Zero OOMs ✓';
+      ML.$('#bp-bar-lbl').textContent=sat?'Capped at 50 in-flight · '+(rps-50)+' shed with 429 Retry-After':'Queue: '+rps+' / 50 cap (Smooth)';
+    }
+  };
+  ML.$('#lab-backpressure').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.bpmode;
+    if(p){
+      ML.$$('#bp-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#bp-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> GPU workers sit at low CPU% even at 96% KV-cache saturation, so CPU-based HPA never scales and unbounded queues OOM-crash.':'❌ <b>Not quite!</b> CPU stays ~14% while GPU KV-cache is full, so CPU HPA never fires — toggle <b>KV% Scale + 429 Cap</b> to see the fix.';
+      ML.award('d49-pred',2,'Predicted GPU autoscaling + backpressure');
+    }
+    if(m){bpMode=m; ML.$$('#lab-backpressure [data-bpmode]').forEach(b=>b.classList.toggle('on',b.dataset.bpmode===m)); updBp();}
+  });
+  rpsEl.oninput=updBp;
+
+  const d49Note=ML.$('#d49-note'),d49Svg=ML.$('#d49-svg'),d49Mac=ML.$('#d49-macro');
+  const d49Info={
+    1:'<b>① Global LB:</b> Health-checks <code>/healthz</code> and routes around degraded regions automatically.',
+    2:'<b>② Stateless Pods:</b> Hold zero in-memory session state so HPA can add or replace pods anytime.',
+    3:'<b>③ Bounded Queue:</b> Returns <code>202 Accepted</code> for async jobs and <code>429 Retry-After</code> when saturated.',
+    4:'<b>④ Multi-Region Pool:</b> Fails over from primary region LLM/GPU quota to secondary regions.',
+    5:'<b>⑤ Replicated State + DR:</b> Cross-region DB/vector snapshots meet RTO/RPO targets, verified by drills.'
+  };
+  ML.$('#lab-d49-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d49-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d49Svg.style.display=z==='zoom'?'block':'none'; d49Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d49-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d49-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d49Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d49-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d49Note.innerHTML=d49Info[nd.dataset.step];}
+  });
+
+  const hData={
+    steady:[['s3','0% keys moved (until N changes)'],['s3','0% keys moved · O(log N) bisect']],
+    add:[['s5','✗ ~75% keys remap → cache stampede!'],['s3','✓ Only ~25% (1/4) keys move to node-4']],
+    drop:[['s5','✗ ~67% keys remap → massive misses!'],['s3','✓ Only failed node’s ~33% arc moves']]
+  };
+  ML.$('#lab-hash-cmp').onclick=e=>{
+    const q=e.target.dataset.hq; if(!q)return;
+    ML.$$('#lab-hash-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.hq===q));
+    const [m,r]=hData[q];
+    ML.$('#hc-mod-b').setAttribute('class',m[0]); ML.$('#hc-mod-t').textContent=m[1];
+    ML.$('#hc-ring-b').setAttribute('class',r[0]); ML.$('#hc-ring-t').textContent=r[1];
+  };
+});
+</script>
 </main></body></html>

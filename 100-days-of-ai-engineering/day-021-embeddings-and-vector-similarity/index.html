@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An <mark>embedding</mark> turns text into a fixed-length list of numbers (e.g., 1,536 floats) where <mark>similar meanings sit close together</mark>.</li><li><mark>Cosine similarity</mark> measures the angle between two vectors (−1 to +1): it finds “refund” when you search “money back”, unlike keyword search.</li><li>Always use the <b>exact same embedding model</b> for indexing documents and embedding queries—vectors from different models are incompatible.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 20’s <b>BARS</b> acronym and explain why a regression gate blocks a variant that improves normal accuracy but drops attack safety. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Keyword search fails when a user types “cancelled flight” and the policy says “airline ticket refund”. <mark>Embeddings</mark> map both phrases into nearby points in a <mark>semantic vector space</mark>, and <mark>cosine similarity</mark> ranks documents by meaning rather than exact spelling.</div>
 <div class="scroll"><table>
@@ -25,23 +27,84 @@
 <tr><td>Same embedding model must be used for docs and queries.</td><td>What breaks if I switch embedding models without re-indexing: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-vec-compat">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Embedding Space Alignment (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="vc-pred">
+    <span class="mut" style="align-self:center">Docs were indexed with <b>Model A</b>. Now you embed the query with <b>Model B</b> (same 1,536 dims). Predict:</span>
+    <button data-p="a">Works fine, just noisier</button>
+    <button data-p="b">Scores become random noise</button>
+    <button data-p="c">Cosine auto-aligns axes</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated comparison of same-model vs mixed-model embedding spaces">
+    <defs><marker id="mvc1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="72" rx="10" class="s1"/>
+    <text x="94" y="36" text-anchor="middle" font-size="12" font-weight="700">DOC INDEX (Model A)</text>
+    <text x="94" y="56" text-anchor="middle" font-size="11">“30-day refund policy”</text>
+    <text x="94" y="74" text-anchor="middle" font-size="10.5" fill="var(--mut)">[0.42, −0.18, 0.81 …]</text>
+    <path d="M180 50H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mvc1)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M180,50 L236,50"/></circle>
+    <rect x="240" y="14" width="130" height="72" rx="10" class="s2 svg-pulse" id="vc-qbox"/>
+    <text x="305" y="36" text-anchor="middle" font-size="12" font-weight="700" id="vc-qt">QUERY (Model A)</text>
+    <text x="305" y="56" text-anchor="middle" font-size="11">“money back?”</text>
+    <text x="305" y="74" text-anchor="middle" font-size="10.5" id="vc-qv">[0.40, −0.21, 0.79 …]</text>
+    <path d="M374 50H412" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mvc1)"/>
+    <rect x="416" y="14" width="112" height="72" rx="10" class="s3" id="vc-rbox"/>
+    <text x="472" y="44" text-anchor="middle" font-size="14" font-weight="700" id="vc-score">0.94</text>
+    <text x="472" y="66" text-anchor="middle" font-size="11" font-weight="700" id="vc-status">Aligned ✓</text>
+    <text x="16" y="116" font-size="11.5" font-weight="700">Cosine Similarity Signal vs. Vector Dimension Overlap:</text>
+    <rect x="16" y="128" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="128" width="478" height="24" rx="6" class="s3 svg-bar" id="vc-bar"/>
+    <text x="26" y="144" font-size="11" font-weight="700" id="vc-bar-lbl">Same coordinate system → true semantic match (0.94)</text>
+    <text x="16" y="178" font-size="11" fill="var(--mut)" id="vc-sub">Both vectors share Model A’s learned axes, so “money back” lands right beside “refund”.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-vm="same">Same Model (A → A ✓)</button>
+    <button data-vm="mixed">Mixed Models (A → B ✗)</button>
+  </div>
+  <div class="svg-lab-note" id="vc-note">Make a prediction above, then toggle between <b>Same Model</b> and <b>Mixed Models</b> to watch the coordinate space break.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: embedding query and documents to rank by cosine similarity">
+<div class="svg-lab" id="lab-d21-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Pipeline</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d21-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d21-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Query into Embed and Cosine Space to Top-k Chunks">
+      <defs><marker id="md21" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Query + Docs</text><text x="72" y="68" text-anchor="middle" font-size="11">same model</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md21)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Cosine ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">angle rank</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md21)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Top-k Chunks</text><text x="389" y="68" text-anchor="middle" font-size="11">→ LLM prompt</text>
+    </svg>
+  </div>
+<svg data-steps id="d21-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: embedding query and documents to rank by cosine similarity">
 <defs><marker id="a21" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a21)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Embed documents once</text><text x="165" y="58" text-anchor="middle" font-size="12">each chunk → [0.02, −0.41, …]</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Embed user query</text><text x="165" y="148" text-anchor="middle" font-size="12">same model → [0.03, −0.39, …]</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Score cosine similarity</text><text x="165" y="238" text-anchor="middle" font-size="12">dot(q, d) ÷ (‖q‖ · ‖d‖)</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sort highest first</text><text x="165" y="328" text-anchor="middle" font-size="12">pick top-k closest chunks</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Pass to LLM prompt</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded answer with citations</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Embed documents once</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">each chunk → [0.02, −0.41, …]</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Embed user query</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">same model → [0.03, −0.39, …]</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Score cosine similarity</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">dot(q, d) ÷ (‖q‖ · ‖d‖)</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sort highest first</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">pick top-k closest chunks</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Pass to LLM prompt</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded answer with citations</text></g>
 </svg>
+  <div class="svg-lab-note" id="d21-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Embeddings = aisles in a supermarket.</b> You don’t search by exact barcode—similar items live in the same neighborhood. “Biryani masala”, “basmati rice”, and “saffron” sit near each other, while “brake oil” sits across the store.</div>
 <div class="box ana"><b>Cosine similarity = comparing compass directions.</b> Two arrows pointing North-East (0.98) match in meaning even if one arrow is longer (a longer paragraph) than the other.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Embedding</b><br>A dense vector of floating-point numbers representing the semantic meaning of a text chunk.</div>
@@ -56,6 +119,21 @@ doc_vecs = emb.embed_documents(["30-day refund policy", "Free shipping over ₹5
 query_vec = emb.embed_query("Can I get my money back?")</code></pre>
 <div class="box why"><b>Interview note — Cosine vs. Dot Product vs. L2:</b> When embedding models output <b>unit-normalized</b> vectors (length = 1), cosine similarity and dot product give the exact same ranking, and dot product avoids computing square roots at query time.</div>
 
+<div class="svg-lab" id="lab-d21-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Words → Vector Space → Angle vs. Length → Exact-ID Gap</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Words</button>
+    <button data-f="1">2. Meaning Map</button>
+    <button data-f="2">3. Angle ≠ Length</button>
+    <button data-f="3">4. Exact-SKU Gap</button>
+  </div>
+  <svg viewBox="0 0 500 135" role="img" aria-label="Concreteness fading for embeddings and cosine similarity">
+    <g id="d21-fstage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d21-fnote">Step 1: Two different phrasings enter — <b>“money back”</b> vs. <b>“30-day refund policy”</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · Try it live: cosine similarity explorer (illustrative)</h2>
 <div class="demo" id="cs">
 <p class="mut"><b>Pick a query</b> to see its illustrative cosine similarity against three policy sentences:</p>
@@ -76,8 +154,87 @@ const box=document.getElementById('cs-bars');
 const show=k=>{box.innerHTML=D[k].map(([l,v])=>`<div class="br" style="grid-template-columns:165px 1fr 42px"><span>${l}</span><div><i style="width:${v*100}%"></i></div><em>${v.toFixed(2)}</em></div>`).join('');if(window.ML)ML.award('demo-d21',3,'Cosine demo tried')};
 document.getElementById('cs').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)show(q)});
 show('money');
+
+// Lab 1: Predict-First Vector Compatibility
+let vcMode='same';
+const updVc=()=>{
+  const b=ML.$('#vc-bar'),qbox=ML.$('#vc-qbox'),rbox=ML.$('#vc-rbox');
+  if(vcMode==='same'){
+    qbox.setAttribute('class','s2 svg-pulse'); ML.$('#vc-qt').textContent='QUERY (Model A)';
+    ML.$('#vc-qv').textContent='[0.40, −0.21, 0.79 …]';
+    rbox.setAttribute('class','s3'); ML.$('#vc-score').textContent='0.94'; ML.$('#vc-status').textContent='Aligned ✓';
+    b.setAttribute('width','478'); b.setAttribute('class','svg-bar s3');
+    ML.$('#vc-bar-lbl').textContent='Same coordinate system → true semantic match (0.94)';
+    ML.$('#vc-sub').textContent='Both vectors share Model A’s learned axes, so “money back” lands right beside “refund”.';
+  }else{
+    qbox.setAttribute('class','s5 svg-pulse'); ML.$('#vc-qt').textContent='QUERY (Model B)';
+    ML.$('#vc-qv').textContent='[−0.71, 0.62, −0.05 …]';
+    rbox.setAttribute('class','s5'); ML.$('#vc-score').textContent='0.07'; ML.$('#vc-status').textContent='Noise ✗';
+    b.setAttribute('width','42'); b.setAttribute('class','svg-bar s5');
+    ML.$('#vc-bar-lbl').textContent='Incompatible axes → meaningless score (0.07)';
+    ML.$('#vc-sub').textContent='Model B assigns totally different meanings to each dimension — you must re-index!';
+  }
+};
+ML.$('#lab-vec-compat').addEventListener('click',e=>{
+  const p=e.target.dataset.p,m=e.target.dataset.vm;
+  if(p){
+    ML.$$('#vc-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+    ML.$('#vc-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Different models build unrelated coordinate systems — toggle <b>Mixed Models</b> to see the score collapse.':'❌ <b>Not quite!</b> Even with the same 1,536 dimensions, Model A and Model B axes do not align — toggle <b>Mixed Models</b> to see.';
+    ML.award('d21-pred',2,'Predicted embedding compatibility');
+  }
+  if(m){
+    vcMode=m; ML.$$('#lab-vec-compat [data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===m)); updVc();
+  }
+});
+
+// Lab 2: Zoom-In Schema & Active Recall
+const d21Note=ML.$('#d21-note'),d21Svg=ML.$('#d21-svg'),d21Mac=ML.$('#d21-macro');
+const d21Info={
+  1:'<b>① Embed docs once:</b> Offline job turns every chunk into a dense vector and stores it.',
+  2:'<b>② Embed query:</b> Uses the <i>exact same</i> embedding model at query time.',
+  3:'<b>③ Cosine similarity:</b> Computes <code>dot(q, d) / (‖q‖·‖d‖)</code> (or plain dot product if normalized).',
+  4:'<b>④ Sort top-k:</b> Picks the highest-scoring chunks (closest angles).',
+  5:'<b>⑤ Pass to LLM:</b> Feeds top-k chunks into the prompt for grounded answers.'
+};
+ML.$('#lab-d21-schema').addEventListener('click',e=>{
+  const z=e.target.dataset.z;
+  if(z){
+    ML.$$('#lab-d21-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+    d21Svg.style.display=z==='zoom'?'block':'none'; d21Mac.style.display=z==='macro'?'block':'none';
+  }
+  if(e.target.id==='d21-blank'){
+    const on=e.target.classList.toggle('on');
+    ML.$$('#d21-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+    d21Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+  }
+  const nd=e.target.closest('.svg-node');
+  if(nd){
+    nd.classList.remove('blank');
+    ML.$$('#d21-svg .svg-node').forEach(n=>n.classList.remove('active'));
+    nd.classList.add('active');
+    d21Note.innerHTML=d21Info[nd.dataset.step];
+  }
+});
+
+// Lab 3: Concreteness Fading
+const d21FStage=ML.$('#d21-fstage'),d21FNote=ML.$('#d21-fnote');
+const d21FViews=[
+  `<g><rect x="20" y="34" width="205" height="58" rx="10" class="s1"/><text x="122" y="68" text-anchor="middle" font-size="13" font-weight="700">“Can I get my money back?”</text><path d="M230 63H270" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="275" y="34" width="205" height="58" rx="10" class="s3"/><text x="377" y="68" text-anchor="middle" font-size="13" font-weight="700">“30-day refund policy”</text></g>`,
+  `<g><rect x="25" y="18" width="450" height="98" rx="10" class="s1"/><text x="250" y="40" text-anchor="middle" font-size="12" font-weight="700">Semantic Vector Space (same neighborhood)</text><circle cx="135" cy="76" r="6" fill="var(--keyb)" class="svg-pulse"/><text x="135" y="98" text-anchor="middle" font-size="11">“money back” ●</text><circle cx="195" cy="72" r="6" fill="var(--anab)" class="svg-pulse"/><text x="205" y="98" text-anchor="middle" font-size="11">“refund policy” ●</text><circle cx="405" cy="84" r="5" fill="var(--warnb)"/><text x="405" y="102" text-anchor="middle" font-size="11">“bicycle” ○</text></g>`,
+  `<g><rect x="20" y="16" width="220" height="102" rx="10" class="s2"/><line x1="45" y1="100" x2="110" y2="55" stroke="var(--defb)" stroke-width="3"/><line x1="45" y1="100" x2="210" y2="28" stroke="var(--anab)" stroke-width="2" stroke-dasharray="5 3"/><text x="130" y="110" text-anchor="middle" font-size="10.5">Short FAQ vs. Long Policy: θ ≈ 14°</text><rect x="255" y="16" width="225" height="102" rx="10" class="s3"/><text x="367" y="54" text-anchor="middle" font-size="14" font-weight="700">Cosine = 0.97 ✓</text><text x="367" y="78" text-anchor="middle" font-size="11">Angle ignores document length!</text></g>`,
+  `<g><rect x="20" y="24" width="210" height="82" rx="10" class="s5"/><text x="125" y="56" text-anchor="middle" font-size="12.5" font-weight="700">Dense Only: “ERR-4092”</text><text x="125" y="78" text-anchor="middle" font-size="11">✗ Blurs rare SKU/error codes</text><path d="M235 65H265" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="270" y="24" width="210" height="82" rx="10" class="s3"/><text x="375" y="56" text-anchor="middle" font-size="12.5" font-weight="700">Hybrid (Dense + BM25)</text><text x="375" y="78" text-anchor="middle" font-size="11">✓ Exact code + meaning (Day 23)</text></g>`
+];
+const d21FNotes=[
+  'Step 1: Zero shared keywords — keyword search scores 0 overlap between “money back” and “refund”.',
+  'Step 2: An embedding model maps both phrases into the same semantic neighborhood.',
+  'Step 3: Cosine measures the <b>angle</b> between vectors, so a 1-line FAQ and a 2-paragraph policy still match.',
+  'Step 4: Dense vectors miss exact IDs like <code>ERR-4092</code> — that is why Day 23 pairs them with BM25.'
+];
+const setD21F=i=>{d21FStage.innerHTML=d21FViews[i];d21FNote.innerHTML=d21FNotes[i];ML.$$('#lab-d21-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+ML.$('#lab-d21-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setD21F(+e.target.dataset.f)}; setD21F(0);
 });</script>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why use cosine similarity instead of Euclidean distance for text?</b><br>Longer documents have larger vector magnitudes. <mark>Cosine similarity</mark> measures only the angle, so a 2-sentence FAQ and a 2-paragraph policy about refunds still score close.</div>
@@ -89,6 +246,7 @@ show('money');
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Mixing vectors from two different embedding models · Expecting dense vectors to match exact SKUs/error codes · Embedding entire 50-page PDFs into one vector (blurs the meaning—chunk first!).</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — SCAN:</b> <i>Embeddings SCAN for meaning.</i><br><b>S</b>ame model for docs &amp; query · <b>C</b>osine measures angle · <b>A</b>isle of meaning · <b>N</b>ormalized = dot product.</div>
 <div class="box ana" data-palace data-e="🛒,🧭,📏,🧬,🔍"><b>Memory palace: five stops at a supermarket</b>
@@ -98,6 +256,7 @@ show('money');
 <li><b>Part-number bin:</b> Exact SKU “ERR-4092” needs a label lookup — <i>Embeddings miss exact IDs (hybrid search needed)</i>.</li>
 <li><b>Top-3 basket:</b> Grab the 3 closest items and take them to checkout — <i>Top-k retrieval into LLM prompt</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Pick 4 short sentences (2 on refunds, 1 on shipping, 1 on biryani). Compute embeddings (or compare keyword overlap vs. semantic meaning) and note which pairs score highest.</p>
 <div class="scroll"><table>
@@ -106,6 +265,7 @@ show('money');
 <tr><td>Refund policy vs. Biryani recipe</td><td>___</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: binary search)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Master DSA Pattern)</span>
@@ -190,14 +350,17 @@ assert count_passing([], 0.5) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does cosine similarity beat Euclidean distance for comparing text chunks of different lengths?","o":["Cosine is faster to type","Cosine measures angle (direction), ignoring document length","Euclidean distance only works on integers","Cosine requires no embedding model"],"a":1,"e":"Cosine focuses on semantic direction rather than vector magnitude."},{"q":"What breaks if you embed documents with Model A and queries with Model B?","o":["Nothing, all embeddings share the same coordinates","Similarity scores become meaningless because their vector spaces do not align","Python raises a SyntaxError","Latency drops to zero"],"a":1,"e":"You must use the exact same embedding model for both indexing and querying."},{"q":"When do dense embeddings struggle compared to keyword search?","o":["Synonyms like refund vs. money back","Exact part numbers, error codes, or SKUs like ERR-4092","Short questions","Multi-sentence summaries"],"a":1,"e":"Dense embeddings capture semantic gist, not rare exact codes."},{"q":"What is the time complexity of binary search on a sorted list of n scores?","o":["O(n²)","O(n)","O(log n)","O(1)"],"a":2,"e":"Halving the search range each step finds the boundary in O(log n) time."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how embeddings and cosine similarity work, and why you still need keyword search for exact codes. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>An embedding model maps text into a vector of numbers where similar meanings sit near each other. At query time, you embed the question with the same model and rank chunks by cosine similarity (the angle between vectors). Because embeddings capture meaning rather than exact spelling, rare error codes or SKUs can still be missed—which is why hybrid search combines vectors with keywords.</details>
 <div data-teach data-prompt="Explain to someone what an embedding is, why cosine similarity ignores length, and why docs and queries must use the same model."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Embeddings map text to meaning-rich vectors.</li><li>Cosine similarity compares direction (−1 to +1).</li><li>Always use the same embedding model for docs and queries.</li></ol></div>

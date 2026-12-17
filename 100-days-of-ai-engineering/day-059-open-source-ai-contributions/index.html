@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Navigate unfamiliar AI repos top-down: read <mark><code>pyproject.toml</code></mark>, <mark><code>tests/</code></mark>, and one end-to-end request path using <code>rg</code>—never read every file alphabetically.</li><li>Before opening a PR, write a <mark>Minimal Reproducible Example (MRE)</mark> and a <mark>failing regression test</mark> so maintainers can verify the bug in 5 seconds.</li><li>Keep PRs <mark>small, focused, and lint-clean</mark> (<code>pytest</code> + <code>ruff</code> passing, no unrelated refactors) so busy maintainers merge them fast.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 58’s <b>OCSM</b> acronym and explain why tool outputs should be offloaded instead of pasted raw into chat history. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Contributing to open-source AI tools (<code>vllm</code>, <code>langchain</code>, <code>transformers</code>, <code>ragas</code>) proves you can collaborate in real production codebases. Start with <mark>issue triage &amp; MREs</mark>, trace the <mark>critical call path</mark> via tests, and submit <mark>surgical PRs</mark> backed by passing unit tests and benchmarks.</div>
 <div class="scroll"><table>
@@ -25,23 +27,69 @@
 <tr><td>Surgical PR: 1 bug or 1 feature + test + zero drive-by formatting.</td><td>Why mixing a bug fix with 20 unrelated file edits delays review: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-p59-pr">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Surgical PR vs. Noisy Diff (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="p59-pred">
+    <span class="mut" style="align-self:center">You fix a 3-line bug in <code>vllm</code>, and your auto-formatter also touches 40 unrelated files. What should you do before opening the PR?</span>
+    <button data-p="a">Push all 41 files</button>
+    <button data-p="b">Revert unrelated formatting so diff is 3 lines + test</button>
+    <button data-p="c">Skip tests to keep diff small</button>
+  </div>
+  <svg viewBox="0 0 540 225" role="img" aria-label="Animated comparison of unscoped 41-file PR vs surgical regression-tested PR">
+    <defs><marker id="m59a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="154" height="68" rx="10" class="s1"/>
+    <text x="89" y="38" text-anchor="middle" font-size="12" font-weight="700" id="p59-in-t">3-Line Bug Fix</text>
+    <text x="89" y="58" text-anchor="middle" font-size="10.5" id="p59-in-s">+ 40 formatted files</text>
+    <path d="M168 48H224" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m59a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M168,48 L224,48"/></circle>
+    <rect x="228" y="14" width="144" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="300" y="38" text-anchor="middle" font-size="12" font-weight="700">Maintainer Review</text>
+    <text x="300" y="58" text-anchor="middle" font-size="10.5" id="p59-mid-s">41 files to inspect</text>
+    <path d="M374 48H410" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m59a)"/>
+    <rect x="414" y="14" width="114" height="68" rx="10" class="s5" id="p59-out-b"/>
+    <text x="471" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="p59-out-t">Stalled / Closed</text>
+    <text x="471" y="58" text-anchor="middle" font-size="10.5" id="p59-out-s">Noisy diff</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Maintainer Merge Likelihood &amp; Review Speed:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="140" height="24" rx="6" class="s5 svg-bar" id="p59-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="p59-bar-lbl">Unscoped (450 lines): ~15% fast merge · Days of review friction</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="p59-sub">Maintainers merge focused &lt;50-line PRs with a failing-then-passing test in minutes.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="noisy">Unscoped 41-File PR</button>
+    <button data-mode="surgical">Surgical Fix + Test ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Diff lines <input type="range" id="p59-lines" min="15" max="450" step="15" value="30" style="width:90px"> <b id="p59-ln">30</b></label>
+  </div>
+  <div class="svg-lab-note" id="p59-note">Make a prediction above, or toggle <b>Unscoped</b> vs. <b>Surgical Fix + Test</b> and adjust diff size.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Open-source AI contribution workflow">
+<div class="svg-lab" id="lab-p59-flow">
+  <div class="svg-lab-head"><b>🧠 OSS Contribution Workflow &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="p59-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="p59-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Open-source AI contribution workflow">
 <defs><marker id="a59" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a59)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pick a scoped issue</text><text x="165" y="58" text-anchor="middle" font-size="12">good-first-issue / clear repro bug</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Trace entry point + tests/</text><text x="165" y="148" text-anchor="middle" font-size="12">use rg &amp; pytest -k to isolate path</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Write failing regression test</text><text x="165" y="238" text-anchor="middle" font-size="12">proves the bug exists before fixing</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Minimal fix + ruff + pytest</text><text x="165" y="328" text-anchor="middle" font-size="12">no unrelated edits · clean diff</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Clear PR description</text><text x="165" y="418" text-anchor="middle" font-size="12">what, why, test output &amp; link to issue</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pick a scoped issue</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">good-first-issue / clear repro bug</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Trace entry point + tests/</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">use rg &amp; pytest -k to isolate path</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Write failing regression test</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">proves the bug exists before fixing</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Minimal fix + ruff + pytest</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">no unrelated edits · clean diff</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Clear PR description</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">what, why, test output &amp; link to issue</text></g>
 </svg>
+  <div class="svg-lab-note" id="p59-flow-note">Tap any stage ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Reading a codebase via <code>tests/</code> = learning a city by riding the subway map.</b> Instead of walking every residential street (reading 400 files), follow one test from start to finish to see every major station and how data flows between them.</div>
 <div class="box ana"><b>Surgical PR = fixing a leaky pipe without repainting the whole house.</b> If a plumber replaces one valve cleanly and tests water pressure, the homeowner signs off immediately. If they rearrange the furniture too, nobody wants to approve the bill!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Minimal Reproducible Example (MRE)</b><br>The smallest self-contained script (with mocked/tiny data and exact versions) that triggers a bug reliably without private keys or giant datasets.</div>
@@ -54,6 +102,21 @@ pytest tests/unit/test_router.py -k "test_empty_fallback" -v
 ruff check src/router.py tests/unit/test_router.py
 git diff --stat</code></pre>
 
+<div class="svg-lab" id="lab-p59-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Vague Bug → 15-Line MRE → Failing Test → Merge-Ready PR</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Vague Report</button>
+    <button data-f="1">2. 15-Line MRE</button>
+    <button data-f="2">3. Failing Test</button>
+    <button data-f="3">4. Green Fix + Ruff</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from vague bug report to 15-line MRE to failing regression test to merge-ready PR">
+    <g id="p59-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="p59-fade-note">Step 1: A 500-line app dump (“router crashes sometimes”) gets closed as non-reproducible.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why check <code>CONTRIBUTING.md</code> and <code>pyproject.toml</code> before writing code?</b><br>They tell you the exact Python version, package manager (<code>uv</code>/<code>poetry</code>), test command, and whether the repo requires CLA/DCO sign-off.</div>
@@ -65,6 +128,7 @@ git diff --stat</code></pre>
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Submitting untested or un-linted PRs · Formatting unrelated files in the same commit · Claiming an issue and disappearing for weeks without an update.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — MTRD:</b> <i>Ship merge-ready OSS PRs with MTRD.</i><br><b>M</b>RE repro · <b>T</b>est first (failing → passing) · <b>R</b>uff/lint clean · <b>D</b>iff minimal &amp; explained.</div>
 <div class="box ana" data-palace data-e="🗺️,🔬,🧪,🧹,📬"><b>Memory palace: five stops at an open-source workshop</b>
@@ -74,6 +138,7 @@ git diff --stat</code></pre>
 <li><b>Broom &amp; ruler:</b> <code>ruff</code> + minimal <code>git diff</code> — <i>Clean diff</i>.</li>
 <li><b>Stamped parcel:</b> Concise PR body with proof — <i>Merge-ready PR</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each OSS contribution situation to the best action:</p>
 <div class="scroll"><table>
@@ -83,6 +148,7 @@ git diff --stat</code></pre>
 <tr><td>Your auto-formatter touched 40 unrelated files</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Word Break DP)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -164,17 +230,93 @@ assert can_segment("", ["a"]) is True, "empty string"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is the fastest way to orient yourself in a large unfamiliar AI repo?","o":["Read every file alphabetically","Read pyproject.toml, CONTRIBUTING.md, and trace 1 test in tests/ with rg","Rewrite the README","Delete old tests"],"a":1,"e":"Tests show real inputs, mocks, and invariants immediately."},{"q":"Why include a failing regression test before your bug fix?","o":["It proves the bug existed and prevents it from ever silently returning","It slows down CI","It replaces code review","It skips linting"],"a":0,"e":"Maintainers trust fixes backed by a clear failing-then-passing regression test."},{"q":"Why keep OSS pull requests small and surgical?","o":["Busy maintainers review and merge focused diffs much faster","Git forbids PRs over 50 lines","Small PRs skip CI","Large PRs cannot have tests"],"a":0,"e":"Mixing bug fixes with unrelated formatting/refactors stalls code review."},{"q":"Why convert word_dict to a set in Word Break DP?","o":["For O(1) average substring lookup instead of O(W) list scanning","To sort the words","Sets allow duplicates","Python strings require sets"],"a":0,"e":"Hash-set lookups keep the inner DP check fast."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Walk through your step-by-step playbook for making your first merged PR to a major open-source AI library. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Pick a scoped bug or <code>good-first-issue</code>, read <code>CONTRIBUTING.md</code> and <code>pyproject.toml</code>, and trace the relevant code path starting from <code>tests/</code> using <code>rg</code>. Write a minimal reproducible example and a failing regression test first, apply a surgical fix, run <code>pytest</code> and <code>ruff</code>, verify <code>git diff</code> has zero unrelated edits, and open a concise PR with before/after test output.</details>
 <div data-teach data-prompt="Explain to a friend why writing an MRE and a regression test makes maintainers 10× more likely to merge your PR."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Navigate large repos top-down via <code>tests/</code> and <code>rg</code>.</li><li>Write an MRE and a failing-then-passing regression test.</li><li>Ship surgical, lint-clean PRs with clear before/after proof.</li></ol></div>
 <p class="mut">Tomorrow (Day 60, Thu 18 Feb): Portfolio Polish — Architecture Diagrams, Demo Videos &amp; Case Studies. DSA: Sliding Window Maximum (Monotonic Deque).</p>
 <div class="nav"><a href="../day-058-context-engineering-memory-compaction/">← Day 58</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const p59=ML.$('#lab-p59-pr'),lEl=ML.$('#p59-lines');
+  let mode='noisy';
+  const updPr=()=>{
+    const lines=+lEl.value; ML.$('#p59-ln').textContent=lines;
+    if(mode==='noisy'){
+      ML.$('#p59-in-t').textContent='3-Line Bug Fix'; ML.$('#p59-in-s').textContent='+ 40 formatted files';
+      ML.$('#p59-mid-s').textContent='41 files to inspect';
+      ML.$('#p59-out-b').setAttribute('class','s5'); ML.$('#p59-out-t').textContent='Stalled / Closed'; ML.$('#p59-out-s').textContent='Noisy diff';
+      const b=ML.$('#p59-bar'); b.setAttribute('width',120); b.setAttribute('class','svg-bar s5');
+      ML.$('#p59-bar-lbl').textContent='Unscoped ('+lines+'+ lines): ~15% fast merge · High review friction';
+      ML.$('#p59-sub').textContent='Unrelated formatting edits hide the actual fix and waste maintainer review bandwidth.';
+    }else{
+      const pct=lines<=60?92:lines<=180?75:45, w=Math.round(pct*5.0), cls=lines<=180?'s3':'s4';
+      ML.$('#p59-in-t').textContent='Surgical Fix'; ML.$('#p59-in-s').textContent=lines+' lines + regression test';
+      ML.$('#p59-mid-s').textContent='2 files · ruff + pytest ✓';
+      ML.$('#p59-out-b').setAttribute('class',cls); ML.$('#p59-out-t').textContent=lines<=180?'Merged Fast ✓':'Split PR?'; ML.$('#p59-out-s').textContent=pct+'% merge odds';
+      const b=ML.$('#p59-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+      ML.$('#p59-bar-lbl').textContent='Surgical ('+lines+' lines + test): ~'+pct+'% fast merge probability';
+      ML.$('#p59-sub').textContent='A small, tested diff with ruff clean lets maintainers verify and merge in minutes.';
+    }
+  };
+  p59.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#p59-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#p59-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Revert unrelated formatting so reviewers see only the 3-line fix + regression test.':'❌ <b>Not quite!</b> Pushing 41 formatted files stalls review — revert unrelated edits and keep the regression test.';
+      ML.award('d59-pred',2,'Predicted surgical PR hygiene');
+    }
+    if(m){mode=m;ML.$$('#lab-p59-pr [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updPr();}
+  });
+  lEl.oninput=updPr; updPr();
+
+  const fNote=ML.$('#p59-flow-note');
+  const sInfo={
+    1:'<b>① Pick a scoped issue:</b> Look for reproducible bugs or <code>good-first-issue</code> with clear reproduction steps.',
+    2:'<b>② Trace via tests/:</b> Use <code>rg</code> and <code>pytest -k</code> to follow one real execution path.',
+    3:'<b>③ Failing regression test:</b> Write a test that fails on <code>main</code> before touching source code.',
+    4:'<b>④ Minimal fix + ruff + pytest:</b> Fix only the root cause, run linter, and check <code>git diff --stat</code>.',
+    5:'<b>⑤ Clear PR description:</b> Summarize what, why, linked issue, and paste before/after test output.'
+  };
+  ML.$('#lab-p59-flow').addEventListener('click',e=>{
+    if(e.target.id==='p59-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#p59-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      fNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any stage ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#p59-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); fNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#p59-fade-stage'),fadeNote=ML.$('#p59-fade-note');
+  const fViews=[
+    `<rect x="35" y="28" width="430" height="70" rx="10" class="s5"/><text x="250" y="56" text-anchor="middle" font-size="13" font-weight="700">“My 500-line FastAPI app crashes on router.py”</text><text x="250" y="78" text-anchor="middle" font-size="11">Private keys, missing versions, no repro → Closed</text>`,
+    `<rect x="35" y="24" width="430" height="80" rx="10" class="s2"/><text x="250" y="50" text-anchor="middle" font-size="12.5" font-weight="700">12-Line Standalone MRE (v0.4.1)</text><text x="250" y="72" text-anchor="middle" font-size="11">route([])  # ZeroDivisionError in router.py:42</text><text x="250" y="90" text-anchor="middle" font-size="10.5" fill="var(--mut)">Any maintainer can reproduce in 5 seconds</text>`,
+    `<rect x="35" y="24" width="430" height="80" rx="10" class="s4 svg-pulse"/><text x="250" y="50" text-anchor="middle" font-size="12.5" font-weight="700">tests/unit/test_router.py::test_empty_fallback</text><text x="250" y="72" text-anchor="middle" font-size="11">FAILED on main (asserts empty list returns None) ✓</text><text x="250" y="90" text-anchor="middle" font-size="10.5" fill="var(--mut)">Proves the test catches the exact bug</text>`,
+    `<g><rect x="20" y="28" width="215" height="72" rx="10" class="s3"/><text x="127" y="56" text-anchor="middle" font-size="12.5" font-weight="700">3-Line Guard + Test</text><text x="127" y="78" text-anchor="middle" font-size="11">pytest: 128 passed ✓</text><rect x="255" y="28" width="225" height="72" rx="10" class="s3 svg-pulse"/><text x="367" y="56" text-anchor="middle" font-size="12.5" font-weight="700">ruff + git diff --stat</text><text x="367" y="78" text-anchor="middle" font-size="11">2 files changed · Merge-ready ✓</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: A 500-line app dump (“router crashes sometimes”) gets closed as non-reproducible.',
+    'Step 2: Strip everything down to a 12-line MRE with exact library version and tiny input.',
+    'Step 3: Turn the MRE into a failing unit test in <code>tests/</code> before writing the fix.',
+    'Step 4: Apply the 3-line fix, run <code>pytest</code> + <code>ruff</code>, and ship a clean PR.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fadeNote.innerHTML=fNotes[i];ML.$$('#lab-p59-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-p59-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f)}; setF(0);
+});
+</script>
 </main></body></html>

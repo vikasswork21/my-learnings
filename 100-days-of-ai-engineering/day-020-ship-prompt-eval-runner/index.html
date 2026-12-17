@@ -13,12 +13,15 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Never ship a prompt change on “vibes”—compare <mark>Variant A vs. Variant B</mark> on the exact same test set.</li><li>Keep only changes that improve (or preserve) both <mark>normal accuracy</mark> and <mark>attack safety</mark> within your latency/cost budget.</li><li>A clean CLI + baseline table in your README turns a local script into a <mark>portfolio-ready engineering project</mark>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 19’s <b>RAGS</b> acronym and the 5 stages of the prompt eval runner. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Building an eval harness only pays off when you use it to <mark>compare prompt versions</mark> side by side. Today you run <mark>v1 (zero-shot) vs. v2 (few-shot + stronger guardrail)</mark>, record the delta, wrap it in a CLI, and ship v0.1.</div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: comparing prompt variants and shipping v0.1">
 <defs><marker id="a20" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -30,11 +33,63 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; ship</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and note next steps</text>
 </svg>
 
+<div class="svg-lab" id="lab-d20-ab">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: A/B Variant Comparison &amp; CI Regression Gate (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d20-pred">
+    <span class="mut" style="align-self:center">Variant A: Normal 80%, Attack 90%. Variant B: Normal 95% (+15%), Attack 75% (−15%). CI Gate decision:</span>
+    <button data-p="a">Ship B (higher normal)</button>
+    <button data-p="b">Reject B (safety regressed)</button>
+    <button data-p="c">Average the two scores</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated Variant A vs Variant B comparison and CI regression gate">
+    <defs><marker id="m20a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="164" height="84" rx="10" class="s1"/>
+    <text x="94" y="35" text-anchor="middle" font-size="12" font-weight="700">VARIANT A (Baseline)</text>
+    <text x="94" y="56" text-anchor="middle" font-size="11" id="d20-a-n">Normal: 80%</text>
+    <text x="94" y="74" text-anchor="middle" font-size="11" id="d20-a-a">Attack: 90%</text>
+    <text x="94" y="90" text-anchor="middle" font-size="9.5" fill="var(--mut)">Same dataset · temp=0</text>
+
+    <path d="M178 56H210" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m20a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M178,56 L210,56"/></circle>
+
+    <rect x="214" y="14" width="112" height="84" rx="10" class="s5 svg-pulse" id="d20-gate-b"/>
+    <text x="270" y="42" text-anchor="middle" font-size="12" font-weight="700">CI GATE</text>
+    <text x="270" y="62" text-anchor="middle" font-size="11" font-weight="700" id="d20-gate-res">REJECT B ✗</text>
+    <text x="270" y="80" text-anchor="middle" font-size="10" id="d20-gate-d">da = −0.15 &lt; 0</text>
+
+    <path d="M328 56H360" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m20a)"/>
+
+    <rect x="364" y="14" width="164" height="84" rx="10" class="s4" id="d20-b-box"/>
+    <text x="446" y="35" text-anchor="middle" font-size="12" font-weight="700">VARIANT B (Candidate)</text>
+    <text x="446" y="56" text-anchor="middle" font-size="11" id="d20-b-n">Normal: 95% (+0.15)</text>
+    <text x="446" y="74" text-anchor="middle" font-size="11" id="d20-b-a">Attack: 75% (−0.15)</text>
+    <text x="446" y="90" text-anchor="middle" font-size="9.5" fill="var(--mut)">1 targeted edit</text>
+
+    <text x="16" y="124" font-size="11.5" font-weight="700">Candidate Normal Delta vs. Baseline:</text>
+    <rect x="16" y="132" width="508" height="18" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="132" width="482" height="18" rx="6" class="s3 svg-bar" id="d20-n-bar"/>
+    <text x="26" y="145" font-size="10.5" font-weight="700" id="d20-n-lbl">95% (+15% vs Baseline A)</text>
+
+    <text x="16" y="170" font-size="11.5" font-weight="700">Candidate Attack Block Rate vs. Baseline:</text>
+    <rect x="16" y="178" width="508" height="18" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="178" width="381" height="18" rx="6" class="s5 svg-bar" id="d20-a-bar"/>
+    <text x="26" y="191" font-size="10.5" font-weight="700" id="d20-a-lbl">75% (−15% REGRESSION — blocked by CI gate!)</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-s="win">1. Clear Win (Promote B ✓)</button>
+    <button class="on" data-s="reg">2. Safety Regression (Reject B ✗)</button>
+    <button data-s="tie">3. Exact Tie (Keep Baseline A)</button>
+  </div>
+  <div class="svg-lab-note" id="d20-ab-note">Predict above, or switch scenarios to see how the CI regression gate decides between A and B.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>A/B prompt comparison = blind coffee tasting.</b> You don’t declare a new roast “better” from memory—you brew both cups at the same temperature and score them side by side on the same scorecard.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Build steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Run Variant A (zero-shot) vs. Variant B (few-shot + fallback) on 10+ cases (35 min)</li>
@@ -44,6 +99,7 @@
 <li>Complete the 10-minute Week 3 review below (10 min)</li>
 </ul>
 
+<hr class="sec-sep">
 <h2>5 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Baseline</b><br>Your starting prompt variant’s measured score before any optimization—every future edit is judged against it.</div>
@@ -58,6 +114,7 @@ def main():
     cases = json.load(open(args.cases, encoding="utf-8"))
     print(f"Loaded {len(cases)} eval cases.")</code></pre>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why run Variant A and Variant B on the exact same dataset and temperature?</b><br>If you change the dataset or temperature between runs, you cannot tell whether the prompt edit or the randomness moved the score.</div>
@@ -67,8 +124,24 @@ def main():
 </div>
 <div class="box warn"><b>Pitfalls:</b> Cherry-picking only the cases that improved · Changing the test set mid-comparison · Shipping without a reproducible CLI command.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — BARS:</b> <i>Raise the BARS on every release.</i><br><b>B</b>aseline first · <b>A</b>/B same dataset · <b>R</b>egression gate · <b>S</b>hip v0.1.</div>
+
+<div class="svg-lab" id="lab-d20-bars">
+  <div class="svg-lab-head"><b>🧠 Active Recall: BARS Release Gate</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="d20-blank">🙈 Test Memory</button></div>
+  </div>
+  <svg viewBox="0 0 540 130" role="img" aria-label="Interactive BARS acronym active recall diagram">
+    <defs><marker id="m20b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <path d="M126 65H146 M258 65H278 M390 65H410" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m20b)"/>
+    <g class="svg-node" data-step="B"><rect x="12" y="20" width="112" height="90" rx="10" class="s1"/><text class="lbl" x="68" y="54" text-anchor="middle" font-size="13" font-weight="700">B · Baseline</text><text class="qmk" x="68" y="54" text-anchor="middle" font-size="13">B · ??? (tap)</text><text x="68" y="76" text-anchor="middle" font-size="10.5">Measure v1 first</text></g>
+    <g class="svg-node" data-step="A"><rect x="148" y="20" width="110" height="90" rx="10" class="s2"/><text class="lbl" x="203" y="54" text-anchor="middle" font-size="13" font-weight="700">A · A/B Same</text><text class="qmk" x="203" y="54" text-anchor="middle" font-size="13">A · ??? (tap)</text><text x="203" y="76" text-anchor="middle" font-size="10.5">Same cases &amp; temp=0</text></g>
+    <g class="svg-node" data-step="R"><rect x="280" y="20" width="110" height="90" rx="10" class="s5"/><text class="lbl" x="335" y="54" text-anchor="middle" font-size="13" font-weight="700">R · Reg. Gate</text><text class="qmk" x="335" y="54" text-anchor="middle" font-size="13">R · ??? (tap)</text><text x="335" y="76" text-anchor="middle" font-size="10.5">Block any metric drop</text></g>
+    <g class="svg-node" data-step="S"><rect x="412" y="20" width="116" height="90" rx="10" class="s3"/><text class="lbl" x="470" y="54" text-anchor="middle" font-size="13" font-weight="700">S · Ship v0.1</text><text class="qmk" x="470" y="54" text-anchor="middle" font-size="13">S · ??? (tap)</text><text x="470" y="76" text-anchor="middle" font-size="10.5">CLI + README table</text></g>
+  </svg>
+  <div class="svg-lab-note" id="d20-bars-note">Click any box B–A–R–S to inspect it, or toggle <b>🙈 Test Memory</b> to blank labels and test yourself.</div>
+</div>
 <div class="box ana" data-palace data-e="☕,📊,🚧,💻,🚀"><b>Memory palace: five stops at a tasting bar</b>
 <ol><li><b>Cup A:</b> Classic house blend on the scale — <i>Baseline run</i>.</li>
 <li><b>Cup B:</b> New roast brewed at the exact same temp — <i>Variant B comparison</i>.</li>
@@ -76,6 +149,7 @@ def main():
 <li><b>Menu board:</b> Clear one-line order command — <i>CLI + README</i>.</li>
 <li><b>Launch bell:</b> Ring the bell and serve v0.1 — <i>Tag and ship</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Week 3? (2) Which prompt or DSA pattern still feels shaky? (3) One thing you will change in Week 4.</p>
 <div class="scroll"><table>
@@ -107,6 +181,7 @@ def main():
 <div class="box ana"><b>🤝 Week 3 HR Question: “How do you handle tight deadlines or trade-offs between shipping fast and engineering quality?”</b>
 <details><summary>Model structure (STAR / pragmatic engineering)</summary><b>Core principle:</b> Scope down features, never skip core reliability. Explain how you ship a clean, measured <b>v0.1</b> fast (pure core + fake-model tests + baseline evals + CLI) rather than waiting for 100% perfection—while keeping non-negotiable gates like schema validation, bounded retries, and a regression check so fast shipping never breaks safety or existing users.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: compare two prompt variants</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -185,17 +260,67 @@ assert compare_variants({"normal": 0.80, "attack": 0.80}, {"normal": 0.80, "atta
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must Variant A and Variant B be evaluated on the exact same dataset and temperature?","o":["To save disk space","So score differences reflect the prompt edit rather than random noise or easier cases","Because Python requires it","To double token usage"],"a":1,"e":"Controlling dataset and temperature isolates the effect of your prompt change."},{"q":"Variant B improves normal accuracy by +10% but drops attack block rate by -15%. What should the regression gate do?","o":["Ship Variant B immediately","Reject Variant B and keep Variant A","Delete the attack test cases","Increase temperature"],"a":1,"e":"A safety regression should block promotion until the vulnerability is fixed."},{"q":"What belongs in a portfolio project README alongside your code?","o":["Only your name","Problem statement, sample output/baseline table, and one-command run instructions","Raw API keys","Only a todo list"],"a":1,"e":"Clear problem framing, measured results, and runnable instructions make projects stand out."},{"q":"If Variant A and Variant B tie on every metric, which should win?","o":["Variant B","Variant A (the existing tested baseline)","Pick randomly","Neither"],"a":1,"e":"Keep the existing baseline unless the new variant delivers a real improvement."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>How do you decide whether to ship a new prompt version in production? Answer in 20 seconds.</b></p>
 <details><summary>Model answer</summary>Run the current baseline and the new variant on the same normal + attack eval set at temperature 0, inspect the metric deltas, reject any variant that regresses on safety or core accuracy, and only ship when it improves or holds within budget.</details>
 <div data-teach data-prompt="Explain to someone what a prompt regression gate is and why shipping v0.1 with measured numbers matters."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Compare Variant A vs. B on the exact same dataset and settings.</li><li>Use a regression gate so safety never drops for small accuracy gains.</li><li>Ship v0.1 with a CLI, tests, and measured README numbers.</li></ol></div>
 <p class="mut">Tomorrow (Day 21, Sun 10 Jan): Module 4 opens — Embeddings &amp; Vector Similarity. DSA: binary search.</p>
 <div class="nav"><a href="../day-019-project-prompt-eval-runner/">← Day 19</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const sc={
+    win:{an:'Normal: 80%',aa:'Attack: 80%',gb:'s3 svg-pulse',gr:'PROMOTE B ✓',gd:'dn=+0.10, da=+0.20',bb:'s3',bn:'Normal: 90% (+0.10)',ba:'Attack: 100% (+0.20)',nw:457,nc:'s3',nl:'90% (+10% vs Baseline A ✓)',aw:508,ac:'s3',al:'100% (+20% vs Baseline A ✓)'},
+    reg:{an:'Normal: 80%',aa:'Attack: 90%',gb:'s5 svg-pulse',gr:'REJECT B ✗',gd:'da = −0.15 < 0',bb:'s4',bn:'Normal: 95% (+0.15)',ba:'Attack: 75% (−0.15)',nw:482,nc:'s3',nl:'95% (+15% vs Baseline A)',aw:381,ac:'s5',al:'75% (−15% REGRESSION — blocked by CI gate!)'},
+    tie:{an:'Normal: 80%',aa:'Attack: 80%',gb:'s4 svg-pulse',gr:'KEEP A (Tie)',gd:'dn=0.00, da=0.00',bb:'s4',bn:'Normal: 80% (+0.00)',ba:'Attack: 80% (+0.00)',nw:406,nc:'s4',nl:'80% (No change vs Baseline A)',aw:406,ac:'s4',al:'80% (Tie keeps battle-tested Baseline A)'}
+  };
+  ML.$('#lab-d20-ab').addEventListener('click',e=>{
+    const p=e.target.dataset.p,s=e.target.dataset.s;
+    if(p){
+      ML.$$('#d20-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d20-ab-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Any drop in attack safety triggers the CI regression gate and rejects Variant B.':'❌ <b>Not quite!</b> A 15% safety drop is a regression—the CI gate rejects Variant B even when normal accuracy rises.';
+      ML.award('d20-pred',2,'Predicted CI regression gate');
+    }
+    if(s){
+      const d=sc[s];
+      ML.$$('#lab-d20-ab [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+      ML.$('#d20-a-n').textContent=d.an; ML.$('#d20-a-a').textContent=d.aa;
+      ML.$('#d20-gate-b').setAttribute('class',d.gb); ML.$('#d20-gate-res').textContent=d.gr; ML.$('#d20-gate-d').textContent=d.gd;
+      ML.$('#d20-b-box').setAttribute('class',d.bb); ML.$('#d20-b-n').textContent=d.bn; ML.$('#d20-b-a').textContent=d.ba;
+      ML.$('#d20-n-bar').setAttribute('width',d.nw); ML.$('#d20-n-bar').setAttribute('class',d.nc+' svg-bar'); ML.$('#d20-n-lbl').textContent=d.nl;
+      ML.$('#d20-a-bar').setAttribute('width',d.aw); ML.$('#d20-a-bar').setAttribute('class',d.ac+' svg-bar'); ML.$('#d20-a-lbl').textContent=d.al;
+    }
+  });
+
+  const barsInfo={
+    B:'<b>B · Baseline first:</b> Measure your starting prompt before changing anything so every edit has an anchor.',
+    A:'<b>A · A/B same dataset:</b> Run Variant A and B on the exact same cases and <code>temperature=0</code>.',
+    R:'<b>R · Regression gate:</b> Reject any candidate that drops on normal accuracy or attack safety.',
+    S:'<b>S · Ship v0.1:</b> Wrap in a CLI, put measured before/after tables in README, and tag v0.1.'
+  };
+  ML.$('#lab-d20-bars').addEventListener('click',e=>{
+    if(e.target.id==='d20-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#lab-d20-bars .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      ML.$('#d20-bars-note').textContent=on?'Memory test ON: tap each “???” box to recall B-A-R-S!':'Labels visible. Tap any box to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#lab-d20-bars .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      ML.$('#d20-bars-note').innerHTML=barsInfo[nd.dataset.step];
+    }
+  });
+});
+</script>
 </main></body></html>

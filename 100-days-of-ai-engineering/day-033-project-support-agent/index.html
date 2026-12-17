@@ -13,23 +13,60 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 5 combines <mark>ReAct agents</mark> (<code>create_agent</code>), <mark>LangGraph checkpoints</mark> (<code>thread_id</code>), and <mark>HITL <code>interrupt()</code> gates</mark>.</li><li>Keep read tools automatic (<code>get_order</code>, <code>search_policy</code>) and gate write tools (<code>issue_refund</code>) with idempotency keys.</li><li>Test the full pause → approve → resume lifecycle locally with <code>InMemorySaver</code> and trajectory assertions.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 5 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 28–32. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-17" data-to="2027-01-21" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 4: Stateful Multi-Tool Support Agent</h2>
 <div class="box key"><b>Goal.</b> Build a LangGraph support agent that answers policy/order questions using read tools, pauses for human approval via <code>interrupt()</code> before issuing refunds, and resumes cleanly by <code>thread_id</code>.</div>
 
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Stateful support agent with HITL refund gate">
+<div class="svg-lab" id="lab-d33-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Support Flow</button>
+      <button data-z="macro">2-Drawer Analogy</button>
+      <button id="d33-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d33-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Open Read Binder vs Locked Cash Drawer">
+      <defs><marker id="m33m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="20" width="136" height="66" rx="10" class="s2"/><text x="80" y="47" text-anchor="middle" font-size="12.5" font-weight="700">Open Binder (Auto)</text><text x="80" y="67" text-anchor="middle" font-size="10.5">get_order + policy</text>
+      <path d="M150 53H184" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m33m)"/>
+      <rect x="188" y="16" width="116" height="74" rx="12" class="s3 svg-pulse"/><text x="246" y="47" text-anchor="middle" font-size="12.5" font-weight="700">interrupt()</text><text x="246" y="67" text-anchor="middle" font-size="10.5">save thread_id</text>
+      <path d="M306 53H338" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m33m)"/>
+      <rect x="342" y="20" width="106" height="66" rx="10" class="s5"/><text x="395" y="47" text-anchor="middle" font-size="12.5" font-weight="700">Cash Drawer</text><text x="395" y="67" text-anchor="middle" font-size="10.5">idempotent refund</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Support Flow</b> above to zoom into the full graph lifecycle.</p>
+  </div>
+<svg data-steps id="d33-steps-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Stateful support agent with HITL refund gate">
 <defs><marker id="a33" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a33)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User message + thread_id</text><text x="165" y="58" text-anchor="middle" font-size="12">load checkpointed conversation</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Read tools (auto)</text><text x="165" y="148" text-anchor="middle" font-size="12">get_order + search_policy</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Refund? Hit interrupt()</text><text x="165" y="238" text-anchor="middle" font-size="12">pause &amp; save state to checkpointer</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Human approves / edits</text><text x="165" y="328" text-anchor="middle" font-size="12">Command(resume={"approved": True})</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Idempotent refund + log</text><text x="165" y="418" text-anchor="middle" font-size="12">record trace for trajectory evals</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User message + thread_id</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">load checkpointed conversation</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Read tools (auto)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">get_order + search_policy</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Refund? Hit interrupt()</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">pause &amp; save state to checkpointer</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Human approves / edits</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">Command(resume={"approved": True})</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Idempotent refund + log</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">record trace for trajectory evals</text></g>
 </svg>
+  <div class="svg-lab-note" id="d33-steps-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and recall them.</div>
+</div>
+
+<div class="svg-lab" id="lab-d33-hitl">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Support Ticket → Checkpoint → Resume</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Customer Request</button>
+    <button data-f="1">2. Auto Read Tools</button>
+    <button data-f="2">3. interrupt() Freeze</button>
+    <button data-f="3">4. Resume (Approve / Reject)</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading across support agent HITL stages">
+    <g id="d33-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d33-fade-note">Step 1: Customer asks for a refund on order <code>ORD-42</code> under <code>thread_id="t-42"</code>.</div>
+</div>
 
 <div class="box ana"><b>Analogy: a customer-service desk with two drawers.</b> The public binder (read tools) is open on the counter for instant answers; the cash drawer (write tool) locks until a supervisor turns the override key (<code>interrupt()</code> + <code>Command(resume=...)</code>).</div>
 
@@ -59,8 +96,28 @@ agent = create_agent(
 <div class="box why"><b>Why keep a <code>recursion_limit</code> on the support agent graph?</b><br>If a customer asks for an invalid order ID repeatedly, the cap ensures a polite fallback instead of an endless retry loop.</div>
 <div class="box why"><b>Why log the tool trajectory alongside the final answer?</b><br>Trajectory logs prove the agent checked <code>search_policy</code> before proposing <code>issue_refund</code>.</div>
 </div>
+<div class="svg-lab" id="lab-d33-tools">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Read Tool vs. Gated Write vs. Duplicate Retry</b><span class="pill pill-time">Safety Gates</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-tl="read">get_order("ORD-42")</button>
+    <button data-tl="write">issue_refund("ORD-42", $49)</button>
+    <button data-tl="retry">Duplicate resume (same key)</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Tool execution gate comparison">
+    <rect x="10" y="12" width="136" height="36" rx="8" class="s1"/><text x="78" y="34" text-anchor="middle" font-size="12" font-weight="700">Gate Behavior</text>
+    <path d="M150 30H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="12" width="304" height="36" rx="8" id="d33-g-b" class="s3"/><text x="358" y="34" text-anchor="middle" font-size="11.5" id="d33-g-t">✓ Auto-runs immediately (zero side effects)</text>
+
+    <rect x="10" y="60" width="136" height="36" rx="8" class="s2"/><text x="78" y="82" text-anchor="middle" font-size="12" font-weight="700">DB / Audit Effect</text>
+    <path d="M150 78H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="60" width="304" height="36" rx="8" id="d33-d-b" class="s1"/><text x="358" y="82" text-anchor="middle" font-size="11.5" id="d33-d-t">Read-only lookup logged in trajectory</text>
+  </svg>
+  <div class="svg-lab-note" id="d33-tools-note">Click each tool action above to see how read-only, HITL-gated, and idempotent paths behave.</div>
+</div>
+
 <div class="box warn"><b>Pitfalls:</b> Testing only the happy-path approval · Forgetting <code>thread_id</code> in config · Missing idempotency on <code>issue_refund</code>.</div>
 
+<hr class="sec-sep">
 <h2>Memory hooks</h2>
 <div class="box key"><b>Acronym — GARI:</b> <i>Drive your support agent like a GARI.</i><br><b>G</b>et read data auto · <b>A</b>pprove writes via <code>interrupt()</code> · <b>R</b>esume by <code>thread_id</code> · <b>I</b>dempotent execution.</div>
 <div class="box ana" data-palace data-e="📋,📖,✋,🗝️,🧾"><b>Memory palace: five stops at a support center</b>
@@ -70,6 +127,7 @@ agent = create_agent(
 <li><b>Manager key:</b> Unlocks and resumes exact ticket — <i>Command(resume=...)</i>.</li>
 <li><b>Stamped receipt:</b> Prevents paying twice — <i>Idempotency key</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question: max value without adjacent conflicts</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -148,17 +206,80 @@ assert max_non_adjacent([]) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Which tools in a support agent should run automatically vs. pause for HITL?","o":["Gate everything","Auto-run read tools (get_order, search_policy); gate write/refund tools","Gate only reads","Run everything automatically"],"a":1,"e":"Read tools are safe and fast; write tools change state and need approval."},{"q":"Why test the reject path of a HITL interrupt() in pytest?","o":["To use more tokens","To verify the agent stops cleanly and never executes the rejected write","To delete checkpoints","To disable thread_id"],"a":1,"e":"Untested reject paths can accidentally re-trigger the tool loop."},{"q":"Why use InMemorySaver in unit tests and PostgresSaver in production?","o":["InMemorySaver is fast in RAM for tests; PostgresSaver survives restarts","PostgresSaver is slower in tests only because of syntax","InMemorySaver persists to disk","Neither supports thread_id"],"a":0,"e":"Production servers need durable database-backed checkpoints."},{"q":"What is the space complexity of the rolling two-variable 1D DP solution?","o":["O(n²)","O(n)","O(1)","O(log n)"],"a":2,"e":"Only prev2 and prev1 are stored, giving O(1) extra space."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check (say it aloud)</h2>
 <p><b>Describe your Stateful Support Agent’s architecture and safety gates. Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>It runs on a checkpointed LangGraph agent keyed by thread_id, executes read-only lookup tools automatically, pauses via interrupt() before issuing any refund, executes approved refunds with an idempotency key, and is verified in pytest across approve, reject, and tool-trajectory paths.</details>
 <div data-teach data-prompt="Explain to someone how your stateful support agent combines LangGraph checkpoints, HITL approval, and trajectory tests."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Combine ReAct, checkpoints, and HITL <code>interrupt()</code> in one agent.</li><li>Auto-run reads; gate idempotent writes.</li><li>Test approve, reject, and tool trajectories locally.</li></ol></div>
 <p class="mut">Tomorrow (Day 34, Sat 23 Jan): Project 4 Day 2 — wrap in FastAPI, ship v0.1, and Week 5 Interview + HR Prep.</p>
 <div class="nav"><a href="../day-032-evaluating-agents/">← Day 32</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const sNote=ML.$('#d33-steps-note'),sSvg=ML.$('#d33-steps-svg'),sMacro=ML.$('#d33-macro');
+  const sInfo={
+    1:'<b>① Load thread:</b> <code>InMemorySaver</code> (or <code>PostgresSaver</code>) loads state for <code>thread_id</code>.',
+    2:'<b>② Read tools:</b> <code>get_order</code> and <code>search_policy</code> run automatically with no pause.',
+    3:'<b>③ interrupt():</b> Graph freezes right before <code>issue_refund</code> and saves the checkpoint.',
+    4:'<b>④ Resume:</b> Manager calls <code>Command(resume={"approved": True/False})</code>.',
+    5:'<b>⑤ Idempotent write:</b> Refund runs once per <code>idempotency_key</code>; trace is saved for evals.'
+  };
+  ML.$('#lab-d33-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-d33-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      sSvg.style.display=z==='zoom'?'block':'none'; sMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d33-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d33-steps-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      sNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d33-steps-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); sNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#d33-fade-stage'),fNote=ML.$('#d33-fade-note');
+  const fViews=[
+    `<rect x="40" y="34" width="420" height="58" rx="10" class="s1"/><text x="250" y="58" text-anchor="middle" font-size="13.5" font-weight="700">“Please refund my damaged order ORD-42”</text><text x="250" y="78" text-anchor="middle" font-size="11" fill="var(--mut)">config = {"configurable": {"thread_id": "t-42"}}</text>`,
+    `<g><rect x="25" y="32" width="205" height="62" rx="9" class="s2"/><text x="127" y="57" text-anchor="middle" font-size="12.5" font-weight="700">get_order("ORD-42")</text><text x="127" y="76" text-anchor="middle" font-size="11">status: delivered, $49</text><path d="M234 63H266" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="270" y="32" width="205" height="62" rx="9" class="s2"/><text x="372" y="57" text-anchor="middle" font-size="12.5" font-weight="700">search_policy("damaged")</text><text x="372" y="76" text-anchor="middle" font-size="11">eligible within 30 days ✓</text></g>`,
+    `<g><rect x="30" y="28" width="190" height="70" rx="9" class="s4 svg-pulse"/><text x="125" y="56" text-anchor="middle" font-size="13" font-weight="700">⏸ interrupt()</text><text x="125" y="77" text-anchor="middle" font-size="11">Proposes refund $49</text><path d="M224 63H274" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="278" y="28" width="192" height="70" rx="9" class="s1"/><text x="374" y="56" text-anchor="middle" font-size="12.5" font-weight="700">Checkpointer</text><text x="374" y="77" text-anchor="middle" font-size="11">Snapshot saved: t-42</text></g>`,
+    `<g><rect x="24" y="28" width="214" height="70" rx="9" class="s3"/><text x="131" y="55" text-anchor="middle" font-size="12.5" font-weight="700">Approve → Refunded ✓</text><text x="131" y="76" text-anchor="middle" font-size="10.5">key="ref-ORD-42" (1x only)</text><rect x="262" y="28" width="214" height="70" rx="9" class="s5"/><text x="369" y="55" text-anchor="middle" font-size="12.5" font-weight="700">Reject → Cancelled ✗</text><text x="369" y="76" text-anchor="middle" font-size="10.5">Polite reply, $0 charged</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Customer asks for a refund on order <code>ORD-42</code> under <code>thread_id="t-42"</code>.',
+    'Step 2: Safe read tools verify the order amount and return policy automatically.',
+    'Step 3: Before mutating money, <code>interrupt()</code> freezes the graph and saves the state.',
+    'Step 4: Always test <b>both</b> Approve (idempotent write) and Reject (clean exit) in pytest!'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d33-hitl button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d33-hitl').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+
+  const tools={
+    read:[['s3','✓ Auto-runs immediately (zero side effects)'],['s1','Read-only lookup logged in trajectory'],'Read tools never change state, so they run without human friction.'],
+    write:[['s4','⏸ Pauses at interrupt() for human approval'],['s4','No DB write until Command(resume=True)'],'Write tools pause the graph so a human verifies the amount and order first.'],
+    retry:[['s3','✓ Blocked by idempotency_key="ref-ORD-42"'],['s3','Returns cached receipt — no double refund!'],'If a resume request is retried after a network blip, the idempotency key prevents double-paying.']
+  };
+  ML.$('#lab-d33-tools').onclick=e=>{
+    const tl=e.target.dataset.tl; if(!tl)return;
+    ML.$$('#lab-d33-tools button').forEach(b=>b.classList.toggle('on',b.dataset.tl===tl));
+    const [g,d,msg]=tools[tl];
+    ML.$('#d33-g-b').setAttribute('class',g[0]); ML.$('#d33-g-t').textContent=g[1];
+    ML.$('#d33-d-b').setAttribute('class',d[0]); ML.$('#d33-d-t').textContent=d[1];
+    ML.$('#d33-tools-note').innerHTML=msg;
+  };
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A LangGraph <mark><code>StateGraph</code></mark> is a shared state dictionary flowing through <b>nodes</b> (Python functions) connected by <b>edges</b> (fixed or conditional).</li><li><mark>Checkpointing</mark> saves the graph state after every step under a <code>thread_id</code>, enabling multi-turn memory, crash recovery, and pause/resume.</li><li>Use <mark><code>InMemorySaver</code></mark> only for local dev/tests; in production use a persistent DB checkpointer like <code>PostgresSaver</code>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 28’s <b>RAOUL</b> acronym and explain why a diamond graph is not a cycle in 3-color DFS. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Instead of juggling global variables and giant <code>while</code> loops, <mark>LangGraph</mark> models your agent as an explicit <mark>state machine</mark>: every node reads the shared <code>State</code>, returns partial updates (merged by reducers), and a <mark>checkpointer</mark> snapshots every step by <code>thread_id</code>.</div>
 <div class="scroll"><table>
@@ -25,23 +27,48 @@
 <tr><td>Checkpointer + thread_id = persistent short-term memory.</td><td>Why InMemorySaver breaks if the server restarts: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: LangGraph StateGraph execution with checkpointing">
+<div class="svg-lab" id="lab-lg29">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step StateGraph</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="lg29-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="lg29-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Checkpoint Load into Node plus Save to Next Node">
+      <defs><marker id="mm29" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Load Thread</text><text x="72" y="68" text-anchor="middle" font-size="11">by thread_id</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm29)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Node + Save ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">reducers + snapshot</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm29)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Route / END</text><text x="389" y="68" text-anchor="middle" font-size="11">ready for next turn</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step StateGraph</b> above to zoom inside the step lifecycle.</p>
+  </div>
+<svg data-steps id="lg29-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: LangGraph StateGraph execution with checkpointing">
 <defs><marker id="a29" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a29)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Load checkpoint (thread_id)</text><text x="165" y="58" text-anchor="middle" font-size="12">resume prior state or start fresh</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run current node(state)</text><text x="165" y="148" text-anchor="middle" font-size="12">returns partial dict update</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Apply reducers &amp; save</text><text x="165" y="238" text-anchor="middle" font-size="12">append messages, snapshot state</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Follow edge (fixed / cond.)</text><text x="165" y="328" text-anchor="middle" font-size="12">route to next node or END</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return final state</text><text x="165" y="418" text-anchor="middle" font-size="12">thread_id stays ready for next turn</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Load checkpoint (thread_id)</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">resume prior state or start fresh</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run current node(state)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">returns partial dict update</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Apply reducers &amp; save</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">append messages, snapshot state</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Follow edge (fixed / cond.)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">route to next node or END</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return final state</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">thread_id stays ready for next turn</text></g>
 </svg>
+  <div class="svg-lab-note" id="lg29-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Checkpointing = auto-save in a video game.</b> Each room (node) updates your inventory (<code>State</code>) and hits a save point keyed by your save-slot (<code>thread_id</code>). If the power goes out (server crash), you resume from the exact last room instead of restarting from level 1.</div>
 <div class="box ana"><b>Reducer = append-only ledger vs. overwrite.</b> Your bank balance overwrites with the newest number; your transaction log (<code>messages</code>) uses an append reducer (<code>add_messages</code>) so new turns add to history instead of erasing it.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b><code>StateGraph</code></b><br>LangGraph’s builder that compiles a <code>TypedDict</code> state schema, node functions, and edges into a runnable graph.</div>
@@ -68,6 +95,7 @@ graph = builder.compile(checkpointer=InMemorySaver())
 result = graph.invoke({"counter": 5}, {"configurable": {"thread_id": "thread-1"}})
 print(result)  # {'counter': 6}</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why do nodes return only partial dict updates instead of mutating and returning the whole state?</b><br>Returning only changed keys lets parallel branches update different fields cleanly without overwriting each other, while reducers merge list fields safely.</div>
@@ -79,6 +107,58 @@ print(result)  # {'counter': 6}</code></pre>
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Deploying <code>InMemorySaver</code> to production · Forgetting <code>{"configurable": {"thread_id": ...}}</code> on <code>invoke()</code> · Overwriting <code>messages</code> instead of using <code>add_messages</code> reducer · Letting thread state grow unbounded without trimming.</div>
 
+<div class="svg-lab" id="lab-red29">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Overwrite vs. <code>add_messages</code> Reducer (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="red29-pred">
+    <span class="mut" style="align-self:center">State has <code>messages=["Hi"]</code>. Node returns <code>{"messages": ["Order #42"]}</code>. Predict if NO reducer is set:</span>
+    <button data-p="a">["Hi", "Order #42"]</button>
+    <button data-p="b">["Order #42"] (overwrites!)</button>
+    <button data-p="c">Raises TypeError</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Animated state reducer: overwrite vs add_messages append">
+    <defs><marker id="mr29" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="146" height="68" rx="10" class="s1"/>
+    <text x="85" y="36" text-anchor="middle" font-size="11.5" font-weight="700">PRIOR STATE</text>
+    <text x="85" y="55" text-anchor="middle" font-size="11">messages: ["Hi"]</text>
+    <text x="85" y="72" text-anchor="middle" font-size="10.5" fill="var(--mut)">counter: 5</text>
+    <path d="M160 48H202" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mr29)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M160,48 L202,48"/></circle>
+    <rect x="206" y="14" width="136" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="274" y="36" text-anchor="middle" font-size="11.5" font-weight="700">NODE DIFF</text>
+    <text x="274" y="55" text-anchor="middle" font-size="10.5">messages: ["Order #42"]</text>
+    <text x="274" y="72" text-anchor="middle" font-size="10.5" fill="var(--mut)">counter: 6</text>
+    <path d="M344 48H380" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mr29)"/>
+    <rect x="384" y="14" width="144" height="68" rx="10" class="s3" id="red29-out"/>
+    <text x="456" y="36" text-anchor="middle" font-size="11.5" font-weight="700" id="red29-o1">MERGED ✓</text>
+    <text x="456" y="55" text-anchor="middle" font-size="10.5" id="red29-o2">["Hi", "Order #42"]</text>
+    <text x="456" y="72" text-anchor="middle" font-size="10.5" id="red29-o3">counter: 6 (overwrite)</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">History Preserved:</text>
+    <rect x="16" y="124" width="508" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="124" width="508" height="22" rx="6" class="s3 svg-bar" id="red29-bar"/>
+    <text x="26" y="139" font-size="11" font-weight="700" id="red29-bar-lbl">add_messages: 2 / 2 turns kept · counter cleanly overwritten to 6</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="append">With add_messages Reducer ✓</button>
+    <button data-mode="overwrite">Plain Overwrite (No Reducer)</button>
+  </div>
+  <div class="svg-lab-note" id="red29-note">Make a prediction above, or toggle <b>With add_messages Reducer</b> vs <b>Plain Overwrite</b>.</div>
+</div>
+
+<div class="svg-lab" id="lab-ckpt29">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Arcade Save → <code>thread_id</code> → Crash → Resume</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Save Slot</button>
+    <button data-f="1">2. thread_id</button>
+    <button data-f="2">3. Server Crash</button>
+    <button data-f="3">4. Resume Node</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from arcade save slot to PostgresSaver checkpoint resume">
+    <g id="ckpt29-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="ckpt29-note">Step 1: Think of a checkpointer like an <b>arcade save-slot</b> that auto-saves after every room.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — SNCR:</b> <i>LangGraph runs cleanly with SNCR.</i><br><b>S</b>tate schema · <b>N</b>odes return diffs · <b>C</b>heckpointer + <code>thread_id</code> · <b>R</b>educers merge updates.</div>
 <div class="box ana" data-palace data-e="🎮,📦,➕,💾,🧵"><b>Memory palace: five stops in an arcade</b>
@@ -88,6 +168,7 @@ print(result)  # {'counter': 6}</code></pre>
 <li><b>Memory card:</b> Auto-saves after every room — <i>Checkpointer (PostgresSaver in prod)</i>.</li>
 <li><b>Player slot:</b> Slot #42 keeps Player A separate from Player B — <i>thread_id</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Sketch a 3-node <code>StateGraph</code> for a support agent (<code>classify → draft → check</code>) and list what each node reads and updates in <code>State</code>:</p>
 <div class="scroll"><table>
@@ -96,6 +177,7 @@ print(result)  # {'counter': 6}</code></pre>
 <tr><td><code>draft</code></td><td><code>messages, category</code></td><td><code>{"messages": [reply]}</code></td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: topological sort / Kahn’s BFS)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -192,17 +274,72 @@ def topo_order(nodes, edges):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why should nodes in a LangGraph StateGraph return partial dicts rather than overwriting the full state?","o":["Python dicts cannot be copied","Reducers merge partial updates safely across nodes without losing list history","It reduces API keys","It skips checkpointing"],"a":1,"e":"Partial updates let reducers like add_messages append cleanly without clobbering other fields."},{"q":"Which checkpointer should you use in production instead of InMemorySaver?","o":["A global Python list","A persistent DB checkpointer like PostgresSaver","A JSON file in /tmp","None"],"a":1,"e":"InMemorySaver lives in RAM and vanishes on restart; PostgresSaver persists checkpoints across restarts."},{"q":"What happens if you invoke a checkpointed graph without a thread_id?","o":["It runs faster","It cannot load or isolate conversation state and raises a config error","It deletes the database","It switches models"],"a":1,"e":"Every checkpointed invocation needs configurable.thread_id."},{"q":"In Kahn’s topological sort, how do you know a graph has a cycle?","o":["The first node has in-degree 0","The final order contains fewer nodes than total nodes in the graph","The queue starts empty only when there are 0 nodes","The graph has 2 edges"],"a":1,"e":"Cycle nodes never reach in-degree 0, so len(order) < len(nodes)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how LangGraph <code>StateGraph</code>, reducers, and checkpointing work together. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>A StateGraph passes a shared TypedDict state through node functions connected by fixed or conditional edges. Each node returns a partial dict update, and reducers like add_messages append new turns instead of overwriting history. A checkpointer snapshots the state after every step under a thread_id—using InMemorySaver locally and PostgresSaver in production—so conversations and long workflows can resume after crashes or pauses.</details>
 <div data-teach data-prompt="Explain to someone how LangGraph checkpointing works, why thread_id is needed, and why InMemorySaver is dev-only."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li><code>StateGraph</code> = shared state + node functions + edges.</li><li>Reducers merge partial updates; checkpointers snapshot each step by <code>thread_id</code>.</li><li>Use <code>InMemorySaver</code> in dev, <code>PostgresSaver</code> in production.</li></ol></div>
 <p class="mut">Tomorrow (Day 30, Tue 19 Jan): Multi-step tool agents, Human-in-the-Loop (HITL) &amp; error recovery. DSA: connected components (graph DFS/BFS).</p>
 <div class="nav"><a href="../day-028-agents-and-react-loop/">← Day 28</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const lNote=ML.$('#lg29-note'),lSvg=ML.$('#lg29-svg'),lMacro=ML.$('#lg29-macro');
+  const lInfo={
+    1:'<b>① Load checkpoint:</b> Reads the latest snapshot for <code>config["configurable"]["thread_id"]</code> (or initializes empty state).',
+    2:'<b>② Run node(state):</b> Executes the active Python node function, which returns only a partial dict of changed keys.',
+    3:'<b>③ Apply reducers &amp; save:</b> Reducers like <code>add_messages</code> append to lists, then the checkpointer snapshots state.',
+    4:'<b>④ Follow edge:</b> Transitions along a fixed edge or calls a conditional router function to pick the next node or <code>END</code>.',
+    5:'<b>⑤ Return final state:</b> Hands back the merged state while keeping <code>thread_id</code> saved for the next user turn.'
+  };
+  ML.$('#lab-lg29').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-lg29 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));lSvg.style.display=z==='zoom'?'block':'none';lMacro.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='lg29-blank'){const on=e.target.classList.toggle('on');ML.$$('#lg29-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));lNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#lg29-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');lNote.innerHTML=lInfo[nd.dataset.step]}
+  });
+
+  const rLab=ML.$('#lab-red29');
+  rLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){ML.$$('#red29-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#red29-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without a reducer, returning <code>{"messages": ["Order #42"]}</code> overwrites the old list and erases <code>"Hi"</code>!':'❌ <b>Watch out!</b> Without <code>Annotated[list, add_messages]</code>, LangGraph overwrites the key—<code>"Hi"</code> is lost!';ML.award('d29-pred',2,'Predicted state reducer')}
+    if(m){
+      ML.$$('#lab-red29 [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+      const b=ML.$('#red29-bar');
+      if(m==='append'){
+        ML.$('#red29-out').setAttribute('class','s3');ML.$('#red29-o1').textContent='MERGED ✓';ML.$('#red29-o2').textContent='["Hi", "Order #42"]';
+        b.setAttribute('width',508);b.setAttribute('class','svg-bar s3');ML.$('#red29-bar-lbl').textContent='add_messages: 2 / 2 turns kept · counter cleanly overwritten to 6';
+      }else{
+        ML.$('#red29-out').setAttribute('class','s5');ML.$('#red29-o1').textContent='ERASED ✗';ML.$('#red29-o2').textContent='["Order #42"]';
+        b.setAttribute('width',254);b.setAttribute('class','svg-bar s5');ML.$('#red29-bar-lbl').textContent='Plain overwrite: 1 / 2 turns kept · "Hi" was lost!';
+      }
+    }
+  });
+
+  const cStage=ML.$('#ckpt29-stage'),cNote=ML.$('#ckpt29-note');
+  const cViews=[
+    `<rect x="40" y="34" width="420" height="58" rx="10" class="s1"/><text x="250" y="68" text-anchor="middle" font-size="14" font-weight="700">🎮 Room 2 cleared → Auto-saved to Slot #42</text>`,
+    `<g><rect x="25" y="24" width="210" height="80" rx="8" class="s2"/><text x="130" y="54" text-anchor="middle" font-size="12.5" font-weight="700">thread_id: "t-42"</text><text x="130" y="76" text-anchor="middle" font-size="11">step=2 · messages=[…]</text><rect x="260" y="24" width="215" height="80" rx="8" class="s1"/><text x="367" y="54" text-anchor="middle" font-size="12.5" font-weight="700">thread_id: "t-99"</text><text x="367" y="76" text-anchor="middle" font-size="11">completely isolated ✓</text></g>`,
+    `<g><rect x="25" y="24" width="210" height="80" rx="8" class="s5"/><text x="130" y="54" text-anchor="middle" font-size="12" font-weight="700">InMemorySaver (RAM)</text><text x="130" y="76" text-anchor="middle" font-size="11">✗ Wiped on restart!</text><rect x="260" y="24" width="215" height="80" rx="8" class="s3"/><text x="367" y="54" text-anchor="middle" font-size="12" font-weight="700">PostgresSaver (DB)</text><text x="367" y="76" text-anchor="middle" font-size="11">✓ Survives crash &amp; scaling</text></g>`,
+    `<g><rect x="25" y="28" width="140" height="72" rx="8" class="s1"/><text x="95" y="58" text-anchor="middle" font-size="12" font-weight="700">Load "t-42"</text><text x="95" y="78" text-anchor="middle" font-size="11">checkpoint #2</text><path d="M170 64H215" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="220" y="28" width="255" height="72" rx="8" class="s3"/><text x="347" y="58" text-anchor="middle" font-size="12.5" font-weight="700">Resume at Node 3 ✓</text><text x="347" y="78" text-anchor="middle" font-size="11">No need to re-run Nodes 1–2</text></g>`
+  ];
+  const cNotes=[
+    'Step 1: Think of a checkpointer like an <b>arcade save-slot</b> that auto-saves after every room.',
+    'Step 2: Each user session gets its own <code>thread_id</code> so states never collide.',
+    'Step 3: When the server restarts, <code>InMemorySaver</code> loses RAM—<code>PostgresSaver</code> keeps every checkpoint.',
+    'Step 4: On recovery (or HITL resume), LangGraph loads <code>thread_id</code> and continues at the exact next node.'
+  ];
+  const setCkpt=i=>{cStage.innerHTML=cViews[i];cNote.innerHTML=cNotes[i];ML.$$('#lab-ckpt29 button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-ckpt29').onclick=e=>{if(e.target.dataset.f!==undefined)setCkpt(+e.target.dataset.f)};setCkpt(0);
+});
+</script>
 </main></body></html>

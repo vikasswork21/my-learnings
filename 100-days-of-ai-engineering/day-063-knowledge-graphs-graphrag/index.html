@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Entity Resolution</mark> (merging <code>"MSFT"</code>, <code>"Microsoft"</code>, <code>"Microsoft Corp"</code>) is the #1 factor separating a clean knowledge graph from a disconnected mess.</li><li>Use <mark>Local GraphRAG</mark> (seed entity → 2-hop neighborhood) for specific entity questions, and <mark>Global GraphRAG</mark> (community summaries) for dataset-wide sensemaking (“What are the top 5 themes across 10,000 docs?”).</li><li>Store <mark>provenance chunk IDs</mark> on every graph edge so answers still cite exact source paragraphs.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 62’s <b>ESRC</b> acronym and explain why GraphRAG caps expansion at 2 hops. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Vector RAG struggles on both <mark>multi-hop queries</mark> and <mark>global sensemaking</mark> (“Summarize all recurring risks across 5,000 contracts”). Production <mark>GraphRAG</mark> solves both by extracting resolved entities into a graph DB (Neo4j), clustering dense neighborhoods into <mark>community summaries</mark>, and combining graph + vector signals.</div>
 <div class="scroll"><table>
@@ -25,23 +27,45 @@
 <tr><td>Edge provenance: store chunk_id + timestamp on every relationship.</td><td>Why temporal edges (valid_from / valid_to) matter for changing facts: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production GraphRAG Local and Global Search">
+<div class="svg-lab" id="lab-kg">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step GraphRAG</button>
+      <button data-z="macro">Local vs Global Macro</button>
+      <button id="kg-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="kg-macro" style="display:none">
+    <svg viewBox="0 0 460 115" role="img" aria-label="Macro view: Local 2-Hop Search vs Global Community Summaries">
+      <defs><marker id="mm63" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="18" width="190" height="74" rx="10" class="s1 svg-pulse"/><text x="107" y="45" text-anchor="middle" font-size="12.5" font-weight="700">Local GraphRAG</text><text x="107" y="65" text-anchor="middle" font-size="11">Seed Entity → 2-Hop Subgraph</text>
+      <path d="M206 55H254" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm63)"/>
+      <rect x="258" y="18" width="190" height="74" rx="10" class="s3 svg-pulse"/><text x="353" y="45" text-anchor="middle" font-size="12.5" font-weight="700">Global GraphRAG</text><text x="353" y="65" text-anchor="middle" font-size="11">Leiden Clusters → Corpus Map-Reduce</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step GraphRAG</b> above to zoom into the full ingestion + query flow.</p>
+  </div>
+<svg data-steps id="kg-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production GraphRAG Local and Global Search">
 <defs><marker id="a63" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a63)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Extract + Resolve Entities</text><text x="165" y="58" text-anchor="middle" font-size="12">merge aliases · attach chunk_id</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Detect Graph Communities</text><text x="165" y="148" text-anchor="middle" font-size="12">Leiden clustering → precompute summaries</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Route: Local vs. Global</text><text x="165" y="238" text-anchor="middle" font-size="12">specific entity vs. corpus-wide theme</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fetch Subgraph + Chunks</text><text x="165" y="328" text-anchor="middle" font-size="12">2-hop Neo4j/Cypher + vector rerank</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Synthesize Cited Answer</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded in both graph &amp; source text</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Extract + Resolve Entities</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">merge aliases · attach chunk_id</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Detect Graph Communities</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">Leiden clustering → precompute summaries</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Route: Local vs. Global</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">specific entity vs. corpus-wide theme</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fetch Subgraph + Chunks</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">2-hop Neo4j/Cypher + vector rerank</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Synthesize Cited Answer</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">grounded in both graph &amp; source text</text></g>
 </svg>
+  <div class="svg-lab-note" id="kg-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Local vs. Global GraphRAG = street directions vs. a city’s neighborhood guide.</b> Local search zooms into one intersection and checks 2 blocks around it. Global search reads pre-written summaries of every district to answer “What is the city’s economy like?”</div>
 <div class="box ana"><b>Entity resolution = merging duplicate contacts in your phone.</b> If “Mom”, “Jane Doe”, and “J. Doe” are 3 separate entries, your call history is fragmented. Merging them into one canonical node connects all their messages!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Entity Resolution</b><br>Deduplicating and canonicalizing extracted graph nodes (using embedding similarity + alias rules) so identical real-world entities share one node ID.</div>
@@ -61,6 +85,33 @@ def fetch_two_hop(driver, entity_name: str):
     records, _, _ = driver.execute_query(cypher, name=entity_name)
     return [r.data() for r in records]</code></pre>
 
+<div class="svg-lab" id="lab-er">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Entity Resolution (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="er-pred">
+    <span class="mut" style="align-self:center">Doc 1: <code>"MSFT acquired GitHub"</code>. Doc 2: <code>"Microsoft Corp builds Copilot"</code>. Without Entity Resolution, you query <code>2-hop("MSFT")</code>. Predict:</span>
+    <button data-p="a">Finds Copilot automatically</button>
+    <button data-p="b">Misses Copilot — fractured island!</button>
+    <button data-p="c">Merges nodes at query time</button>
+  </div>
+  <svg viewBox="0 0 540 145" role="img" aria-label="Animated Entity Resolution merging fractured nodes">
+    <defs><marker id="ms63" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="18" width="110" height="44" rx="8" class="s1"/><text x="67" y="44" text-anchor="middle" font-size="12" font-weight="700">GitHub</text>
+    <path d="M126 40H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms63)"/>
+    <rect x="178" y="18" width="115" height="44" rx="8" class="s5 svg-pulse" id="er-n1"/><text x="235" y="44" text-anchor="middle" font-size="12" font-weight="700" id="er-n1-t">“MSFT”</text>
+    <line x1="235" y1="68" x2="235" y2="86" stroke="var(--warnb)" stroke-dasharray="4 3" id="er-gap"/>
+    <rect x="178" y="88" width="115" height="44" rx="8" class="s5" id="er-n2"/><text x="235" y="114" text-anchor="middle" font-size="11.5" font-weight="700" id="er-n2-t">“Microsoft Corp”</text>
+    <path d="M296 110H346" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms63)"/>
+    <rect x="350" y="88" width="110" height="44" rx="8" class="s1"/><text x="405" y="114" text-anchor="middle" font-size="12" font-weight="700">Copilot</text>
+    <rect x="350" y="18" width="175" height="44" rx="8" class="s5" id="er-res"/><text x="437" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="er-res-t">2-hop(“MSFT”) → ø Copilot</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-er="raw">Raw Extraction (Fractured)</button>
+    <button data-er="merged">Entity Resolved (Canonical ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="er-note">Make a prediction above, then toggle <b>Entity Resolved</b> to watch aliases merge.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does naive top-k vector RAG fail completely on “What are the top themes across all 10,000 docs?”</b><br>Top-k=10 only reads 0.1% of the corpus! Global GraphRAG’s precomputed community summaries let the LLM synthesize across 100% of the dataset.</div>
@@ -72,6 +123,7 @@ def fetch_two_hop(driver, entity_name: str):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Running expensive LLM entity extraction on every trivial FAQ doc · Skipping entity resolution (creating fractured graphs) · Interpolating user strings directly into Cypher queries.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — ELGP:</b> <i>Scale GraphRAG cleanly with ELGP.</i><br><b>E</b>ntity resolution · <b>L</b>ocal (2-hop) vs. <b>G</b>lobal (communities) · <b>P</b>rovenance (<code>chunk_id</code> + timestamps).</div>
 <div class="box ana" data-palace data-e="🔗,🏘️,🔍,🌍,📌"><b>Memory palace: five stops in a city archive</b>
@@ -81,6 +133,7 @@ def fetch_two_hop(driver, entity_name: str):
 <li><b>City hall report:</b> Reads all district summaries — <i>Global search</i>.</li>
 <li><b>Receipt pin:</b> Stamps <code>chunk_id</code> on every edge — <i>Provenance</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Route each user question to <b>Vector-Only</b>, <b>Local GraphRAG</b>, or <b>Global GraphRAG</b>:</p>
 <div class="scroll"><table>
@@ -90,6 +143,29 @@ def fetch_two_hop(driver, entity_name: str):
 <tr><td>“What are the 5 biggest recurring compliance risks across all 2,000 audits?”</td><td>________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-route">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Router: Vector-Only vs. Local vs. Global GraphRAG</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-rt="policy">“Exact refund deadline in Sec 4?”</button>
+    <button data-rt="sup">“Products depending on Supplier X?”</button>
+    <button data-rt="themes">“Top 5 risks across 2,000 audits?”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of Vector-Only, Local GraphRAG, and Global GraphRAG">
+    <rect x="10" y="12" width="130" height="36" rx="8" class="s1"/><text x="75" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Vector-Only</text>
+    <path d="M144 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="rt-v-b" class="s3"/><text x="354" y="34" text-anchor="middle" font-size="11" id="rt-v-t">✓ Best — fast exact passage lookup</text>
+
+    <rect x="10" y="60" width="130" height="36" rx="8" class="s2"/><text x="75" y="82" text-anchor="middle" font-size="11.5" font-weight="700">Local GraphRAG</text>
+    <path d="M144 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="rt-l-b" class="s4"/><text x="354" y="82" text-anchor="middle" font-size="11" id="rt-l-t">~ Overkill for a single 1-chunk fact</text>
+
+    <rect x="10" y="108" width="130" height="36" rx="8" class="s3"/><text x="75" y="130" text-anchor="middle" font-size="11.5" font-weight="700">Global GraphRAG</text>
+    <path d="M144 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="rt-g-b" class="s5"/><text x="354" y="130" text-anchor="middle" font-size="11" id="rt-g-t">✗ Too coarse — summaries drop Sec 4 details</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: BFS Shortest Path)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -181,17 +257,67 @@ def shortest_hops(n, edges, src, dst):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is Entity Resolution critical in GraphRAG?","o":["Without merging aliases like MSFT and Microsoft, multi-hop paths break into disconnected islands","It reduces vector dimensions","It disables Neo4j","It skips chunking"],"a":0,"e":"Canonicalizing entities ensures relationships connect across documents."},{"q":"When should you use Global GraphRAG (community summaries) instead of Local GraphRAG?","o":["For corpus-wide thematic questions across thousands of documents","For looking up one phone number","For 1-sentence translations","To skip indexing"],"a":0,"e":"Precomputed community summaries synthesize global themes across the entire dataset."},{"q":"Why store chunk_id on graph edges?","o":["To preserve source provenance and citations for every extracted relation","To encrypt passwords","To speed up Python imports","To avoid Pydantic"],"a":0,"e":"Provenance links let you verify facts and cite exact source paragraphs."},{"q":"In unweighted BFS shortest path, when should you mark a node as seen?","o":["When enqueuing it, so it is never pushed multiple times","Never","Only after sorting","At the end of the program"],"a":0,"e":"Marking seen on enqueue keeps BFS strictly O(V + E)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Contrast Local GraphRAG, Global GraphRAG, and Vector-Only RAG, and explain why Entity Resolution is required. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Vector-only RAG excels at direct passage lookups. Local GraphRAG expands 1–2 hops from seed entities to answer multi-hop relational questions, while Global GraphRAG queries precomputed Leiden community summaries for corpus-wide themes. Both require Entity Resolution so aliases like “AWS” and “Amazon Web Services” merge into one connected node, plus <code>chunk_id</code> provenance on edges for citations.</details>
 <div data-teach data-prompt="Explain to a peer why Global GraphRAG solves 'top themes across 10,000 docs' while top-k vector search fails."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Merge aliases via Entity Resolution so graph paths stay connected.</li><li>Pick Local GraphRAG for multi-hop entities and Global GraphRAG for corpus themes.</li><li>Attach <code>chunk_id</code> provenance and parameterize every Cypher query.</li></ol></div>
 <p class="mut">Tomorrow (Day 64, Mon 22 Feb): Agent-to-Agent (A2A) Protocol &amp; Multi-Agent Interoperability. DSA: Clone Adjacency Graph.</p>
 <div class="nav"><a href="../day-062-ship-paper-graphrag/">← Day 62</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const kg=ML.$('#lab-kg'),kgNote=ML.$('#kg-note'),kgSvg=ML.$('#kg-svg'),kgMac=ML.$('#kg-macro');
+  const kgInfo={
+    1:'<b>① Extract + Resolve Entities:</b> Merge aliases like <code>MSFT</code> &amp; <code>Microsoft</code> and stamp <code>chunk_id</code> on every edge.',
+    2:'<b>② Detect Graph Communities:</b> Run Leiden clustering and pre-summarize dense neighborhoods offline.',
+    3:'<b>③ Route Local vs. Global:</b> Specific entities go to 2-hop Local search; corpus-wide themes go to Global summaries.',
+    4:'<b>④ Fetch Subgraph + Chunks:</b> Run parameterized Cypher (<code>$name</code>) plus vector chunk reranking.',
+    5:'<b>⑤ Synthesize Cited Answer:</b> Ground the final response in both graph paths and source <code>chunk_id</code> citations.'
+  };
+  kg.addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-kg [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));kgSvg.style.display=z==='zoom'?'block':'none';kgMac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='kg-blank'){const on=e.target.classList.toggle('on');ML.$$('#kg-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));kgNote.textContent=on?'Memory test ON: tap each “???” box to recall its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#kg-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');kgNote.innerHTML=kgInfo[nd.dataset.step]}
+  });
+
+  const er=ML.$('#lab-er');
+  er.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.er;
+    if(p){ML.$$('#er-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#er-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without Entity Resolution, <code>MSFT</code> and <code>Microsoft Corp</code> are separate islands—2-hop traversal never reaches Copilot.':'❌ <b>Not quite!</b> String mismatch splits the graph into disconnected islands. Click <b>Entity Resolved</b> to see the fix.';ML.award('d63-er',2,'Predicted entity resolution gap')}
+    if(m){
+      ML.$$('#lab-er [data-er]').forEach(b=>b.classList.toggle('on',b.dataset.er===m));
+      const ok=m==='merged';
+      ML.$('#er-n1').setAttribute('class',(ok?'s3':'s5')+' svg-pulse');ML.$('#er-n1-t').textContent=ok?'Canonical: Microsoft':'“MSFT”';
+      ML.$('#er-n2').setAttribute('class',ok?'s3':'s5');ML.$('#er-n2-t').textContent=ok?'Merged Alias ✓':'“Microsoft Corp”';
+      ML.$('#er-gap').setAttribute('stroke',ok?'var(--anab)':'var(--warnb)');
+      ML.$('#er-res').setAttribute('class',ok?'s3':'s5');ML.$('#er-res-t').textContent=ok?'GitHub ↔ Microsoft ↔ Copilot ✓':'2-hop(“MSFT”) → ø Copilot';
+    }
+  });
+
+  const rtData={
+    policy:[['s3','✓ Best — fast exact passage lookup'],['s4','~ Overkill for a single 1-chunk fact'],['s5','✗ Too coarse — summaries drop Sec 4 details']],
+    sup:[['s5','✗ Misses multi-hop supplier → part → product'],['s3','✓ Best — 2-hop neighborhood finds all dependents'],['s4','~ Summaries miss exact component links']],
+    themes:[['s5','✗ Fails — top-k=10 reads only 0.5% of audits'],['s5','✗ Fails — no single seed entity covers all 2,000'],['s3','✓ Best — map-reduce over Leiden communities']]
+  };
+  ML.$('#lab-route').onclick=e=>{
+    const r=e.target.dataset.rt;if(!r)return;
+    ML.$$('#lab-route button').forEach(b=>b.classList.toggle('on',b.dataset.rt===r));
+    const [v,l,g]=rtData[r];
+    ML.$('#rt-v-b').setAttribute('class',v[0]);ML.$('#rt-v-t').textContent=v[1];
+    ML.$('#rt-l-b').setAttribute('class',l[0]);ML.$('#rt-l-t').textContent=l[1];
+    ML.$('#rt-g-b').setAttribute('class',g[0]);ML.$('#rt-g-t').textContent=g[1];
+  };
+});
+</script>
 </main></body></html>

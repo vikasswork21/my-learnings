@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Stream the answer so people see text within about a second, and collect the pieces into the full answer so you can save, check and log it.</li><li>Retry only temporary failures (429, server errors, timeouts), with a cap, a timeout, and waits that grow with a little random jitter. Fail fast on permanent ones such as a bad key.</li><li>Run many requests at once, but cap how many are in flight, so you stay under the rate limit.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw yesterday’s loop (run the eval set, score each one, group the failures, change one thing, re-run and compare) and say MCRS. Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A model call is slow and can fail, and neither is a bug in your code. <mark>Streaming</mark> shows the answer as it is written, so the app feels fast even though the total time is the same. <mark>Retries</mark> recover from temporary problems such as a <mark>429 rate limit</mark>, using <mark>growing waits with jitter</mark> and a cap, while permanent errors fail straight away. When you have many requests, run them <mark>concurrently but capped</mark>, so you stay under the limit.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Cap the number of requests in flight.</td><td>A job of mine with many independent requests: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: send with a timeout, stream the answer, classify any error, wait and retry, then succeed or give a clear message">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,6 +39,7 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Succeed or say so clearly</text><text x="165" y="418" text-anchor="middle" font-size="12">a message, not a stack trace</text>
 </svg>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Streaming = a dosa stall that hands you each dosa as it comes off the tawa.</b> Waiting for all ten to be ready takes just as long overall, but you are eating from the first minute. Time to first bite is what you feel.</div>
@@ -43,6 +47,7 @@
 <div class="box ana"><b>A concurrency cap = five billing counters open at a supermarket.</b> Five customers are served at once and the rest queue. Open fifty counters and the cash system crashes, which is your 429.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Streaming</b><br>The provider sends the answer in small pieces as it is written, instead of one block at the end.</div>
@@ -55,6 +60,7 @@
 <div class="box def"><b>Fallback model</b><br>A backup model used when the first one keeps failing. It may answer differently.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: streaming against waiting</h2>
 <div class="demo" id="st"><p class="mut">The same answer, delivered two ways. The model needs 1.2 s before the first word, then writes 8 words a second. Time here is sped up 4× so you do not have to wait. Run both.</p>
 <div class="ctl" id="stc"><button data-m="w">Wait for the whole answer</button><button data-m="s">Stream it</button></div>
@@ -70,6 +76,33 @@ o.innerHTML=h};
 const run=m=>{clearInterval(timer);let step=0;render(m,0);timer=setInterval(()=>{step++;const t=step/10;render(m,t);if(t>=TOTAL){clearInterval(timer);seen.add(m);if(seen.size>=2)ML.award('stream-d14',5,'Streaming felt')}},25)};
 ML.$('#stc').onclick=e=>{const m=e.target.dataset.m;if(m)run(m)}})</script>
 
+<div class="svg-lab" id="lab-d14-sse">
+  <div class="svg-lab-head"><b>⚡ Interactive Motion: SSE Streaming vs. Blocking UX</b><span class="pill pill-easy">TTFT vs Total Time</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-sse="stream">SSE Streaming (TTFT = 1.2s ✓)</button>
+    <button data-sse="block">Blocking Wait (Spinner 5.0s ✗)</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Comparing SSE token streaming vs blocking request UX">
+    <defs><marker id="md14s" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="14" width="110" height="62" rx="10" class="s1 svg-pulse"/>
+    <text x="69" y="42" text-anchor="middle" font-size="12" font-weight="700">LLM Server</text>
+    <text x="69" y="60" text-anchor="middle" font-size="10.5">writes 5.0 s</text>
+    <path d="M126 45H244" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md14s)"/>
+    <circle r="4.5" fill="var(--anab)" id="d14-sse-dot"><animateMotion dur="1.1s" repeatCount="indefinite" path="M126,45 L244,45"/></circle>
+    <rect x="148" y="22" width="76" height="20" rx="10" class="s3" id="d14-sse-badge"/>
+    <text x="186" y="36" text-anchor="middle" font-size="10" font-weight="700" id="d14-sse-bt">SSE chunks</text>
+    <rect x="248" y="14" width="278" height="62" rx="10" class="s3" id="d14-sse-cli"/>
+    <text x="387" y="39" text-anchor="middle" font-size="12" font-weight="700" id="d14-sse-ct">User reads at t = 1.2 s: “Streaming sends…” ▌</text>
+    <text x="387" y="59" text-anchor="middle" font-size="10.5" id="d14-sse-cs">Collect parts[] in code → full_text at 5.0 s</text>
+    <text x="16" y="106" font-size="11.5" font-weight="700">Perceived Wait (Time to First Token) vs. Total Time (5.0 s):</text>
+    <rect x="16" y="116" width="508" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="116" width="122" height="22" rx="6" class="s3 svg-bar" id="d14-sse-bar"/>
+    <text x="26" y="131" font-size="11" font-weight="700" id="d14-sse-bl">TTFT = 1.2 s (feels instant) · Total = 5.0 s</text>
+  </svg>
+  <div class="svg-lab-note" id="d14-sse-note"><b>SSE Streaming:</b> Total generation is still 5.0 s, but the first token arrives at <b>1.2 s</b> so the user starts reading immediately.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · Which errors to retry, and the shape of the code</h2>
 <div class="scroll"><table>
 <tr><th>What happened</th><th>Retry?</th><th>Why</th></tr>
@@ -107,6 +140,7 @@ async def ask_one(prompt):
         return await model.ainvoke(prompt)
 answers = await asyncio.gather(*(ask_one(p) for p in prompts))</code></pre>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: when should you retry?</h2>
 <div class="demo" id="rt"><p class="mut">Pick an error, then a strategy. Temporary problems clear after about 3 seconds; a bad key never clears. Waits are 1 s, 2 s and 4 s plus a little jitter. (Simulated.)</p>
 <div class="ctl" id="rte"><button data-e="429">429 rate limit</button><button data-e="500">500 server error</button><button data-e="to">Timeout</button><button data-e="401">401 bad key</button></div>
@@ -123,6 +157,31 @@ o.innerHTML=h;if(seen.size>=2)ML.award('retry-d14',5,'Retry wisely')};
 ML.$('#rte').onclick=ev=>{const v=ev.target.dataset.e;if(!v)return;e=v;if(s)sim()};
 ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim()}})</script>
 
+<div class="svg-lab" id="lab-d14-backoff">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Exponential Backoff + Jitter &amp; 429 Timeline (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d14-pred">
+    <span class="mut" style="align-self:center">Your call gets <code>401 Invalid API Key</code>. Predict what the retry loop should do:</span>
+    <button data-p="a">Retry 3× with backoff</button>
+    <button data-p="b">Fail fast at 0.0 s</button>
+    <button data-p="c">Retry immediately 5×</button>
+  </div>
+  <svg viewBox="0 0 540 160" role="img" aria-label="Animated 429 exponential backoff and jitter timeline">
+    <line x1="24" y1="68" x2="516" y2="68" stroke="var(--bd)" stroke-width="2"/>
+    <text x="24" y="86" font-size="10" fill="var(--mut)">0.0s</text>
+    <text x="145" y="86" font-size="10" fill="var(--mut)">1.3s</text>
+    <text x="330" y="86" font-size="10" fill="var(--mut)">3.7s</text>
+    <text x="492" y="86" font-size="10" fill="var(--mut)">5.0s</text>
+    <g id="d14-tl-stage"></g>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-tl="smart">429 + Backoff &amp; Jitter ✓</button>
+    <button data-tl="hammer">429 + Instant Hammer ✗</button>
+    <button data-tl="perm">401 Bad Key (Fail Fast ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="d14-tl-note">Make a prediction above, or switch timelines to compare <b>Backoff + Jitter</b> vs. hammering vs. <b>Fail Fast</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does streaming make an app feel faster when the total time is the same?</b><br>People judge speed by when something starts to happen. Streaming cuts the wait for the first text from the whole generation time to about a second, and reading begins while the rest is still being written.</div>
@@ -131,9 +190,34 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 <div class="box why"><b>Why cap retries and set a timeout on every call?</b><br>Without a cap, a broken dependency makes your app hang and keep spending money. A timeout turns “stuck forever” into a clear failure you can handle with a message or a fallback.</div>
 <div class="box why"><b>Why limit concurrency instead of sending everything at once?</b><br>Providers set rate limits. Two hundred simultaneous calls trigger 429s that cost you retries and time. A cap such as 5 to 10 in flight gets close to full speed without the errors.</div>
 </div>
+
+<div class="svg-lab" id="lab-d14-sem">
+  <div class="svg-lab-head"><b>🚦 Concurrency Gate: <code>asyncio.Semaphore(5)</code> vs. Uncapped Burst</b><span class="pill pill-time">Rate-Limit Safety</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-sem="cap">Semaphore(5) (5 in flight ✓)</button>
+    <button data-sem="uncap">Uncapped (50 at once → 429 ✗)</button>
+  </div>
+  <svg viewBox="0 0 540 120" role="img" aria-label="Semaphore concurrency gate limiting in-flight requests">
+    <defs><marker id="md14g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="22" width="135" height="68" rx="10" class="s1"/>
+    <text x="81" y="50" text-anchor="middle" font-size="12" font-weight="700">200 Prompts</text>
+    <text x="81" y="70" text-anchor="middle" font-size="10.5">async batch job</text>
+    <path d="M151 56H212" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md14g)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M151,56 L212,56"/></circle>
+    <rect x="216" y="22" width="136" height="68" rx="10" class="s2 svg-pulse" id="d14-sem-box"/>
+    <text x="284" y="50" text-anchor="middle" font-size="12" font-weight="700" id="d14-sem-t">Semaphore(5)</text>
+    <text x="284" y="70" text-anchor="middle" font-size="10.5" id="d14-sem-s">max 5 in flight</text>
+    <path d="M354 56H398" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md14g)"/>
+    <rect x="402" y="22" width="124" height="68" rx="10" class="s3" id="d14-sem-out"/>
+    <text x="464" y="50" text-anchor="middle" font-size="12" font-weight="700" id="d14-sem-ot">200 OK ✓</text>
+    <text x="464" y="70" text-anchor="middle" font-size="10.5" id="d14-sem-os">0 wasted retries</text>
+  </svg>
+  <div class="svg-lab-note" id="d14-sem-note"><b>Semaphore(5):</b> At most 5 coroutines enter the API at once; the other 195 wait cleanly in memory without triggering 429s.</div>
+</div>
 <div class="box warn"><b>Pitfalls:</b> retrying every error, including bad keys and bad requests · no cap and no timeout · retrying instantly in a tight loop · unlimited concurrency on a big batch · throwing away the streamed pieces so the full answer cannot be saved · showing users a raw stack trace.</div>
 <div class="box why"><b>Interview note — Prompt Caching:</b> When every request shares a long static system prompt or few-shot prefix, provider-native <b>prompt caching</b> reuses the pre-computed KV prefix across calls—cutting input token cost and lowering Time-to-First-Token (TTFT).</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym 1: SRC</b> → “<b>S</b>ambar, <b>R</b>ice, <b>C</b>urd” = <b>S</b>tream, <b>R</b>etry smartly, <b>C</b>ap concurrency.<br><b>Acronym 2: BCJ</b> → “<b>B</b>un, <b>C</b>hai, <b>J</b>am” = the retry recipe: <b>B</b>ackoff, <b>C</b>ap the attempts, <b>J</b>itter.</div>
 <div class="box ana" data-palace data-e="🥞,🚦,⏳,🚪,🛑"><b>Memory palace: Ameerpet metro interchange, 5 stops.</b>
@@ -143,6 +227,7 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 <li><b>Turnstile:</b> a gate lets exactly five people through at once. <i>(Concurrency cap)</i></li>
 <li><b>Platform kiosk:</b> a card reader flashes “invalid card, go to the help desk” and nobody keeps tapping. <i>(Fail fast on a permanent error)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Time it, break it (15 min)</h2>
 <p>Using your chat model, run these four checks and fill in the table: (1) a long answer without streaming, (2) the same answer with streaming, noting when the first word appears, (3) a deliberately wrong model name, and (4) a very short timeout. Turn on a retry cap (3 attempts) first.</p>
 <div class="scroll"><table><tr><th>Run</th><th>First word at</th><th>Total time</th><th>What happened</th><th>Retried?</th></tr>
@@ -152,6 +237,7 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 <tr><td>Very short timeout</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 <p>Then answer in one line: which failures should have been retried, which should have failed fast, and what did your app actually do?</p>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: is the streamed JSON complete?</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -260,17 +346,87 @@ for text in ["a(b[c]d)e", "x(", "x)", "{a:[b,(c)]}", "{a:[b,(c])}"]:
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What does streaming improve?","o":["The total time to generate the answer","How soon the first text appears, so the app feels faster","The model’s accuracy","The token price"],"a":1,"e":"The total time stays the same. The time to first token drops to about a second."},{"q":"Which error should you NOT retry?","o":["429 Too Many Requests","503 service unavailable","401 bad API key","A timeout"],"a":2,"e":"A bad key will not fix itself. Fail fast with a clear message."},{"q":"Why add jitter to a backoff wait?","o":["To make retries slower","So many clients do not all retry at the same instant","To avoid paying for tokens","To bypass the rate limit"],"a":1,"e":"Random variation spreads retries out, so they do not cause a second wave of 429s."},{"q":"Why cap the number of concurrent requests in a big batch?","o":["To use more tokens","To stay under the provider’s rate limit","Because async cannot run many tasks","To make answers longer"],"a":1,"e":"Unlimited concurrency triggers 429s. A cap such as 5 to 10 keeps most of the speed without the errors."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Your batch job sends 200 requests at once and 30% fail with 429. What do you change, and why? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>I would cap how many requests run at once, for example 5 to 10, so I stay under the rate limit. For the failures that still happen I would retry only temporary errors, with a cap of about 3 attempts, waits that grow (1, 2, 4 seconds) plus jitter, and the Retry-After header if the provider sends one. I would save results as they finish and retry only the failed items, so a crash does not mean starting over, and I would set a timeout on every call.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, how you make a model app feel fast and keep it alive when the API is busy: streaming, which errors to retry, and how to cap concurrency."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Stream the answer and keep the pieces: first text in about a second (SRC).</li><li>Retry only temporary errors, with backoff, a cap and jitter (BCJ). Fail fast on a bad key.</li><li>Cap how many requests are in flight.</li></ol></div>
 <p class="mut">Tomorrow (Day 15, Mon 4 Jan): prompt templates, the 4 pillars and delimiters. DSA: stack 2, min stack and next greater element.</p>
 <div class="nav"><a href="../day-013-measure-and-ship-v01/">← Day 13</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. SSE Streaming vs Blocking
+  ML.$('#lab-d14-sse').onclick=e=>{
+    const m=e.target.dataset.sse; if(!m)return;
+    ML.$$('#lab-d14-sse button').forEach(b=>b.classList.toggle('on',b.dataset.sse===m));
+    if(m==='stream'){
+      ML.$('#d14-sse-badge').setAttribute('class','s3'); ML.$('#d14-sse-bt').textContent='SSE chunks';
+      ML.$('#d14-sse-cli').setAttribute('class','s3');
+      ML.$('#d14-sse-ct').textContent='User reads at t = 1.2 s: “Streaming sends…” ▌';
+      ML.$('#d14-sse-cs').textContent='Collect parts[] in code → full_text at 5.0 s';
+      ML.$('#d14-sse-bar').setAttribute('width',122); ML.$('#d14-sse-bar').setAttribute('class','svg-bar s3');
+      ML.$('#d14-sse-bl').textContent='TTFT = 1.2 s (feels instant) · Total = 5.0 s';
+      ML.$('#d14-sse-dot').setAttribute('fill','var(--anab)');
+      ML.$('#d14-sse-note').innerHTML='<b>SSE Streaming:</b> Total generation is still 5.0 s, but the first token arrives at <b>1.2 s</b> so the user starts reading immediately.';
+    }else{
+      ML.$('#d14-sse-badge').setAttribute('class','s5'); ML.$('#d14-sse-bt').textContent='1 big blob';
+      ML.$('#d14-sse-cli').setAttribute('class','s5');
+      ML.$('#d14-sse-ct').textContent='t = 0.0 → 4.9 s: ⏳ Blank spinner…';
+      ML.$('#d14-sse-cs').textContent='Nothing visible until 5.0 s';
+      ML.$('#d14-sse-bar').setAttribute('width',508); ML.$('#d14-sse-bar').setAttribute('class','svg-bar s5');
+      ML.$('#d14-sse-bl').textContent='Perceived wait = 5.0 s (4× worse!) · Total = 5.0 s';
+      ML.$('#d14-sse-dot').setAttribute('fill','var(--warnb)');
+      ML.$('#d14-sse-note').innerHTML='<b>Blocking Wait:</b> Same 5.0 s server time, but the user stares at a frozen spinner for all 5.0 s.';
+    }
+  };
+
+  // 2. Backoff + Jitter Timeline
+  const tlStage=ML.$('#d14-tl-stage'),tlNote=ML.$('#d14-tl-note');
+  const tlViews={
+    smart:`<rect x="18" y="24" width="70" height="34" rx="8" class="s5"/><text x="53" y="45" text-anchor="middle" font-size="11" font-weight="700">Try 1: 429</text><path d="M90 41H138" stroke="currentColor" stroke-width="2" class="svg-flow"/><text x="114" y="28" text-anchor="middle" font-size="9.5">+1.3s jitter</text><rect x="142" y="24" width="70" height="34" rx="8" class="s4"/><text x="177" y="45" text-anchor="middle" font-size="11" font-weight="700">Try 2: 429</text><path d="M214 41H324" stroke="currentColor" stroke-width="2" class="svg-flow"/><text x="269" y="28" text-anchor="middle" font-size="9.5">+2.4s jitter</text><rect x="328" y="24" width="90" height="34" rx="8" class="s3 svg-pulse"/><text x="373" y="45" text-anchor="middle" font-size="11" font-weight="700">Try 3: 200 ✓</text><text x="24" y="128" font-size="11.5" font-weight="700">Waits: 2^attempt + random.random() → spreads clients &amp; lets rate limit reset.</text>`,
+    hammer:`<rect x="18" y="24" width="54" height="34" rx="8" class="s5"/><text x="45" y="45" text-anchor="middle" font-size="10.5" font-weight="700">429</text><rect x="78" y="24" width="54" height="34" rx="8" class="s5"/><text x="105" y="45" text-anchor="middle" font-size="10.5" font-weight="700">429</text><rect x="138" y="24" width="54" height="34" rx="8" class="s5"/><text x="165" y="45" text-anchor="middle" font-size="10.5" font-weight="700">429</text><rect x="198" y="24" width="54" height="34" rx="8" class="s5"/><text x="225" y="45" text-anchor="middle" font-size="10.5" font-weight="700">429</text><rect x="258" y="24" width="54" height="34" rx="8" class="s5 svg-pulse"/><text x="285" y="45" text-anchor="middle" font-size="10.5" font-weight="700">FAIL</text><text x="24" y="128" font-size="11.5" font-weight="700">5 retries in 0.5 s: hammers the busy server and burns every attempt before reset!</text>`,
+    perm:`<rect x="18" y="24" width="110" height="34" rx="8" class="s5 svg-pulse"/><text x="73" y="45" text-anchor="middle" font-size="11" font-weight="700">Try 1: 401 ✗</text><path d="M132 41H190" stroke="var(--warnb)" stroke-width="2" stroke-dasharray="4 4"/><rect x="194" y="24" width="150" height="34" rx="8" class="s1"/><text x="269" y="45" text-anchor="middle" font-size="11" font-weight="700">Stop immediately (0s)</text><text x="24" y="128" font-size="11.5" font-weight="700">Permanent error (401/400/403): retrying wastes calls &amp; delays the real error.</text>`
+  };
+  const tlNotes={
+    smart:'<b>Backoff + Jitter:</b> Waiting <code>1.3 s</code> then <code>2.4 s</code> gives the rate-limit bucket time to refill and avoids thundering herds.',
+    hammer:'<b>Instant Hammer:</b> Retrying immediately fails all 5 attempts in 0.5 s because the rate-limit window has not reset.',
+    perm:'<b>Fail Fast:</b> A bad API key (401) or bad request (400) will never heal with time — raise immediately.'
+  };
+  const setTl=k=>{tlStage.innerHTML=tlViews[k];tlNote.innerHTML=tlNotes[k];ML.$$('#lab-d14-backoff [data-tl]').forEach(b=>b.classList.toggle('on',b.dataset.tl===k))};
+  ML.$('#lab-d14-backoff').onclick=e=>{
+    const p=e.target.dataset.p,tl=e.target.dataset.tl;
+    if(p){
+      ML.$$('#d14-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      setTl('perm');
+      tlNote.innerHTML=p==='b'?'✅ <b>Spot on!</b> 401 is permanent — fail fast at 0.0 s with a clear message.':'❌ <b>Not quite!</b> A 401 bad key never fixes itself, so retrying wastes calls — fail fast at 0.0 s.';
+      ML.award('d14-pred',2,'Classified permanent error');
+    }
+    if(tl)setTl(tl);
+  }; setTl('smart');
+
+  // 3. Semaphore gate
+  ML.$('#lab-d14-sem').onclick=e=>{
+    const s=e.target.dataset.sem; if(!s)return;
+    ML.$$('#lab-d14-sem button').forEach(b=>b.classList.toggle('on',b.dataset.sem===s));
+    if(s==='cap'){
+      ML.$('#d14-sem-box').setAttribute('class','s2 svg-pulse'); ML.$('#d14-sem-t').textContent='Semaphore(5)'; ML.$('#d14-sem-s').textContent='max 5 in flight';
+      ML.$('#d14-sem-out').setAttribute('class','s3'); ML.$('#d14-sem-ot').textContent='200 OK ✓'; ML.$('#d14-sem-os').textContent='0 wasted retries';
+      ML.$('#d14-sem-note').innerHTML='<b>Semaphore(5):</b> At most 5 coroutines enter the API at once; the other 195 wait cleanly in memory without triggering 429s.';
+    }else{
+      ML.$('#d14-sem-box').setAttribute('class','s5 svg-pulse'); ML.$('#d14-sem-t').textContent='No Gate (50+)'; ML.$('#d14-sem-s').textContent='burst all at once';
+      ML.$('#d14-sem-out').setAttribute('class','s5'); ML.$('#d14-sem-ot').textContent='429 Storm ✗'; ML.$('#d14-sem-os').textContent='30%+ fail & retry';
+      ML.$('#d14-sem-note').innerHTML='<b>Uncapped burst:</b> Launching 50–200 requests simultaneously trips provider rate limits, causing cascading 429s and slower total runtime.';
+    }
+  };
+});
+</script>
 </main></body></html>

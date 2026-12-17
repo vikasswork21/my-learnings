@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>MCP (Model Context Protocol)</mark> turns an <b>N × M</b> custom connector mess (N apps × M tools) into a single open standard (like USB-C for AI tools).</li><li>An MCP server exposes three primitives: <mark>Tools</mark> (model-controlled actions), <mark>Resources</mark> (read-only data/files), and <mark>Prompts</mark> (user-invoked templates).</li><li>Transports: <mark>stdio</mark> for local subprocess tools and <mark>Streamable HTTP</mark> for remote multi-user servers.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 34’s <b>CARP</b> acronym and explain why <code>POST /approve</code> must be separate from <code>POST /chat</code>. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Without a standard, connecting 5 AI apps to 10 data sources means writing 50 custom adapters. <mark>MCP</mark> defines one JSON-RPC protocol between an <mark>MCP Host/Client</mark> (your IDE or agent) and an <mark>MCP Server</mark> (GitHub, Postgres, Slack) so any client talks to any server out of the box.</div>
 <div class="scroll"><table>
@@ -25,22 +27,76 @@
 <tr><td>stdio (local process) vs. Streamable HTTP (remote service).</td><td>When I would deploy Streamable HTTP instead of stdio: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-d35-nxm">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: N×M Mess → N+M MCP Standard (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d35-pred">
+    <span class="mut" style="align-self:center">In a local <code>stdio</code> MCP server, what happens if you run <code>print("debug: connected")</code>?</span>
+    <button data-p="a">Shows nicely in Host UI</button>
+    <button data-p="b">Corrupts JSON-RPC on stdout</button>
+    <button data-p="c">Automatically goes to stderr</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated comparison of N by M custom adapters vs N plus M MCP protocol">
+    <defs><marker id="md35" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="140" height="62" rx="9" class="s1"/><text x="82" y="40" text-anchor="middle" font-size="12" font-weight="700" id="d35-l-t">5 AI Apps (N)</text><text x="82" y="59" text-anchor="middle" font-size="10.5" id="d35-l-s">IDE, Chat, CLI, Agents…</text>
+    <path d="M154 45H210" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#md35)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M154,45 L210,45"/></circle>
+    <rect x="214" y="14" width="128" height="62" rx="9" class="s5 svg-pulse" id="d35-m-b"/><text x="278" y="40" text-anchor="middle" font-size="12" font-weight="700" id="d35-m-t">20 Custom Glues</text><text x="278" y="59" text-anchor="middle" font-size="10.5" id="d35-m-s">5 × 4 bespoke schemas</text>
+    <path d="M344 45H390" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#md35)"/>
+    <rect x="394" y="14" width="134" height="62" rx="9" class="s2"/><text x="461" y="40" text-anchor="middle" font-size="12" font-weight="700" id="d35-r-t">4 Data Sources (M)</text><text x="461" y="59" text-anchor="middle" font-size="10.5" id="d35-r-s">GitHub, DB, Slack, Docs</text>
+    <text x="16" y="108" font-size="11.5" font-weight="700">Integration Maintenance Burden (5 Apps × 4 Sources):</text>
+    <rect x="16" y="118" width="508" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="460" height="22" rx="6" class="s5 svg-bar" id="d35-bar"/>
+    <text x="26" y="133" font-size="11" font-weight="700" id="d35-bar-lbl">20 custom integrations (N × M) — breaks on every update!</text>
+    <text x="16" y="164" font-size="11" fill="var(--mut)" id="d35-sub">Toggle below to see how MCP reduces N×M adapters to N+M JSON-RPC endpoints.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="nxm">Before MCP (N × M = 20)</button>
+    <button data-mode="mcp">With MCP (N + M = 9) ✓</button>
+    <button data-mode="stdio">stdio Rule (stderr vs stdout)</button>
+  </div>
+  <div class="svg-lab-note" id="d35-note">Predict above, then toggle between <b>Before MCP</b>, <b>With MCP</b>, and <b>stdio Rule</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Host, Client, Transport, and Server">
+<div class="svg-lab" id="lab-d35-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step MCP Flow</button>
+      <button data-z="macro">USB-C 3-Block Macro</button>
+      <button id="d35-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d35-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: MCP Host and Client to JSON-RPC to MCP Server">
+      <defs><marker id="m35m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="20" width="126" height="66" rx="10" class="s1"/><text x="75" y="47" text-anchor="middle" font-size="12.5" font-weight="700">Host + Client</text><text x="75" y="67" text-anchor="middle" font-size="10.5">LLM + permissions</text>
+      <path d="M140 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m35m)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="47" text-anchor="middle" font-size="12.5" font-weight="700">JSON-RPC 2.0</text><text x="235" y="67" text-anchor="middle" font-size="10.5">stdio / HTTP</text>
+      <path d="M296 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m35m)"/>
+      <rect x="332" y="20" width="116" height="66" rx="10" class="s4"/><text x="390" y="47" text-anchor="middle" font-size="12.5" font-weight="700">MCP Server</text><text x="390" y="67" text-anchor="middle" font-size="10.5">Tools · Res · Prompts</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step MCP Flow</b> above to zoom into the full protocol sequence.</p>
+  </div>
+<svg data-steps id="d35-steps-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Host, Client, Transport, and Server">
 <defs><marker id="a35" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a35)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① MCP Host (Agent / IDE)</text><text x="165" y="58" text-anchor="middle" font-size="12">manages LLM + user permissions</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② MCP Client (1:1 link)</text><text x="165" y="148" text-anchor="middle" font-size="12">discovers tools/list &amp; resources/list</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ JSON-RPC Transport</text><text x="165" y="238" text-anchor="middle" font-size="12">stdio (local) or Streamable HTTP</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ MCP Server</text><text x="165" y="328" text-anchor="middle" font-size="12">exposes Tools, Resources &amp; Prompts</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return structured result</text><text x="165" y="418" text-anchor="middle" font-size="12">fed back to LLM as observation</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① MCP Host (Agent / IDE)</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">manages LLM + user permissions</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② MCP Client (1:1 link)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">discovers tools/list &amp; resources/list</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ JSON-RPC Transport</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">stdio (local) or Streamable HTTP</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ MCP Server</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">exposes Tools, Resources &amp; Prompts</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return structured result</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">fed back to LLM as observation</text></g>
 </svg>
+  <div class="svg-lab-note" id="d35-steps-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and recall them.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>MCP = USB-C for AI apps.</b> Before USB-C, every phone, camera, and laptop needed its own proprietary charger cable (N × M). With USB-C, any laptop (MCP Host) plugs into any monitor, drive, or mic (MCP Server) using one standard plug.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>MCP Host &amp; Client</b><br>The Host is the AI app (IDE, chatbot, agent); it spawns MCP Clients that each maintain a 1:1 connection to one MCP Server.</div>
@@ -61,6 +117,7 @@ def get_order_status(order_id: str) -&gt; str:
 def refund_policy() -&gt; str:
     return "Refunds are allowed within 30 days with receipt."</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why distinguish Tools from Resources in MCP?</b><br>Resources are passive, read-only context (safe to inspect or attach), whereas <mark>Tools</mark> execute actions and may have side effects requiring user approval in the Host.</div>
@@ -70,8 +127,28 @@ def refund_policy() -&gt; str:
 <div class="box why"><b>Why never write <code>print()</code> debug logs to stdout in a <code>stdio</code> MCP server?</b><br>In <code>stdio</code> transport, <code>stdout</code> carries the JSON-RPC messages! Printing debug text to <code>stdout</code> corrupts the protocol—always log to <code>stderr</code>.</div>
 </div>
 
+<div class="svg-lab" id="lab-d35-prim">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: MCP Tool vs. Resource vs. Prompt</b><span class="pill pill-time">3 Primitives</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-pr="tool">Tool: issue_refund("ORD-9")</button>
+    <button data-pr="res">Resource: policy://refunds</button>
+    <button data-pr="prm">Prompt: /triage-ticket</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Comparison of MCP Tool, Resource, and Prompt control and side effects">
+    <rect x="10" y="12" width="136" height="36" rx="8" class="s1"/><text x="78" y="34" text-anchor="middle" font-size="12" font-weight="700">Who Triggers It?</text>
+    <path d="M150 30H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="12" width="304" height="36" rx="8" id="d35-p1-b" class="s4"/><text x="358" y="34" text-anchor="middle" font-size="11.5" id="d35-p1-t">Model-controlled (LLM calls tools/call)</text>
+
+    <rect x="10" y="60" width="136" height="36" rx="8" class="s2"/><text x="78" y="82" text-anchor="middle" font-size="12" font-weight="700">Side Effects / Gate</text>
+    <path d="M150 78H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="60" width="304" height="36" rx="8" id="d35-p2-b" class="s5"/><text x="358" y="82" text-anchor="middle" font-size="11.5" id="d35-p2-t">Can mutate state → Host should prompt user!</text>
+  </svg>
+  <div class="svg-lab-note" id="d35-prim-note">Switch between Tool, Resource, and Prompt above to compare control and safety boundaries.</div>
+</div>
+
 <div class="box warn"><b>Pitfalls to watch for:</b> Writing debug <code>print()</code> to <code>stdout</code> in a <code>stdio</code> server · Trusting third-party MCP server outputs without injection/schema checks · Dumping 50 MCP tools into one prompt.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — TRPH:</b> <i>Every MCP setup connects via TRPH.</i><br><b>T</b>ools (actions) · <b>R</b>esources (read URIs) · <b>P</b>rompts (templates) · <b>H</b>ost gates &amp; transports (stdio / HTTP).</div>
 <div class="box ana" data-palace data-e="🔌,🔧,📄,📝,🖥️"><b>Memory palace: five stops at an electronics hub</b>
@@ -81,6 +158,7 @@ def refund_policy() -&gt; str:
 <li><b>Quick-start card:</b> Pre-written workflow template — <i>MCP Prompt</i>.</li>
 <li><b>Error LED:</b> Logs go to <code>stderr</code>, never corrupting the data cable — <i>stdio transport rule</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Design an MCP Server for your own project. Name 2 <b>Tools</b>, 1 <b>Resource URI</b>, and 1 <b>Prompt</b>:</p>
 <div class="scroll"><table>
@@ -89,6 +167,7 @@ def refund_policy() -&gt; str:
 <tr><td>Resource</td><td><code>________://________</code></td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Trie / Prefix Tree)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Binary Trees & BST · DFS / Traversal (Master DSA Pattern)</span>
@@ -199,17 +278,96 @@ assert t.starts_with("") == ["db_query", "git", "git_diff", "git_status"], "empt
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What problem does MCP solve?","o":["Slow GPU matrix math","The N×M custom integration problem between N AI apps and M tools/data sources","Tokenization of Hindi text","CSS dark mode"],"a":1,"e":"MCP provides one open JSON-RPC protocol so any host connects to any server."},{"q":"Which MCP primitive is read-only and identified by a URI?","o":["Tool","Resource","Checkpointer","Reducer"],"a":1,"e":"Resources provide read-only context; Tools execute actions."},{"q":"Why must you never print debug logs to stdout in a stdio MCP server?","o":["Python forbids print()","stdout is reserved for JSON-RPC protocol messages—debug logs corrupt it","stdout is slower than disk","It disables HTTP"],"a":1,"e":"Always write debug logs to stderr in stdio MCP servers."},{"q":"What is the time complexity of walking down a Trie for a prefix of length L?","o":["O(N)","O(L)","O(N log N)","O(N²)"],"a":1,"e":"Lookup depends only on the prefix length L, not total words N."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain MCP’s architecture (Host, Client, Server), its three primitives, and its two transports. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>MCP standardizes how AI apps connect to tools and data over JSON-RPC 2.0. The Host app runs MCP Clients that each connect 1:1 to an MCP Server over stdio (local subprocess) or Streamable HTTP (remote). Each server exposes Tools (model-called actions), Resources (read-only URIs), and Prompts (reusable templates), while the Host still enforces user permissions.</details>
 <div data-teach data-prompt="Explain to someone what MCP is using the USB-C analogy and the difference between Tools and Resources."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>MCP turns N×M custom connectors into one open JSON-RPC standard.</li><li>Primitives: Tools (actions), Resources (read-only URIs), Prompts (templates).</li><li>Transports: <code>stdio</code> (log to <code>stderr</code>!) and <code>Streamable HTTP</code>.</li></ol></div>
 <p class="mut">Tomorrow (Day 36, Mon 25 Jan): Observability, tracing &amp; latency budgets (LangSmith / OpenTelemetry). DSA: monotonic stack / sliding window max.</p>
 <div class="nav"><a href="../day-034-ship-support-agent/">← Day 34</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const nxm=ML.$('#lab-d35-nxm');
+  nxm.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d35-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d35-note').innerHTML=p==='b'?'✅ <b>Exact!</b> In <code>stdio</code> transport, <code>stdout</code> is the JSON-RPC wire—always log debug text to <code>stderr</code>!':'❌ <b>Careful!</b> Any <code>print()</code> to <code>stdout</code> breaks JSON-RPC parsing in the Host. Always use <code>sys.stderr</code>.';
+      ML.award('d35-pred',2,'Predicted stdio stdout trap');
+    }
+    if(m){
+      ML.$$('#lab-d35-nxm [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+      if(m==='nxm'){
+        ML.$('#d35-l-t').textContent='5 AI Apps (N)'; ML.$('#d35-l-s').textContent='IDE, Chat, CLI, Agents…';
+        ML.$('#d35-m-b').setAttribute('class','s5 svg-pulse'); ML.$('#d35-m-t').textContent='20 Custom Glues'; ML.$('#d35-m-s').textContent='5 × 4 bespoke schemas';
+        ML.$('#d35-r-t').textContent='4 Data Sources (M)'; ML.$('#d35-r-s').textContent='GitHub, DB, Slack, Docs';
+        ML.$('#d35-bar').setAttribute('width',460); ML.$('#d35-bar').setAttribute('class','s5 svg-bar');
+        ML.$('#d35-bar-lbl').textContent='20 custom integrations (N × M) — breaks on every update!';
+      }else if(m==='mcp'){
+        ML.$('#d35-l-t').textContent='5 MCP Hosts (N)'; ML.$('#d35-l-s').textContent='Speak JSON-RPC 2.0';
+        ML.$('#d35-m-b').setAttribute('class','s3 svg-pulse'); ML.$('#d35-m-t').textContent='1 MCP Standard'; ML.$('#d35-m-s').textContent='USB-C for AI tools ✓';
+        ML.$('#d35-r-t').textContent='4 MCP Servers (M)'; ML.$('#d35-r-s').textContent='Build each server once';
+        ML.$('#d35-bar').setAttribute('width',190); ML.$('#d35-bar').setAttribute('class','s3 svg-bar');
+        ML.$('#d35-bar-lbl').textContent='9 standard links (N + M) — any host plugs into any server!';
+      }else{
+        ML.$('#d35-l-t').textContent='MCP Host'; ML.$('#d35-l-s').textContent='Reads stdout JSON-RPC';
+        ML.$('#d35-m-b').setAttribute('class','s4 svg-pulse'); ML.$('#d35-m-t').textContent='stdio Pipes'; ML.$('#d35-m-s').textContent='stdout=RPC · stderr=logs';
+        ML.$('#d35-r-t').textContent='Local Server'; ML.$('#d35-r-s').textContent='Never print() to stdout!';
+        ML.$('#d35-bar').setAttribute('width',130); ML.$('#d35-bar').setAttribute('class','s2 svg-bar');
+        ML.$('#d35-bar-lbl').textContent='Clean stdio pipe: JSON-RPC on stdout, debug logs on stderr ✓';
+      }
+    }
+  });
+
+  const sNote=ML.$('#d35-steps-note'),sSvg=ML.$('#d35-steps-svg'),sMacro=ML.$('#d35-macro');
+  const sInfo={
+    1:'<b>① MCP Host:</b> Your IDE, desktop app, or agent runtime that hosts the LLM and enforces permissions.',
+    2:'<b>② MCP Client:</b> Maintains a 1:1 session with one server and calls <code>tools/list</code> &amp; <code>resources/list</code>.',
+    3:'<b>③ JSON-RPC Transport:</b> Uses <code>stdio</code> for local subprocesses or <code>Streamable HTTP</code> for remote services.',
+    4:'<b>④ MCP Server:</b> Exposes Tools (actions), Resources (read URIs), and Prompts (templates).',
+    5:'<b>⑤ Result:</b> Structured response returns to the Host and enters the LLM as a tool observation.'
+  };
+  ML.$('#lab-d35-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-d35-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      sSvg.style.display=z==='zoom'?'block':'none'; sMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d35-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d35-steps-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      sNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d35-steps-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); sNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const prims={
+    tool:[['s4','Model-controlled (LLM calls tools/call)'],['s5','Can mutate state → Host should prompt user!'],'Tools are active functions the LLM decides to invoke with JSON Schema arguments.'],
+    res:[['s2','App/Host-controlled (read URI context)'],['s3','Read-only — safe to attach without side effects'],'Resources expose passive data (files, schemas, policies) via URIs like <code>policy://refunds</code>.'],
+    prm:[['s1','User-invoked (slash command / workflow template)'],['s3','Reusable prompt template — no direct DB mutation'],'Prompts let servers share curated workflow templates that users explicitly pick.']
+  };
+  ML.$('#lab-d35-prim').onclick=e=>{
+    const pr=e.target.dataset.pr; if(!pr)return;
+    ML.$$('#lab-d35-prim button').forEach(b=>b.classList.toggle('on',b.dataset.pr===pr));
+    const [p1,p2,msg]=prims[pr];
+    ML.$('#d35-p1-b').setAttribute('class',p1[0]); ML.$('#d35-p1-t').textContent=p1[1];
+    ML.$('#d35-p2-b').setAttribute('class',p2[0]); ML.$('#d35-p2-t').textContent=p2[1];
+    ML.$('#d35-prim-note').innerHTML=msg;
+  };
+});
+</script>
 </main></body></html>

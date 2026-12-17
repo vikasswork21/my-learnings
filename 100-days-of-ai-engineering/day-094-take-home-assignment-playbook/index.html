@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Timebox strictly: spend <mark>70% on core logic + evals + tests</mark>, <mark>20% on clean README + architecture</mark>, and <mark>0% on fancy custom CSS</mark> unless requested.</li><li>Always ship an <mark>offline mock mode</mark> (<code>--mock</code> or mocked provider in <code>pytest</code>) so reviewers can test your entire pipeline in 10 seconds without needing paid API keys!</li><li>Include a <mark>10-case eval script + “What I’d Do With More Time”</mark> section—this single habit separates Senior submissions from Junior ones.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 93’s <b>MSBT</b> acronym and explain why Token Bucket uses <code>time.monotonic()</code>. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Most candidates fail AI take-homes in two ways: either they burn 25 hours building an over-engineered UI with zero tests, or they submit a fragile script that crashes when the reviewer lacks an API key. A <mark>disciplined 4–6 hour playbook</mark> (Core + Offline Mock + Mini Eval + Trade-off README) wins consistently.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>Spend 4 hours on React styling for a backend RAG prompt.</td><td>Clean CLI/FastAPI + Mermaid + “Next Steps” section: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-th-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Reviewer’s 60-Second Cold <code>pytest</code> Run (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="th94-pred">
+    <span class="mut" style="align-self:center">You spent 20h on a React UI, but <code>pytest</code> calls live <code>OPENAI_API_KEY</code> and crashes without a key. Predict reviewer action:</span>
+    <button data-p="a">Buys a key &amp; debugs your .env</button>
+    <button data-p="b">Cold pytest fails → likely rejection</button>
+    <button data-p="c">UI screenshots alone pass</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated take-home reviewer cold pytest run and timebox bar">
+    <defs><marker id="ms94" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="172" height="68" rx="10" class="s1"/>
+    <text x="98" y="36" text-anchor="middle" font-size="12" font-weight="700">REVIEWER CLONES</text>
+    <text x="98" y="55" text-anchor="middle" font-size="11">Fresh venv (no keys)</text>
+    <text x="98" y="71" text-anchor="middle" font-size="10" fill="var(--mut)">Runs: pytest</text>
+    <path d="M186 48H240" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms94)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M186,48 L240,48"/></circle>
+    <rect x="244" y="14" width="144" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="316" y="40" text-anchor="middle" font-size="12" font-weight="700" id="th94-mid-t">Live API Coupled</text>
+    <text x="316" y="60" text-anchor="middle" font-size="10.5" id="th94-mid-s">OPENAI_API_KEY missing</text>
+    <path d="M390 48H422" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms94)"/>
+    <rect x="426" y="14" width="102" height="68" rx="10" class="s5" id="th94-out-box"/>
+    <text x="477" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="th94-out-t">FAIL (401)</text>
+    <text x="477" y="60" text-anchor="middle" font-size="10" id="th94-out-s">Closes repo</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Timebox Budget (Core+Evals+Tests vs. README vs. Polish):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="120" height="24" rx="6" class="s5 svg-bar" id="th94-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="th94-bar-lbl">24% Core/Tests · 76% UI Fluff — fails cold run</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)">Use <code>typing.Protocol</code> + <code>MockLLM</code> so <code>pytest</code> &amp; <code>eval.py --mock</code> pass in &lt;10s with zero keys.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="coupled">Live-Key Coupled (Fails Cold)</button>
+    <button data-mode="mock">Protocol + --mock Mode ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Timebox <input type="range" id="th94-hrs" min="4" max="8" value="5" style="width:90px"> <b id="th94-hrs-n">5h</b></label>
+  </div>
+  <div class="svg-lab-note" id="th94-note">Make a prediction above, or toggle <b>Live-Key Coupled</b> vs. <b>Protocol + --mock Mode</b> and adjust Timebox hours.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 4-to-6 Hour Take-Home Assignment Playbook">
+<div class="svg-lab" id="lab-th-recall">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Playbook</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="th-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="th-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Scope and Mock to Build and Eval to Ship and Trade-offs">
+      <defs><marker id="mm94" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">1. Scope+Mock</text><text x="72" y="68" text-anchor="middle" font-size="11">Protocol stub</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm94)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">2. Core+Eval</text><text x="231" y="67" text-anchor="middle" font-size="10.5">pytest + 10 cases</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm94)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">3. Cold Ship</text><text x="389" y="68" text-anchor="middle" font-size="11">2-cmd + Next Steps</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Playbook</b> above to zoom into all 5 stages.</p>
+  </div>
+<svg data-steps id="th-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: 4-to-6 Hour Take-Home Assignment Playbook">
 <defs><marker id="a94" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a94)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Scope MVP + Mock Interface (30m)</text><text x="165" y="58" text-anchor="middle" font-size="12">define Protocol so live &amp; mock swap cleanly</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build Core Pipeline (2h)</text><text x="165" y="148" text-anchor="middle" font-size="12">typed Pydantic schemas · clean modules</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add pytest + 10-Case Eval (1h)</text><text x="165" y="238" text-anchor="middle" font-size="12">offline tests + accuracy/latency report</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Makefile / 2-Cmd Quickstart</text><text x="165" y="328" text-anchor="middle" font-size="12">uv sync / pip + pytest works cold</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trade-offs &amp; "Next Steps" (45m)</text><text x="165" y="418" text-anchor="middle" font-size="12">Mermaid diagram + honest scope limits</text>
+<circle r="4" fill="var(--anab)"><animateMotion dur="3s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Scope MVP + Mock Interface (30m)</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">define Protocol so live &amp; mock swap cleanly</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Build Core Pipeline (2h)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">typed Pydantic schemas · clean modules</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add pytest + 10-Case Eval (1h)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">offline tests + accuracy/latency report</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Makefile / 2-Cmd Quickstart</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">uv sync / pip + pytest works cold</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trade-offs &amp; "Next Steps" (45m)</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">Mermaid diagram + honest scope limits</text></g>
 </svg>
+  <div class="svg-lab-note" id="th-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Offline mock mode = a demo car with a charged battery in the showroom.</b> Even if the reviewer doesn’t bring their own gas card (API key), they can turn the key (<code>pytest</code> / <code>--mock</code>) and see every gauge and safety system work!</div>
 <div class="box ana"><b>“What I’d Do Next” section = an architect’s Phase 2 blueprint.</b> It lets you stay cleanly within the 4-hour scope while proving you already thought through caching, 100M scaling, and canary rollouts!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; Protocol mock snippet</h2>
 <div class="grid">
 <div class="box def"><b>Dependency Injection (<code>typing.Protocol</code>)</b><br>Defining a clean interface for the LLM/retriever so production code calls the real API while tests and <code>--mock</code> swap in a deterministic stub.</div>
@@ -57,6 +121,21 @@ class MockLLM:
     def complete(self, prompt: str) -&gt; str:
         return '{"answer": "mocked", "citations": [1]}'</code></pre>
 
+<div class="svg-lab" id="lab-th-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Hardcoded Client → Protocol → MockLLM → 10-Case Eval</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Hardcoded Client</button>
+    <button data-f="1">2. typing.Protocol</button>
+    <button data-f="2">3. MockLLM in pytest</button>
+    <button data-f="3">4. 10-Case Eval Table</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from hardcoded client to Protocol, MockLLM, and 10-case eval">
+    <g id="fade94-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="fade94-note">Step 1: Calling <code>OpenAI()</code> directly inside business logic couples every test to a paid API key.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why include a 10-case eval script even when the take-home prompt didn’t explicitly ask for one?</b><br>In AI engineering, shipping a prompt/RAG workflow with an eval table immediately distinguishes disciplined engineers from tutorial hackers.</div>
@@ -68,6 +147,7 @@ class MockLLM:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Submitting without testing in a fresh venv · Requiring paid API keys for unit tests · Spending hours on UI polish while skipping evals and tests.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — METF:</b> <i>Win every AI take-home with METF.</i><br><b>M</b>ock offline mode · <b>E</b>val mini-suite · <b>T</b>ests + 2-cmd quickstart · <b>F</b>resh-venv check + Trade-offs README.</div>
 <div class="box ana" data-palace data-e="🔌,📊,🧪,📦,🗺️"><b>Memory palace: five stops at a take-home workbench</b>
@@ -77,6 +157,7 @@ class MockLLM:
 <li><b>Clean box:</b> Tested in a fresh venv + <code>.env.example</code> — <i>Zero friction</i>.</li>
 <li><b>Phase 2 map:</b> Lists trade-offs &amp; next steps — <i>Debrief prep</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Audit your own take-home checklist before hitting “Submit”:</p>
 <div class="scroll"><table>
@@ -86,6 +167,7 @@ class MockLLM:
 <tr><td>README has Architecture + Eval Table + “Next Steps”</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Spiral Matrix Traversal)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -181,17 +263,100 @@ assert spiral_order([]) == [], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why provide an offline mock mode (--mock / Protocol stub) in an AI take-home?","o":["Reviewers can run pytest and verify your whole pipeline in seconds without paid API keys","To fake eval results","To skip writing code","To avoid READMEs"],"a":0,"e":"Zero-friction verification dramatically improves reviewer experience."},{"q":"How should you split your time on a 4–6 hour AI take-home?","o":["~70% core logic + tests + mini eval, ~20% clean README + trade-offs, minimal UI fluff","90% custom CSS","Zero tests","40 hours of Kubernetes"],"a":0,"e":"Focus on engineering rigor, evals, and clarity."},{"q":"Why test your take-home in a fresh virtual environment before submitting?","o":["It catches missing requirements.txt packages, hardcoded local paths, and missing .env.example","To slow down submission","To delete git history","To disable pytest"],"a":0,"e":"Fresh-env testing prevents embarrassing setup failures for reviewers."},{"q":"In Spiral Matrix, why check `if top <= bottom` before traversing the bottom row?","o":["To avoid re-traversing a single remaining row that was already read by the top-row loop","To sort the matrix","To make it O(1)","To skip columns"],"a":0,"e":"Rectangular matrices can finish on a single row or single column."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Describe your 5-step playbook for shipping a standout AI take-home assignment in 4–6 hours. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Start by defining a <code>typing.Protocol</code> interface so live APIs and an offline <code>MockLLM</code> swap cleanly. Spend 70% of time on typed core logic, <code>pytest</code> edge-case tests, and a 10-case eval script. Verify a 2-command quickstart in a fresh virtual environment, and finish with a Mermaid diagram plus a “Trade-offs &amp; Next Steps” section for the debrief.</details>
 <div data-teach data-prompt="Explain to a peer why offline mock mode + 10-case eval + fresh-venv testing win AI take-home assignments."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Ship an offline mock mode so reviewers run <code>pytest</code> with zero API keys.</li><li>Include a 10-case eval script and test setup in a fresh virtual environment.</li><li>Close your README with trade-offs and “What I’d Do Next.”</li></ol></div>
 <p class="mut">Tomorrow (Day 95, Thu 25 Mar): Full-Stack AI Architecture Review — End-to-End Checklist. DSA: Rotate Image (Transpose + Reverse).</p>
 <div class="nav"><a href="../day-093-coding-mock-2-rate-limiters-async/">← Day 93</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  // 1. Predict-First Reviewer Cold Run
+  let thMode='coupled';
+  const hrsEl=ML.$('#th94-hrs');
+  const upd94=()=>{
+    const h=+hrsEl.value; ML.$('#th94-hrs-n').textContent=h+'h';
+    const bar=ML.$('#th94-bar');
+    if(thMode==='coupled'){
+      bar.setAttribute('width',120); bar.setAttribute('class','svg-bar s5');
+      ML.$('#th94-bar-lbl').textContent=`${h}h total · Live API coupled — pytest fails cold`;
+      ML.$('#th94-mid-t').textContent='Live API Coupled'; ML.$('#th94-mid-s').textContent='OPENAI_API_KEY missing';
+      ML.$('#th94-out-box').setAttribute('class','s5'); ML.$('#th94-out-t').textContent='FAIL (401)'; ML.$('#th94-out-s').textContent='Closes repo';
+    }else{
+      const coreH=(h*0.7).toFixed(1), docH=(h*0.2).toFixed(1);
+      bar.setAttribute('width',356); bar.setAttribute('class','svg-bar s3');
+      ML.$('#th94-bar-lbl').textContent=`${h}h: ${coreH}h Core+Evals+Tests (70%) · ${docH}h README (20%) ✓`;
+      ML.$('#th94-mid-t').textContent='MockLLM (--mock)'; ML.$('#th94-mid-s').textContent='Zero keys required';
+      ML.$('#th94-out-box').setAttribute('class','s3'); ML.$('#th94-out-t').textContent='PASS (2.1s) ✓'; ML.$('#th94-out-s').textContent='Invited to debrief';
+    }
+  };
+  ML.$('#lab-th-pred').addEventListener('click',e=>{
+    const p=e.target.dataset.p, m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#th94-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#th94-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Reviewers spend ~2 minutes verifying setup first; if <code>pytest</code> fails without a key, they rarely debug it.':'❌ <b>Not quite!</b> Reviewers expect zero-friction offline verification — click <b>Protocol + --mock Mode</b> to see the fix.';
+      ML.award('d94-pred',2,'Predicted cold pytest failure');
+    }
+    if(m){
+      thMode=m; ML.$$('#lab-th-pred [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); upd94();
+    }
+  });
+  hrsEl.oninput=upd94;
+
+  // 2. Zoom-In Schema & Active Recall
+  const tNote=ML.$('#th-note'), tSvg=ML.$('#th-svg'), tMacro=ML.$('#th-macro');
+  const tInfo={
+    1:'<b>① Scope + Mock (30m):</b> Define a <code>typing.Protocol</code> up front so live and offline stub clients share one contract.',
+    2:'<b>② Core Pipeline (2h):</b> Typed Pydantic models and clean modules — skip custom CSS unless asked.',
+    3:'<b>③ pytest + 10-Case Eval (1h):</b> Deterministic unit tests plus a 10-query accuracy/latency summary.',
+    4:'<b>④ 2-Cmd Quickstart:</b> Test <code>pip/uv</code> + <code>pytest</code> in a brand-new virtual environment before zipping.',
+    5:'<b>⑤ Trade-offs &amp; Next Steps (45m):</b> Add a Mermaid diagram + honest Phase 2 roadmap for the debrief.'
+  };
+  ML.$('#lab-th-recall').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-th-recall [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      tSvg.style.display=z==='zoom'?'block':'none'; tMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='th-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#th-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      tNote.textContent=on?'Memory test ON: tap each “???” box to recall its playbook step!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#th-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); tNote.innerHTML=tInfo[nd.dataset.step];
+    }
+  });
+
+  // 3. Concreteness Fading: Protocol + Mock + Eval
+  const fStage=ML.$('#fade94-stage'), fNote=ML.$('#fade94-note');
+  const fViews=[
+    `<rect x="45" y="34" width="410" height="58" rx="10" class="s5"/><text x="250" y="60" text-anchor="middle" font-size="13.5" font-weight="700">pipeline.py → OpenAI().chat.completions.create()</text><text x="250" y="79" text-anchor="middle" font-size="11">✗ Crashes in pytest without OPENAI_API_KEY</text>`,
+    `<g><rect x="20" y="28" width="160" height="74" rx="8" class="s1"/><text x="100" y="56" text-anchor="middle" font-size="12" font-weight="700">pipeline(llm)</text><text x="100" y="76" text-anchor="middle" font-size="11">depends on Protocol</text><path d="M184 65H246" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="250" y="28" width="230" height="74" rx="8" class="s2 svg-pulse"/><text x="365" y="54" text-anchor="middle" font-size="12" font-weight="700">class LLMClient(Protocol)</text><text x="365" y="76" text-anchor="middle" font-size="11">def complete(prompt) -&gt; str</text></g>`,
+    `<g><rect x="20" y="24" width="190" height="80" rx="8" class="s3"/><text x="115" y="52" text-anchor="middle" font-size="12" font-weight="700">MockLLM</text><text x="115" y="74" text-anchor="middle" font-size="11">deterministic JSON stub</text><path d="M214 64H256" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="260" y="24" width="220" height="80" rx="8" class="s3 svg-pulse"/><text x="370" y="52" text-anchor="middle" font-size="12" font-weight="700">pytest (0 keys)</text><text x="370" y="74" text-anchor="middle" font-size="11">12/12 tests green in 1.8s ✓</text></g>`,
+    `<g><text x="20" y="34" font-size="12" font-weight="700">Exact Match</text><rect x="120" y="20" width="280" height="18" rx="5" class="s3"/><text x="410" y="34" font-size="12" font-weight="700">9/10 (90%)</text><text x="20" y="68" font-size="12" font-weight="700">Schema Valid</text><rect x="120" y="54" width="310" height="18" rx="5" class="s3"/><text x="440" y="68" font-size="12" font-weight="700">10/10</text><text x="20" y="102" font-size="12" font-weight="700">p95 Latency</text><rect x="120" y="88" width="110" height="18" rx="5" class="s4"/><text x="240" y="102" font-size="12">420 ms</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Calling <code>OpenAI()</code> directly inside business logic couples every test to a paid API key.',
+    'Step 2: Injecting a <code>typing.Protocol</code> decouples your core pipeline from any specific vendor SDK.',
+    'Step 3: <code>MockLLM</code> lets reviewers run the full <code>pytest</code> suite offline in under 2 seconds.',
+    'Step 4: A 10-case eval report in your README proves engineering discipline and anchors the debrief.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-th-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-th-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Synthetic data only works when filtered by ground-truth verifiers</mark> (compilers, unit tests, SQL engines, schema validators)—unfiltered LLM-on-LLM training causes <mark>model collapse</mark>.</li><li>Use <mark>Rejection Sampling Fine-Tuning (RFT)</mark>: generate <code>N</code> diverse solutions per problem, execute them in a sandbox, and keep only verified passing traces.</li><li>Prevent repetitive synthetic datasets by <mark>seeding with real-world taxonomy/personas</mark> + MinHash deduplication + decontamination against held-out evals.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 66’s <b>ASHS</b> acronym and explain why browser agents prefer Accessibility Trees over raw HTML. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Real production logs are often scarce, noisy, or locked behind PII compliance. <mark>Synthetic data pipelines</mark> seed diverse problem specs, use a strong teacher model to generate candidate traces, filter them through <mark>deterministic execution/verification</mark>, and deduplicate—producing clean SFT, DPO, and eval corpora at scale.</div>
 <div class="scroll"><table>
@@ -25,23 +27,87 @@
 <tr><td>Seed diversity: vary domain, difficulty, persona, and edge cases.</td><td>What happens if you prompt “generate 500 coding questions” with no seed taxonomy: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-collapse">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Unfiltered Self-Training vs. Verifier RFT (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d67-pred">
+    <span class="mut" style="align-self:center">Train Gen 1→5 on unfiltered LLM outputs with NO compiler/test verifier. Predict Gen 5:</span>
+    <button data-p="a">Sharper edge cases</button>
+    <button data-p="b">Model collapse (clichés)</button>
+    <button data-p="c">Zero hallucinations</button>
+  </div>
+  <svg viewBox="0 0 540 230" role="img" aria-label="Animated unfiltered model collapse vs verifier-filtered RFT">
+    <defs><marker id="md67" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="72" rx="10" class="s1"/>
+    <text x="94" y="36" text-anchor="middle" font-size="12" font-weight="700">TEACHER SAMPLES</text>
+    <text x="94" y="55" text-anchor="middle" font-size="11" id="d67-in1">N = 8 candidate traces</text>
+    <text x="94" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d67-in2">3 pass · 5 hallucinate</text>
+    <path d="M179 50H234" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md67)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M179,50 L234,50"/></circle>
+    <rect x="238" y="14" width="128" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="302" y="42" text-anchor="middle" font-size="12" font-weight="700">GATE / FILTER</text>
+    <text x="302" y="62" text-anchor="middle" font-size="10.5" id="d67-flt">No verifier (keep all)</text>
+    <path d="M368 50H406" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md67)"/>
+    <rect x="410" y="14" width="118" height="72" rx="10" class="s5" id="d67-out"/>
+    <text x="469" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d67-out1">COLLAPSE</text>
+    <text x="469" y="63" text-anchor="middle" font-size="10.5" id="d67-out2">Tail diversity lost</text>
+    <line x1="20" y1="106" x2="520" y2="106" stroke="var(--warnb)" stroke-dasharray="6 4"/>
+    <rect x="175" y="95" width="190" height="22" rx="11" class="s5" id="d67-bdg-box"/>
+    <text x="270" y="110" text-anchor="middle" font-size="10.5" font-weight="700" id="d67-bdg">PHOTOCOPY OF PHOTOCOPY</text>
+    <text x="16" y="142" font-size="11.5" font-weight="700">Tail Diversity &amp; Pass Rate Across Generations:</text>
+    <rect x="16" y="154" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="154" width="440" height="24" rx="6" class="s3 svg-bar" id="d67-bar"/>
+    <text x="26" y="170" font-size="11" font-weight="700" id="d67-bar-lbl">Gen 1: 88% diversity · fresh real-world seeds</text>
+    <text x="16" y="204" font-size="11" fill="var(--mut)" id="d67-sub">Without ground-truth execution, errors compound every generation until outputs turn into repetitive clichés.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="unfiltered">Unfiltered (Collapse)</button>
+    <button data-mode="rft">Verifier RFT (The Fix ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Generation <input type="range" id="d67-gen" min="1" max="6" value="1" style="width:90px"> <b id="d67-gen-n">1</b></label>
+  </div>
+  <div class="svg-lab-note" id="d67-note">Make a prediction above, or toggle <b>Unfiltered</b> vs. <b>Verifier RFT</b> and drag the Generation slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Verified synthetic data generation pipeline">
+<div class="svg-lab" id="lab-rft">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Pipeline</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d67-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d67-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Seed to Verifier Sieve to SFT and DPO">
+      <defs><marker id="mm67" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="124" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="13" font-weight="700">Seed + Sample</text><text x="74" y="68" text-anchor="middle" font-size="11">Taxonomy × N</text>
+      <path d="M138 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm67)"/>
+      <rect x="178" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="13" font-weight="700">Verify Sieve</text><text x="235" y="67" text-anchor="middle" font-size="10.5">Sandbox + Dedup</text>
+      <path d="M294 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm67)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">SFT + DPO</text><text x="391" y="68" text-anchor="middle" font-size="11">Verified corpus</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Pipeline</b> above to zoom into the full RFT pipeline.</p>
+  </div>
+<svg data-steps id="d67-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Verified synthetic data generation pipeline">
 <defs><marker id="a67" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a67)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Diverse Seed Taxonomy</text><text x="165" y="58" text-anchor="middle" font-size="12">topics × personas × edge-case constraints</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Teacher Samples N Traces</text><text x="165" y="148" text-anchor="middle" font-size="12">generate varied reasoning attempts</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sandbox Verifier Filter</text><text x="165" y="238" text-anchor="middle" font-size="12">run pytest / SQL / Pydantic · reject fails</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dedup &amp; Decontaminate</text><text x="165" y="328" text-anchor="middle" font-size="12">MinHash + strip eval benchmark leaks</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export SFT + DPO Pairs</text><text x="165" y="418" text-anchor="middle" font-size="12">verified pass = chosen · failed = rejected</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Diverse Seed Taxonomy</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">topics × personas × edge-case constraints</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Teacher Samples N Traces</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">generate varied reasoning attempts</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sandbox Verifier Filter</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">run pytest / SQL / Pydantic · reject fails</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dedup &amp; Decontaminate</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">MinHash + strip eval benchmark leaks</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export SFT + DPO Pairs</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">verified pass = chosen · failed = rejected</text></g>
 </svg>
+  <div class="svg-lab-note" id="d67-rft-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Model collapse = photocopying a photocopy.</b> If a model trains on its own unverified outputs generation after generation, rare idioms and edge cases blur away until only repetitive clichés remain. Adding a real compiler/verifier is like redrawing from the original blueprint!</div>
 <div class="box ana"><b>Rejection sampling = panning for gold with a sieve.</b> You scoop 10 attempts per prompt, shake them through a deterministic unit-test sieve, keep the shiny passing nuggets for SFT, and pair nuggets vs. gravel for DPO.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Model Collapse</b><br>Progressive loss of output diversity and accuracy when models are repeatedly trained on unverified synthetic outputs from prior models.</div>
@@ -66,6 +132,21 @@ def _is_valid_json(raw: str) -&gt; bool:
     except ValidationError:
         return False</code></pre>
 
+<div class="svg-lab" id="lab-fade67">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Seed → N Traces → Verifier Sieve → SFT + DPO</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Seed</button>
+    <button data-f="1">2. Sample N</button>
+    <button data-f="2">3. Verify Sieve</button>
+    <button data-f="3">4. SFT + DPO</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from seed to N traces to verifier sieve to SFT and DPO">
+    <g id="fade67-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="fade67-note">Step 1: Stratified seed picks <b>Topic: SQLite Join · Difficulty: Hard · Edge: NULLs</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does prompting “generate 1,000 examples” without seeds produce repetitive junk?</b><br>LLMs have strong mode bias—without varied seed topics, personas, and constraints, they repeat the same ~15 phrasing templates endlessly.</div>
@@ -77,6 +158,7 @@ def _is_valid_json(raw: str) -&gt; bool:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Training on unverified synthetic text (model collapse) · Evaluating on synthetic data from the same generator (circular eval) · Running untrusted generated code outside a sandbox.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — TSVP:</b> <i>Generate high-signal synthetic data with TSVP.</i><br><b>T</b>axonomy seeds · <b>S</b>ample N candidates · <b>V</b>erify in sandbox · <b>P</b>air (SFT + DPO) &amp; dedup.</div>
 <div class="box ana" data-palace data-e="🌱,🎲,🧪,🧹,🏆"><b>Memory palace: five stops at a seed refinery</b>
@@ -86,6 +168,7 @@ def _is_valid_json(raw: str) -&gt; bool:
 <li><b>Duplicate magnet:</b> Strips near-clones &amp; eval leaks — <i>Dedup &amp; clean</i>.</li>
 <li><b>Gold &amp; gravel bins:</b> Packs passing SFT + pass/fail DPO pairs — <i>Export</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each synthetic-data problem to the engineering fix:</p>
 <div class="scroll"><table>
@@ -95,6 +178,7 @@ def _is_valid_json(raw: str) -&gt; bool:
 <tr><td>Synthetic-tuned model scores 98% on synthetic test but 60% in prod</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Generate Parentheses)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -185,17 +269,108 @@ assert gen_parens(0) == [""], "n=0"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What causes model collapse in synthetic data pipelines?","o":["Repeatedly training models on unfiltered, unverified LLM outputs","Using Pydantic schemas","Running unit tests","Deduplicating rows"],"a":0,"e":"Without ground-truth verifiers, synthetic loops lose tail diversity and amplify errors."},{"q":"How does Rejection Sampling Fine-Tuning (RFT) build clean datasets?","o":["Generates N candidates, runs deterministic verifiers, and keeps only passing traces","Keeps all outputs randomly","Deletes hard prompts","Skips seed taxonomies"],"a":0,"e":"Execution/schema verifiers filter out hallucinated or broken traces."},{"q":"Why must you still evaluate on real human-written holdout benchmarks?","o":["Synthetic evals from the same teacher hide real-world phrasing and edge-case gaps","Real evals are always smaller","Synthetic data cannot be JSON","Python forbids synthetic evals"],"a":0,"e":"Evaluating on the same generator’s distribution is circular."},{"q":"In Generate Parentheses, why check `close_used < open_used` before adding `)`?","o":["It prunes invalid prefixes immediately so every leaf is guaranteed balanced","To double recursion depth","To sort in reverse","To allow `)(`"],"a":0,"e":"You can only close a parenthesis that is currently open."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how to build a verified synthetic data pipeline that avoids model collapse and produces both SFT and DPO data. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Start from a diverse stratified seed taxonomy so prompts don’t collapse to clichés. Sample multiple teacher completions per seed and run deterministic verifiers (unit tests, SQL execution, Pydantic schemas) inside a sandbox. Keep verified passing traces for SFT, pair passing vs. failing traces for DPO, MinHash-deduplicate, decontaminate against real human evals, and benchmark on real holdout data.</details>
 <div data-teach data-prompt="Explain to a peer why 'photocopying a photocopy' causes model collapse and how deterministic verifiers prevent it."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Filter synthetic traces through deterministic verifiers to stop model collapse.</li><li>Seed across diverse axes and MinHash-deduplicate before training.</li><li>Always validate against real human holdout benchmarks.</li></ol></div>
 <p class="mut">Tomorrow (Day 68, Fri 26 Feb): Week 10 Recap + Project 9: Hybrid GraphRAG + A2A Research Mesh. DSA: Bipartite Graph Check.</p>
 <div class="nav"><a href="../day-066-browser-computer-use-agents/">← Day 66</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const c=ML.$('#lab-collapse'),genEl=ML.$('#d67-gen');
+  let mode='unfiltered';
+  const gens=[
+    [440,'Gen 1: 88% diversity · fresh real-world seeds','s3'],
+    [350,'Gen 2: 64% diversity · rare edge cases fading','s4'],
+    [255,'Gen 3: 41% diversity · phrasing templates repeat','s4'],
+    [175,'Gen 4: 24% diversity · subtle hallucinations stick','s5'],
+    [115,'Gen 5: 12% diversity · collapsed to 3 clichés!','s5'],
+    [80,'Gen 6: 6% diversity · unusable model collapse','s5']
+  ];
+  const updC=()=>{
+    const g=+genEl.value; ML.$('#d67-gen-n').textContent=g;
+    if(mode==='unfiltered'){
+      const [w,lbl,cls]=gens[g-1];
+      const b=ML.$('#d67-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+      ML.$('#d67-bar-lbl').textContent=lbl;
+      ML.$('#d67-flt').textContent='No verifier (keep all)';
+      ML.$('#d67-out').setAttribute('class','s5');
+      ML.$('#d67-out1').textContent='COLLAPSE'; ML.$('#d67-out2').textContent='Tail diversity lost';
+      ML.$('#d67-bdg-box').setAttribute('class','s5'); ML.$('#d67-bdg').textContent='PHOTOCOPY OF PHOTOCOPY';
+    }else{
+      const w=Math.min(508,420+g*14);
+      const b=ML.$('#d67-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar s3');
+      ML.$('#d67-bar-lbl').textContent=`Gen ${g}: 94% verified pass · MinHash deduped`;
+      ML.$('#d67-flt').textContent='pytest / Pydantic sieve';
+      ML.$('#d67-out').setAttribute('class','s3');
+      ML.$('#d67-out1').textContent='CLEAN RFT ✓'; ML.$('#d67-out2').textContent='SFT + DPO pairs';
+      ML.$('#d67-bdg-box').setAttribute('class','s3'); ML.$('#d67-bdg').textContent='GROUND-TRUTH VERIFIED';
+    }
+  };
+  c.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d67-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d67-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Unfiltered self-training erodes tail diversity into clichés — toggle <b>Verifier RFT</b> to see the fix.':'❌ <b>Not quite!</b> Without a ground-truth verifier, errors compound into <b>model collapse</b>.';
+      ML.award('d67-pred',2,'Predicted model collapse');
+    }
+    if(m){mode=m; ML.$$('#lab-collapse [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); updC();}
+  });
+  genEl.oninput=updC;
+
+  const rNote=ML.$('#d67-rft-note'),rSvg=ML.$('#d67-svg'),rMacro=ML.$('#d67-macro');
+  const rInfo={
+    1:'<b>① Seed Taxonomy:</b> Stratify across topics, personas, and edge-case constraints to prevent cliché mode collapse.',
+    2:'<b>② Sample N Traces:</b> Generate multiple diverse candidate attempts per seed from a strong teacher.',
+    3:'<b>③ Sandbox Verifier:</b> Execute pytest, SQL, or Pydantic checks in isolation; drop failing traces.',
+    4:'<b>④ Dedup &amp; Decontaminate:</b> Run MinHash deduplication and strip any overlap with held-out human evals.',
+    5:'<b>⑤ Export SFT + DPO:</b> Passing trace → SFT (<code>chosen</code>); failing trace → DPO <code>rejected</code>.'
+  };
+  ML.$('#lab-rft').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-rft [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      rSvg.style.display=z==='zoom'?'block':'none'; rMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d67-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d67-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      rNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d67-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      rNote.innerHTML=rInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#fade67-stage'),fNote=ML.$('#fade67-note');
+  const fViews=[
+    `<rect x="35" y="30" width="430" height="66" rx="10" class="s1"/><text x="250" y="57" text-anchor="middle" font-size="13.5" font-weight="700">Seed: {topic: "SQLite Join", diff: "Hard", edge: "NULLs"}</text><text x="250" y="79" text-anchor="middle" font-size="11.5" fill="var(--mut)">Stratified axes force rare edge cases</text>`,
+    `<g><rect x="16" y="34" width="106" height="58" rx="8" class="s2"/><text x="69" y="60" text-anchor="middle" font-size="12" font-weight="700">Trace A</text><text x="69" y="78" text-anchor="middle" font-size="10.5">LEFT JOIN</text><rect x="136" y="34" width="106" height="58" rx="8" class="s2"/><text x="189" y="60" text-anchor="middle" font-size="12" font-weight="700">Trace B</text><text x="189" y="78" text-anchor="middle" font-size="10.5">INNER JOIN</text><rect x="256" y="34" width="106" height="58" rx="8" class="s2"/><text x="309" y="60" text-anchor="middle" font-size="12" font-weight="700">Trace C</text><text x="309" y="78" text-anchor="middle" font-size="10.5">COALESCE()</text><rect x="376" y="34" width="106" height="58" rx="8" class="s2 svg-pulse"/><text x="429" y="60" text-anchor="middle" font-size="12" font-weight="700">Trace D</text><text x="429" y="78" text-anchor="middle" font-size="10.5">Syntax err</text></g>`,
+    `<g><rect x="25" y="24" width="145" height="80" rx="8" class="s4 svg-pulse"/><text x="97" y="55" text-anchor="middle" font-size="12" font-weight="700">Sandbox Sieve</text><text x="97" y="76" text-anchor="middle" font-size="11">SQLite + assert</text><path d="M174 64H224" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="230" y="24" width="245" height="34" rx="7" class="s3"/><text x="352" y="45" text-anchor="middle" font-size="11.5" font-weight="700">✓ Pass: Trace A, Trace C</text><rect x="230" y="68" width="245" height="34" rx="7" class="s5"/><text x="352" y="89" text-anchor="middle" font-size="11.5">✗ Fail: Trace B, Trace D</text></g>`,
+    `<g><rect x="24" y="28" width="210" height="72" rx="9" class="s3"/><text x="129" y="56" text-anchor="middle" font-size="12.5" font-weight="700">SFT &amp; DPO Chosen</text><text x="129" y="77" text-anchor="middle" font-size="11">Trace C (verified pass)</text><rect x="266" y="28" width="210" height="72" rx="9" class="s5"/><text x="371" y="56" text-anchor="middle" font-size="12.5" font-weight="700">DPO Rejected</text><text x="371" y="77" text-anchor="middle" font-size="11">Trace B (failed NULL test)</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Stratified seed picks <b>Topic: SQLite Join · Difficulty: Hard · Edge: NULLs</b>.',
+    'Step 2: Teacher model samples <b>N = 4</b> diverse candidate SQL solutions.',
+    'Step 3: Deterministic SQLite sandbox runs unit assertions — passing and failing traces separate cleanly.',
+    'Step 4: Passing trace trains SFT; passing + failing pair gives a free <b>DPO preference pair</b>!'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-fade67 button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-fade67').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f)}; setF(0);
+});
+</script>
 </main></body></html>

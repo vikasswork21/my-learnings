@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Continuous batching</mark> inserts new requests into the GPU batch on every single token step instead of waiting for the slowest request in a static batch to finish.</li><li><mark>PagedAttention</mark> (used in <b>vLLM</b>) breaks KV cache into fixed-size virtual pages like OS memory, eliminating ~60–80% VRAM fragmentation waste.</li><li><mark>Quantization</mark> (FP16 → INT8 → 4-bit AWQ/GGUF) shrinks model VRAM by 2–4× and speeds up memory-bandwidth-bound token generation.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 44’s <b>FDCD</b> acronym and explain why DPO needs an SFT baseline. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">When self-hosting open-weights models (Llama, Qwen, Mistral), two bottlenecks kill throughput: <mark>wasted KV-cache VRAM</mark> and <mark>idle GPUs waiting on static batches</mark>. Engines like <mark>vLLM</mark> solve both with <b>PagedAttention</b> + <b>Continuous Batching</b>, while <b>4-bit AWQ/FP8 quantization</b> fits bigger models onto fewer GPUs.</div>
 <div class="scroll"><table>
@@ -25,23 +27,60 @@
 <tr><td>AWQ/FP8 for GPU servers (vLLM); GGUF for local CPU/Apple Silicon (llama.cpp).</td><td>Which format I’d pick for cloud GPU vs. my laptop: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: vLLM continuous batching and PagedAttention">
+<div class="svg-lab" id="lab-d45-flow">
+  <div class="svg-lab-head"><b>🧠 Interactive Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="d45-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="d45-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: vLLM continuous batching and PagedAttention">
 <defs><marker id="a45" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a45)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Requests arrive anytime</text><text x="165" y="58" text-anchor="middle" font-size="12">enter vLLM scheduler queue</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Allocate KV pages on demand</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention avoids reserving max_len</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Generate 1 token step</text><text x="165" y="238" text-anchor="middle" font-size="12">all active requests run in 1 GPU batch</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Finished? Free KV pages!</text><text x="165" y="328" text-anchor="middle" font-size="12">new request takes the slot next step</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ OpenAI-compatible API</text><text x="165" y="418" text-anchor="middle" font-size="12">swap base_url without changing app code</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="3.4s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Requests arrive anytime</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">enter vLLM scheduler queue</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Allocate KV pages on demand</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">PagedAttention avoids reserving max_len</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Generate 1 token step</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">all active requests run in 1 GPU batch</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Finished? Free KV pages!</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">new request takes the slot next step</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ OpenAI-compatible API</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">swap base_url without changing app code</text></g>
 </svg>
+  <div class="svg-lab-note" id="d45-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Continuous batching = a revolving restaurant vs. a tour bus.</b> Static batching is a tour bus: even if 7 passengers finish eating in 10 minutes, everyone waits until the 8th passenger finishes their 2-hour meal. Continuous batching is a restaurant: as soon as one diner stands up, the next customer sits down immediately.</div>
 <div class="box ana"><b>PagedAttention = hotel rooms vs. booking an entire floor.</b> Naive serving reserves a full 4,096-token contiguous suite for every guest—even if they only stay for 50 tokens. PagedAttention rents small 16-token rooms (pages) on demand anywhere in VRAM, tracking them via a page table.</div>
 </div>
 
+<div class="svg-lab" id="lab-d45-batch">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion (Predict First!): Static vs. Continuous Batching</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d45-pred">
+    <span class="mut" style="align-self:center">In static batching, 3 users finish in 10 tokens while User 4 needs 500 tokens. When can those 3 GPU slots accept new requests?</span>
+    <button data-p="a">Immediately at token 11</button>
+    <button data-p="b">Only after all 500 tokens finish</button>
+    <button data-p="c">Never without restarting</button>
+  </div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-bm="static">Static Batching</button>
+    <button data-bm="cont">Continuous Batching (vLLM ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Token Step <input type="range" id="d45-step" min="1" max="5" value="1" style="width:90px"> <b id="d45-step-n">1</b></label>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Static vs Continuous batching GPU slot utilization across token steps">
+    <rect x="14" y="14" width="120" height="34" rx="8" class="s3" id="d45-s1"/><text x="74" y="35" text-anchor="middle" font-size="11" font-weight="700" id="d45-t1">Slot 1: Req A</text>
+    <rect x="144" y="14" width="120" height="34" rx="8" class="s3" id="d45-s2"/><text x="204" y="35" text-anchor="middle" font-size="11" font-weight="700" id="d45-t2">Slot 2: Req B</text>
+    <rect x="274" y="14" width="120" height="34" rx="8" class="s3" id="d45-s3"/><text x="334" y="35" text-anchor="middle" font-size="11" font-weight="700" id="d45-t3">Slot 3: Req C</text>
+    <rect x="404" y="14" width="122" height="34" rx="8" class="s2" id="d45-s4"/><text x="465" y="35" text-anchor="middle" font-size="11" font-weight="700" id="d45-t4">Slot 4: Req D (long)</text>
+    <text x="14" y="78" font-size="11.5" font-weight="700">GPU Compute Utilization:</text>
+    <rect x="14" y="88" width="512" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="88" width="512" height="24" rx="6" class="s3 svg-bar" id="d45-u-bar"/>
+    <text x="24" y="104" font-size="11" font-weight="700" id="d45-u-lbl">Step 1: 100% GPU active (4/4 requests running)</text>
+    <text x="14" y="138" font-size="11" fill="var(--mut)" id="d45-b-sub">Drag the Token Step slider to watch Slots 1–3 finish early while Req D keeps generating.</text>
+  </svg>
+  <div class="svg-lab-note" id="d45-b-note">Make a prediction above, then drag <b>Token Step</b> from 1 to 5 in both modes.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Continuous batching</b><br>Iteration-level scheduling that adds new requests and evicts finished ones at every single token step rather than per full sequence.</div>
@@ -61,6 +100,21 @@ local_model = init_chat_model(
     api_key="EMPTY",
 )</code></pre>
 
+<div class="svg-lab" id="lab-d45-paged">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: PagedAttention &amp; 4-Bit Quantization</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Naive KV (Wasted)</button>
+    <button data-f="1">2. PagedAttention</button>
+    <button data-f="2">3. Prefix Sharing</button>
+    <button data-f="3">4. 4-Bit AWQ Speedup</button>
+  </div>
+  <svg viewBox="0 0 520 135" role="img" aria-label="Concreteness fading from naive KV cache to PagedAttention and 4-bit quantization">
+    <g id="d45-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d45-fade-note">Step 1: Naive serving pre-allocates a contiguous 4,096-token KV block per request—wasting 60–80% of VRAM.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does 4-bit quantization speed up token generation, not just save VRAM?</b><br>Autoregressive decoding (1 token at a time) is <b>memory-bandwidth-bound</b>: the GPU spends most of its time reading weights from VRAM into compute cores. Reading 4-bit weights moves 4× fewer bytes per token!</div>
@@ -72,6 +126,7 @@ local_model = init_chat_model(
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Serving raw Hugging Face <code>model.generate()</code> in a FastAPI loop under traffic · Quantizing to 4-bit without re-running your accuracy evals · Self-hosting an idle GPU 24/7 for low-traffic apps (far pricier than pay-per-token APIs).</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — CPQO:</b> <i>Serve open models fast with CPQO.</i><br><b>C</b>ontinuous batching · <b>P</b>agedAttention KV pages · <b>Q</b>uantization (AWQ/FP8) · <b>O</b>penAI-compatible <code>/v1</code> API.</div>
 <div class="box ana" data-palace data-e="🍽️,🏨,🗜️,🔌,💰"><b>Memory palace: five stops at a busy hotel</b>
@@ -81,6 +136,7 @@ local_model = init_chat_model(
 <li><b>Universal plug:</b> Standard <code>/v1</code> socket fits any client — <i>OpenAI-compatible API</i>.</li>
 <li><b>Electric meter:</b> Only rent the whole building if traffic stays busy 24/7 — <i>Self-host vs. API math</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Calculate rough VRAM needed for an <b>8B</b> model's weights (not counting KV cache) across three precisions:</p>
 <div class="scroll"><table>
@@ -90,6 +146,7 @@ local_model = init_chat_model(
 <tr><td>4-bit (AWQ / NF4)</td><td>0.5 bytes</td><td>___ GB</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: KV page-table frame allocator)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -183,17 +240,105 @@ assert simulate_kv_pages(0, [("alloc","r1",1)]) == [False], "no frames"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How does continuous batching beat static batching in LLM serving?","o":["It uses 1-bit weights","It swaps finished requests out and new requests in on every token step","It disables KV caching","It runs on CPU only"],"a":1,"e":"Iteration-level scheduling keeps GPU cores busy instead of waiting on the longest reply."},{"q":"What problem does vLLM’s PagedAttention solve?","o":["Slow tokenization","KV cache memory fragmentation from pre-allocating max_model_len contiguously","Missing API keys","Prompt injection"],"a":1,"e":"PagedAttention allocates fixed-size KV pages on demand, eliminating 60–80% VRAM waste."},{"q":"Why does 4-bit quantization speed up token generation?","o":["It skips attention","Autoregressive decoding is memory-bandwidth bound; 4-bit moves 4× fewer bytes per token","It removes the tokenizer","It halves prompt length"],"a":1,"e":"Less memory traffic per token directly increases tokens/second."},{"q":"Why serve vLLM behind an OpenAI-compatible /v1 endpoint?","o":["So existing apps, LangChain, and fallback routers work by changing only base_url","Because vLLM cannot speak HTTP","To disable streaming","To skip authentication"],"a":0,"e":"Standard /v1 compatibility makes switching between hosted and self-hosted models seamless."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how vLLM’s Continuous Batching, PagedAttention, and 4-bit quantization work together to scale open-weights serving. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Continuous batching schedules requests at the token-iteration level so new queries fill freed GPU slots immediately instead of waiting for the slowest request in a static batch. PagedAttention stores KV cache in fixed-size non-contiguous pages allocated on demand, eliminating memory fragmentation. Combined with 4-bit AWQ quantization (which shrinks VRAM 4× and speeds up memory-bound decoding), vLLM delivers ~10× higher throughput behind a drop-in OpenAI-compatible /v1 API.</details>
 <div data-teach data-prompt="Explain to someone using the revolving restaurant and hotel-room analogies how Continuous Batching and PagedAttention work."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Continuous batching swaps requests per token step.</li><li>PagedAttention eliminates KV-cache fragmentation via virtual pages.</li><li>4-bit quantization + <code>/v1</code> API make self-hosting fast and drop-in compatible.</li></ol></div>
 <p class="mut">Tomorrow (Day 46, Thu 4 Feb): Multimodal, Voice &amp; Realtime Streaming Architectures (Gemini Live / WebRTC). DSA: string compression / run-length encoding.</p>
 <div class="nav"><a href="../day-044-data-curation-and-dpo/">← Day 44</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. 5-step flowchart active recall
+  const d45Note=ML.$('#d45-note');
+  const d45Info={
+    1:'<b>① Requests arrive anytime:</b> No waiting for a static batch to fill—new prompts enter the vLLM scheduler queue immediately.',
+    2:'<b>② Allocate KV pages:</b> PagedAttention rents small 16-token KV blocks on demand via a page table instead of pre-allocating <code>max_model_len</code>.',
+    3:'<b>③ Generate 1 token step:</b> All active requests run together in one forward pass.',
+    4:'<b>④ Free KV pages:</b> The instant a request emits EOS, its KV frames return to <code>free_frames</code> and a queued request takes the slot.',
+    5:'<b>⑤ OpenAI-compatible API:</b> Serve at <code>/v1/chat/completions</code> so your gateway swaps models by changing only <code>base_url</code>.'
+  };
+  ML.$('#lab-d45-flow').addEventListener('click',e=>{
+    if(e.target.id==='d45-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d45-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      d45Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d45-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      d45Note.innerHTML=d45Info[nd.dataset.step];
+    }
+  });
+
+  // 2. Static vs Continuous Batching
+  let bMode='static';
+  const stepEl=ML.$('#d45-step');
+  const updBatch=()=>{
+    const s=+stepEl.value; ML.$('#d45-step-n').textContent=s;
+    const uBar=ML.$('#d45-u-bar'),uLbl=ML.$('#d45-u-lbl');
+    if(bMode==='static'){
+      if(s===1){
+        ['s3','s3','s3','s2'].forEach((c,i)=>ML.$('#d45-s'+(i+1)).setAttribute('class',c));
+        ['Slot 1: Req A','Slot 2: Req B','Slot 3: Req C','Slot 4: Req D (long)'].forEach((t,i)=>ML.$('#d45-t'+(i+1)).textContent=t);
+        uBar.setAttribute('width',512); uBar.setAttribute('class','svg-bar s3'); uLbl.textContent='Step 1: 100% GPU active (4/4 requests running)';
+      }else{
+        ['s5','s5','s5','s2'].forEach((c,i)=>ML.$('#d45-s'+(i+1)).setAttribute('class',c));
+        ['Slot 1: IDLE (done)','Slot 2: IDLE (done)','Slot 3: IDLE (done)','Slot 4: Req D (step '+s+')'].forEach((t,i)=>ML.$('#d45-t'+(i+1)).textContent=t);
+        uBar.setAttribute('width',128); uBar.setAttribute('class','svg-bar s5'); uLbl.textContent='Step '+s+': 25% GPU active — 3 slots wasted waiting for Req D!';
+      }
+    }else{
+      ['s3','s3','s3','s2'].forEach((c,i)=>ML.$('#d45-s'+(i+1)).setAttribute('class',c));
+      if(s===1){
+        ['Slot 1: Req A','Slot 2: Req B','Slot 3: Req C','Slot 4: Req D (long)'].forEach((t,i)=>ML.$('#d45-t'+(i+1)).textContent=t);
+      }else{
+        const n1=String.fromCharCode(68+s*3-2),n2=String.fromCharCode(68+s*3-1),n3=String.fromCharCode(68+s*3);
+        ['Slot 1: Req '+n1+' ✓','Slot 2: Req '+n2+' ✓','Slot 3: Req '+n3+' ✓','Slot 4: Req D (step '+s+')'].forEach((t,i)=>ML.$('#d45-t'+(i+1)).textContent=t);
+      }
+      uBar.setAttribute('width',512); uBar.setAttribute('class','svg-bar s3'); uLbl.textContent='Step '+s+': 100% GPU active — finished slots refilled immediately ✓';
+    }
+  };
+  ML.$('#lab-d45-batch').addEventListener('click',e=>{
+    const p=e.target.dataset.p,bm=e.target.dataset.bm;
+    if(p){
+      ML.$$('#d45-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d45-b-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Static batching holds all slots hostage until the slowest 500-token request finishes. Switch to <b>Continuous Batching</b> to see vLLM’s fix!':'❌ <b>Not quite!</b> Static batching is sequence-level, so all 3 finished slots sit idle until token 500.';
+      ML.award('d45-pred',2,'Predicted static batching bottleneck');
+    }
+    if(bm){
+      bMode=bm; ML.$$('#lab-d45-batch [data-bm]').forEach(b=>b.classList.toggle('on',b.dataset.bm===bm)); updBatch();
+    }
+  });
+  stepEl.oninput=updBatch; updBatch();
+
+  // 3. Concreteness Fading: PagedAttention & Quantization
+  const fStage=ML.$('#d45-fade-stage'),fNote=ML.$('#d45-fade-note');
+  const fViews=[
+    `<rect x="20" y="24" width="480" height="44" rx="8" fill="var(--bg)"/><rect x="20" y="24" width="85" height="44" rx="8" class="s3"/><text x="62" y="50" text-anchor="middle" font-size="11" font-weight="700">Used (50)</text><rect x="108" y="24" width="392" height="44" rx="8" class="s5"/><text x="304" y="50" text-anchor="middle" font-size="11.5" font-weight="700">Wasted pre-allocated KV space (4,046 tokens empty!)</text><text x="260" y="96" text-anchor="middle" font-size="11.5" fill="var(--mut)">60–80% of VRAM locked up in unused contiguous reservations</text>`,
+    `<rect x="20" y="22" width="145" height="78" rx="8" class="s1"/><text x="92" y="52" text-anchor="middle" font-size="12" font-weight="700">Page Table</text><text x="92" y="72" text-anchor="middle" font-size="11">Req 1 → [F4, F9]</text><path d="M170 61H220" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="225" y="22" width="60" height="36" rx="6" class="s3"/><text x="255" y="44" text-anchor="middle" font-size="11" font-weight="700">F4</text><rect x="295" y="22" width="60" height="36" rx="6" class="s4"/><text x="325" y="44" text-anchor="middle" font-size="11">Free</text><rect x="365" y="22" width="60" height="36" rx="6" class="s3"/><text x="395" y="44" text-anchor="middle" font-size="11" font-weight="700">F9</text><text x="330" y="90" text-anchor="middle" font-size="11">Non-contiguous 16-token blocks → near 0% waste ✓</text>`,
+    `<rect x="20" y="22" width="180" height="78" rx="8" class="s2 svg-pulse"/><text x="110" y="52" text-anchor="middle" font-size="12" font-weight="700">Shared System Prompt</text><text x="110" y="72" text-anchor="middle" font-size="11">Hash KV Pages (read-only)</text><path d="M206 61H266" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="272" y="18" width="228" height="34" rx="7" class="s3"/><text x="386" y="39" text-anchor="middle" font-size="11" font-weight="700">User A + User B share prefix KV</text><rect x="272" y="64" width="228" height="34" rx="7" class="s1"/><text x="386" y="85" text-anchor="middle" font-size="11">Only unique user turns allocate new pages</text>`,
+    `<text x="18" y="36" font-size="12" font-weight="700">FP16 (16 GB)</text><rect x="130" y="22" width="350" height="20" rx="5" class="s5"/><text x="18" y="72" font-size="12" font-weight="700">INT8 (8 GB)</text><rect x="130" y="58" width="175" height="20" rx="5" class="s4"/><text x="18" y="108" font-size="12" font-weight="700">AWQ 4-bit (4.5 GB)</text><rect x="130" y="94" width="98" height="20" rx="5" class="s3 svg-bar"/><text x="238" y="108" font-size="11" font-weight="700">4× fewer bytes/token → faster decode ✓</text>`
+  ];
+  const fNotes=[
+    'Step 1: Naive serving pre-allocates a contiguous 4,096-token KV block per request—wasting 60–80% of VRAM.',
+    'Step 2: PagedAttention splits KV cache into 16-token blocks mapped by a page table, eliminating fragmentation.',
+    'Step 3: Identical system-prompt KV pages are hashed and shared read-only across concurrent users.',
+    'Step 4: 4-bit AWQ shrinks an 8B model from ~16 GB to ~4.5 GB and cuts memory-bandwidth reads by 4× per token.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d45-paged button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  setF(0);
+  ML.$('#lab-d45-paged').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f)};
+});
+</script>
 </main></body></html>

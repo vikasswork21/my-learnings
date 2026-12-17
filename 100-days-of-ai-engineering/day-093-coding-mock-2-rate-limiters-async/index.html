@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Know both <mark>Sliding Window Log (<code>deque</code>)</mark> and <mark>Token Bucket (<code>tokens + refill_rate * dt</code>)</mark> rate limiters cold—Token Bucket uses <b>O(1) memory per tenant</b>!</li><li>Bound parallel LLM/embedding calls with <mark><code>asyncio.Semaphore(k)</code></mark> inside <code>asyncio.gather()</code> so you saturate throughput without triggering 429 bans.</li><li>For <mark>time-versioned lookups</mark> (prompt/config versions at timestamp <code>t</code>), store sorted <code>(timestamp, val)</code> lists per key and query with <mark><code>bisect_right</code></mark> in <code>O(log n)</code>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 92’s <b>BNSF</b> acronym and explain why chunked SSE parsers must flush at EOF. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Infrastructure-leaning AI interviews love testing <mark>rate limiters, caches, and bounded async concurrency</mark> because every LLM gateway depends on them. Writing clean, <code>O(1)</code>/<code>O(log n)</code> Python without race conditions or unbounded memory leaks sets you apart immediately.</div>
 <div class="scroll"><table>
@@ -25,23 +27,84 @@
 <tr><td>“Get config value active at timestamp T”</td><td><code>dict[key → list[(ts, val)]]</code> + <code>bisect_right</code>: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-rl-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Unbounded <code>gather()</code> vs. <code>Semaphore(k)</code> (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="rl93-pred">
+    <span class="mut" style="align-self:center">1,000 embedding calls, API cap = 15 concurrent. You run bare <code>asyncio.gather(*(call(x) for x in items))</code>. Predict:</span>
+    <button data-p="a">10× faster, zero errors</button>
+    <button data-p="b">1,000 sockets open at once → 429 storm &amp; FD crash</button>
+    <button data-p="c">Python runs them sequentially</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated unbounded gather vs Semaphore(k) concurrency diagram">
+    <defs><marker id="ms93" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="160" height="68" rx="10" class="s1"/>
+    <text x="92" y="38" text-anchor="middle" font-size="12" font-weight="700">1,000 COROUTINES</text>
+    <text x="92" y="58" text-anchor="middle" font-size="11">Embedding batch</text>
+    <path d="M174 48H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms93)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.3s" repeatCount="indefinite" path="M174,48 L236,48"/></circle>
+    <rect x="240" y="14" width="144" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="312" y="40" text-anchor="middle" font-size="12" font-weight="700" id="rl93-gate-t">No Gate</text>
+    <text x="312" y="60" text-anchor="middle" font-size="10.5" id="rl93-gate-s">1,000 in-flight</text>
+    <path d="M386 48H422" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms93)"/>
+    <rect x="426" y="14" width="102" height="68" rx="10" class="s5" id="rl93-out-box"/>
+    <text x="477" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="rl93-out-t">429 Storm</text>
+    <text x="477" y="60" text-anchor="middle" font-size="10" id="rl93-out-s">FD limit hit</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">In-Flight Concurrency vs. API Limit (15):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="508" height="24" rx="6" class="s5 svg-bar" id="rl93-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="rl93-bar-lbl">Unbounded: 1,000 in-flight → instant 429 ban</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)">Wrap each task in <code>async with sem:</code> so concurrency stays ≤ API limit and exceptions always release slots.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="unbounded">Unbounded gather()</button>
+    <button data-mode="sem">Semaphore(k) + Backoff ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">k = <input type="range" id="rl93-k" min="1" max="30" value="10" style="width:90px"> <b id="rl93-k-n">10</b></label>
+  </div>
+  <div class="svg-lab-note" id="rl93-note">Make a prediction above, or toggle <b>Unbounded</b> vs. <b>Semaphore(k)</b> and drag the <code>k</code> slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Token Bucket Rate Limiter and Bounded Async Pool">
+<div class="svg-lab" id="lab-rl-recall">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Gateway</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="rl-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="rl-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Token Bucket Refill to Semaphore Gate to Clean Release">
+      <defs><marker id="mm93" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">1. Refill O(1)</text><text x="72" y="68" text-anchor="middle" font-size="11">monotonic() dt</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm93)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">2. Sem(k)</text><text x="231" y="67" text-anchor="middle" font-size="10.5">bounded gather</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm93)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">3. Safe Exit</text><text x="389" y="68" text-anchor="middle" font-size="11">async with sem</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Gateway</b> above to zoom into all 5 stages.</p>
+  </div>
+<svg data-steps id="rl-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Token Bucket Rate Limiter and Bounded Async Pool">
 <defs><marker id="a93" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a93)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Refill Bucket by Elapsed dt</text><text x="165" y="58" text-anchor="middle" font-size="12">min(cap, tokens + rate * (now - last))</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Enough Tokens? Allow : 429</text><text x="165" y="148" text-anchor="middle" font-size="12">O(1) time &amp; O(1) memory per tenant</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Acquire asyncio.Semaphore(k)</text><text x="165" y="238" text-anchor="middle" font-size="12">caps concurrent in-flight API calls</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Jittered Backoff</text><text x="165" y="328" text-anchor="middle" font-size="12">retry 429/503 without thundering herd</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Release Slot Cleanly</text><text x="165" y="418" text-anchor="middle" font-size="12">async with sem handles exceptions</text>
+<circle r="4" fill="var(--anab)"><animateMotion dur="3s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Refill Bucket by Elapsed dt</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">min(cap, tokens + rate * (now - last))</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Enough Tokens? Allow : 429</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">O(1) time &amp; O(1) memory per tenant</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Acquire asyncio.Semaphore(k)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">caps concurrent in-flight API calls</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Jittered Backoff</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">retry 429/503 without thundering herd</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Release Slot Cleanly</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">async with sem handles exceptions</text></g>
 </svg>
+  <div class="svg-lab-note" id="rl-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Token Bucket = a self-refilling arcade coin jar.</b> Coins drip in at a steady rate up to the jar’s capacity; if you’re idle for a minute, you save up a burst of coins—unlike a rigid counter that resets harshly at the top of each minute!</div>
 <div class="box ana"><b><code>asyncio.Semaphore(10)</code> = 10 checkout lanes for 1,000 shoppers.</b> Instead of 1,000 shoppers rushing the register at once (429 crash) or waiting 1-by-1 (slow sync loop), 10 lanes stay steadily full!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; bounded async snippet</h2>
 <div class="grid">
 <div class="box def"><b>Token Bucket</b><br>O(1)-memory rate limiter tracking <code>(tokens, last_ts)</code> per key, refilling continuously by <code>rate * dt</code> capped at <code>capacity</code>.</div>
@@ -57,6 +120,27 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
             return await worker_fn(x)
     return await asyncio.gather(*(_one(x) for x in items))</code></pre>
 
+<div class="svg-lab" id="lab-rl-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Sliding Window vs. Token Bucket vs. TimeMap</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="rpm">“100k RPM Multi-Tenant”</button>
+    <button data-q="strict">“Strict N req / 60s, No Burst”</button>
+    <button data-q="ts">“Config Value Active at T”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Contrastive comparison of Sliding Window Log, Token Bucket, and TimeMap">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Sliding (deque)</text>
+    <path d="M134 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="cmp93-sw-b" class="s5"/><text x="354" y="34" text-anchor="middle" font-size="11.5" id="cmp93-sw-t">✗ O(100k) timestamps in RAM per tenant</text>
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="11.5" font-weight="700">Token Bucket</text>
+    <path d="M134 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="cmp93-tb-b" class="s3"/><text x="354" y="82" text-anchor="middle" font-size="11.5" id="cmp93-tb-t">✓ O(1) RAM: just (tokens, last_ts) per tenant</text>
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s3"/><text x="70" y="130" text-anchor="middle" font-size="11.5" font-weight="700">TimeMap (bisect)</text>
+    <path d="M134 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="cmp93-tm-b" class="s5"/><text x="354" y="130" text-anchor="middle" font-size="11.5" id="cmp93-tm-t">✗ Wrong tool — stores version history, not quotas</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does Token Bucket beat Sliding Window Log when limits are 100k RPM?</b><br>A sliding window log stores 100,000 timestamps per user in RAM, whereas Token Bucket stores just 2 floats <code>(tokens, last_ts)</code> in O(1) memory!</div>
@@ -68,6 +152,7 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Calling unbounded <code>asyncio.gather</code> over thousands of items · Using <code>time.time()</code> instead of <code>time.monotonic()</code> for rate-limiter deltas · Forgetting <code>i - 1</code> bounds check in <code>bisect_right</code>.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — MSBT:</b> <i>Ace AI infra coding mocks with MSBT.</i><br><b>M</b>onotonic clock (Token Bucket O(1)) · <b>S</b>emaphore bounded <code>gather</code> · <b>B</b>isect_right time-map · <b>T</b>ry/context-manager cleanup.</div>
 <div class="box ana" data-palace data-e="🪙,🚧,⏱️,🔍,🛡️"><b>Memory palace: five stops at a rate-limited gateway</b>
@@ -77,6 +162,7 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
 <li><b>Safe exit:</b> <code>async with sem</code> releases on error — <i>Context manager</i>.</li>
 <li><b>Jittered bell:</b> Spreads retries smoothly — <i>Backoff</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Given Token Bucket <code>capacity=5, rate=1/sec</code> starting full at <code>t=0</code>: 5 requests arrive at <code>t=0</code>, then 1 at <code>t=0.5</code>, then 1 at <code>t=2.0</code>:</p>
 <div class="scroll"><table>
@@ -86,6 +172,7 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
 <tr><td>t = 2.0 (1 req)</td><td>________</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Time-Based Key-Value Store)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -174,17 +261,100 @@ def simulate_timemap(ops):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does Token Bucket beat Sliding Window Log for high-RPM rate limiters?","o":["Token Bucket uses O(1) memory (2 floats) per tenant instead of storing every timestamp","Sliding Window cannot use deque","Token Bucket skips time checks","Python forbids lists"],"a":0,"e":"Storing (tokens, last_ts) scales to millions of users cleanly."},{"q":"Why use time.monotonic() instead of time.time() for rate-limiter elapsed time?","o":["time.time() can jump backwards on NTP clock syncs, whereas monotonic() never goes backward","monotonic() returns strings","time.time() is O(n)","monotonic() is async-only"],"a":0,"e":"Monotonic clocks prevent negative elapsed-time bugs."},{"q":"Why wrap asyncio.gather() tasks in asyncio.Semaphore(k)?","o":["To cap in-flight concurrency so you don’t exhaust sockets or trigger 429 bans","To run sequentially 1-by-1","To disable async","To sort results"],"a":0,"e":"Bounded concurrency maximizes throughput safely."},{"q":"In TimeMap, why use bisect_right(times[k], ts)?","o":["It finds the first index strictly greater than ts, so i - 1 is the latest timestamp <= ts","It sorts times[k]","It deletes old keys","It is O(1)"],"a":0,"e":"bisect_right gives i such that all elements before i are <= ts."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Compare Token Bucket vs. Sliding Window Log and explain how you bound async LLM batch calls in Python. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>A Sliding Window Log stores exact timestamps in a <code>deque</code> (precise, but O(N) RAM per user), while a Token Bucket stores just <code>(tokens, last_ts)</code> using <code>time.monotonic()</code> in O(1) RAM. For async batch calls, wrap each coroutine in <code>async with asyncio.Semaphore(k):</code> inside <code>asyncio.gather()</code> so concurrency stays bounded and slots always release on exceptions.</details>
 <div data-teach data-prompt="Explain to a peer why Token Bucket + time.monotonic() + asyncio.Semaphore are staple building blocks in AI gateways."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use Token Bucket + <code>time.monotonic()</code> for O(1)-memory rate limiting.</li><li>Bound <code>asyncio.gather()</code> with <code>asyncio.Semaphore(k)</code>.</li><li>Use parallel lists + <code>bisect_right</code> for O(log n) time-versioned lookups.</li></ol></div>
 <p class="mut">Tomorrow (Day 94, Wed 24 Mar): Take-Home Assignment Playbook — Scope, Evals, Tests &amp; 2-Hour Polish. DSA: Spiral Matrix.</p>
 <div class="nav"><a href="../day-092-coding-mock-1-streaming-parsers/">← Day 92</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  // 1. Predict-First Bounded Async Lab
+  let rlMode='unbounded';
+  const kEl=ML.$('#rl93-k');
+  const upd93=()=>{
+    const k=+kEl.value; ML.$('#rl93-k-n').textContent=k;
+    const bar=ML.$('#rl93-bar');
+    if(rlMode==='unbounded'){
+      bar.setAttribute('width',508); bar.setAttribute('class','svg-bar s5');
+      ML.$('#rl93-bar-lbl').textContent='Unbounded: 1,000 in-flight → instant 429 ban';
+      ML.$('#rl93-gate-t').textContent='No Gate'; ML.$('#rl93-gate-s').textContent='1,000 in-flight';
+      ML.$('#rl93-out-box').setAttribute('class','s5'); ML.$('#rl93-out-t').textContent='429 Storm'; ML.$('#rl93-out-s').textContent='FD limit hit';
+    }else{
+      const safe=k<=15, w=Math.min(508, Math.round((k/30)*508));
+      bar.setAttribute('width',w); bar.setAttribute('class','svg-bar '+(safe?'s3':'s4'));
+      ML.$('#rl93-bar-lbl').textContent=safe?`Semaphore(${k}): steady throughput ≤ 15 limit ✓`:`Semaphore(${k}): exceeds 15 cap — risk of 429s`;
+      ML.$('#rl93-gate-t').textContent=`Semaphore(${k})`; ML.$('#rl93-gate-s').textContent='async with sem:';
+      ML.$('#rl93-out-box').setAttribute('class',safe?'s3':'s4');
+      ML.$('#rl93-out-t').textContent=safe?'200 OK ✓':'429 Risk';
+      ML.$('#rl93-out-s').textContent=safe?'0 dropped tasks':'lower k ≤ 15';
+    }
+  };
+  ML.$('#lab-rl-pred').addEventListener('click',e=>{
+    const p=e.target.dataset.p, m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#rl93-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#rl93-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Bare <code>gather()</code> fires all 1,000 coroutines at once — triggering 429s and socket exhaustion.':'❌ <b>Not quite!</b> <code>gather()</code> schedules all 1,000 immediately — click <b>Semaphore(k)</b> to bound concurrency.';
+      ML.award('d93-pred',2,'Predicted unbounded gather');
+    }
+    if(m){
+      rlMode=m; ML.$$('#lab-rl-pred [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); upd93();
+    }
+  });
+  kEl.oninput=upd93;
+
+  // 2. Zoom-In Schema & Active Recall
+  const rNote=ML.$('#rl-note'), rSvg=ML.$('#rl-svg'), rMacro=ML.$('#rl-macro');
+  const rInfo={
+    1:'<b>① Refill by dt:</b> Use <code>time.monotonic()</code> (never <code>time.time()</code>) so clock syncs cannot make <code>dt</code> negative.',
+    2:'<b>② Allow / 429:</b> Deduct 1 token if <code>tokens &gt;= 1</code>, else return 429 with <code>Retry-After</code>.',
+    3:'<b>③ Semaphore(k):</b> Bounds concurrent in-flight requests inside <code>asyncio.gather()</code>.',
+    4:'<b>④ Jittered Backoff:</b> Spreads retries across time to prevent synchronized thundering herds.',
+    5:'<b>⑤ Clean Release:</b> <code>async with sem:</code> guarantees the slot frees even when an exception occurs.'
+  };
+  ML.$('#lab-rl-recall').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-rl-recall [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      rSvg.style.display=z==='zoom'?'block':'none'; rMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='rl-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#rl-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      rNote.textContent=on?'Memory test ON: tap each “???” box to recall its gateway step!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#rl-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); rNote.innerHTML=rInfo[nd.dataset.step];
+    }
+  });
+
+  // 3. Contrastive Comparison
+  const cmp93={
+    rpm:[['s5','✗ O(100k) timestamps in RAM per tenant'],['s3','✓ O(1) RAM: just (tokens, last_ts) per tenant'],['s5','✗ Wrong tool — stores version history, not quotas']],
+    strict:[['s3','✓ Exact N-per-60s count with zero boundary burst'],['s4','~ Allows burst up to bucket capacity'],['s5','✗ Wrong tool — does not evict expired counts']],
+    ts:[['s5','✗ Evicts old timestamps — loses history'],['s5','✗ Only tracks current token count'],['s3','✓ O(log n) bisect_right finds latest val ≤ T']]
+  };
+  ML.$('#lab-rl-cmp').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-rl-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [sw,tb,tm]=cmp93[q];
+    ML.$('#cmp93-sw-b').setAttribute('class',sw[0]); ML.$('#cmp93-sw-t').textContent=sw[1];
+    ML.$('#cmp93-tb-b').setAttribute('class',tb[0]); ML.$('#cmp93-tb-t').textContent=tb[1];
+    ML.$('#cmp93-tm-b').setAttribute('class',tm[0]); ML.$('#cmp93-tm-t').textContent=tm[1];
+  };
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Separate <mark>Retriever evals</mark> (did we fetch the right chunks?) from <mark>Generator evals</mark> (did the LLM stick to those chunks?).</li><li>The <b>RAG Triad</b>: <mark>Context Recall/Precision</mark> (retriever), <mark>Faithfulness</mark> (no hallucination beyond context), and <mark>Answer Relevance</mark> (actually answers the user).</li><li>You cannot fix a retriever failure by tweaking the system prompt—measure the two stages separately!</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 24’s <b>RCVF</b> acronym and explain why a cross-encoder cannot scan 1,000,000 documents directly. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">When a RAG bot gives a wrong answer, there are two completely different suspects: either the <mark>retriever missed the right chunk</mark> (low Context Recall), or the <mark>LLM ignored the chunk and hallucinated</mark> (low Faithfulness). Measuring the <mark>RAG Triad</mark> tells you which component to fix.</div>
 <div class="scroll"><table>
@@ -25,22 +27,86 @@
 <tr><td>Answer Relevance = did the reply actually answer what was asked?</td><td>An example of a faithful answer that is still irrelevant: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-triad">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Diagnose the Failing RAG Bot (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="tr-pred">
+    <span class="mut" style="align-self:center">Your bot has <b>Context Recall = 0.25</b> and <b>Faithfulness = 0.95</b>, so it says <code>UNKNOWN</code> 75% of the time. What should you fix first?</span>
+    <button data-p="a">Rewrite the system prompt</button>
+    <button data-p="b">Fix the Retriever (chunking / BM25 / top-k)</button>
+    <button data-p="c">Lower temperature to 0</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated RAG Triad diagnostic dashboard for Context Recall, Faithfulness, and Answer Relevance">
+    <defs><marker id="mtr1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="150" height="68" rx="10" class="s5" id="tr-ret-box"/>
+    <text x="87" y="36" text-anchor="middle" font-size="12" font-weight="700">1. RETRIEVER</text>
+    <text x="87" y="55" text-anchor="middle" font-size="11" id="tr-ret-l1">Context Recall: 0.25</text>
+    <text x="87" y="72" text-anchor="middle" font-size="10.5" id="tr-ret-l2">Missing right chunks!</text>
+    <path d="M165 48H205" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtr1)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M165,48 L205,48"/></circle>
+    <rect x="209" y="14" width="150" height="68" rx="10" class="s3" id="tr-gen-box"/>
+    <text x="284" y="36" text-anchor="middle" font-size="12" font-weight="700">2. GENERATOR</text>
+    <text x="284" y="55" text-anchor="middle" font-size="11" id="tr-gen-l1">Faithfulness: 0.95</text>
+    <text x="284" y="72" text-anchor="middle" font-size="10.5" id="tr-gen-l2">Sticks to context ✓</text>
+    <path d="M362 48H398" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtr1)"/>
+    <rect x="402" y="14" width="126" height="68" rx="10" class="s4 svg-pulse" id="tr-fix-box"/>
+    <text x="465" y="42" text-anchor="middle" font-size="12" font-weight="700" id="tr-fix-t">FIX RETRIEVER</text>
+    <text x="465" y="62" text-anchor="middle" font-size="10.5" id="tr-fix-s">BM25 / chunking</text>
+    <text x="16" y="114" font-size="11" font-weight="700">Recall</text>
+    <rect x="95" y="102" width="425" height="16" rx="5" fill="var(--bg)"/><rect x="95" y="102" width="106" height="16" rx="5" class="s5 svg-bar" id="tr-b1"/>
+    <text x="16" y="140" font-size="11" font-weight="700">Faithfulness</text>
+    <rect x="95" y="128" width="425" height="16" rx="5" fill="var(--bg)"/><rect x="95" y="128" width="404" height="16" rx="5" class="s3 svg-bar" id="tr-b2"/>
+    <text x="16" y="166" font-size="11" font-weight="700">Relevance</text>
+    <rect x="95" y="154" width="425" height="16" rx="5" fill="var(--bg)"/><rect x="95" y="154" width="170" height="16" rx="5" class="s4 svg-bar" id="tr-b3"/>
+    <text x="16" y="194" font-size="11" fill="var(--mut)" id="tr-sub">Prompt-tuning cannot invent facts the retriever never fetched!</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-sc="ret">Retriever Bug (0.25 / 0.95)</button>
+    <button data-sc="hal">Hallucination Bug (0.90 / 0.35)</button>
+    <button data-sc="off">Off-Topic Bug (0.90 / 0.95 / 0.20)</button>
+  </div>
+  <div class="svg-lab-note" id="tr-note">Make a prediction above, then switch between the 3 RAG failure modes to see which component to fix.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: diagnosing RAG failures via the RAG triad">
+<div class="svg-lab" id="lab-d25-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Eval</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d25-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d25-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Golden Set into Triad Metrics to CI Gate">
+      <defs><marker id="md25" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="115" height="62" rx="10" class="s1"/><text x="69" y="49" text-anchor="middle" font-size="13" font-weight="700">Golden Set</text><text x="69" y="68" text-anchor="middle" font-size="11">Q + gold IDs</text>
+      <path d="M129 53H167" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md25)"/>
+      <rect x="171" y="16" width="122" height="74" rx="12" class="s2 svg-pulse"/><text x="232" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ RAG Triad ]</text><text x="232" y="67" text-anchor="middle" font-size="10.5">Recall · Faith · Rel</text>
+      <path d="M295 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md25)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">CI Gate</text><text x="391" y="68" text-anchor="middle" font-size="11">pass / block PR</text>
+    </svg>
+  </div>
+<svg data-steps id="d25-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: diagnosing RAG failures via the RAG triad">
 <defs><marker id="a25" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a25)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Golden test set</text><text x="165" y="58" text-anchor="middle" font-size="12">question + expected facts / doc IDs</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Check Context Recall</text><text x="165" y="148" text-anchor="middle" font-size="12">low? fix chunking, BM25, or reranker</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Check Faithfulness</text><text x="165" y="238" text-anchor="middle" font-size="12">low? tighten prompt, T=0, citations</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Check Answer Relevance</text><text x="165" y="328" text-anchor="middle" font-size="12">did it address the user’s real question?</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Gate in CI</text><text x="165" y="418" text-anchor="middle" font-size="12">re-run on every chunk/prompt change</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Golden test set</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">question + expected facts / doc IDs</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Check Context Recall</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">low? fix chunking, BM25, or reranker</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Check Faithfulness</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">low? tighten prompt, T=0, citations</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Check Answer Relevance</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">did it address the user’s real question?</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Gate in CI</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-run on every chunk/prompt change</text></g>
 </svg>
+  <div class="svg-lab-note" id="d25-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>RAG eval = open-book exam grading.</b> First check if the student brought the right textbook pages to the desk (<b>Context Recall</b>). Then check if their essay only states facts from those pages (<b>Faithfulness</b>) and actually answered the prompt (<b>Answer Relevance</b>).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Context Recall</b><br>Fraction of needed ground-truth facts/documents that actually appeared in the retrieved top-k chunks.</div>
@@ -57,6 +123,85 @@
 # Judge faithfulness with a structured rubric:
 # Prompt: "List each claim in the answer. Mark SUPPORTED or UNSUPPORTED by &lt;docs&gt;."</code></pre>
 
+<div class="svg-lab" id="lab-d25-contrast">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Holistic 1–5 Judge vs. Atomic Claim Decomposition</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-c="sneaky">1 Sneaky Fake Number</button>
+    <button data-c="clean">All Claims Grounded</button>
+    <button data-c="off">Faithful but Off-Topic</button>
+  </div>
+  <svg viewBox="0 0 520 115" role="img" aria-label="Side-by-side comparison of holistic scoring vs atomic claim verification">
+    <rect x="10" y="12" width="145" height="38" rx="8" class="s1"/><text x="82" y="35" text-anchor="middle" font-size="12" font-weight="700">Holistic 1–5 Score</text>
+    <path d="M158 31H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="12" width="308" height="38" rx="8" id="c25-hol-b" class="s5"/><text x="356" y="35" text-anchor="middle" font-size="11.5" id="c25-hol-t">✗ Gives 4/5 (“looks fluent!”) — misses fake ₹99 fee</text>
+
+    <rect x="10" y="64" width="145" height="38" rx="8" class="s2"/><text x="82" y="87" text-anchor="middle" font-size="12" font-weight="700">Claim-Level Check</text>
+    <path d="M158 83H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="64" width="308" height="38" rx="8" id="c25-clm-b" class="s3"/><text x="356" y="87" text-anchor="middle" font-size="11.5" id="c25-clm-t">✓ Claim 1 ✓ · Claim 2 ✗ (₹99 not in &lt;docs&gt;) → 0.50</text>
+  </svg>
+  <div class="svg-lab-note" id="c25-note">Atomic claim decomposition catches single-sentence hallucinations that holistic 1–5 ratings gloss over.</div>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+  // Lab 1: RAG Triad Diagnostic
+  const scData={
+    ret:{rb:'s5',rl1:'Context Recall: 0.25',rl2:'Missing right chunks!',gb:'s3',gl1:'Faithfulness: 0.95',gl2:'Sticks to context ✓',ft:'FIX RETRIEVER',fs:'BM25 / chunking',b1:[106,'s5'],b2:[404,'s3'],b3:[170,'s4'],sub:'Prompt-tuning cannot invent facts the retriever never fetched!'},
+    hal:{rb:'s3',rl1:'Context Recall: 0.90',rl2:'Right chunks found ✓',gb:'s5',gl1:'Faithfulness: 0.35',gl2:'Invented extra facts!',ft:'FIX GENERATOR',fs:'T=0 + strict prompt',b1:[382,'s3'],b2:[149,'s5'],b3:[310,'s4'],sub:'The right chunks are in the prompt, but the LLM is hallucinating beyond them.'},
+    off:{rb:'s3',rl1:'Context Recall: 0.90',rl2:'Right chunks found ✓',gb:'s3',gl1:'Faithfulness: 0.95',gl2:'Sticks to context ✓',ft:'FIX RELEVANCE',fs:'Answer the question!',b1:[382,'s3'],b2:[404,'s3'],b3:[85,'s5'],sub:'100% faithful to the wrong paragraph! Answer Relevance catches true-but-useless replies.'}
+  };
+  ML.$('#lab-triad').addEventListener('click',e=>{
+    const p=e.target.dataset.p,sc=e.target.dataset.sc;
+    if(p){
+      ML.$$('#tr-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#tr-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> With Context Recall = 0.25, the generator never sees the answer—fix chunking, BM25, or top-k!':'❌ <b>Not quite!</b> If Context Recall is 0.25, tweaking the prompt or temperature cannot recover missing chunks. Fix the <b>Retriever</b> first.';
+      ML.award('d25-pred',2,'Diagnosed RAG Triad failure');
+    }
+    if(sc){
+      ML.$$('#lab-triad [data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));
+      const d=scData[sc];
+      ML.$('#tr-ret-box').setAttribute('class',d.rb); ML.$('#tr-ret-l1').textContent=d.rl1; ML.$('#tr-ret-l2').textContent=d.rl2;
+      ML.$('#tr-gen-box').setAttribute('class',d.gb); ML.$('#tr-gen-l1').textContent=d.gl1; ML.$('#tr-gen-l2').textContent=d.gl2;
+      ML.$('#tr-fix-t').textContent=d.ft; ML.$('#tr-fix-s').textContent=d.fs;
+      ML.$('#tr-b1').setAttribute('width',d.b1[0]); ML.$('#tr-b1').setAttribute('class','svg-bar '+d.b1[1]);
+      ML.$('#tr-b2').setAttribute('width',d.b2[0]); ML.$('#tr-b2').setAttribute('class','svg-bar '+d.b2[1]);
+      ML.$('#tr-b3').setAttribute('width',d.b3[0]); ML.$('#tr-b3').setAttribute('class','svg-bar '+d.b3[1]);
+      ML.$('#tr-sub').textContent=d.sub;
+    }
+  });
+
+  // Lab 2: Zoom-In Schema & Active Recall
+  const d25Note=ML.$('#d25-note'),d25Svg=ML.$('#d25-svg'),d25Mac=ML.$('#d25-macro');
+  const d25Info={
+    1:'<b>① Golden test set:</b> Real user questions paired with gold doc IDs and expected facts.',
+    2:'<b>② Context Recall:</b> Did the retriever fetch the needed facts? If low, fix chunking/BM25/reranker.',
+    3:'<b>③ Faithfulness:</b> Is every claim in the answer supported by the retrieved chunks?',
+    4:'<b>④ Answer Relevance:</b> Did the reply actually address what the user asked?',
+    5:'<b>⑤ Gate in CI:</b> Re-run the triad on every chunking or prompt change to block regressions.'
+  };
+  ML.$('#lab-d25-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d25-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d25Svg.style.display=z==='zoom'?'block':'none'; d25Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d25-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d25-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d25Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d25-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d25Note.innerHTML=d25Info[nd.dataset.step];}
+  });
+
+  // Lab 3: Contrastive Judge
+  const c25Data={
+    sneaky:[['s5','✗ Gives 4/5 (“looks fluent!”) — misses fake ₹99 fee'],['s3','✓ Claim 1 ✓ · Claim 2 ✗ (₹99 not in <docs>) → 0.50'],'Atomic claim decomposition catches single-sentence hallucinations that holistic 1–5 ratings gloss over.'],
+    clean:[['s4','~ Gives 4/5 or 5/5 (noisy across runs)'],['s3','✓ Claim 1 ✓ · Claim 2 ✓ → deterministic 1.00'],'Claim-level verification is reproducible and pinpoints exact unsupported sentences.'],
+    off:[['s4','~ Gives 4/5 because text is true & polite'],['s3','✓ Faithfulness = 1.0, but Answer Relevance = 0.0'],'Even with 100% faithful claims, you still need Answer Relevance to catch off-topic replies.']
+  };
+  ML.$('#lab-d25-contrast').onclick=e=>{
+    const c=e.target.dataset.c; if(!c)return;
+    ML.$$('#lab-d25-contrast button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+    const [hol,clm,note]=c25Data[c];
+    ML.$('#c25-hol-b').setAttribute('class',hol[0]); ML.$('#c25-hol-t').textContent=hol[1];
+    ML.$('#c25-clm-b').setAttribute('class',clm[0]); ML.$('#c25-clm-t').textContent=clm[1];
+    ML.$('#c25-note').textContent=note;
+  };
+});</script>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why is evaluating end-to-end accuracy alone too vague for RAG?</b><br>If end-to-end score is 60%, you don’t know whether to tune chunking/BM25 (retriever) or system instructions (generator). Component metrics point straight to the bottleneck.</div>
@@ -68,6 +213,7 @@
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Prompt-tuning when Context Recall is 40% · Grading RAG with exact-string match · Trusting an uncalibrated LLM judge · Evaluating on synthetic toy questions instead of real user queries.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — RPF:</b> <i>Grade RAG with RPF.</i><br><b>R</b>ecall (did we fetch it?) · <b>P</b>recision (is it at the top?) · <b>F</b>aithfulness (did the LLM stick to it?).</div>
 <div class="box ana" data-palace data-e="📖,🎯,🔍,⚖️,🚦"><b>Memory palace: five stops in an exam hall</b>
@@ -77,6 +223,7 @@
 <li><b>Question header:</b> Essay actually answers what was asked — <i>Answer Relevance</i>.</li>
 <li><b>Grade gate:</b> Green light only when both retriever &amp; generator pass — <i>CI eval gate</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Take 5 RAG failures from any demo or project and classify each into <b>Retriever miss</b> vs. <b>Generator hallucination</b> vs. <b>Off-topic answer</b>:</p>
 <div class="scroll"><table>
@@ -85,6 +232,7 @@
 <tr><td>Low Faithfulness (generator)</td><td>___</td><td>Prompt / T=0 / citations</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: merging overlapping intervals)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
@@ -169,14 +317,17 @@ assert merge_spans([]) == [], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Context Recall is 35% on your RAG eval. What should you fix first?","o":["Rewrite the system prompt’s tone","Improve retrieval (chunking, BM25 hybrid search, or reranker)","Lower output temperature to 0","Add more few-shot style examples"],"a":1,"e":"If the right chunks are never retrieved, no prompt tweak can magically supply missing facts."},{"q":"What does Faithfulness measure in the RAG Triad?","o":["Whether retrieved chunks are sorted","Whether every claim in the answer is supported by the retrieved context","How fast the API responds","How many tokens were used"],"a":1,"e":"Faithfulness catches hallucinations—claims invented beyond the retrieved chunks."},{"q":"An answer is 100% faithful to the context but answers the wrong question. Which metric drops?","o":["Context Recall","Answer Relevance","Token count","Cosine similarity"],"a":1,"e":"Answer Relevance checks whether the response actually addresses the user’s question."},{"q":"Why must we sort intervals by start before merging overlapping spans?","o":["Python sets require it","Sorting guarantees overlapping intervals sit next to each other for a single linear pass","It reduces space to O(1)","It avoids binary search"],"a":1,"e":"Once sorted by start, one O(n) pass merges all overlaps cleanly."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>How do you diagnose whether a failing RAG system has a retriever problem or a generator problem? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Split the eval using the RAG Triad. Check Context Recall and Precision on the retriever first: if the ground-truth chunks aren’t in the top-k, fix chunking, metadata filters, hybrid search, or reranking. If the right chunks are present but the answer invents claims or ignores them, Faithfulness is low—fix the grounding prompt, lower temperature to 0, or enforce citations.</details>
 <div data-teach data-prompt="Explain to someone the RAG Triad (Context Recall, Faithfulness, Answer Relevance) and why separating retriever evals from generator evals saves days of debugging."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Evaluate Retriever (Recall/Precision) separately from Generator (Faithfulness).</li><li>Use the RAG Triad to pinpoint whether retrieval or generation failed.</li><li>Calibrate LLM-as-a-judge against human-labelled examples.</li></ol></div>

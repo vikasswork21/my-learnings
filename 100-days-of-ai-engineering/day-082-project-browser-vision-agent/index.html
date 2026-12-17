@@ -13,25 +13,97 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 12 unites <mark>Distributed GPUs</mark> (DDP/FSDP/TP), <mark>Agentic Evals</mark> (<code>pass^k</code>), <mark>Enterprise Governance</mark>, and <mark>Coding Sprints</mark>.</li><li>Build your browser agent around a <mark>deterministic state-machine loop</mark> (Observe Accessibility Tree + Screenshot → Typed Pydantic Action → Verify State → Self-Correct on error).</li><li>Enforce <mark>domain allowlists, <code>max_steps</code>, and HITL gates</mark> in pure Python guardrails before touching live pages.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 12 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 77–81. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-03-07" data-to="2027-03-11" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 11: Self-Correcting Browser + Vision Agent</h2>
 <div class="box key"><b>Goal.</b> Build an autonomous Playwright web agent that extracts numbered interactive elements (Set-of-Mark / Accessibility Tree), emits typed <code>BrowserAction</code> steps, catches selector/timeout failures to self-correct, and enforces domain allowlists + HITL confirmation on risky submits.</div>
 
+<div class="svg-lab" id="lab-bva-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Host Allowlist Security (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="bva-pred">
+    <span class="mut" style="align-self:center">Guardrail uses <code>'example.com' in url</code>. An attacker injects <code>https://evil.com/?q=example.com</code>. Predict:</span>
+    <button data-p="a">Blocked (403)</button>
+    <button data-p="b">Bypassed — visits evil.com!</button>
+    <button data-p="c">Playwright crashes</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Animated URL allowlist check comparing naive substring vs urlparse hostname">
+    <defs><marker id="m82a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="18" width="188" height="68" rx="10" class="s1"/>
+    <text x="106" y="40" text-anchor="middle" font-size="11.5" font-weight="700">INCOMING URL</text>
+    <text x="106" y="59" text-anchor="middle" font-size="10.5" id="bva-url-t">https://evil.com/?q=example.com</text>
+    <text x="106" y="75" text-anchor="middle" font-size="10" fill="var(--mut)" id="bva-host-t">hostname = "evil.com"</text>
+    <path d="M202 52H248" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M202,52 L248,52"/></circle>
+    <rect x="252" y="18" width="128" height="68" rx="10" class="s2 svg-pulse" id="bva-gate"/>
+    <text x="316" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="bva-gate-t">Naive 'in' Check</text>
+    <text x="316" y="64" text-anchor="middle" font-size="10.5" id="bva-gate-s">'example.com' in url</text>
+    <path d="M382 52H416" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82a)"/>
+    <rect x="420" y="18" width="108" height="68" rx="10" class="s5" id="bva-res"/>
+    <text x="474" y="46" text-anchor="middle" font-size="12" font-weight="700" id="bva-res-t">ALLOWED ✗</text>
+    <text x="474" y="64" text-anchor="middle" font-size="10" id="bva-res-s">Bypassed!</text>
+    <text x="16" y="118" font-size="11" fill="var(--mut)" id="bva-sub">Substring matching sees "example.com" in the query string; urlparse(url).hostname isolates "evil.com".</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-chk="naive">Naive 'in' Check (Vulnerable)</button>
+    <button data-chk="parse">urlparse().hostname ✓</button>
+    <button class="on" data-u="query">evil.com/?q=example.com</button>
+    <button data-u="sub">example.com.attacker.io</button>
+    <button data-u="ok">example.com/login</button>
+  </div>
+  <div class="svg-lab-note" id="bva-note">Make a prediction above, then toggle <b>urlparse().hostname</b> and test all 3 URLs.</div>
+</div>
+
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 11 Self-Correcting Browser Agent">
+<div class="svg-lab" id="lab-d82-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Loop</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d82-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d82-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Guard to Observe and Act to Verify and Self-Correct">
+      <defs><marker id="m82m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Guard</text><text x="72" y="68" text-anchor="middle" font-size="11">Allowlist + HITL</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Act ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">A11y + SoM + Click</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Verify</text><text x="389" y="68" text-anchor="middle" font-size="11">DOM diff / Retry</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Loop</b> above to inspect each stage of Project 11.</p>
+  </div>
+<svg data-steps id="d82-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 11 Self-Correcting Browser Agent">
 <defs><marker id="a82" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a82)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Domain Allowlist Check</text><text x="165" y="58" text-anchor="middle" font-size="12">block unapproved navigation URLs</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Extract A11y Tree + SoM</text><text x="165" y="148" text-anchor="middle" font-size="12">numbered elements + viewport PNG</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Plan Typed Action + HITL</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic BrowserAction · confirm submit</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Verify DOM Diff</text><text x="165" y="328" text-anchor="middle" font-size="12">did URL/DOM change? else log error</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Self-Correct (≤ max_steps)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-observe error &amp; pick alternate path</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Domain Allowlist Check</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">block unapproved navigation URLs</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Extract A11y Tree + SoM</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">numbered elements + viewport PNG</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Plan Typed Action + HITL</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic BrowserAction · confirm submit</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Verify DOM Diff</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">did URL/DOM change? else log error</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Self-Correct (≤ max_steps)</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-observe error &amp; pick alternate path</text></g>
 </svg>
+  <div class="svg-lab-note" id="d82-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
 <div class="box ana"><b>Analogy: a delivery drone with obstacle avoidance.</b> If a door is locked (selector timeout), the drone doesn’t keep ramming the door—it takes a fresh photo, spots the side entrance, and updates its flight plan within a strict battery budget (<code>max_steps</code>).</div>
+
+<div class="svg-lab" id="lab-d82-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Raw Page → SoM Tags → Typed Action → Loop Recovery</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Raw DOM</button>
+    <button data-f="1">2. SoM + A11y</button>
+    <button data-f="2">3. BrowserAction</button>
+    <button data-f="3">4. Loop Detect</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from raw webpage to Set-of-Mark to typed action to loop recovery">
+    <g id="d82-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d82-fade-note">Step 1: Raw HTML has thousands of nested <code>&lt;div&gt;</code> tags — too noisy for an LLM context window.</div>
+</div>
 
 <h3>Build steps (tick as you go)</h3>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
@@ -71,6 +143,7 @@ def check_url_allowed(url: str) -&gt; None:
 <li><b>Diff camera:</b> Checks if DOM actually changed — <i>Verify</i>.</li>
 <li><b>Detour sign:</b> Breaks loops and retries — <i>Self-correct</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question (with today’s DSA: Word Ladder Shortest Path BFS)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -162,17 +235,94 @@ def ladder_length(begin, end, word_list):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use urlparse(url).hostname instead of checking 'example.com' in url?","o":["Substring checks are trivially bypassed by evil.com/?q=example.com","urlparse is faster than 'in'","Playwright requires urlparse","Strings cannot contain dots"],"a":0,"e":"Always parse and compare the exact hostname."},{"q":"Why test browser agents against local HTML fixture pages in pytest?","o":["Live websites change and rate-limit CI; local fixtures test error recovery deterministically","Playwright cannot open HTTPS","HTML fixtures skip Python","To avoid assertions"],"a":0,"e":"Deterministic local fixtures catch regressions fast without flaky network calls."},{"q":"How do you stop a browser agent from clicking a disabled button 50 times?","o":["Track recent (url, action) pairs + DOM state hashes to detect loops and trigger re-planning","Increase timeout to 60s","Disable screenshots","Remove max_steps"],"a":0,"e":"Loop detection + max_steps halt stuck retries."},{"q":"In Word Ladder BFS, why remove words from word_set as soon as they are enqueued?","o":["Removing acts as an O(1) visited set so no word is enqueued multiple times","To sort words","To allow cycles","To reduce word length"],"a":0,"e":"Single-visit BFS guarantees shortest path in optimal time."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Walk through Project 11’s safety guards and self-correction loop. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Before navigating, <code>guardrails.py</code> checks <code>urlparse(url).hostname</code> against an allowlist and flags irreversible submits for HITL. At each step, the agent extracts a compact Accessibility Tree + screenshot, emits a typed <code>BrowserAction</code>, verifies whether the DOM/URL changed, and feeds any timeout or repeated-state loop back to the planner within a strict <code>max_steps</code> cap.</details>
 <div data-teach data-prompt="Explain to a peer why urlparse allowlists, local HTML fixture tests, and loop detection are essential for browser agents."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Validate exact <code>urlparse().hostname</code> allowlists and gate risky submits with HITL.</li><li>Detect repeated-state loops and feed DOM errors back for self-correction.</li><li>Test recovery deterministically against local HTML fixtures in pytest.</li></ol></div>
 <p class="mut">Tomorrow (Day 83, Sat 13 Mar): Project 11 Day 2 — Ship Browser Agent + Week 12 Interview Prep (5 Technical + 1 HR).</p>
 <div class="nav"><a href="../day-081-coding-sprint-2-trees-graphs-dp/">← Day 81</a><span class="mut">Next day coming soon</span></div>
-</main></body></html>
+</main>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. Allowlist Predict-First
+  const bLab=ML.$('#lab-bva-predict');
+  let chk='naive',uKey='query';
+  const urls={
+    query:['https://evil.com/?q=example.com','evil.com',true,false],
+    sub:['https://example.com.attacker.io','example.com.attacker.io',true,false],
+    ok:['https://example.com/login','example.com',true,true]
+  };
+  const updBva=()=>{
+    const [url,host,naivePass,parsePass]=urls[uKey];
+    ML.$('#bva-url-t').textContent=url;
+    ML.$('#bva-host-t').textContent='hostname = "'+host+'"';
+    const pass=chk==='naive'?naivePass:parsePass;
+    ML.$('#bva-gate-t').textContent=chk==='naive'?"Naive 'in' Check":'urlparse().hostname';
+    ML.$('#bva-gate-s').textContent=chk==='naive'?"'example.com' in url":'host in ALLOWED_HOSTS';
+    const res=ML.$('#bva-res');
+    if(uKey==='ok'){
+      res.setAttribute('class','s3'); ML.$('#bva-res-t').textContent='ALLOWED ✓'; ML.$('#bva-res-s').textContent='Trusted host';
+    }else if(pass){
+      res.setAttribute('class','s5'); ML.$('#bva-res-t').textContent='BYPASSED ✗'; ML.$('#bva-res-s').textContent='Visits '+host;
+    }else{
+      res.setAttribute('class','s3'); ML.$('#bva-res-t').textContent='BLOCKED ✓'; ML.$('#bva-res-s').textContent='PermissionError';
+    }
+  };
+  bLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,c=e.target.dataset.chk,u=e.target.dataset.u;
+    if(p){
+      ML.$$('#bva-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#bva-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Substring <code>"example.com" in url</code> matches the query parameter and lets the agent visit <code>evil.com</code>!':'❌ <b>Bypassed!</b> Because <code>"example.com"</code> appears in <code>?q=example.com</code>, naive substring matching returns <code>True</code>. Switch to <b>urlparse().hostname ✓</b> to block it.';
+      ML.award('d82-pred',2,'Predicted allowlist bypass');
+    }
+    if(c){chk=c; ML.$$('#lab-bva-predict [data-chk]').forEach(b=>b.classList.toggle('on',b.dataset.chk===c)); updBva();}
+    if(u){uKey=u; ML.$$('#lab-bva-predict [data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===u)); updBva();}
+  });
+  updBva();
+
+  // 2. Zoom-In Schema & Active Recall
+  const dNote=ML.$('#d82-note'),dSvg=ML.$('#d82-svg'),dMac=ML.$('#d82-macro');
+  const dInfo={
+    1:'<b>① Domain Allowlist:</b> Parse <code>urlparse(url).hostname</code> in pure Python before any Playwright navigation.',
+    2:'<b>② Extract A11y + SoM:</b> Number interactive elements <code>[1]..[N]</code> and capture viewport PNG.',
+    3:'<b>③ Typed Action + HITL:</b> Emit Pydantic <code>BrowserAction(click/type/scroll)</code>; pause for human approval on Submit/Pay.',
+    4:'<b>④ Execute + Verify DOM Diff:</b> Hash <code>(url, dom_snapshot)</code> to confirm the click actually changed page state.',
+    5:'<b>⑤ Self-Correct:</b> On timeout or repeated-state loop, feed the error back to re-plan within <code>max_steps</code>.'
+  };
+  ML.$('#lab-d82-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d82-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); dSvg.style.display=z==='zoom'?'block':'none'; dMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d82-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d82-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); dNote.textContent=on?'Memory test ON: tap each “???” box to recall its role!':'Labels visible. Click any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d82-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); dNote.innerHTML=dInfo[nd.dataset.step];}
+  });
+
+  // 3. Concreteness Fading Stepper
+  const fStage=ML.$('#d82-fade-stage'),fNote=ML.$('#d82-fade-note');
+  const fViews=[
+    `<rect x="30" y="24" width="440" height="80" rx="10" class="s5"/><text x="250" y="56" text-anchor="middle" font-size="13" font-weight="700">Raw HTML: 4,200 &lt;div&gt; nodes + CSS</text><text x="250" y="78" text-anchor="middle" font-size="11">~45k tokens · brittle selectors</text>`,
+    `<g><rect x="20" y="28" width="135" height="72" rx="8" class="s2"/><text x="87" y="58" text-anchor="middle" font-size="12" font-weight="700">[1] Search input</text><text x="87" y="78" text-anchor="middle" font-size="10.5">role=textbox</text><rect x="180" y="28" width="135" height="72" rx="8" class="s2"/><text x="247" y="58" text-anchor="middle" font-size="12" font-weight="700">[2] Cookie Close</text><text x="247" y="78" text-anchor="middle" font-size="10.5">role=button</text><rect x="340" y="28" width="140" height="72" rx="8" class="s4 svg-pulse"/><text x="410" y="58" text-anchor="middle" font-size="12" font-weight="700">[3] Submit</text><text x="410" y="78" text-anchor="middle" font-size="10.5">HITL flagged!</text></g>`,
+    `<g><rect x="30" y="26" width="190" height="76" rx="8" class="s3"/><text x="125" y="55" text-anchor="middle" font-size="12" font-weight="700">BrowserAction</text><text x="125" y="76" text-anchor="middle" font-size="11">click(id=2) # close modal</text><path d="M225 64H275" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="280" y="26" width="190" height="76" rx="8" class="s1"/><text x="375" y="55" text-anchor="middle" font-size="12" font-weight="700">Playwright Exec</text><text x="375" y="76" text-anchor="middle" font-size="11">DOM hash changed ✓</text></g>`,
+    `<g><rect x="25" y="26" width="205" height="76" rx="8" class="s5"/><text x="127" y="55" text-anchor="middle" font-size="12" font-weight="700">Same (url, action) ×2</text><text x="127" y="76" text-anchor="middle" font-size="11">Zero DOM diff detected!</text><path d="M235 64H275" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="280" y="26" width="195" height="76" rx="8" class="s3 svg-pulse"/><text x="377" y="55" text-anchor="middle" font-size="12" font-weight="700">Self-Correct</text><text x="377" y="76" text-anchor="middle" font-size="11">Scroll / dismiss / abort</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Raw HTML has thousands of nested <code>&lt;div&gt;</code> tags — too noisy for an LLM context window.',
+    'Step 2: Distill to Set-of-Mark IDs <code>[1]..[N]</code> + Accessibility roles, flagging risky submits for HITL.',
+    'Step 3: Model emits a typed Pydantic <code>BrowserAction</code>, then Playwright executes and verifies DOM change.',
+    'Step 4: If the same <code>(url, action)</code> repeats with zero DOM diff, loop detection forces a new strategy.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d82-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d82-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+});
+</script>
+</body></html>

@@ -13,23 +13,86 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 10 unites <mark>Production GraphRAG</mark> (entity resolution + local/global search), <mark>A2A Interop</mark> (Agent Cards + async tasks), <mark>GRPO Reasoning</mark>, and <mark>Browser/Synthetic Pipelines</mark>.</li><li>Expose your GraphRAG service behind an A2A <mark><code>/.well-known/agent.json</code></mark> Agent Card and <code>tasks/send</code> endpoint so any peer agent can delegate multi-hop research without sharing internal memory.</li><li>Enforce <mark>bearer auth + <code>max_hops</code> loop guards</mark> on every A2A delegation call from day one.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 10 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 63–67. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-02-21" data-to="2027-02-25" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 9: Hybrid GraphRAG + A2A Research Mesh</h2>
 <div class="box key"><b>Goal.</b> Build a two-service A2A mesh: (1) a <b>GraphRAG Specialist Agent</b> serving <code>/.well-known/agent.json</code> and executing entity-resolved 2-hop + global summary queries, and (2) a <b>Research Coordinator Agent</b> that discovers the specialist dynamically, delegates sub-questions, and merges cited artifacts.</div>
 
+<div class="svg-lab" id="lab-a2a">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Unbounded A2A vs. Guarded GraphRAG Mesh (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d68-pred">
+    <span class="mut" style="align-self:center">Coordinator calls Specialist, which delegates back to Coordinator with <b>no</b> <code>max_hops</code>. Predict:</span>
+    <button data-p="a">Completes in 2 hops</button>
+    <button data-p="b">Infinite loop &amp; bill spike</button>
+    <button data-p="c">Auto-merges citations</button>
+  </div>
+  <svg viewBox="0 0 540 230" role="img" aria-label="Animated A2A Coordinator and GraphRAG Specialist hop guard diagram">
+    <defs><marker id="md68" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="72" rx="10" class="s1"/>
+    <text x="94" y="36" text-anchor="middle" font-size="12" font-weight="700">COORDINATOR</text>
+    <text x="94" y="55" text-anchor="middle" font-size="11" id="d68-in1">POST /tasks/send</text>
+    <text x="94" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d68-in2">No auth · no hop cap</text>
+    <path d="M179 50H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md68)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M179,50 L236,50"/></circle>
+    <rect x="240" y="14" width="130" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="305" y="42" text-anchor="middle" font-size="12" font-weight="700">GraphRAG Peer</text>
+    <text x="305" y="62" text-anchor="middle" font-size="10.5" id="d68-peer">Delegates back A↔B</text>
+    <path d="M372 50H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md68)"/>
+    <rect x="412" y="14" width="116" height="72" rx="10" class="s5" id="d68-out"/>
+    <text x="470" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d68-out1">RUNAWAY!</text>
+    <text x="470" y="63" text-anchor="middle" font-size="10.5" id="d68-out2">Cycle A → B → A</text>
+    <line x1="20" y1="106" x2="520" y2="106" stroke="var(--warnb)" stroke-dasharray="6 4"/>
+    <rect x="175" y="95" width="190" height="22" rx="11" class="s5" id="d68-bdg-box"/>
+    <text x="270" y="110" text-anchor="middle" font-size="10.5" font-weight="700" id="d68-bdg">UNBOUNDED DELEGATION</text>
+    <text x="16" y="142" font-size="11.5" font-weight="700">Hop Budget &amp; Latency Guard (hops_remaining):</text>
+    <rect x="16" y="154" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="154" width="130" height="24" rx="6" class="s3 svg-bar" id="d68-bar"/>
+    <text x="26" y="170" font-size="11" font-weight="700" id="d68-bar-lbl">Hop 1 of 3: Bearer OK · 2-hop GraphRAG · DataPart ready</text>
+    <text x="16" y="204" font-size="11" fill="var(--mut)">Every A2A hop decrements <code>hops_remaining</code> and checks <code>visited_agents</code> to guarantee termination.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="unguarded">No Auth / No Hop Guard</button>
+    <button data-mode="guarded">Bearer + max_hops (The Fix ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Hop <input type="range" id="d68-hop" min="1" max="5" value="1" style="width:90px"> <b id="d68-hop-n">1</b></label>
+  </div>
+  <div class="svg-lab-note" id="d68-note">Make a prediction above, or toggle <b>No Auth / No Hop Guard</b> vs. <b>Bearer + max_hops</b> and drag the Hop slider.</div>
+</div>
+
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 9 Hybrid GraphRAG + A2A Research Mesh">
+<div class="svg-lab" id="lab-mesh">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Mesh</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d68-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d68-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Discover Card to A2A GraphRAG to Cited Synthesis">
+      <defs><marker id="mm68" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="124" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="13" font-weight="700">Discover</text><text x="74" y="68" text-anchor="middle" font-size="11">agent.json card</text>
+      <path d="M138 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm68)"/>
+      <rect x="178" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="13" font-weight="700">GraphRAG</text><text x="235" y="67" text-anchor="middle" font-size="10.5">Auth + 2-hop</text>
+      <path d="M294 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm68)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">Synthesize</text><text x="391" y="68" text-anchor="middle" font-size="11">DataPart cites</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Mesh</b> above to zoom into the full A2A + GraphRAG sequence.</p>
+  </div>
+<svg data-steps id="d68-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 9 Hybrid GraphRAG + A2A Research Mesh">
 <defs><marker id="a68" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a68)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Coordinator Reads Agent Card</text><text x="165" y="58" text-anchor="middle" font-size="12">discovers GraphRAG skills + auth</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send A2A Task (+ max_hops)</text><text x="165" y="148" text-anchor="middle" font-size="12">tasks/send with bearer token</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Specialist Runs GraphRAG</text><text x="165" y="238" text-anchor="middle" font-size="12">entity resolution + 2-hop + chunks</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE / Return Artifact</text><text x="165" y="328" text-anchor="middle" font-size="12">cited DataPart + TextPart</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Coordinator Synthesizes</text><text x="165" y="418" text-anchor="middle" font-size="12">final report with graph citations</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Coordinator Reads Agent Card</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">discovers GraphRAG skills + auth</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send A2A Task (+ max_hops)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">tasks/send with bearer token</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Specialist Runs GraphRAG</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">entity resolution + 2-hop + chunks</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Stream SSE / Return Artifact</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">cited DataPart + TextPart</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Coordinator Synthesizes</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">final report with graph citations</text></g>
 </svg>
+  <div class="svg-lab-note" id="d68-mesh-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
 <div class="box ana"><b>Analogy: a lead journalist calling a specialized intelligence desk.</b> The lead journalist (Coordinator) checks the desk’s directory card (Agent Card), sends a formal brief with a tracking ID (A2A Task), and receives a cited dossier (GraphRAG Artifact) without ever stepping inside the desk’s private archive.</div>
 
@@ -67,6 +130,28 @@ def send_task(payload: dict, authorization: str = Header(default="")):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Leaving A2A endpoints unauthenticated · Skipping <code>hops_remaining</code> loop guards · Returning plain text without structured source citations.</div>
 
+<div class="svg-lab" id="lab-not68">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Direct DB Coupling vs. MCP Tool vs. A2A Peer</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="team">Multi-hop Graph Across Teams</button>
+    <button data-q="tool">Local SQLite Tool Call</button>
+    <button data-q="cycle">Circular Delegation Risk</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of Direct DB, MCP Tool, and A2A Peer">
+    <rect x="10" y="12" width="115" height="36" rx="8" class="s1"/><text x="67" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Direct Neo4j DB</text>
+    <path d="M128 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="n68-d-b" class="s5"/><text x="354" y="34" text-anchor="middle" font-size="11" id="n68-d-t">✗ Tight coupling — schema changes break callers</text>
+
+    <rect x="10" y="60" width="115" height="36" rx="8" class="s2"/><text x="67" y="82" text-anchor="middle" font-size="11.5" font-weight="700">MCP (Agent→Tool)</text>
+    <path d="M128 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="n68-m-b" class="s4"/><text x="354" y="82" text-anchor="middle" font-size="11" id="n68-m-t">~ Great for tools, no peer task lifecycle</text>
+
+    <rect x="10" y="108" width="115" height="36" rx="8" class="s3"/><text x="67" y="130" text-anchor="middle" font-size="11.5" font-weight="700">A2A (Agent↔Agent)</text>
+    <path d="M128 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="n68-a-b" class="s3"/><text x="354" y="130" text-anchor="middle" font-size="11" id="n68-a-t">✓ Agent Card + opaque GraphRAG + DataPart cites</text>
+  </svg>
+</div>
+
 <h3>Memory hooks</h3>
 <div class="box key"><b>Acronym — CATH:</b> <i>Build a safe A2A + GraphRAG mesh with CATH.</i><br><b>C</b>ard discovery · <b>A</b>uth + <b>T</b>yped artifacts · <b>H</b>op-limit loop guard.</div>
 <div class="box ana" data-palace data-e="🪪,🔐,🕸️,📦,🛑"><b>Memory palace: five stops in an agent mesh</b>
@@ -76,6 +161,7 @@ def send_task(payload: dict, authorization: str = Header(default="")):
 <li><b>Typed dossier:</b> Returns <code>DataPart</code> + <code>TextPart</code> — <i>Artifacts</i>.</li>
 <li><b>Turnstile counter:</b> Stops at <code>hops_remaining == 0</code> — <i>Loop guard</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question (with today’s DSA: Bipartite Graph Check)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -170,17 +256,104 @@ def is_bipartite(n, edges):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why expose your GraphRAG specialist behind an A2A Agent Card instead of sharing its DB directly?","o":["It decouples internal Neo4j/NetworkX schemas behind a standard discovery & task contract","Because FastAPI cannot connect to databases","To disable citations","To skip auth"],"a":0,"e":"Opaque A2A boundaries keep specialist services independently deployable."},{"q":"How do you prevent infinite delegation loops in an A2A mesh?","o":["Pass and decrement a max_hops / hops_remaining guard on every task","Disable HTTP timeouts","Use 1-bit weights","Remove Agent Cards"],"a":0,"e":"Bounding delegation depth stops circular A → B → A loops."},{"q":"Why return structured DataPart citations alongside TextPart answers?","o":["So the Coordinator can deduplicate and verify exact source chunk IDs","To increase latency","To avoid JSON","To skip evaluation"],"a":0,"e":"Typed artifacts enable programmatic citation merging."},{"q":"When is an undirected graph bipartite?","o":["When it contains no odd-length cycles (is 2-colorable)","When it is a complete triangle","When all degrees are 2","Only when it is a tree"],"a":0,"e":"2-coloring BFS succeeds if and only if there are no odd cycles."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Describe Project 9’s A2A + GraphRAG mesh and the two safety guards you built into it. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>I built a two-service mesh where a GraphRAG Specialist exposes a <code>/.well-known/agent.json</code> Agent Card and a FastAPI <code>/tasks/send</code> endpoint backed by entity resolution and 2-hop graph + vector retrieval. A Coordinator discovers it dynamically, sends typed tasks with bearer authentication and a <code>hops_remaining</code> loop guard, and merges structured <code>DataPart</code> citations into a grounded report.</details>
 <div data-teach data-prompt="Explain to a peer how A2A Agent Cards, bearer auth, and max_hops guards keep a multi-agent GraphRAG mesh safe."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Expose GraphRAG behind an A2A Agent Card and async task endpoint.</li><li>Protect every A2A hop with bearer/OAuth auth and <code>max_hops</code> guards.</li><li>Return structured <code>DataPart</code> citations alongside text summaries.</li></ol></div>
 <p class="mut">Tomorrow (Day 69, Sat 27 Feb): Project 9 Day 2 — Ship GraphRAG + A2A Mesh + Week 10 Interview Prep (5 Technical + 1 HR).</p>
 <div class="nav"><a href="../day-067-synthetic-data-verifiable-rewards/">← Day 67</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const a=ML.$('#lab-a2a'),hopEl=ML.$('#d68-hop');
+  let mode='unguarded';
+  const hops=[
+    [130,'Hop 1 of 3: Bearer OK · 2-hop GraphRAG · DataPart ready','s3'],
+    [230,'Hop 2 of 3: Sub-query delegated · hops_remaining = 1','s3'],
+    [340,'Hop 3 of 3: Max depth reached · returning partial cites','s4'],
+    [450,'Hop 4: hops_remaining == 0 → Blocked cleanly!','s5'],
+    [508,'Hop 5: Unbounded mesh would have looped forever','s5']
+  ];
+  const updA=()=>{
+    const h=+hopEl.value; ML.$('#d68-hop-n').textContent=h;
+    const [w,lbl,cls]=hops[h-1];
+    const b=ML.$('#d68-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+    ML.$('#d68-bar-lbl').textContent=lbl;
+    if(mode==='unguarded'){
+      ML.$('#d68-in2').textContent='No auth · no hop cap';
+      ML.$('#d68-peer').textContent='Delegates back A↔B';
+      ML.$('#d68-out').setAttribute('class','s5');
+      ML.$('#d68-out1').textContent='RUNAWAY!'; ML.$('#d68-out2').textContent='Cycle A → B → A';
+      ML.$('#d68-bdg-box').setAttribute('class','s5'); ML.$('#d68-bdg').textContent='UNBOUNDED DELEGATION';
+    }else{
+      ML.$('#d68-in2').textContent='Bearer + hops_remaining=3';
+      ML.$('#d68-peer').textContent='2-hop GraphRAG + cites';
+      ML.$('#d68-out').setAttribute('class','s3');
+      ML.$('#d68-out1').textContent='VERIFIED ✓'; ML.$('#d68-out2').textContent='DataPart + TextPart';
+      ML.$('#d68-bdg-box').setAttribute('class','s3'); ML.$('#d68-bdg').textContent='AUTH + LOOP GUARDED';
+    }
+  };
+  a.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d68-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d68-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Circular delegation without <code>max_hops</code> loops forever — toggle <b>Bearer + max_hops</b> to see the fix.':'❌ <b>Not quite!</b> Without <code>hops_remaining</code>, A → B → A loops indefinitely and spikes API cost.';
+      ML.award('d68-pred',2,'Predicted A2A loop');
+    }
+    if(m){mode=m; ML.$$('#lab-a2a [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); updA();}
+  });
+  hopEl.oninput=updA;
+
+  const mNote=ML.$('#d68-mesh-note'),mSvg=ML.$('#d68-svg'),mMacro=ML.$('#d68-macro');
+  const mInfo={
+    1:'<b>① Agent Card:</b> Coordinator fetches <code>/.well-known/agent.json</code> to discover skills &amp; auth.',
+    2:'<b>② Send Task:</b> Posts to <code>/tasks/send</code> with <code>Bearer</code> header and <code>max_hops</code> budget.',
+    3:'<b>③ Specialist GraphRAG:</b> Resolves entity aliases, traverses 2-hop neighbors, and gathers chunks.',
+    4:'<b>④ Artifact Return:</b> Streams SSE updates and returns typed <code>DataPart</code> citations + <code>TextPart</code>.',
+    5:'<b>⑤ Synthesize:</b> Coordinator merges and deduplicates citations into the final grounded report.'
+  };
+  ML.$('#lab-mesh').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-mesh [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      mSvg.style.display=z==='zoom'?'block':'none'; mMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d68-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d68-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      mNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d68-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      mNote.innerHTML=mInfo[nd.dataset.step];
+    }
+  });
+
+  const n68Data={
+    team:[['s5','✗ Tight coupling — schema changes break callers'],['s4','~ Great for tools, no peer task lifecycle'],['s3','✓ Agent Card + opaque GraphRAG + DataPart cites']],
+    tool:[['s4','~ Works, but exposes raw DB credentials'],['s3','✓ Cleanest vertical Agent → Tool boundary'],['s4','~ Overkill if no peer reasoning is needed']],
+    cycle:[['s5','✗ No A2A hop tracking across services'],['s4','~ Tool calls are usually single-turn'],['s3','✓ hops_remaining + visited_agents halts cycles']]
+  };
+  ML.$('#lab-not68').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-not68 button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [d,m,a2]=n68Data[q];
+    ML.$('#n68-d-b').setAttribute('class',d[0]); ML.$('#n68-d-t').textContent=d[1];
+    ML.$('#n68-m-b').setAttribute('class',m[0]); ML.$('#n68-m-t').textContent=m[1];
+    ML.$('#n68-a-b').setAttribute('class',a2[0]); ML.$('#n68-a-t').textContent=a2[1];
+  };
+});
+</script>
 </main></body></html>

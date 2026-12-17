@@ -13,11 +13,43 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>At <mark>100M chunks</mark> (1536d float32), raw vectors need <mark>~600 GB RAM</mark> before HNSW graph overhead (~1 TB total!)—use <mark>Scalar/Binary Quantization (int8/1-bit) + DiskANN/IVF-PQ</mark> and two-stage rescoring to cut RAM 4–32×.</li><li>Shard indexes by <mark><code>tenant_id</code> / org</mark> for noisy-neighbor isolation and fast GDPR deletion, and enforce <mark>pre-filter ACLs</mark> before top-<code>k</code> selection.</li><li>Run <mark>CDC (Change Data Capture)</mark> incremental ingestion with content-hash deduplication so editing 1 doc doesn’t re-embed 100M chunks.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 83’s <b>TPGC</b> acronym and explain why Project 11 uses local HTML fixtures + <code>pass^3</code>. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A 10k-doc RAG prototype fits in 60 MB of RAM. At <mark>100M+ chunks</mark>, naive float32 HNSW explodes past 1 TB of RAM, post-filtering ACLs returns empty results, and full re-indexing takes weeks. Enterprise scale requires <mark>quantized ANN + rescoring</mark>, <mark>tenant-sharded routing</mark>, and <mark>CDC incremental updates</mark>.</div>
+
+<div class="svg-lab" id="lab-acl-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Pre-Filter vs. Post-Filter ACLs (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="acl-pred">
+    <span class="mut" style="align-self:center">An intern has access to only <code>1%</code> of 100M docs. You fetch global Top-10 ANN first, then post-filter ACLs. Predict:</span>
+    <button data-p="a">Always returns 10 hits</button>
+    <button data-p="b">Often returns 0 hits!</button>
+    <button data-p="c">2× higher recall</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated ACL pre-filtering vs post-filtering at 100M-doc scale">
+    <defs><marker id="m84a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="150" height="58" rx="10" class="s1"/><text x="87" y="38" text-anchor="middle" font-size="12" font-weight="700">100M Vector Index</text><text x="87" y="57" text-anchor="middle" font-size="10.5" id="acl-pct-t">User ACL: 1% docs</text>
+    <path d="M164 43H208" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m84a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M164,43 L384,43"/></circle>
+    <rect x="212" y="14" width="156" height="58" rx="10" class="s2 svg-pulse" id="acl-mid"/><text x="290" y="38" text-anchor="middle" font-size="12" font-weight="700" id="acl-mid-t">Post-Filter (Top-10)</text><text x="290" y="57" text-anchor="middle" font-size="10.5" id="acl-mid-s">Drops 99% after search</text>
+    <path d="M370 43H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m84a)"/>
+    <rect x="412" y="14" width="116" height="58" rx="10" class="s5" id="acl-out"/><text x="470" y="38" text-anchor="middle" font-size="12" font-weight="700" id="acl-out-t">0 Hits ✗</text><text x="470" y="57" text-anchor="middle" font-size="10.5" id="acl-out-s">Empty answer!</text>
+    <text x="16" y="104" font-size="11.5" font-weight="700">Authorized Hits Returned (out of 10 requested):</text>
+    <rect x="16" y="116" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="116" width="14" height="24" rx="6" class="s5 svg-bar" id="acl-bar"/>
+    <text x="26" y="132" font-size="11" font-weight="700" id="acl-bar-lbl">Post-Filter at 1% ACL → 0 / 10 hits survive</text>
+    <text x="16" y="168" font-size="11" fill="var(--mut)" id="acl-sub">Pre-filtering applies the user's ACL bitmask during ANN traversal so all Top-10 results are authorized.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="post">Post-Filter (Breaks!)</button>
+    <button data-m="pre">Pre-Filter Bitmap ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">User ACL Access <input type="range" id="acl-r" min="1" max="100" value="1" style="width:100px"> <b id="acl-r-val">1%</b></label>
+  </div>
+  <div class="svg-lab-note" id="acl-note">Make a prediction above, then toggle <b>Pre-Filter Bitmap ✓</b> and drag the ACL Access slider.</div>
+</div>
 <div class="scroll"><table>
 <tr><th>✍️ Scale Challenge</th><th>💭 Production Solution</th></tr>
 <tr><td>100M × 1536d × 4B ≈ 600 GB raw (+ HNSW ≈ 1 TB RAM).</td><td>Int8 / Binary quant + full-precision rescore on top 100: ________</td></tr>
@@ -25,23 +57,61 @@
 <tr><td>1,000 docs edited/deleted per minute across SharePoint/Drive.</td><td>CDC event stream + content-hash diffing: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 100M-Doc Enterprise RAG Architecture">
+<div class="svg-lab" id="lab-d84-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step 100M RAG</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d84-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d84-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: CDC Ingest to Quantized Retrieve to FP32 Rescore">
+      <defs><marker id="m84m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Ingest</text><text x="72" y="68" text-anchor="middle" font-size="11">CDC + sha256</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m84m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Search ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">Shard + Pre-ACL</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m84m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Rescore</text><text x="389" y="68" text-anchor="middle" font-size="11">FP32 + Cited LLM</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step 100M RAG</b> above to zoom into the full pipeline.</p>
+  </div>
+<svg data-steps id="d84-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: 100M-Doc Enterprise RAG Architecture">
 <defs><marker id="a84" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a84)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① CDC Incremental Ingest</text><text x="165" y="58" text-anchor="middle" font-size="12">hash diff · update only changed chunks</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Tenant-Sharded Router</text><text x="165" y="148" text-anchor="middle" font-size="12">route query to org’s shard(s)</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Quantized ANN + Pre-ACL</text><text x="165" y="238" text-anchor="middle" font-size="12">int8/binary + BM25 + ACL bitmap</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Full-Precision Rescore + Rerank</text><text x="165" y="328" text-anchor="middle" font-size="12">fetch top 100 FP32 from disk/SSD</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream Cited Answer</text><text x="165" y="418" text-anchor="middle" font-size="12">zero unauthorized chunk leakage</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① CDC Incremental Ingest</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">hash diff · update only changed chunks</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Tenant-Sharded Router</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">route query to org’s shard(s)</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Quantized ANN + Pre-ACL</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">int8/binary + BM25 + ACL bitmap</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Full-Precision Rescore + Rerank</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">fetch top 100 FP32 from disk/SSD</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream Cited Answer</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">zero unauthorized chunk leakage</text></g>
 </svg>
+  <div class="svg-lab-note" id="d84-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Quantized ANN + full-precision rescore = browsing thumbnails before opening 4K RAW photos.</b> Keeping 100M 4K RAW photos open in RAM crashes the computer; keep tiny int8/1-bit thumbnails in RAM to shortlist the top 100, then load only those 100 full vectors from NVMe SSD!</div>
 <div class="box ana"><b>CDC incremental indexing = editing one cell in a spreadsheet instead of re-typing all 100 million rows.</b> Content hashing skips unchanged chunks so updates finish in seconds.</div>
 </div>
 
+<div class="svg-lab" id="lab-d84-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: 100M × 1536d Vector RAM Compression</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Float32 (858 GB)</button>
+    <button data-f="1">2. Int8 (215 GB)</button>
+    <button data-f="2">3. 1-Bit Binary (27 GB)</button>
+    <button data-f="3">4. Two-Stage Rescore</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Vector RAM compression from Float32 to Int8 to 1-bit Binary with FP32 rescoring">
+    <g id="d84-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d84-fade-note">Step 1: Uncompressed float32 (4 bytes/dim × 1.5× HNSW) needs ~858 GB RAM — ~14× larger than a single 64 GB node.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Scalar / Binary Quantization</b><br>Compressing float32 vector dims to <code>int8</code> (4× smaller) or 1-bit binary (32× smaller) in RAM, then rescoring top candidates with exact float32 vectors on disk.</div>
@@ -55,6 +125,7 @@ def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhe
 
 # 100M × 1536d: float32 (4B) ≈ 858 GB vs int8 (1B) ≈ 215 GB vs binary (0.125B) ≈ 27 GB</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does post-filtering ACLs break at enterprise scale?</b><br>If an intern only has access to 1% of company docs, fetching top-20 globally and then filtering by ACLs will frequently return <b>0 documents</b>!</div>
@@ -66,6 +137,7 @@ def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhe
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Keeping 100M float32 HNSW vectors uncompressed in RAM · Post-filtering strict user ACLs · Re-embedding entire unchanged PDFs on minor edits.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — QTSC:</b> <i>Scale RAG to 100M docs with QTSC.</i><br><b>Q</b>uantized ANN + rescore · <b>T</b>enant sharding · <b>S</b>trict pre-filter ACLs · <b>C</b>DC hash-diff ingest.</div>
 <div class="box ana" data-palace data-e="🗜️,🏢,🔐,⚡,🎯"><b>Memory palace: five stops at a mega-library</b>
@@ -75,6 +147,7 @@ def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhe
 <li><b>Live conveyor:</b> Updates only edited pages — <i>CDC hash-diff</i>.</li>
 <li><b>4K reading room:</b> Rescores top 100 in full precision — <i>Rescore</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Compare approximate raw vector memory (without HNSW overhead) for <b>100M × 1536-dim</b> vectors:</p>
 <div class="scroll"><table>
@@ -84,6 +157,7 @@ def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhe
 <tr><td>1-bit Binary</td><td>0.125 bytes</td><td>________ GB</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Search in Rotated Sorted Array)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -171,17 +245,99 @@ assert search_rotated([], 5) == -1, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How do you cut 100M-doc vector RAM from ~600 GB+ down by 4–32× without losing recall?","o":["Use int8/binary quantization in RAM and rescore top 100 with full float32 vectors on disk","Delete 90% of documents","Use 16-dim embeddings only","Disable HNSW"],"a":0,"e":"Two-stage quantized ANN + full-precision rescoring preserves recall at a fraction of RAM."},{"q":"Why is post-filtering ACLs dangerous in multi-tenant enterprise RAG?","o":["Users with access to 1% of docs may get 0 results after top-k filtering","Post-filtering is O(1)","Vector DBs forbid metadata","It doubles RAM"],"a":0,"e":"Always apply ACL bitmasks during ANN retrieval (pre-filtering)."},{"q":"Why hash chunk contents before embedding during CDC updates?","o":["To skip re-embedding unchanged chunks when only 1 section of a large doc changed","To encrypt chunks","To disable BM25","To sort vectors"],"a":0,"e":"Content-hash diffing saves up to 98% of incremental re-embedding cost."},{"q":"In Search in Rotated Sorted Array, why is at least one half around mid always sorted?","o":["A single rotation pivot can fall in at most one of the two halves","Arrays have no duplicates only","Both halves are always sorted","Mid is always the pivot"],"a":0,"e":"Whichever half excludes the rotation pivot remains strictly sorted."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Design an enterprise RAG architecture for 100M documents with strict per-user ACLs and live updates. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Ingest updates via a CDC pipeline with SHA-256 content hashing so only modified chunks are re-embedded. Shard indexes by <code>tenant_id</code>, store int8/binary quantized vectors in RAM with pre-filtered ACL bitmasks + BM25 hybrid fusion, and rescore the top 100 candidates using exact float32 vectors on NVMe SSD before reranking and streaming cited answers.</details>
 <div data-teach data-prompt="Explain to an interviewer why 100M float32 vectors blow past 600 GB RAM and how quantized ANN + pre-ACL + CDC solve it."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use int8/binary quantization + disk rescoring to tame 100M-doc RAM.</li><li>Shard by tenant and pre-filter ACLs during ANN search.</li><li>Keep indexes fresh cheaply with CDC + content-hash diffing.</li></ol></div>
 <p class="mut">Tomorrow (Day 85, Mon 15 Mar): System Design Deep Dive 2 — Multi-Tenant Agent Platform &amp; Billing. DSA: Implement Queue Using Two Stacks.</p>
 <div class="nav"><a href="../day-083-ship-browser-vision-agent/">← Day 83</a><span class="mut">Next day coming soon</span></div>
-</main></body></html>
+</main>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. Pre-Filter vs Post-Filter ACL Predict-First
+  const aLab=ML.$('#lab-acl-predict'),rEl=ML.$('#acl-r');
+  let aclMode='post';
+  const updAcl=()=>{
+    const pct=+rEl.value;
+    ML.$('#acl-r-val').textContent=pct+'%';
+    ML.$('#acl-pct-t').textContent=`User ACL: ${pct}% docs`;
+    const bar=ML.$('#acl-bar');
+    if(aclMode==='post'){
+      const hits=Math.min(10,Math.round(10*(pct/100)));
+      ML.$('#acl-mid-t').textContent='Post-Filter (Top-10)';
+      ML.$('#acl-mid-s').textContent=`Drops ${100-pct}% after search`;
+      const cls=hits>=8?'s3':hits>=3?'s4':'s5';
+      ML.$('#acl-out').setAttribute('class',cls);
+      ML.$('#acl-out-t').textContent=`${hits} Hits ${hits===0?'✗':hits<10?'~':'✓'}`;
+      ML.$('#acl-out-s').textContent=hits===0?'Empty answer!':'Truncated top-10';
+      bar.setAttribute('width',Math.max(12,Math.round(508*(hits/10))));
+      bar.setAttribute('class','svg-bar '+cls);
+      ML.$('#acl-bar-lbl').textContent=`Post-Filter at ${pct}% ACL → ${hits} / 10 hits survive`;
+    }else{
+      ML.$('#acl-mid-t').textContent='Pre-Filter Bitmap';
+      ML.$('#acl-mid-s').textContent='ACL mask inside ANN';
+      ML.$('#acl-out').setAttribute('class','s3');
+      ML.$('#acl-out-t').textContent='10 Hits ✓';
+      ML.$('#acl-out-s').textContent='100% authorized';
+      bar.setAttribute('width',508);
+      bar.setAttribute('class','svg-bar s3');
+      ML.$('#acl-bar-lbl').textContent=`Pre-Filter at ${pct}% ACL → 10 / 10 authorized hits guaranteed`;
+    }
+  };
+  aLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){
+      ML.$$('#acl-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#acl-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> When 99% of global Top-10 docs are unauthorized, post-filtering drops all of them and returns <b>0 results</b>!':'❌ <b>Empty results!</b> Global Top-10 mostly hits restricted docs; post-filtering drops them leaving <b>0 hits</b>. Switch to <b>Pre-Filter Bitmap ✓</b>.';
+      ML.award('d84-pred',2,'Predicted post-filter ACL failure');
+    }
+    if(m){aclMode=m; ML.$$('#lab-acl-predict [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); updAcl();}
+  });
+  rEl.oninput=updAcl; updAcl();
+
+  // 2. Zoom-In Schema & Active Recall
+  const dNote=ML.$('#d84-note'),dSvg=ML.$('#d84-svg'),dMac=ML.$('#d84-macro');
+  const dInfo={
+    1:'<b>① CDC Ingest:</b> Stream doc edits/deletes and check <code>sha256(chunk_text)</code> so unchanged pages aren’t re-embedded.',
+    2:'<b>② Tenant Router:</b> Route queries to <code>tenant_id</code> shards for noisy-neighbor isolation and instant GDPR deletion.',
+    3:'<b>③ Quantized ANN + Pre-ACL:</b> Search compressed int8/binary vectors + BM25 while enforcing the user ACL bitmask.',
+    4:'<b>④ FP32 Rescore + Rerank:</b> Fetch exact float32 vectors for the top 100 candidates from NVMe SSD to restore ~99% recall.',
+    5:'<b>⑤ Cited Answer:</b> Stream grounded response with zero unauthorized document leakage.'
+  };
+  ML.$('#lab-d84-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d84-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); dSvg.style.display=z==='zoom'?'block':'none'; dMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d84-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d84-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); dNote.textContent=on?'Memory test ON: tap each “???” box to recall its layer!':'Labels visible. Click any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d84-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); dNote.innerHTML=dInfo[nd.dataset.step];}
+  });
+
+  // 3. Concreteness Fading Stepper
+  const fStage=ML.$('#d84-fade-stage'),fNote=ML.$('#d84-fade-note');
+  const fViews=[
+    `<g><text x="20" y="34" font-size="12" font-weight="700">Float32 + HNSW (4 B/dim)</text><rect x="20" y="48" width="460" height="28" rx="6" class="s5 svg-bar"/><text x="32" y="66" font-size="12" font-weight="700">~858 GB RAM — OOM on standard nodes!</text></g>`,
+    `<g><text x="20" y="34" font-size="12" font-weight="700">Scalar Int8 (1 B/dim · 4× smaller)</text><rect x="20" y="48" width="140" height="28" rx="6" class="s4 svg-bar"/><text x="170" y="66" font-size="12" font-weight="700">~215 GB RAM (fits 2–4 nodes)</text></g>`,
+    `<g><text x="20" y="34" font-size="12" font-weight="700">1-Bit Binary (0.125 B/dim · 32× smaller)</text><rect x="20" y="48" width="28" height="28" rx="6" class="s3 svg-bar"/><text x="58" y="66" font-size="12" font-weight="700">~27 GB RAM (fits 1 server!)</text></g>`,
+    `<g><rect x="20" y="26" width="190" height="76" rx="8" class="s3"/><text x="115" y="55" text-anchor="middle" font-size="12" font-weight="700">RAM: Binary Top-100</text><text x="115" y="76" text-anchor="middle" font-size="11">27 GB · &lt;5 ms shortlist</text><path d="M215 64H265" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="270" y="26" width="210" height="76" rx="8" class="s1 svg-pulse"/><text x="375" y="55" text-anchor="middle" font-size="12" font-weight="700">NVMe: FP32 Rescore</text><text x="375" y="76" text-anchor="middle" font-size="11">~99% recall at 32× less RAM</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Uncompressed float32 (4 bytes/dim × 1.5× HNSW) needs ~858 GB RAM — ~14× larger than a single 64 GB node.',
+    'Step 2: Scalar quantization to <code>int8</code> cuts memory 4× to ~215 GB with minimal accuracy drop.',
+    'Step 3: 1-bit binary quantization shrinks 100M vectors to ~27 GB RAM — fitting on a single machine.',
+    'Step 4: Two-stage retrieval shortlists Top-100 in RAM, then rescores those 100 with exact FP32 vectors on NVMe SSD.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d84-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d84-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+});
+</script>
+</body></html>

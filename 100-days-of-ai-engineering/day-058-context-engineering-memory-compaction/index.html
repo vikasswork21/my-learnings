@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Context engineering</mark> treats the context window as scarce RAM: bigger windows still suffer <mark>context rot</mark> (higher cost, slower TTFT, diluted attention).</li><li>Use <mark>compaction + offloading</mark>: write bulky tool outputs (10k-line logs) to files/scratchpads and keep only a concise summary + pointer in active context.</li><li>Separate long-horizon agent memory into <mark>Semantic</mark> (facts), <mark>Episodic</mark> (past runs), and <mark>Procedural</mark> (updated rules/skills).</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 57’s <b>DGFP</b> acronym and explain why speculative decoding preserves the exact target distribution. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Long-horizon coding and research agents run 30–100+ tool steps. Simply stuffing everything into a 1M-token window degrades reasoning (<mark>context rot</mark>) and explodes cost. Modern agents <mark>offload</mark> raw tool payloads to storage, <mark>compact</mark> older turns into structured summaries, and retrieve <mark>long-term memory</mark> on demand.</div>
 <div class="scroll"><table>
@@ -25,23 +27,69 @@
 <tr><td>Memory types: Semantic (facts), Episodic (episodes), Procedural (skills).</td><td>One example of procedural memory in an agent (e.g. AGENTS.md rule): ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-p58-rot">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Context Rot vs. Offload + Compact (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="p58-pred">
+    <span class="mut" style="align-self:center">A coding agent runs <code>pytest</code> (8,000 lines) and pastes the raw log into history at Turn 12. What happens by Turn 30?</span>
+    <button data-p="a">Reasoning gets sharper</button>
+    <button data-p="b">Context rot: attention dilutes, cost &amp; TTFT spike</button>
+    <button data-p="c">The LLM auto-deletes old logs</button>
+  </div>
+  <svg viewBox="0 0 540 225" role="img" aria-label="Animated comparison of raw context stuffing vs offloading and rolling compaction">
+    <defs><marker id="m58a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="154" height="68" rx="10" class="s1"/>
+    <text x="89" y="38" text-anchor="middle" font-size="12" font-weight="700">8k-Line Tool Output</text>
+    <text x="89" y="58" text-anchor="middle" font-size="10.5" fill="var(--mut)">pytest + stack traces</text>
+    <path d="M168 48H224" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m58a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M168,48 L224,48"/></circle>
+    <rect x="228" y="14" width="144" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="300" y="38" text-anchor="middle" font-size="12" font-weight="700" id="p58-mid-t">Raw Stuffing</text>
+    <text x="300" y="58" text-anchor="middle" font-size="10.5" id="p58-mid-s">Dumped into messages[]</text>
+    <path d="M374 48H410" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m58a)"/>
+    <rect x="414" y="14" width="114" height="68" rx="10" class="s5" id="p58-out-b"/>
+    <text x="471" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="p58-out-t">Context Rot</text>
+    <text x="471" y="58" text-anchor="middle" font-size="10.5" id="p58-out-s">High cost · Drift</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Active Context Window Fill &amp; Signal Quality:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="380" height="24" rx="6" class="s5 svg-bar" id="p58-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="p58-bar-lbl">Turn 20 (Raw): 96k tokens · 75% noise (Rot Risk!)</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="p58-sub">Stale tool dumps crowd out instructions and trigger “lost-in-the-middle” errors.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="raw">Raw Stuffing (Rot)</button>
+    <button data-mode="compact">Offload + Compact ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Turn <input type="range" id="p58-turn" min="5" max="40" step="5" value="20" style="width:90px"> <b id="p58-tn">20</b></label>
+  </div>
+  <div class="svg-lab-note" id="p58-note">Make a prediction above, or toggle <b>Raw Stuffing</b> vs. <b>Offload + Compact</b> and drag the Turn slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Agent context engineering and compaction loop">
+<div class="svg-lab" id="lab-p58-flow">
+  <div class="svg-lab-head"><b>🧠 Context Engineering Loop &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="p58-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="p58-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Agent context engineering and compaction loop">
 <defs><marker id="a58" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a58)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Static System + Rules</text><text x="165" y="58" text-anchor="middle" font-size="12">cacheable prefix · procedural memory</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Retrieve Semantic/Episodic</text><text x="165" y="148" text-anchor="middle" font-size="12">pull only relevant facts &amp; past lessons</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Offload Heavy Tool Outputs</text><text x="165" y="238" text-anchor="middle" font-size="12">save raw logs to disk · keep pointer</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Threshold? Compact History</text><text x="165" y="328" text-anchor="middle" font-size="12">summarize old turns · keep recent K raw</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Write Back Learned Rules</text><text x="165" y="418" text-anchor="middle" font-size="12">persist preferences across sessions</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Static System + Rules</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">cacheable prefix · procedural memory</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Retrieve Semantic/Episodic</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">pull only relevant facts &amp; past lessons</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Offload Heavy Tool Outputs</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">save raw logs to disk · keep pointer</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Threshold? Compact History</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">summarize old turns · keep recent K raw</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Write Back Learned Rules</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">persist preferences across sessions</text></g>
 </svg>
+  <div class="svg-lab-note" id="p58-flow-note">Tap any stage ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Context window = a carpenter’s workbench, disk/DB = the tool shed.</b> If you pile every scrap of wood and every 500-page manual onto your tiny workbench, you can’t find your hammer. Keep only today’s active blueprint on the bench and store raw logs in the shed!</div>
 <div class="box ana"><b>Rolling compaction = writing chapter summaries in a notebook.</b> Instead of re-reading all 400 pages of yesterday’s transcript before every turn, keep a crisp 1-page summary of decisions made + the last 4 raw messages.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Context Engineering</b><br>Curating the exact minimal, high-signal set of instructions, tools, retrieved facts, and compacted history in the model’s context window at each step.</div>
@@ -59,6 +107,29 @@ def compact_history(messages: list, keep_last: int = 6) -&gt; list:
     removals = [RemoveMessage(id=m.id) for m in messages[:-keep_last] if getattr(m, "id", None)]
     return removals + [summary] + messages[-keep_last:]</code></pre>
 
+<div class="svg-lab" id="lab-p58-mem">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Semantic vs. Episodic vs. Procedural Memory</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="fact">“User uses PostgreSQL 16”</button>
+    <button data-q="ep">“Tuesday’s deploy failed on OOM”</button>
+    <button data-q="proc">“Always run ruff before PRs”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side by side comparison of Semantic, Episodic, and Procedural memory">
+    <rect x="10" y="12" width="118" height="36" rx="8" class="s1"/><text x="69" y="34" text-anchor="middle" font-size="12" font-weight="700">Semantic</text>
+    <path d="M132 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="m58-sem-b" class="s3"/><text x="354" y="34" text-anchor="middle" font-size="11.5" id="m58-sem-t">✓ Stores timeless domain/user fact in profile</text>
+
+    <rect x="10" y="60" width="118" height="36" rx="8" class="s2"/><text x="69" y="82" text-anchor="middle" font-size="12" font-weight="700">Episodic</text>
+    <path d="M132 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="m58-ep-b" class="s4"/><text x="354" y="82" text-anchor="middle" font-size="11.5" id="m58-ep-t">~ Not a timestamped run/incident</text>
+
+    <rect x="10" y="108" width="118" height="36" rx="8" class="s4"/><text x="69" y="130" text-anchor="middle" font-size="12" font-weight="700">Procedural</text>
+    <path d="M132 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="m58-pr-b" class="s4"/><text x="354" y="130" text-anchor="middle" font-size="11.5" id="m58-pr-t">~ Not a reusable workflow rule or skill</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why keep the most recent K turns raw while compacting older turns?</b><br>The model needs exact variable names, error messages, and user wording from the last few turns, while older steps only matter for high-level decisions already made.</div>
@@ -70,6 +141,7 @@ def compact_history(messages: list, keep_last: int = 6) -&gt; list:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Compacting so aggressively that exact IDs/constraints are lost · Dumping raw 50 KB tool outputs directly into message history · Busting prompt caches by rewriting the top system prompt every turn.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — OCSM:</b> <i>Keep long-horizon agents sharp with OCSM.</i><br><b>O</b>ffload bulky outputs · <b>C</b>ompact older turns · <b>S</b>ubagent isolation · <b>M</b>emory tiers (Semantic / Episodic / Procedural).</div>
 <div class="box ana" data-palace data-e="🗄️,🗜️,🤖,🧠,⚡"><b>Memory palace: five stops at a tidy workshop</b>
@@ -79,6 +151,7 @@ def compact_history(messages: list, keep_last: int = 6) -&gt; list:
 <li><b>Three drawers:</b> Facts, Past Runs, and Rules — <i>Memory tiers</i>.</li>
 <li><b>Pinned header:</b> Never moves so prompt cache stays hot — <i>Static prefix</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each long-horizon agent problem to the right context engineering fix:</p>
 <div class="scroll"><table>
@@ -88,6 +161,7 @@ def compact_history(messages: list, keep_last: int = 6) -&gt; list:
 <tr><td>Subtask needs to search 20 files without polluting main chat</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Merge Intervals)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
@@ -171,17 +245,90 @@ assert merge_intervals([]) == [], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is context rot in long-running AI agents?","o":["Disk corruption","Accuracy degradation and latency growth as noisy/stale tool outputs fill the context window","Tokenization failure","Missing API keys"],"a":1,"e":"Large noisy contexts dilute attention even within 128k–1M token limits."},{"q":"How should an agent handle a 5,000-line log returned by a tool?","o":["Paste all 5,000 lines into chat history","Offload the raw log to storage/disk and keep a concise summary + pointer in context","Delete the log","Re-run the tool 5 times"],"a":1,"e":"Offloading keeps active context lean while preserving access to details if needed."},{"q":"Why keep the static system/tool prefix untouched during rolling compaction?","o":["To preserve provider prompt-cache hits on subsequent turns","Because strings are immutable in Python","To disable memory","To double token cost"],"a":0,"e":"Appending compacted summaries after the static prefix keeps prefix caching intact."},{"q":"In Merge Intervals, why sort by start time first?","o":["So all overlapping intervals become adjacent in a single O(n) pass","To sort by length","To make it O(n²)","To remove duplicates only"],"a":0,"e":"Sorting by start guarantees any interval that can overlap the current merged span comes next."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how context engineering, offloading, compaction, and memory tiers keep a 50-turn agent accurate and cheap. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Treat the context window like scarce RAM: offload large tool outputs to files with short pointers, isolate noisy research in subagents, and compact older turns into summaries once tokens cross a threshold while keeping the recent turns raw and the static prefix untouched for prompt caching. Persist long-term facts, past runs, and learned rules in semantic, episodic, and procedural memory tiers.</details>
 <div data-teach data-prompt="Explain to a teammate why a 1M-token window doesn’t eliminate the need for compaction and tool-output offloading."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Offload bulky tool outputs; keep pointers and summaries in context.</li><li>Compact older turns while keeping recent turns raw and static prefixes cached.</li><li>Separate Semantic, Episodic, and Procedural long-horizon memory.</li></ol></div>
 <p class="mut">Tomorrow (Day 59, Wed 17 Feb): Open-Source AI Contributions — Reading Codebases, PRs &amp; Issue Triage. DSA: Word Break DP.</p>
 <div class="nav"><a href="../day-057-speculative-decoding-kv-compression/">← Day 57</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const p58=ML.$('#lab-p58-rot'),tEl=ML.$('#p58-turn');
+  let mode='raw';
+  const updRot=()=>{
+    const t=+tEl.value; ML.$('#p58-tn').textContent=t;
+    if(mode==='raw'){
+      const tok=Math.round(t*4.8), w=Math.min(508,90+t*10.5), cls=t>=25?'s5':'s4';
+      ML.$('#p58-mid-t').textContent='Raw Stuffing'; ML.$('#p58-mid-s').textContent='Dumped into messages[]';
+      ML.$('#p58-out-b').setAttribute('class','s5'); ML.$('#p58-out-t').textContent='Context Rot'; ML.$('#p58-out-s').textContent='High cost · Drift';
+      const b=ML.$('#p58-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+      ML.$('#p58-bar-lbl').textContent='Turn '+t+' (Raw): ~'+tok+'k tokens · '+(t>=25?'Overflow & rot!':'Growing noise');
+      ML.$('#p58-sub').textContent='Stale tool dumps crowd out instructions and trigger “lost-in-the-middle” errors.';
+    }else{
+      const tok=Math.min(24,10+Math.round(t*0.35)), w=155;
+      ML.$('#p58-mid-t').textContent='Offload + Compact'; ML.$('#p58-mid-s').textContent='Pointer + last 6 raw';
+      ML.$('#p58-out-b').setAttribute('class','s3'); ML.$('#p58-out-t').textContent='Lean Context'; ML.$('#p58-out-s').textContent='Cache Hit ✓';
+      const b=ML.$('#p58-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar s3');
+      ML.$('#p58-bar-lbl').textContent='Turn '+t+' (Compacted): ~'+tok+'k tokens · High signal & cached prefix';
+      ML.$('#p58-sub').textContent='Raw logs live on disk with a 1-line pointer; old turns compact cleanly without busting prompt cache.';
+    }
+  };
+  p58.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#p58-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#p58-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Dumping 8,000-line logs into history dilutes attention and spikes TTFT &amp; cost.':'❌ <b>Not quite!</b> The LLM never auto-deletes history — raw logs cause context rot until you offload and compact.';
+      ML.award('d58-pred',2,'Predicted context rot behavior');
+    }
+    if(m){mode=m;ML.$$('#lab-p58-rot [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updRot();}
+  });
+  tEl.oninput=updRot; updRot();
+
+  const fNote=ML.$('#p58-flow-note');
+  const sInfo={
+    1:'<b>① Static System + Rules:</b> Keep instructions &amp; tool schemas pinned at the top for prompt-cache hits.',
+    2:'<b>② Retrieve Memory:</b> Pull only relevant Semantic facts and Episodic lessons for the current task.',
+    3:'<b>③ Offload Outputs:</b> Write bulky logs/JSON to disk and keep a concise summary + path pointer.',
+    4:'<b>④ Rolling Compaction:</b> Summarize older turns past threshold while keeping the last K turns raw.',
+    5:'<b>⑤ Write Back Rules:</b> Persist newly learned preferences into Procedural memory (skills/rules).'
+  };
+  ML.$('#lab-p58-flow').addEventListener('click',e=>{
+    if(e.target.id==='p58-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#p58-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      fNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any stage ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#p58-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); fNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const memData={
+    fact:[['s3','✓ Stores timeless domain/user fact in profile'],['s4','~ Not a timestamped run/incident'],['s4','~ Not a reusable workflow rule or skill']],
+    ep:[['s4','~ Not a permanent fact — specific past event'],['s3','✓ Logs trajectory & root cause of Tuesday’s run'],['s4','~ Only becomes procedural once turned into a rule']],
+    proc:[['s4','~ Not just a passive fact'],['s4','~ Not a one-off historical log'],['s3','✓ Updates system rule / AGENTS.md for future tasks']]
+  };
+  ML.$('#lab-p58-mem').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-p58-mem button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [s,ep,pr]=memData[q];
+    ML.$('#m58-sem-b').setAttribute('class',s[0]); ML.$('#m58-sem-t').textContent=s[1];
+    ML.$('#m58-ep-b').setAttribute('class',ep[0]); ML.$('#m58-ep-t').textContent=ep[1];
+    ML.$('#m58-pr-b').setAttribute('class',pr[0]); ML.$('#m58-pr-t').textContent=pr[1];
+  };
+});
+</script>
 </main></body></html>

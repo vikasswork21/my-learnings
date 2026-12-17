@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>The model asks, your code acts. The model picks a tool and fills in its inputs; your app is the one that actually runs it.</li><li>The loop: user message, model asks for a tool, your code runs it, the result goes back with the matching ID, then the model writes the final answer.</li><li>Tools are doorways into your system. Write clear names and descriptions (they are instructions), validate every input, and send a useful error back instead of crashing.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 10’s flow (define the schema, ask for that shape, parse, validate, decide) and recite SGCD and TRA. Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A model only produces text, so it cannot check the weather or convert money itself. With <mark>tool calling</mark> you describe your functions to the model. When a question needs one, the model <mark>asks for it</mark> by name with the inputs filled in. <mark>Your code runs it</mark> and sends the result back, tagged with the request’s <mark>ID</mark>. Then the model uses the result to write its answer.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Tool names and descriptions are instructions to the model.</td><td>A tool from my own work, with a name and a one-line description: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: the tool-calling loop">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,6 +39,42 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Model gives the answer</text><text x="165" y="418" text-anchor="middle" font-size="12">written from the tool result</text>
 </svg>
 
+<div class="svg-lab" id="lab-tool-loop">
+  <div class="svg-lab-head"><b>🔄 Interactive Motion: Request → Act → Return Tool Loop</b><span class="pill pill-pat">ARRF Loop</span></div>
+  <div class="svg-lab-ctl" id="tl-ctl">
+    <button class="on" data-st="0">1. User Asks</button>
+    <button data-st="1">2. Model Requests</button>
+    <button data-st="2">3. Code Runs Tool</button>
+    <button data-st="3">4. Return w/ ID</button>
+    <button data-st="4">5. Final Answer</button>
+    <button data-bug="swap" id="tl-bug-btn">IDs: Matched ✓</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated tool calling request-act-return loop">
+    <defs><marker id="mtl" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="20" width="136" height="60" rx="10" class="s1" id="tl-b0"/>
+    <text x="82" y="44" text-anchor="middle" font-size="11.5" font-weight="700">① User / App</text>
+    <text x="82" y="64" text-anchor="middle" font-size="10">“50 USD in INR?”</text>
+    <path d="M152 50H198" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtl)"/>
+    <rect x="202" y="14" width="142" height="72" rx="10" class="s2 svg-pulse" id="tl-b1"/>
+    <text x="273" y="40" text-anchor="middle" font-size="12" font-weight="700">② LLM (Brain)</text>
+    <text x="273" y="60" text-anchor="middle" font-size="10" id="tl-llm-s">Picks tool + args</text>
+    <path d="M346 50H392" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtl)"/>
+    <rect x="396" y="20" width="132" height="60" rx="10" class="s3" id="tl-b2"/>
+    <text x="462" y="44" text-anchor="middle" font-size="11.5" font-weight="700">③ Your Code</text>
+    <text x="462" y="64" text-anchor="middle" font-size="10">Validate → Run</text>
+    <path d="M462 82V122H348" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtl)"/>
+    <rect x="196" y="102" width="150" height="44" rx="10" class="s4" id="tl-b3"/>
+    <text x="271" y="122" text-anchor="middle" font-size="11" font-weight="700" id="tl-id-h">④ ToolMessage(id=c1)</text>
+    <text x="271" y="138" text-anchor="middle" font-size="10" id="tl-id-s">result: 4,250 INR</text>
+    <path d="M194 124H82V84" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtl)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="3.6s" repeatCount="indefinite" path="M82,50 L273,50 L462,50 L462,124 L271,124 L82,124 L82,50"/></circle>
+    <rect x="14" y="156" width="514" height="28" rx="7" class="s3" id="tl-out-box"/>
+    <text x="271" y="174" text-anchor="middle" font-size="11" font-weight="700" id="tl-out-lbl">Step 1: User asks + app sends tool schemas (name, description, typed args) to LLM.</text>
+  </svg>
+  <div class="svg-lab-note" id="tl-note">Step through <b>1 → 5</b> to trace who does what, or toggle <b>IDs: Swapped</b> to see why <code>tool_call_id</code> matters!</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>The model = a manager who can only write numbered sticky notes.</b> The manager cannot open the safe or phone the bank. They write “Note 7: get today’s USD to INR rate” and the clerk (your code) does it, then brings the answer back with note 7 attached. The note number is the tool call ID.</div>
@@ -43,6 +82,7 @@
 <div class="box ana"><b>Validating inputs = a receptionist checking the visitor form.</b> Even if the manager signed the request, the receptionist checks it before anyone enters the server room. Never open the door just because the request arrived.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Tool</b><br>A function you describe to the model: a name, a description of when to use it, and typed inputs.</div>
@@ -55,6 +95,7 @@
 <div class="box def"><b>Input validation</b><br>Checking the model’s inputs before running anything, especially tools that change or delete data.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: walk through the loop</h2>
 <div class="demo" id="tl"><p class="mut">Question: “Is it raining in Hyderabad, and what is 50 USD in INR?” Two tools exist: <code>get_weather(city)</code> and <code>convert_currency(amount, from_cur, to_cur)</code>. Press <b>Next step</b>. At the result step, choose whether the IDs match. (Scripted, with made-up numbers.)</p>
 <div class="ctl" id="tlc"><button data-a="n">Next step ▶</button><button data-a="r">Reset</button><button data-a="g">Send results with the right IDs</button><button data-a="b">Send results with swapped IDs</button></div>
@@ -72,6 +113,7 @@ if(n===5){seen.add(good?'g':'b');if(seen.size>=2)ML.award('loop-d11',5,'Tool loo
 ML.$('#tlc').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='n'&&n<5)n++;if(a==='r')n=0;if(a==='g')good=true;if(a==='b')good=false;draw()};
 draw()})</script>
 
+<hr class="sec-sep">
 <h2>5 · Who does what, and how to design a tool</h2>
 <div class="scroll"><table>
 <tr><th>Step</th><th>Who</th><th>What happens</th></tr>
@@ -89,6 +131,34 @@ draw()})</script>
 <tr><td>Validate inputs before anything that changes data</td><td>Run whatever the model wrote</td></tr>
 <tr><td>Return a clear error message on failure</td><td>Crash, or return nothing</td></tr>
 </table></div>
+
+<div class="svg-lab" id="lab-tool-safety">
+  <div class="svg-lab-head"><b>🛡️ Interactive Motion: Tool Gatekeeper &amp; Input Validation</b><span class="pill pill-space">Safety Boundary</span></div>
+  <div class="svg-lab-ctl" id="ts-ctl">
+    <button class="on" data-ts="0">Valid Call (amount=50) ✓</button>
+    <button data-ts="1">Bad Input (amount=-50) ✗</button>
+    <button data-ts="2">Vague Description ⚠️</button>
+  </div>
+  <svg viewBox="0 0 540 130" role="img" aria-label="Animated tool input validation and description routing">
+    <defs><marker id="mts" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="20" width="155" height="76" rx="10" class="s1"/>
+    <text x="87" y="44" text-anchor="middle" font-size="11" font-weight="700">MODEL REQUEST</text>
+    <text x="87" y="63" text-anchor="middle" font-size="10" id="ts-1-1">convert_currency(</text>
+    <text x="87" y="78" text-anchor="middle" font-size="10" id="ts-1-2">50, "USD", "INR")</text>
+    <path d="M167 58H198" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mts)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M167,58 L198,58"/></circle>
+    <rect x="202" y="20" width="146" height="76" rx="10" class="s2 svg-pulse"/>
+    <text x="275" y="44" text-anchor="middle" font-size="11" font-weight="700">YOUR GATEKEEPER</text>
+    <text x="275" y="63" text-anchor="middle" font-size="10" id="ts-2-1">Check amount &gt; 0</text>
+    <text x="275" y="78" text-anchor="middle" font-size="10" id="ts-2-2">Check valid currency</text>
+    <path d="M350 58H382" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mts)"/>
+    <circle r="4" fill="var(--anab)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M350,58 L382,58"/></circle>
+    <rect x="386" y="20" width="144" height="76" rx="10" class="s3" id="ts-3-box"/>
+    <text x="458" y="44" text-anchor="middle" font-size="11" font-weight="700" id="ts-3-h">RUNS SAFELY ✓</text>
+    <text x="458" y="64" text-anchor="middle" font-size="10.5" id="ts-3-s">Returns 4,250 INR</text>
+  </svg>
+  <div class="svg-lab-note" id="ts-note">✅ <b>Valid input:</b> Gatekeeper verifies types, ranges, and permissions before executing the function.</div>
+</div>
 <p class="mut">The shape of the code in LangChain. Exact names depend on the version; the idea is the same everywhere:</p>
 <pre><code>from langchain_core.tools import tool
 from langchain_core.messages import ToolMessage
@@ -110,6 +180,7 @@ for call in ai.tool_calls:                           # each call has a name, arg
     messages.append(ToolMessage(str(result), tool_call_id=call["id"]))
 final = model_with_tools.invoke(messages)            # the model ANSWERS</code></pre>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: will the model pick the right tool?</h2>
 <div class="demo" id="tp"><p class="mut">Choose how the two tools are described, then pick a question and see what the model does. (Scripted, for illustration.)</p>
 <div class="ctl" id="tpm"><button data-m="c">Clear descriptions</button><button data-m="v">Vague descriptions</button></div>
@@ -127,6 +198,7 @@ ML.$('#tpm').onclick=e=>{const a=e.target.dataset.m;if(!a)return;m=a;draw()};
 ML.$('#tpq').onclick=e=>{const a=e.target.dataset.q;if(a===undefined)return;o.dataset.q=a;draw()};
 draw()})</script>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why can’t the model just run the tool?</b><br>It only produces text. It can write “call get_weather for Hyderabad” but has no hands. Your app does the running, which keeps security, cost and error handling in your hands.</div>
@@ -137,6 +209,7 @@ draw()})</script>
 </div>
 <div class="box warn"><b>Pitfalls:</b> running whatever the model asks without checking · sending results back without the matching ID · crashing on a failed tool instead of returning an error · vague or overlapping tool names · tools with big free-text inputs · giving a tool more power than needed (delete when read would do) · a tool loop with no cap on rounds.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym 1: ARRF</b> → “<b>A</b>lways <b>R</b>equest <b>R</b>ice <b>F</b>irst” = <b>A</b>sk (model asks), <b>R</b>un (your code runs it), <b>R</b>eturn (result with the ID), <b>F</b>inal (model answers).<br><b>Acronym 2: NDI</b> → “<b>N</b>aan, <b>D</b>al, <b>I</b>dli” = what a tool needs: <b>N</b>ame, <b>D</b>escription, typed <b>I</b>nputs.</div>
 <div class="box ana" data-palace data-e="🙋,📝,🏃,📌,📢"><b>Memory palace: Secunderabad railway station, 5 stops.</b>
@@ -146,6 +219,7 @@ draw()})</script>
 <li><b>Notice board:</b> the answer comes back pinned to slip 7, with other slips pinned to their own answers. <i>(Result with the matching ID)</i></li>
 <li><b>Loudspeaker:</b> the clerk reads the answer out to the passenger, and a sign says “system down, try platform 2” when a tool fails. <i>(Final answer, errors sent back)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weather and currency tools (15 min)</h2>
 <p>Give a model two tools: a weather tool and a currency tool (fake data is fine). Ask three questions and record what it chose each time. For the third, ask for a city that does not exist, and make your tool return a clear error message instead of crashing. Fill in:</p>
 <div class="scroll"><table><tr><th>Question</th><th>Tools I expected</th><th>Tools it called</th><th>Inputs correct?</th><th>Final answer correct?</th></tr>
@@ -154,6 +228,7 @@ draw()})</script>
 <tr><td>City that does not exist</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 <p>Then answer in one line: what did the model do with the error message, and which tool description would you reword?</p>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: longest run without a repeated tool</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -256,17 +331,71 @@ for n in range(0, 8):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"In the basic tool-calling loop, who actually runs the tool?","o":["The model itself","Your application code","The tokenizer","The user"],"a":1,"e":"The model only produces a request with a name, inputs and an ID. Your code runs the tool and sends the result back."},{"q":"Why does each tool request carry an ID?","o":["To bill the call","So each result is matched to the request it answers","To choose the model","To encrypt the inputs"],"a":1,"e":"One turn can contain several requests, or the same tool twice. The ID keeps the results matched to the right requests."},{"q":"A tool fails because the city was not found. What is the best response?","o":["Send a clear error back to the model as the tool result","Crash the app","Retry the same call forever","Hide the failure and make up an answer"],"a":0,"e":"A useful error lets the model fix its inputs or explain the problem to the user."},{"q":"Why must you validate a model’s tool inputs?","o":["Because tools are slow","Because the inputs are generated text and can be missing, wrong or unsafe","Because validation makes the model faster","Because the inputs are always correct"],"a":1,"e":"Check inputs before anything that changes or deletes data. The model’s request is not the same as permission."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>A teammate says: “The model called our delete_order tool, so the model deleted the order.” Explain what really happened, what could go wrong, and what guards you would add, in 30 seconds.</b></p>
 <details><summary>Model answer</summary>The model only wrote a request: a tool name, inputs and an ID. Our code decided to run it, so our code deleted the order. What could go wrong is that the inputs are generated text, so the order ID could be wrong, missing or influenced by something in the conversation. I would validate the inputs, check that the user is allowed to delete that order, give the tool the least power it needs (or ask for a confirmation step before deleting), cap the number of tool rounds, and return a clear error to the model when a check fails.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, how a model uses a tool: who decides, who runs it, what the ID is for, and what you do when something goes wrong."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>The model asks, your code acts: ARRF (ask, run, return, final).</li><li>Every request has an ID and every result goes back with it. A tool needs a name, description and typed inputs (NDI).</li><li>Validate inputs, send errors back, and cap the rounds.</li></ol></div>
 <p class="mut">Tomorrow (Day 12, Fri 1 Jan): Project 1 begins, a structured extraction API (text to JSON with Pydantic), which uses Days 10 and 11.</p>
 <div class="nav"><a href="../day-010-structured-output/">← Day 10</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  let step=0,swapped=false;
+  const steps=[
+    ['s1','Step 1: User asks + app sends tool schemas (name, description, typed args) to LLM.','Step 1: <b>User asks</b> — the model only sees your tool descriptions, not their code.'],
+    ['s2','Step 2: Model requests convert_currency(50, "USD", "INR") with id="call_1".','Step 2: <b>Model asks</b> — nothing has run yet; it only emitted a JSON tool request + ID.'],
+    ['s3','Step 3: Your code validates args (50 > 0) and runs the FX function → 4,250 INR.','Step 3: <b>Your code acts</b> — validate inputs before touching databases or APIs!'],
+    ['s4','Step 4: App sends ToolMessage("4250 INR", tool_call_id="call_1") back to LLM.','Step 4: <b>Return with matching ID</b> — lets the model pair parallel tool results.'],
+    ['s3','Step 5: Model reads ToolMessage and writes: “50 USD is about 4,250 INR.”','Step 5: <b>Final answer</b> — grounded in the real tool result your code returned.']
+  ];
+  const drawTl=()=>{
+    ML.$$('#tl-ctl [data-st]').forEach(b=>b.classList.toggle('on',+b.dataset.st===step));
+    ML.$('#tl-bug-btn').textContent=swapped?'IDs: Swapped ✗':'IDs: Matched ✓';
+    ML.$('#tl-bug-btn').classList.toggle('on',swapped);
+    ML.$('#tl-id-h').textContent=swapped?'④ ToolMessage(id=WRONG!)':'④ ToolMessage(id=c1)';
+    ML.$('#tl-id-s').textContent=swapped?'swapped weather/FX!':'result: 4,250 INR';
+    ML.$('#tl-b3').setAttribute('class',swapped?'s5':'s4');
+    if(swapped&&step>=3){
+      ML.$('#tl-out-box').setAttribute('class','s5');
+      ML.$('#tl-out-lbl').textContent='✗ Swapped IDs: Model thinks 50 USD = 24 INR and Hyderabad is 4,250 °C!';
+      ML.$('#tl-note').innerHTML='🚨 <b>Bug:</b> When parallel tool IDs are swapped, the model attaches each answer to the wrong question.';
+    }else{
+      const d=steps[step];
+      ML.$('#tl-out-box').setAttribute('class',d[0]);
+      ML.$('#tl-out-lbl').textContent=d[1];
+      ML.$('#tl-note').innerHTML=d[2];
+    }
+  };
+  ML.$('#tl-ctl').addEventListener('click',e=>{
+    const s=e.target.dataset.st;
+    if(s!==undefined){step=+s;drawTl();ML.award('d11-tl',2,'Walked tool loop')}
+    if(e.target.dataset.bug){swapped=!swapped;drawTl()}
+  });
+
+  const tsData=[
+    ['convert_currency(','50, "USD", "INR")','Check amount > 0','Check valid currency','s3','RUNS SAFELY ✓','Returns 4,250 INR','✅ <b>Valid input:</b> Gatekeeper verifies types, ranges, and permissions before executing the function.'],
+    ['convert_currency(','-50, "USD", "INR")','amount <= 0 → BLOCK!','Don’t crash app','s5','ERROR RETURNED ✗','“amount must be > 0”','🛡️ <b>Input validation caught it:</b> Instead of crashing or charging negative money, return a clear error string so the model can self-correct.'],
+    ['tool_b(query=','"rain + 50 USD")','Description: “Gets info”','Model guessed wrong!','s4','WRONG TOOL ⚠️','Misrouted request','⚠️ <b>Vague descriptions:</b> Tool names and docstrings are instructions to the model — vague ones cause misrouting.']
+  ];
+  ML.$('#ts-ctl').addEventListener('click',e=>{
+    const i=e.target.dataset.ts; if(i===undefined)return;
+    ML.$$('#ts-ctl button').forEach(b=>b.classList.toggle('on',b.dataset.ts===i));
+    const d=tsData[+i];
+    ML.$('#ts-1-1').textContent=d[0]; ML.$('#ts-1-2').textContent=d[1];
+    ML.$('#ts-2-1').textContent=d[2]; ML.$('#ts-2-2').textContent=d[3];
+    ML.$('#ts-3-box').setAttribute('class',d[4]); ML.$('#ts-3-h').textContent=d[5]; ML.$('#ts-3-s').textContent=d[6];
+    ML.$('#ts-note').innerHTML=d[7];
+    ML.award('d11-ts',2,'Tested tool gatekeeper');
+  });
+});
+</script>
 </main></body></html>

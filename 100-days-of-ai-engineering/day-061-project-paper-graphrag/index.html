@@ -13,23 +13,44 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 9 bridges <mark>Research Implementation</mark> (3-pass reading, PyTorch shape checks), <mark>Inference Frontier</mark> (Speculative/GQA/Flash), and <mark>Context + Portfolio Craft</mark>.</li><li>Standard vector RAG fails on <mark>multi-hop queries</mark> across disconnected docs; combining entity-relation graphs (NetworkX/Neo4j) with vector chunks (<mark>GraphRAG</mark>) solves them.</li><li>Verify your minimal PyTorch paper layer against <code>torch.nn.functional</code> with <code>torch.allclose</code> before wiring it into any experiment.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 9 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 56–60. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-02-14" data-to="2027-02-18" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 8: Paper Reproduction + GraphRAG Prototype</h2>
 <div class="box key"><b>Goal.</b> Build two high-signal artifacts in one clean repo: (1) a <mark>60-line PyTorch paper reproduction</mark> (Scaled Dot-Product Attention or LoRA) verified against official PyTorch ops, and (2) a <mark>GraphRAG prototype</mark> extracting <code>(subject, relation, object)</code> triples into NetworkX + vector chunks for 2-hop QA.</div>
 
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 8 Paper Reproduction and GraphRAG">
+<div class="svg-lab" id="lab-p8">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Pipeline</button>
+      <button data-z="macro">2-Track Macro</button>
+      <button id="p8-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="p8-macro" style="display:none">
+    <svg viewBox="0 0 460 115" role="img" aria-label="Macro view: PyTorch Paper Track and GraphRAG Track">
+      <defs><marker id="mm61" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="18" width="190" height="74" rx="10" class="s1 svg-pulse"/><text x="107" y="45" text-anchor="middle" font-size="12.5" font-weight="700">Track 1: PyTorch Layer</text><text x="107" y="65" text-anchor="middle" font-size="11">my_sdpa → allclose(1e-5)</text>
+      <path d="M206 55H254" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm61)"/>
+      <rect x="258" y="18" width="190" height="74" rx="10" class="s3 svg-pulse"/><text x="353" y="45" text-anchor="middle" font-size="12.5" font-weight="700">Track 2: GraphRAG</text><text x="353" y="65" text-anchor="middle" font-size="11">Triples → 2-Hop → Eval</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Pipeline</b> above to zoom into every build step.</p>
+  </div>
+<svg data-steps id="p8-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 8 Paper Reproduction and GraphRAG">
 <defs><marker id="a61" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a61)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Minimal PyTorch Layer</text><text x="165" y="58" text-anchor="middle" font-size="12">shape-checked (B, H, T, d) module</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reference + 1-Batch Test</text><text x="165" y="148" text-anchor="middle" font-size="12">allclose(1e-5) + loss → 0</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Extract Entity Triples</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic schema → NetworkX DiGraph</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Hybrid Graph + Vector Query</text><text x="165" y="328" text-anchor="middle" font-size="12">2-hop neighborhood + chunk context</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare Multi-Hop Recall</text><text x="165" y="418" text-anchor="middle" font-size="12">vector-only vs. GraphRAG eval</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Minimal PyTorch Layer</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">shape-checked (B, H, T, d) module</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Reference + 1-Batch Test</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">allclose(1e-5) + loss → 0</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Extract Entity Triples</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic schema → NetworkX DiGraph</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Hybrid Graph + Vector Query</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">2-hop neighborhood + chunk context</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Compare Multi-Hop Recall</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">vector-only vs. GraphRAG eval</text></g>
 </svg>
+  <div class="svg-lab-note" id="p8-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
 <div class="box ana"><b>Analogy: detective’s corkboard + photo archive.</b> Vector search finds individual photos matching a keyword, while GraphRAG draws the red yarn connecting Suspect A → Company B → Supplier C across three separate folders.</div>
 
@@ -53,6 +74,52 @@ def my_sdpa(q, k, v):  # q,k,v: (B, H, T, D)
 q, k, v = [torch.randn(2, 4, 8, 16) for _ in range(3)]
 assert torch.allclose(my_sdpa(q, k, v), F.scaled_dot_product_attention(q, k, v), atol=1e-5)</code></pre>
 
+<div class="svg-lab" id="lab-sdpa">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Scaled Dot-Product Attention Check (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="sdpa-pred">
+    <span class="mut" style="align-self:center"><code>q,k,v</code> have <code>d_k=16</code>. You drop <code>/ math.sqrt(16)</code> in <code>my_sdpa</code>. Predict <code>torch.allclose(..., atol=1e-5)</code>:</span>
+    <button data-p="a">Passes silently</button>
+    <button data-p="b">Fails — 4× larger logits skew softmax</button>
+    <button data-p="c">Shape mismatch crash</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated PyTorch attention scaling and allclose check">
+    <defs><marker id="ms61" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="16" width="125" height="64" rx="9" class="s1"/><text x="72" y="42" text-anchor="middle" font-size="11.5" font-weight="700">Q @ Kᵀ</text><text x="72" y="60" text-anchor="middle" font-size="10.5">(2, 4, 8, 8)</text>
+    <path d="M138 48H182" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms61)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M138,48 L182,48"/></circle>
+    <rect x="186" y="16" width="135" height="64" rx="9" class="s5 svg-pulse" id="sdpa-mid"/><text x="253" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="sdpa-mid-t">No 1/√d_k Scale</text><text x="253" y="60" text-anchor="middle" font-size="10.5" id="sdpa-mid-s">softmax saturates!</text>
+    <path d="M324 48H368" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms61)"/>
+    <rect x="372" y="16" width="156" height="64" rx="9" class="s5" id="sdpa-out"/><text x="450" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="sdpa-out-t">allclose: FAIL ✗</text><text x="450" y="60" text-anchor="middle" font-size="10.5" id="sdpa-out-s">max diff ~ 0.34 &gt; 1e-5</text>
+    <text x="14" y="114" font-size="11.5" font-weight="700" id="sdpa-bar-lbl">Logit Std Dev (d_k = 16): 4.0× unscaled → spiky gradients</text>
+    <rect x="14" y="126" width="512" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="126" width="260" height="22" rx="6" class="s5 svg-bar" id="sdpa-bar"/>
+    <text x="14" y="170" font-size="10.5" fill="var(--mut)">Dividing by √d_k keeps dot-product variance at ~1.0 regardless of head dimension.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="bug">Buggy (No √d_k)</button>
+    <button data-mode="fix">Fixed (/ √d_k ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">d_k <input type="range" id="sdpa-dk" min="1" max="4" value="2" style="width:85px"> <b id="sdpa-dk-n">16</b></label>
+  </div>
+  <div class="svg-lab-note" id="sdpa-note">Make a prediction above, or toggle <b>Buggy</b> vs <b>Fixed</b> and slide <code>d_k</code>.</div>
+</div>
+
+<div class="svg-lab" id="lab-hop">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Vector-Only RAG vs. Hybrid GraphRAG</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="twohop">“Who supplies Acme’s chip?” (2-hop)</button>
+    <button data-q="onehop">“Acme’s 2026 revenue?” (1-hop)</button>
+    <button data-q="impact">“Products using Foundry Z?” (chain)</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Comparison of Vector-Only RAG and Hybrid GraphRAG">
+    <rect x="10" y="12" width="130" height="38" rx="8" class="s1"/><text x="75" y="35" text-anchor="middle" font-size="12" font-weight="700">Vector-Only RAG</text>
+    <path d="M144 31H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="12" width="308" height="38" rx="8" id="hop-v-b" class="s5"/><text x="356" y="35" text-anchor="middle" font-size="11" id="hop-v-t">✗ Misses — Doc 1 has Acme, Doc 2 has Foundry Z</text>
+    <rect x="10" y="62" width="130" height="38" rx="8" class="s3"/><text x="75" y="85" text-anchor="middle" font-size="12" font-weight="700">Hybrid GraphRAG</text>
+    <path d="M144 81H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="62" width="308" height="38" rx="8" id="hop-g-b" class="s3"/><text x="356" y="85" text-anchor="middle" font-size="11" id="hop-g-t">✓ Walks Acme → ChipCo → Foundry Z + chunks</text>
+  </svg>
+</div>
+
 <h3>The “why?” ladder</h3>
 <div data-flash>
 <div class="box why"><b>Why test custom attention against <code>F.scaled_dot_product_attention</code>?</b><br>A 1-line transpose or missing <code>1/√d_k</code> scale silently breaks training; <code>torch.allclose(..., atol=1e-5)</code> catches math bugs immediately.</div>
@@ -72,6 +139,7 @@ assert torch.allclose(my_sdpa(q, k, v), F.scaled_dot_product_attention(q, k, v),
 <li><b>2-hop flashlight:</b> Walks <code>A → B → C</code> — <i>Graph expansion</i>.</li>
 <li><b>Scorecard:</b> Proves GraphRAG beats vector-only on multi-hop — <i>Eval</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question (with today’s DSA: Cycle Detection in Directed Graph)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
@@ -158,17 +226,75 @@ assert has_cycle(3, []) is False, "no edges"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why check a custom PyTorch attention layer with torch.allclose(..., atol=1e-5)?","o":["To verify exact numerical agreement with PyTorch’s official reference op","To speed up GPU memory","To skip unit tests","To disable autograd"],"a":0,"e":"allclose catches missing scaling factors or wrong transpose dimensions immediately."},{"q":"When does GraphRAG outperform standard vector-only RAG?","o":["On single-keyword lookups","On multi-hop questions connecting entities across separate documents","When documents have 1 sentence","When latency must be 1 ms"],"a":1,"e":"Graph traversal bridges disconnected chunks via shared entity-relation edges."},{"q":"Why use Pydantic schemas when extracting knowledge-graph triples?","o":["To enforce consistent entity/relation structure before inserting into NetworkX/Neo4j","To compress images","To avoid Python dicts","To disable LLMs"],"a":0,"e":"Structured extraction keeps graph nodes and edges clean and queryable."},{"q":"In 3-color DFS, what does hitting a neighbor with state == 1 mean?","o":["A diamond DAG","A directed cycle (back-edge to an active ancestor)","An isolated node","A leaf node"],"a":1,"e":"state == 1 means the node is still on the active recursion stack."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Explain both halves of Project 8—how you verify a minimal PyTorch paper layer and why GraphRAG solves multi-hop QA. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>For the paper layer, I annotate every tensor shape, verify numerical equivalence against PyTorch’s official op using <code>torch.allclose</code>, and overfit 1 tiny batch to confirm gradients flow. For GraphRAG, I extract normalized <code>(head, relation, tail)</code> triples with Pydantic into NetworkX and combine 2-hop graph neighborhoods with vector chunks to answer multi-hop questions vector-only RAG misses.</details>
 <div data-teach data-prompt="Explain to a peer how 2-hop graph expansion + vector chunks solve multi-hop questions that standard top-k vector search misses."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Verify minimal PyTorch paper modules with <code>torch.allclose</code> + 1-batch overfit.</li><li>Use Pydantic-extracted triples + NetworkX for 2-hop GraphRAG retrieval.</li><li>Benchmark GraphRAG vs. vector-only RAG on multi-hop eval questions.</li></ol></div>
 <p class="mut">Tomorrow (Day 62, Sat 20 Feb): Project 8 Day 2 — Ship Paper + GraphRAG Repo + Week 9 Interview Prep (5 Technical + 1 HR).</p>
 <div class="nav"><a href="../day-060-portfolio-polish-case-studies/">← Day 60</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const p8=ML.$('#lab-p8'),p8Note=ML.$('#p8-note'),p8Svg=ML.$('#p8-svg'),p8Mac=ML.$('#p8-macro');
+  const p8Info={
+    1:'<b>① Minimal PyTorch Layer:</b> Write ~60 lines with explicit <code>(B, H, T, d)</code> shape assertions.',
+    2:'<b>② Reference + 1-Batch Test:</b> Verify against <code>F.scaled_dot_product_attention</code> with <code>torch.allclose(..., atol=1e-5)</code>.',
+    3:'<b>③ Extract Entity Triples:</b> Use a Pydantic <code>Triple(head, relation, tail)</code> schema to populate a NetworkX DiGraph.',
+    4:'<b>④ Hybrid Graph + Vector Query:</b> Combine 2-hop graph neighbors with top-k vector chunks.',
+    5:'<b>⑤ Compare Multi-Hop Recall:</b> Benchmark Vector-Only vs. GraphRAG on 10+ multi-hop questions.'
+  };
+  p8.addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-p8 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));p8Svg.style.display=z==='zoom'?'block':'none';p8Mac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='p8-blank'){const on=e.target.classList.toggle('on');ML.$$('#p8-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));p8Note.textContent=on?'Memory test ON: tap each “???” box to recall its step!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#p8-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');p8Note.innerHTML=p8Info[nd.dataset.step]}
+  });
+
+  const sdpa=ML.$('#lab-sdpa'),dkEl=ML.$('#sdpa-dk'),dks=[4,16,64,256];let sMode='bug';
+  const updSdpa=()=>{
+    const d=dks[+dkEl.value-1],sq=Math.sqrt(d);ML.$('#sdpa-dk-n').textContent=d;
+    const b=ML.$('#sdpa-bar');
+    if(sMode==='bug'){
+      ML.$('#sdpa-mid').setAttribute('class','s5 svg-pulse');ML.$('#sdpa-mid-t').textContent='No 1/√d_k Scale';ML.$('#sdpa-mid-s').textContent=`${sq}× larger logits`;
+      ML.$('#sdpa-out').setAttribute('class','s5');ML.$('#sdpa-out-t').textContent='allclose: FAIL ✗';ML.$('#sdpa-out-s').textContent='softmax saturates!';
+      b.setAttribute('width',Math.min(512,90+sq*26));b.setAttribute('class','svg-bar s5');
+      ML.$('#sdpa-bar-lbl').textContent=`Logit Std Dev (d_k = ${d}): ${sq}× unscaled → spiky gradients`;
+    }else{
+      ML.$('#sdpa-mid').setAttribute('class','s3 svg-pulse');ML.$('#sdpa-mid-t').textContent=`Scaled (/ √${d} = ${sq})`;ML.$('#sdpa-mid-s').textContent='variance = 1.0';
+      ML.$('#sdpa-out').setAttribute('class','s3');ML.$('#sdpa-out-t').textContent='allclose: PASS ✓';ML.$('#sdpa-out-s').textContent='max diff < 1e-6';
+      b.setAttribute('width',120);b.setAttribute('class','svg-bar s3');
+      ML.$('#sdpa-bar-lbl').textContent=`Logit Std Dev (d_k = ${d}): 1.0× normalized → healthy softmax`;
+    }
+  };
+  sdpa.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){ML.$$('#sdpa-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#sdpa-note').innerHTML=p==='b'?'✅ <b>Correct!</b> Without <code>1/√d_k</code>, dot products grow by 4× and <code>torch.allclose</code> fails immediately.':'❌ <b>Not quite!</b> Shapes still match, but logits are 4× too large—click <b>Fixed</b> to verify.';ML.award('d61-sdpa',2,'Predicted attention scaling')}
+    if(m){sMode=m;ML.$$('#lab-sdpa [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updSdpa()}
+  });
+  dkEl.oninput=updSdpa;
+
+  const hopData={
+    twohop:[['s5','✗ Misses — Doc 1 has Acme, Doc 2 has Foundry Z'],['s3','✓ Walks Acme → ChipCo → Foundry Z + chunks']],
+    onehop:[['s3','✓ Fast direct match on “Acme 2026 revenue”'],['s4','~ Works, but graph traversal adds extra ms']],
+    impact:[['s5','✗ Misses — only retrieves chunks mentioning Foundry Z'],['s3','✓ Expands 2-hop dependents across all product docs']]
+  };
+  ML.$('#lab-hop').onclick=e=>{
+    const q=e.target.dataset.q;if(!q)return;
+    ML.$$('#lab-hop button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [v,g]=hopData[q];
+    ML.$('#hop-v-b').setAttribute('class',v[0]);ML.$('#hop-v-t').textContent=v[1];
+    ML.$('#hop-g-b').setAttribute('class',g[0]);ML.$('#hop-g-t').textContent=g[1];
+  };
+});
+</script>
 </main></body></html>

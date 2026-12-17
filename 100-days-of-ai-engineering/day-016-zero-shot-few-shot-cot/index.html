@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Start with zero-shot: give a clear instruction and output format with no examples. It is the cheapest and fastest baseline when the task is common.</li><li>Move to few-shot (2–5 diverse, balanced examples) when zero-shot misses your exact format, tone, or edge-case rules—showing beats explaining.</li><li>Use Chain-of-Thought (ask the model to write intermediate reasoning steps before the final answer) for multi-step math, logic, or tricky classification—paying extra output tokens and latency for higher accuracy.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 15’s five-step prompt layout (system rules, context, instruction, input in delimiters, output format) and recite ICDO and LST. Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">When a clean template still gives shaky answers, you climb a three-rung ladder. First try <mark>zero-shot</mark> (just the task). If the style or edge cases drift, add <mark>few-shot</mark> examples so the model copies the pattern. If the model jumps to wrong conclusions on multi-step logic, add <mark>Chain-of-Thought</mark> so it writes its working out before giving the final answer.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Chain-of-Thought: write reasoning steps before the final answer.</td><td>A multi-step check where jumping straight to the answer fails: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: prompting escalation ladder from zero-shot to few-shot to chain-of-thought">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,6 +39,50 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Measure cost vs. accuracy</text><text x="165" y="418" text-anchor="middle" font-size="12">keep the simplest rung that passes</text>
 </svg>
 
+<div class="svg-lab" id="lab-d16-ladder">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: ZFC Escalation &amp; Cost/Accuracy Trade-off (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d16-pred">
+    <span class="mut" style="align-self:center">Ticket: <i>“Card charged twice after I cancelled, parcel never left.”</i> Zero-shot has 0 examples. Predict:</span>
+    <button data-p="a">Misses double-charge tie-break</button>
+    <button data-p="b">Always hits 100% accuracy</button>
+    <button data-p="c">Queries billing DB directly</button>
+  </div>
+  <svg viewBox="0 0 540 230" role="img" aria-label="Animated Zero-Shot vs Few-Shot vs Chain-of-Thought escalation and cost-accuracy trade-off">
+    <defs><marker id="m16a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="196" height="72" rx="10" class="s1"/>
+    <text x="110" y="36" text-anchor="middle" font-size="12" font-weight="700" id="d16-in-t">PROMPT: ZERO-SHOT</text>
+    <text x="110" y="55" text-anchor="middle" font-size="11" id="d16-in-l1">Instruction + 0 examples</text>
+    <text x="110" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d16-in-l2">~38 input tokens</text>
+    <path d="M210 50H276" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m16a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M210,50 L276,50"/></circle>
+    <rect x="280" y="14" width="96" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="328" y="45" text-anchor="middle" font-size="13" font-weight="700">LLM</text>
+    <text x="328" y="65" text-anchor="middle" font-size="10" id="d16-mode-b">Single pass</text>
+    <path d="M378 50H414" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m16a)"/>
+    <rect x="418" y="14" width="110" height="72" rx="10" class="s5" id="d16-out-b"/>
+    <text x="473" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d16-out-t">“shipping” ✗</text>
+    <text x="473" y="63" text-anchor="middle" font-size="10.5" id="d16-out-s">Missed tie-break</text>
+
+    <text x="16" y="118" font-size="11.5" font-weight="700">Accuracy on tricky edge cases:</text>
+    <rect x="16" y="126" width="508" height="20" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="345" height="20" rx="6" class="s5 svg-bar" id="d16-acc-bar"/>
+    <text x="26" y="140" font-size="10.5" font-weight="700" id="d16-acc-lbl">68% accuracy (drifts on tie-breaks)</text>
+
+    <text x="16" y="170" font-size="11.5" font-weight="700">Output tokens &amp; latency (output tokens cost ~3–5× more):</text>
+    <rect x="16" y="178" width="508" height="20" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="178" width="46" height="20" rx="6" class="s3 svg-bar" id="d16-cost-bar"/>
+    <text x="26" y="192" font-size="10.5" font-weight="700" id="d16-cost-lbl">~2 output tokens · ~0.3s (Cheapest)</text>
+    <text x="16" y="218" font-size="10.5" fill="var(--mut)" id="d16-sub">Rule: start at Zero-Shot, climb to Few-Shot for format/edge cases, pay for CoT only when multi-step logic fails.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-r="z">1. Zero-Shot (0 shots)</button>
+    <button data-r="f">2. Few-Shot (3 shots)</button>
+    <button data-r="c">3. Chain-of-Thought (CoT)</button>
+  </div>
+  <div class="svg-lab-note" id="d16-ladder-note">Predict above, or click <b>Zero-Shot</b>, <b>Few-Shot</b>, and <b>CoT</b> to watch accuracy vs. output-token cost shift.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Zero-shot = ordering a standard Irani chai.</b> Every chaiwala in Hyderabad already knows what a cup of Irani chai looks like. You just state the order clearly and skip the explanation.</div>
@@ -43,6 +90,7 @@
 <div class="box ana"><b>Chain-of-Thought = writing the auto bill line by line.</b> If someone shouts one total in their head, they easily miss a waiting charge. Writing base fare + extra km + night charge step by step catches the mistake before the final total.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Zero-shot prompting</b><br>Asking the model to complete a task using only instructions and format rules, with zero worked examples in the prompt.</div>
@@ -66,6 +114,46 @@ msgs = [
 ]
 print(model.invoke(msgs).content)</code></pre>
 
+<div class="svg-lab" id="lab-d16-recall">
+  <div class="svg-lab-head"><b>🧠 Dual Coding &amp; Active Recall: Shot Balance &amp; Answer Placement</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-bal="good">Balanced Shots + Answer Last ✓</button>
+      <button data-bal="bad">Biased Shots + Answer First ✗</button>
+      <button id="d16-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Interactive diagram of balanced few-shot exemplars and CoT answer-last ordering">
+    <defs><marker id="m16b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <path d="M168 82H200 M344 82H376" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m16b)"/>
+    <g class="svg-node" data-step="1">
+      <rect x="12" y="24" width="154" height="116" rx="10" class="s3" id="d16-r1"/>
+      <text class="lbl" x="89" y="50" text-anchor="middle" font-size="12.5" font-weight="700">① Balanced Shots</text>
+      <text class="qmk" x="89" y="50" text-anchor="middle" font-size="12.5">① ??? (tap)</text>
+      <text x="89" y="74" text-anchor="middle" font-size="11" id="d16-r1-a">1× shipping · 1× billing</text>
+      <text x="89" y="92" text-anchor="middle" font-size="11" id="d16-r1-b">1× refund (even prior)</text>
+      <text x="89" y="116" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d16-r1-c">Diverse edge boundaries</text>
+    </g>
+    <g class="svg-node" data-step="2">
+      <rect x="202" y="24" width="140" height="116" rx="10" class="s4" id="d16-r2"/>
+      <text class="lbl" x="272" y="50" text-anchor="middle" font-size="12.5" font-weight="700">② CoT Scratchpad</text>
+      <text class="qmk" x="272" y="50" text-anchor="middle" font-size="12.5">② ??? (tap)</text>
+      <text x="272" y="74" text-anchor="middle" font-size="11" id="d16-r2-a">Step 1: Cancelled order</text>
+      <text x="272" y="92" text-anchor="middle" font-size="11" id="d16-r2-b">Step 2: Double charge</text>
+      <text x="272" y="116" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d16-r2-c">Tokens condition next token</text>
+    </g>
+    <g class="svg-node" data-step="3">
+      <rect x="378" y="24" width="150" height="116" rx="10" class="s3" id="d16-r3"/>
+      <text class="lbl" x="453" y="50" text-anchor="middle" font-size="12.5" font-weight="700">③ Answer Last</text>
+      <text class="qmk" x="453" y="50" text-anchor="middle" font-size="12.5">③ ??? (tap)</text>
+      <text x="453" y="74" text-anchor="middle" font-size="11" id="d16-r3-a">Category: billing ✓</text>
+      <text x="453" y="92" text-anchor="middle" font-size="11" id="d16-r3-b">Guided by steps above</text>
+      <text x="453" y="116" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d16-r3-c">No post-hoc rationalizing</text>
+    </g>
+  </svg>
+  <div class="svg-lab-note" id="d16-recall-note">Click any box ①–③ to inspect, toggle <b>🙈 Test Memory</b> to blank labels, or switch to <b>Biased Shots + Answer First</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · Try it live: prompting strategy simulator (illustrative)</h2>
 <div class="demo" id="pm">
 <p class="mut"><b>Task:</b> Classify a messy customer message into <code>refund</code>, <code>billing</code>, or <code>shipping</code>, and handle edge cases (illustrative numbers).</p>
@@ -89,6 +177,7 @@ document.getElementById('pm').addEventListener('click',e=>{const m=e.target.data
 show('z');
 });</script>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why start with zero-shot instead of jumping straight to few-shot?</b><br>Modern instruction-tuned models already handle common tasks well with zero examples. Starting with zero-shot saves input tokens, lowers latency, and gives you a clean baseline so you only add complexity if measurements show a gap.</div>
@@ -100,6 +189,29 @@ show('z');
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Imbalanced labels in few-shot examples · Putting the final answer <i>before</i> the reasoning (the model commits to a guess, then rationalizes it) · Paying CoT output-token cost on trivial tasks · Adding manual “think step by step” prompts to dedicated reasoning models that already think internally.</div>
 
+<div class="svg-lab" id="lab-d16-contrast">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Which Rung Is Optimal?</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-t="sent">“Sentiment: Positive/Negative”</button>
+    <button data-t="csv">“Strict CSV + edge-case rules”</button>
+    <button data-t="math">“Multi-step discount + tax math”</button>
+  </div>
+  <svg viewBox="0 0 540 155" role="img" aria-label="Contrastive comparison of Zero-Shot, Few-Shot, and CoT across task types">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="12" font-weight="700">Zero-Shot</text>
+    <path d="M134 30H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="12" width="324" height="36" rx="8" id="d16-c1-b" class="s3"/><text x="368" y="34" text-anchor="middle" font-size="11.5" id="d16-c1-t">✓ Optimal — fast, cheap, 97%+ accurate</text>
+
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700">Few-Shot (3)</text>
+    <path d="M134 78H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="60" width="324" height="36" rx="8" id="d16-c2-b" class="s4"/><text x="368" y="82" text-anchor="middle" font-size="11.5" id="d16-c2-t">~ Unnecessary input tokens for a trivial task</text>
+
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s4"/><text x="70" y="130" text-anchor="middle" font-size="12" font-weight="700">Chain-of-Thought</text>
+    <path d="M134 126H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="108" width="324" height="36" rx="8" id="d16-c3-b" class="s5"/><text x="368" y="130" text-anchor="middle" font-size="11.5" id="d16-c3-t">✗ Overkill — wastes 30× output tokens &amp; latency</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — ZFC:</b> <i>Zebras Fry Chapatis.</i><br><b>Z</b>ero-shot first · <b>F</b>ew-shot for format and edge cases · <b>C</b>hain-of-Thought for multi-step logic.</div>
 <div class="box ana" data-palace data-e="🦓,🍽️,⚖️,🧾,⏱️"><b>Memory palace: five stops from your front door to the chai stall</b>
@@ -111,6 +223,7 @@ show('z');
 <li><b>Metro turnstile:</b> A giant stopwatch ticks faster for each extra line on the ticket — <i>Cost vs. accuracy (only pay for CoT tokens when logic needs it)</i>.</li>
 </ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Pick one messy task (for example, classifying 8 tricky support messages or extracting discount totals with tax). Run the exact same 8 inputs three ways: <b>zero-shot</b>, <b>3-shot</b>, and <b>CoT</b>. Fill in what you observe:</p>
 <div class="scroll"><table>
@@ -120,6 +233,7 @@ show('z');
 <tr><td>Chain-of-Thought</td><td>___ / 8</td><td>___</td><td>___ words</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: queue, deque &amp; BFS prep)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -236,17 +350,97 @@ def prompt_eval_order(deps, start):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"When should you reach for few-shot prompting instead of zero-shot?","o":["Whenever you want the cheapest possible call","When zero-shot drifts on your exact output format, tone, or edge-case rules","Only after fine-tuning fails","To make the model ignore the system prompt"],"a":1,"e":"Zero-shot is the cheap baseline; 2–5 diverse few-shot examples pin down format, style, and edge cases without fine-tuning."},{"q":"Why does Chain-of-Thought improve accuracy on multi-step logic or math?","o":["It increases the model’s temperature","It gives the model intermediate output tokens to use as a working scratchpad","It reduces the total token count","It bypasses the context window limit"],"a":1,"e":"Writing intermediate steps puts working calculations into context so the next token can build on them."},{"q":"In a Chain-of-Thought prompt, where should the final answer appear?","o":["First, followed by the explanation","Last, after the reasoning steps","Inside the system prompt","It does not matter"],"a":1,"e":"If the final answer comes first, the model commits to a guess and then rationalizes it; putting it last lets reasoning guide the answer."},{"q":"What happens if 4 out of 5 examples in a few-shot prompt share the same label?","o":["The model becomes faster","The model is biased toward over-predicting that majority label","The API rejects the prompt","The model automatically balances them"],"a":1,"e":"Imbalanced shots skew the model’s prior toward the frequent label (and toward the last example’s format)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>A teammate’s zero-shot classifier is 95% accurate on easy tickets, fails on 20% of tricky multi-condition refund tickets, and they want to add Chain-of-Thought to every single request. What would you advise? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>I would not pay CoT output-token cost and latency on all tickets. First I would test adding 3–5 balanced few-shot examples covering those tricky refund edge cases, because few-shot only adds a small fixed input cost and keeps replies short. If multi-step logic still fails, I would either add Chain-of-Thought with the final category placed last, or route only the low-confidence or tricky cases to a CoT or reasoning call.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, the difference between zero-shot, few-shot, and Chain-of-Thought, and when you would stop at each rung."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Zero-shot first: clear instruction + format, 0 examples (fastest, cheapest baseline).</li><li>Few-shot (2–5 balanced examples) when format, tone, or edge cases drift.</li><li>Chain-of-Thought for multi-step logic—put the final answer last and weigh the extra output-token cost.</li></ol></div>
 <p class="mut">Tomorrow (Day 17, Wed 6 Jan): system prompts, personas, and prompt debugging. DSA: BFS &amp; shortest path.</p>
 <div class="nav"><a href="../day-015-prompt-templates-four-pillars/">← Day 15</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const rungs={
+    z:{t:'PROMPT: ZERO-SHOT',l1:'Instruction + 0 examples',l2:'~38 input tokens',mb:'Single pass',ob:'s5',ot:'“shipping” ✗',os:'Missed tie-break',aw:'345px',ac:'s5',al:'68% accuracy (drifts on tie-breaks)',cw:'46px',cc:'s3',cl:'~2 output tokens · ~0.3s (Cheapest)',sub:'Zero-shot is fast & cheap, but ambiguous tie-breaks often drift.'},
+    f:{t:'PROMPT: FEW-SHOT (3)',l1:'Instruction + 3 balanced shots',l2:'~95 input tokens',mb:'Pattern match',ob:'s4',ot:'“billing” ✓',os:'Matched examples',aw:'446px',ac:'s4',al:'88% accuracy (steady format & boundaries)',cw:'62px',cc:'s3',cl:'~2 output tokens · ~0.4s (+57 input tokens)',sub:'Few-shot adds a small fixed input cost while keeping output short.'},
+    c:{t:'PROMPT: CHAIN-OF-THOUGHT',l1:'“Think step by step” + answer last',l2:'~52 input tokens',mb:'Scratchpad',ob:'s3',ot:'“billing” ✓',os:'Verified 2 steps',aw:'488px',ac:'s3',al:'96% accuracy (solves multi-step logic)',cw:'380px',cc:'s5',cl:'~32 output tokens · ~1.4s (3–5× costlier/tok)',sub:'CoT pays extra output tokens and latency—use only when Few-Shot still misses logic.'}
+  };
+  ML.$('#lab-d16-ladder').addEventListener('click',e=>{
+    const p=e.target.dataset.p,r=e.target.dataset.r;
+    if(p){
+      ML.$$('#d16-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d16-ladder-note').innerHTML=p==='a'?'✅ <b>Spot on!</b> Without examples or reasoning steps, zero-shot guesses <code>shipping</code> and misses the double-charge priority.':'❌ <b>Not quite!</b> Zero-shot has no DB tool and misses your custom tie-break—click <b>Few-Shot</b> or <b>CoT</b> to see why.';
+      ML.award('d16-pred',2,'Predicted zero-shot gap');
+    }
+    if(r){
+      const d=rungs[r];
+      ML.$$('#lab-d16-ladder [data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+      ML.$('#d16-in-t').textContent=d.t; ML.$('#d16-in-l1').textContent=d.l1; ML.$('#d16-in-l2').textContent=d.l2;
+      ML.$('#d16-mode-b').textContent=d.mb;
+      ML.$('#d16-out-b').setAttribute('class',d.ob); ML.$('#d16-out-t').textContent=d.ot; ML.$('#d16-out-s').textContent=d.os;
+      ML.$('#d16-acc-bar').setAttribute('width',parseInt(d.aw)); ML.$('#d16-acc-bar').setAttribute('class',d.ac+' svg-bar'); ML.$('#d16-acc-lbl').textContent=d.al;
+      ML.$('#d16-cost-bar').setAttribute('width',parseInt(d.cw)); ML.$('#d16-cost-bar').setAttribute('class',d.cc+' svg-bar'); ML.$('#d16-cost-lbl').textContent=d.cl;
+      ML.$('#d16-sub').textContent=d.sub;
+    }
+  });
+
+  const rInfo={
+    1:'<b>① Balanced Shots:</b> Give 2–5 diverse examples across all labels so the model does not over-predict a majority label.',
+    2:'<b>② CoT Scratchpad:</b> Intermediate tokens become visible context so the model can compute multi-step rules.',
+    3:'<b>③ Answer Last:</b> Putting the final label after reasoning lets the steps guide the answer instead of rationalizing a guess.'
+  };
+  ML.$('#lab-d16-recall').addEventListener('click',e=>{
+    const bal=e.target.dataset.bal;
+    if(bal){
+      ML.$$('#lab-d16-recall [data-bal]').forEach(b=>b.classList.toggle('on',b.dataset.bal===bal));
+      const good=bal==='good';
+      ML.$('#d16-r1').setAttribute('class',good?'s3':'s5');
+      ML.$('#d16-r1-a').textContent=good?'1× shipping · 1× billing':'4× shipping · 1× billing';
+      ML.$('#d16-r1-b').textContent=good?'1× refund (even prior)':'Skewed prior → over-predicts!';
+      ML.$('#d16-r2').setAttribute('class',good?'s4':'s5');
+      ML.$('#d16-r2-a').textContent=good?'Step 1: Cancelled order':'Guess FIRST: “shipping”';
+      ML.$('#d16-r2-b').textContent=good?'Step 2: Double charge':'Then rationalizes wrong guess!';
+      ML.$('#d16-r3').setAttribute('class',good?'s3':'s5');
+      ML.$('#d16-r3-a').textContent=good?'Category: billing ✓':'Stuck on “shipping” ✗';
+      ML.$('#d16-r3-b').textContent=good?'Guided by steps above':'Order matters!';
+      ML.$('#d16-recall-note').innerHTML=good?'<b>Balanced + Answer Last:</b> Even class priors and post-reasoning output keep accuracy high.':'<b>Pitfall:</b> 4/5 same-label shots skew priors, and putting the answer first forces rationalization.';
+    }
+    if(e.target.id==='d16-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#lab-d16-recall .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      ML.$('#d16-recall-note').textContent=on?'Memory test ON: tap each “???” box to reveal the rule!':'Labels visible. Tap any box ①–③ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#lab-d16-recall .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      ML.$('#d16-recall-note').innerHTML=rInfo[nd.dataset.step];
+    }
+  });
+
+  const cData={
+    sent:[['s3','✓ Optimal — fast, cheap, 97%+ accurate'],['s4','~ Unnecessary input tokens for a trivial task'],['s5','✗ Overkill — wastes 30× output tokens & latency']],
+    csv:[['s5','✗ Drifts on column order & tie-break rules'],['s3','✓ Optimal — 3 examples pin exact CSV & boundaries'],['s4','~ Slower & costlier when examples already suffice']],
+    math:[['s5','✗ Jumps to wrong arithmetic in one pass'],['s5','~ Copies format, still slips on multi-step math'],['s3','✓ Optimal — scratchpad tokens catch tax/discount steps']]
+  };
+  ML.$('#lab-d16-contrast').onclick=e=>{
+    const t=e.target.dataset.t; if(!t)return;
+    ML.$$('#lab-d16-contrast button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    const [a,b,c]=cData[t];
+    ML.$('#d16-c1-b').setAttribute('class',a[0]); ML.$('#d16-c1-t').textContent=a[1];
+    ML.$('#d16-c2-b').setAttribute('class',b[0]); ML.$('#d16-c2-t').textContent=b[1];
+    ML.$('#d16-c3-b').setAttribute('class',c[0]); ML.$('#d16-c3-t').textContent=c[1];
+    ML.award('d16-contrast',2,'Compared ZFC rungs');
+  };
+});
+</script>
 </main></body></html>

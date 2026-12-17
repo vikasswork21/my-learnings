@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Text, images and audio all become tokens, then numbers, then go through the same layers.</li><li>Attention: each token’s Query is matched against every Key, then it blends the Values.</li><li>An image is a grid of patch tokens: more pixels, more tokens, and attention work grows with tokens².</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 2’s stacked context bar and say TCCL. Then redo Day 1’s flowchart from memory. Peek only when stuck.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">An LLM only ever sees <mark>tokens</mark>. A picture or a voice note is just <mark>sliced into pieces</mark> and turned into numbers. <mark>Attention</mark> is how each piece decides <mark>which other pieces matter</mark>.</div>
 <div class="scroll"><table>
@@ -24,6 +26,7 @@
 <tr><td>Attention = each token takes a weighted blend of information from all tokens.</td><td>A sentence where a word needs context to make sense: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: inputs, sliced into pieces, mapped to numbers, attention, reply">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -35,12 +38,50 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Reply</text><text x="165" y="418" text-anchor="middle" font-size="12">the next token comes out (Day 1’s loop)</text>
 </svg>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Q, K, V = library.</b> <b>Query</b> is what you ask the librarian. <b>Key</b> is the label on each book’s spine. <b>Value</b> is what’s inside the book. You match your question to the labels, then read mostly the best-matching books and blend what they say.</div>
 <div class="box ana"><b>Attention = WhatsApp group.</b> In “The cat sat on the mat because <i>it</i> was tired”, the word “it” scans every message and pays most attention to “cat”.</div>
 </div>
 
+<div class="svg-lab" id="lab-d3-qkv">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Q / K / V Attention Spotlight (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d3q-pred">
+    <span class="mut" style="align-self:center">In “The cat sat on the mat because <b>it</b> was tired”, which word does <b>it</b> attend to most?</span>
+    <button data-p="mat">mat</button>
+    <button data-p="cat">cat</button>
+    <button data-p="tired">tired</button>
+  </div>
+  <div class="svg-lab-ctl" id="d3q-btns">
+    <span class="mut" style="align-self:center">Inspect Query (Q):</span>
+    <button class="on" data-q="it">“it”</button>
+    <button data-q="sat">“sat”</button>
+    <button data-q="tired">“tired”</button>
+    <button data-q="because">“because”</button>
+  </div>
+  <svg viewBox="0 0 540 175" role="img" aria-label="Q, K, V attention beams from query word to top matching keys and values">
+    <defs><marker id="md3q" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="54" width="110" height="58" rx="10" class="s1 svg-pulse"/>
+    <text x="69" y="79" text-anchor="middle" font-size="12" font-weight="700" id="d3q-qt">Query: “it”</text>
+    <text x="69" y="98" text-anchor="middle" font-size="10.5" fill="var(--mut)">What do I need?</text>
+    <path id="d3q-p1" d="M126 68 C 175 68, 175 30, 224 30" stroke="var(--defb)" stroke-width="4" fill="none" class="svg-flow" marker-end="url(#md3q)"/>
+    <path id="d3q-p2" d="M126 83 H224" stroke="var(--defb)" stroke-width="2.2" fill="none" class="svg-flow" marker-end="url(#md3q)"/>
+    <path id="d3q-p3" d="M126 98 C 175 98, 175 136, 224 136" stroke="var(--defb)" stroke-width="1.4" fill="none" class="svg-flow" marker-end="url(#md3q)"/>
+    <rect x="228" y="12" width="136" height="36" rx="8" class="s3"/><text x="296" y="34" text-anchor="middle" font-size="12" font-weight="700" id="d3q-k1">Key: “cat”</text>
+    <rect x="228" y="65" width="136" height="36" rx="8" class="s2"/><text x="296" y="87" text-anchor="middle" font-size="12" font-weight="700" id="d3q-k2">Key: “tired”</text>
+    <rect x="228" y="118" width="136" height="36" rx="8" class="s4"/><text x="296" y="140" text-anchor="middle" font-size="12" font-weight="700" id="d3q-k3">Key: “mat”</text>
+    <text x="380" y="34" font-size="11.5" font-weight="700" id="d3q-v1">55%</text>
+    <rect x="415" y="21" width="110" height="16" rx="4" fill="var(--bg)"/><rect id="d3q-b1" x="415" y="21" width="60" height="16" rx="4" class="s3 svg-bar"/>
+    <text x="380" y="87" font-size="11.5" font-weight="700" id="d3q-v2">20%</text>
+    <rect x="415" y="74" width="110" height="16" rx="4" fill="var(--bg)"/><rect id="d3q-b2" x="415" y="74" width="22" height="16" rx="4" class="s2 svg-bar"/>
+    <text x="380" y="140" font-size="11.5" font-weight="700" id="d3q-v3">10%</text>
+    <rect x="415" y="127" width="110" height="16" rx="4" fill="var(--bg)"/><rect id="d3q-b3" x="415" y="127" width="11" height="16" rx="4" class="s4 svg-bar"/>
+  </svg>
+  <div class="svg-lab-note" id="d3q-note">Make a prediction above, or click any Query token to watch its <b>Q·K</b> match beams and <b>Value</b> blend weights update.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Modality</b><br>A type of input: text, image, audio, video.</div>
@@ -51,16 +92,100 @@
 <div class="box def"><b>Multi-head</b><br>Several attentions in parallel, each free to focus on a different relationship.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: attention explorer</h2>
 <div class="demo" id="att"><b>Attention explorer</b> <span class="mut">(hand-made, illustrative weights)</span><p id="aw" style="line-height:2.4"></p><div id="ab"></div><p class="mut" id="an">Tap “it”, “sat”, “tired” or “because” and see who each word listens to.</p></div>
 <div class="demo" id="pt"><b>Image → tokens</b> <label>Image width = height: <input id="pr" type="range" min="224" max="1344" step="112" value="224"> <b id="pv"></b></label><p id="po"></p></div>
+
+<div class="svg-lab" id="lab-d3-patch">
+  <div class="svg-lab-head"><b>🖼️ Interactive Motion: Multimodal Patch-to-Token &amp; O(N²) Scaling</b><span class="pill pill-time">Quadratic Cost</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-res="224">224×224 (196 patches)</button>
+    <button data-res="448">448×448 (784 patches)</button>
+    <button data-res="896">896×896 (3,136 patches)</button>
+  </div>
+  <svg viewBox="0 0 540 150" role="img" aria-label="Image sliced into patch grid flowing into shared embedding space and quadratic attention bar">
+    <defs><marker id="md3p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <g id="d3p-grid"></g>
+    <path d="M126 74H182" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md3p)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M126,74 L182,74"/></circle>
+    <rect x="186" y="34" width="120" height="80" rx="10" class="s3 svg-pulse"/>
+    <text x="246" y="64" text-anchor="middle" font-size="11.5" font-weight="700">Shared Space</text>
+    <text x="246" y="84" text-anchor="middle" font-size="10.5" id="d3p-tok">196 patch tokens</text>
+    <text x="246" y="100" text-anchor="middle" font-size="10" fill="var(--mut)">16×16 px per patch</text>
+    <text x="324" y="42" font-size="11" font-weight="700">Tokens (N):</text>
+    <rect x="324" y="50" width="200" height="16" rx="4" fill="var(--bg)"/><rect id="d3p-bn" x="324" y="50" width="24" height="16" rx="4" class="s2 svg-bar"/>
+    <text x="324" y="92" font-size="11" font-weight="700" id="d3p-pair-lbl">Attention Pairs (N²): 38,416</text>
+    <rect x="324" y="100" width="200" height="16" rx="4" fill="var(--bg)"/><rect id="d3p-bp" x="324" y="100" width="10" height="16" rx="4" class="s5 svg-bar"/>
+  </svg>
+  <div class="svg-lab-note" id="d3p-note">At 224×224, an image splits into 196 patches. Double width &amp; height to 448×448 → <b>4×</b> tokens and <b>16×</b> attention pairs!</div>
+</div>
 <script>addEventListener('DOMContentLoaded',()=>{const $=ML.$;
 const WD=['The','cat','sat','on','the','mat','because','it','was','tired'],W={it:[.03,.55,.02,.01,.02,.10,.02,0,.05,.20],sat:[.04,.56,0,.10,.02,.20,.02,0,.02,.04],tired:[.02,.40,.03,0,0,.05,.05,.35,.10,0],because:[.02,.25,.30,.03,0,.10,0,.20,.05,.05]};
 const draw=s=>{$('#aw').innerHTML=WD.map((w,i)=>{const k=W[w.toLowerCase()]?w.toLowerCase():null;const wt=s&&W[s]?W[s][i]:0;return '<button class="mini" data-w="'+(k||'')+'" style="margin:2px;background:hsla(265,80%,60%,'+Math.min(.9,wt*1.3)+');'+(s===w?'outline:2px solid var(--defb)':'')+'">'+w+'</button>'}).join(' ');
  $('#ab').innerHTML=s&&W[s]?WD.map((w,i)=>[w,W[s][i]]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>'<div class="br"><span>'+x[0]+'</span><div><i style="width:'+x[1]*100+'%"></i></div><em>'+Math.round(x[1]*100)+'%</em></div>').join(''):''};
 $('#aw').onclick=e=>{const k=e.target.dataset.w;if(k){draw(k);$('#an').textContent='“'+k+'” listens mostly to the highest bars.';ML.award('att-d3',3,'Attention explored')}};draw('');
 const pr=$('#pr'),up=()=>{const r=+pr.value,g=r/16,t=g*g;$('#pv').textContent=r+' px';$('#po').textContent=g+'×'+g+' grid = '+t.toLocaleString()+' patch tokens (16×16 patches, illustrative) · ~'+(t*t).toLocaleString()+' attention pairs · input cost ≈ $'+(t*2/1e6).toFixed(4)+' at $2/M'};
-pr.oninput=()=>{up();ML.award('pt-d3',3,'Patch counter used')};up()})</script>
+pr.oninput=()=>{up();ML.award('pt-d3',3,'Patch counter used')};up();
+
+// Interactive SVG 1: Q/K/V Attention Spotlight
+const d3qMap={
+  it:[['cat',55],['tired',20],['mat',10]],
+  sat:[['cat',56],['mat',20],['on',10]],
+  tired:[['cat',40],['it',35],['was',10]],
+  because:[['sat',30],['cat',25],['it',20]]
+};
+ML.$('#d3q-pred').onclick=e=>{
+  const p=e.target.dataset.p; if(!p)return;
+  ML.$$('#d3q-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+  $('#d3q-note').innerHTML=p==='cat'?'✅ <b>Exact!</b> “it” resolves to “cat” (55% attention weight) because “cat” is the subject that can be tired.':'❌ <b>Check the beams!</b> “it” attends most strongly to <b>cat (55%)</b> — the pronoun resolves to the subject.';
+  ML.award('d3-qkv',2,'Predicted attention target');
+};
+ML.$('#d3q-btns').onclick=e=>{
+  const q=e.target.dataset.q; if(!q)return;
+  ML.$$('#d3q-btns button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+  const rows=d3qMap[q];
+  $('#d3q-qt').textContent=`Query: “${q}”`;
+  rows.forEach((r,i)=>{
+    const idx=i+1;
+    $('#d3q-k'+idx).textContent=`Key: “${r[0]}”`;
+    $('#d3q-v'+idx).textContent=r[1]+'%';
+    $('#d3q-b'+idx).setAttribute('width',Math.round(r[1]*1.1));
+    $('#d3q-p'+idx).setAttribute('stroke-width',(r[1]/14).toFixed(1));
+  });
+  $('#d3q-note').innerHTML=`Query <b>“${q}”</b> matches Key <b>“${rows[0][0]}”</b> strongest (${rows[0][1]}%) and blends its Value into the representation.`;
+};
+
+// Interactive SVG 2: Image Patch-to-Token Flow
+const drawD3P=res=>{
+  const g=res/16,n=g*g,pairs=n*n,cells=res===224?4:res===448?6:8,sz=96/cells;
+  let html='';
+  for(let r=0;r<cells;r++)for(let c=0;c<cells;c++)html+=`<rect x="${18+c*sz}" y="${26+r*sz}" width="${sz-1.5}" height="${sz-1.5}" rx="2" class="s${((r+c)%2)+1}"/>`;
+  $('#d3p-grid').innerHTML=html;
+  $('#d3p-tok').textContent=`${n.toLocaleString()} patch tokens`;
+  $('#d3p-pair-lbl').textContent=`Attention Pairs (N²): ${pairs.toLocaleString()}`;
+  $('#d3p-bn').setAttribute('width',Math.max(12,Math.round(200*(n/3136))));
+  $('#d3p-bp').setAttribute('width',Math.max(4,Math.round(200*(pairs/9834496))));
+  $('#d3p-note').innerHTML=`At <b>${res}×${res}</b> (${g}×${g} grid): <b>${n.toLocaleString()}</b> patch tokens → <b>${pairs.toLocaleString()}</b> attention pairs!`;
+};
+ML.$('#lab-d3-patch').onclick=e=>{
+  const res=e.target.dataset.res; if(!res)return;
+  ML.$$('#lab-d3-patch button').forEach(b=>b.classList.toggle('on',b.dataset.res===res));
+  drawD3P(+res); ML.award('d3-patch',2,'Explored patch scaling');
+};
+drawD3P(224);
+
+// Interactive SVG 3: KV Cache Toggle
+ML.$('#lab-d3-kv').onclick=e=>{
+  const kv=e.target.dataset.kv; if(!kv)return;
+  ML.$$('#lab-d3-kv button').forEach(b=>b.classList.toggle('on',b.dataset.kv===kv));
+  const cached=kv==='cache';
+  ['#d3k-t1','#d3k-t2','#d3k-t3','#d3k-t4'].forEach(id=>$(id).setAttribute('class',cached?'s3':'s5 svg-pulse'));
+  $('#d3k-lbl').textContent=cached?'Work at Step 5: Reuse K₁..K₄, V₁..V₄ from GPU cache · compute only t₅ (1× work ✓)':'Work at Step 5: Recomputing K, V for all 5 tokens (5× work)';
+  $('#d3k-note').innerHTML=cached?'✅ <b>With KV Cache:</b> Past Keys and Values stay pinned in GPU memory; each new token only computes its own Q, K, V.':'Without KV caching, generating token #101 wastes GPU cycles recomputing Keys and Values for tokens 1–100.';
+  ML.award('d3-kv',2,'Compared KV caching');
+};
+})</script>
 <p class="mut">Sending text + an image together to a multimodal model in Python:</p>
 <pre><code>from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage
@@ -73,6 +198,24 @@ msg = HumanMessage(content=[
 print(model.invoke([msg]).content)</code></pre>
 <div class="box why"><b>Interview note — KV Caching:</b> During autoregressive generation, the model caches the <b>Key</b> and <b>Value</b> vectors of all earlier tokens in GPU memory. That way, generating token #101 only computes Q/K/V for token #101 instead of recomputing all 100 previous tokens.</div>
 
+<div class="svg-lab" id="lab-d3-kv">
+  <div class="svg-lab-head"><b>⚡ Contrastive Test: No KV Cache vs. With KV Cache</b><span class="pill pill-easy">Production Optimization</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-kv="nocache">No KV Cache (Recompute All)</button>
+    <button data-kv="cache">With KV Cache (Reuse Past K, V ✓)</button>
+  </div>
+  <svg viewBox="0 0 520 120" role="img" aria-label="Comparison of recomputing all K and V vectors vs caching previous K and V vectors">
+    <rect x="14" y="20" width="84" height="44" rx="8" class="s5 svg-pulse" id="d3k-t1"/><text x="56" y="46" text-anchor="middle" font-size="11.5" font-weight="700">t₁ (old)</text>
+    <rect x="110" y="20" width="84" height="44" rx="8" class="s5 svg-pulse" id="d3k-t2"/><text x="152" y="46" text-anchor="middle" font-size="11.5" font-weight="700">t₂ (old)</text>
+    <rect x="206" y="20" width="84" height="44" rx="8" class="s5 svg-pulse" id="d3k-t3"/><text x="248" y="46" text-anchor="middle" font-size="11.5" font-weight="700">t₃ (old)</text>
+    <rect x="302" y="20" width="84" height="44" rx="8" class="s5 svg-pulse" id="d3k-t4"/><text x="344" y="46" text-anchor="middle" font-size="11.5" font-weight="700">t₄ (old)</text>
+    <rect x="398" y="20" width="106" height="44" rx="8" class="s1 svg-pulse"/><text x="451" y="40" text-anchor="middle" font-size="11.5" font-weight="700">t₅ (new)</text><text x="451" y="55" text-anchor="middle" font-size="10">Compute Q₅,K₅,V₅</text>
+    <text x="14" y="94" font-size="11.5" font-weight="700" id="d3k-lbl">Work at Step 5: Recomputing K, V for all 5 tokens (5× work)</text>
+  </svg>
+  <div class="svg-lab-note" id="d3k-note">Without KV caching, generating token #101 wastes GPU cycles recomputing Keys and Values for tokens 1–100. Toggle <b>With KV Cache</b> to see the fix.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The maths in three lines</h2>
 <div class="scroll"><table>
 <tr><th>Step</th><th>What it does</th><th>Formula</th></tr>
@@ -81,6 +224,7 @@ print(model.invoke([msg]).content)</code></pre>
 <tr><td>Output</td><td>Blend the Values by those weights</td><td><code>out = Σ wᵢ · Vᵢ</code></td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why can one model handle images and audio?</b><br>Everything is sliced into pieces and turned into numbers in a shared space. The layers don’t care where a token came from.</div>
@@ -91,6 +235,7 @@ print(model.invoke([msg]).content)</code></pre>
 </div>
 <div class="box warn"><b>Pitfalls:</b> assuming a model “sees” like a human (it works on patch tokens and can miss small text or exact counts) · treating attention weights as a full explanation of why it answered.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Flow: SMAR</b> → “<b>S</b>harp <b>M</b>inds <b>A</b>lways <b>R</b>evise” = <b>S</b>lice, <b>M</b>ap to numbers, <b>A</b>ttend, <b>R</b>eply.<br><b>QKV:</b> you ask a <b>Q</b>uestion, match the <b>K</b>eyhole, open the <b>V</b>ault.</div>
 <div class="box ana" data-palace data-e="🎫,🚉,🚇,🔑,🚪"><b>Memory palace: a metro ride, 5 stops.</b>
@@ -100,6 +245,7 @@ print(model.invoke([msg]).content)</code></pre>
 <li><b>Counter:</b> you shout a question, keyholes on every seat match, and one vault swings open. <i>(Q, K, V)</i></li>
 <li><b>Exit gate:</b> a single word lights up on the exit board. <i>(Reply)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Upload one photo with some small text to a multimodal model and ask the three questions below. Fill in:</p>
 <div class="scroll"><table><tr><th>Question</th><th>Right?</th><th>What went wrong?</th></tr>
@@ -107,6 +253,7 @@ print(model.invoke([msg]).content)</code></pre>
 <tr><td>Read the small text</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>Count the objects of one kind</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: attention in pure Python</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -204,14 +351,17 @@ def attention(q, K, V):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How can one model handle text and images?","o":["A separate model per input, glued together","Everything becomes tokens and numbers in a shared space","Images are always turned into text captions first","Images skip the layers"],"a":1,"e":"Pieces of any modality become embeddings and go through the same layers."},{"q":"In attention, what is the Key?","o":["The final answer","A label that Queries are matched against","The temperature setting","A token counter"],"a":1,"e":"Query is matched against Keys; the content comes from the Values."},{"q":"Why divide scores by √d?","o":["To speed up the code","To keep softmax from saturating","To make weights negative","To reduce parameters"],"a":1,"e":"Large dot products would push softmax to near 0 or 1."},{"q":"Image width and height both double. Patch tokens become about…","o":["2×","4×","8×","unchanged"],"a":1,"e":"Tokens = (width ÷ patch) × (height ÷ patch), so doubling both gives 4×."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain Query, Key and Value using the library example, and say why a high-resolution image costs so many tokens.</b></p>
 <details><summary>Model answer</summary>The Query is your question, the Keys are the labels on the books, the Values are the books’ contents. You match the question to the labels, then blend the contents of the best matches. A high-resolution image is cut into a grid of patches and every patch is a token, so more pixels means many more tokens, and attention work grows with the square of the token count.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, how a model reads an image and how attention picks what matters."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Every modality becomes tokens, numbers, shared layers.</li><li>Query matches Keys, then blends Values.</li><li>Image = patch tokens; attention work grows with tokens².</li></ol></div>

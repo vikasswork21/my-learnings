@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Run both the <mark>Coordinator</mark> and <mark>GraphRAG Specialist</mark> via <code>docker compose up</code> with <code>/healthz</code> readiness checks so reviewers can test the full A2A mesh in 1 command.</li><li>Log a <mark>shared <code>trace_id</code></mark> across A2A HTTP headers so you can inspect Coordinator + Specialist latency in one unified trace.</li><li>Lock in Week 10’s <mark>5 Technical Q&amp;As + 1 HR story</mark> covering GraphRAG, A2A, GRPO, Browser Agents, and Synthetic Data.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Open yesterday’s Project 9 repo. Verify your A2A auth rejection and hop-limit pytest tests pass.</div>
 
+<hr class="sec-sep">
 <h2>1 · Build &amp; ship steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Propagate <code>X-Trace-Id</code> across Coordinator → GraphRAG Specialist A2A calls (20 min)</li>
@@ -24,23 +26,87 @@
 <li>Write the Case Study README with Mermaid A2A sequence diagram, CI gate, and tag <code>v0.1</code> (25 min)</li>
 </ul>
 
+<div class="svg-lab" id="lab-trace">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Blind Containers vs. /healthz + X-Trace-Id (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d69-pred">
+    <span class="mut" style="align-self:center">Coordinator boots in 1s; GraphRAG Specialist takes 5s to load embeddings. No <code>/healthz</code> check. Predict:</span>
+    <button data-p="a">Waits politely</button>
+    <button data-p="b">502 / Connection Refused</button>
+    <button data-p="c">Faster p95</button>
+  </div>
+  <svg viewBox="0 0 540 230" role="img" aria-label="Animated Docker Compose healthcheck and X-Trace-Id propagation">
+    <defs><marker id="md69" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="72" rx="10" class="s1"/>
+    <text x="94" y="36" text-anchor="middle" font-size="12" font-weight="700">COORDINATOR (1s)</text>
+    <text x="94" y="55" text-anchor="middle" font-size="11" id="d69-in1">Boots immediately</text>
+    <text x="94" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d69-in2">No X-Trace-Id · no timeout</text>
+    <path d="M179 50H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md69)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M179,50 L236,50"/></circle>
+    <rect x="240" y="14" width="130" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="305" y="42" text-anchor="middle" font-size="12" font-weight="700">SPECIALIST (5s)</text>
+    <text x="305" y="62" text-anchor="middle" font-size="10.5" id="d69-spec">Still loading index…</text>
+    <path d="M372 50H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md69)"/>
+    <rect x="412" y="14" width="116" height="72" rx="10" class="s5" id="d69-out"/>
+    <text x="470" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d69-out1">RACE FAIL!</text>
+    <text x="470" y="63" text-anchor="middle" font-size="10.5" id="d69-out2">ConnRefused 502</text>
+    <line x1="20" y1="106" x2="520" y2="106" stroke="var(--warnb)" stroke-dasharray="6 4"/>
+    <rect x="170" y="95" width="200" height="22" rx="11" class="s5" id="d69-bdg-box"/>
+    <text x="270" y="110" text-anchor="middle" font-size="10.5" font-weight="700" id="d69-bdg">BLIND STARTUP RACE</text>
+    <text x="16" y="142" font-size="11.5" font-weight="700">httpx Timeout Budget &amp; Tail Latency Protection:</text>
+    <rect x="16" y="154" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="154" width="180" height="24" rx="6" class="s3 svg-bar" id="d69-bar"/>
+    <text x="26" y="170" font-size="11" font-weight="700" id="d69-bar-lbl">Timeout 15s: Healthy p95 = 2.4s · X-Trace-Id linked</text>
+    <text x="16" y="204" font-size="11" fill="var(--mut)">Explicit <code>httpx.AsyncClient(timeout=15.0)</code> + <code>service_healthy</code> prevents worker-pool exhaustion.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="blind">No Healthcheck / No Trace</button>
+    <button data-mode="healthy">/healthz + X-Trace-Id (The Fix ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Query Load <input type="range" id="d69-load" min="1" max="5" value="1" style="width:90px"> <b id="d69-load-n">1×</b></label>
+  </div>
+  <div class="svg-lab-note" id="d69-note">Make a prediction above, or toggle <b>No Healthcheck</b> vs. <b>/healthz + X-Trace-Id</b> and drag Query Load.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 9 GraphRAG A2A Mesh">
+<div class="svg-lab" id="lab-ship">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Ship</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d69-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d69-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Instrument to Compose and Benchmark to Ship v0.1">
+      <defs><marker id="mm69" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="124" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="13" font-weight="700">Instrument</text><text x="74" y="68" text-anchor="middle" font-size="11">X-Trace-Id + timeout</text>
+      <path d="M138 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm69)"/>
+      <rect x="178" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="13" font-weight="700">Compose + Eval</text><text x="235" y="67" text-anchor="middle" font-size="10.5">/healthz + p95</text>
+      <path d="M294 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm69)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">Ship v0.1</text><text x="391" y="68" text-anchor="middle" font-size="11">Mermaid + CI</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Ship</b> above to zoom into the full shipping checklist.</p>
+  </div>
+<svg data-steps id="d69-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 9 GraphRAG A2A Mesh">
 <defs><marker id="a69" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a69)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Propagate X-Trace-Id</text><text x="165" y="58" text-anchor="middle" font-size="12">unified distributed trace across agents</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Docker Compose 2-Service</text><text x="165" y="148" text-anchor="middle" font-size="12">Coordinator + Specialist + /healthz</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ End-to-End Benchmark</text><text x="165" y="238" text-anchor="middle" font-size="12">citation recall · p95 · hop count</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sequence Diagram + CI</text><text x="165" y="328" text-anchor="middle" font-size="12">Mermaid sequenceDiagram + pytest</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Demo</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible A2A mesh shipped</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Propagate X-Trace-Id</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">unified distributed trace across agents</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Docker Compose 2-Service</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">Coordinator + Specialist + /healthz</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ End-to-End Benchmark</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">citation recall · p95 · hop count</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Sequence Diagram + CI</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">Mermaid sequenceDiagram + pytest</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Demo</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">reproducible A2A mesh shipped</text></g>
 </svg>
+  <div class="svg-lab-note" id="d69-ship-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Distributed <code>X-Trace-Id</code> = a FedEx tracking number across two airlines.</b> When a package moves from Carrier A (Coordinator) to Carrier B (GraphRAG Specialist), keeping the same tracking ID lets you see which leg caused a delay.</div>
 <div class="box ana"><b>Docker Compose = a portable stage set.</b> Instead of telling a reviewer “open 3 terminals and export 6 env vars”, <code>docker compose up</code> wires the network, ports, and healthchecks automatically.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; trace propagation snippet</h2>
 <div class="grid">
 <div class="box def"><b>Trace Context Propagation</b><br>Forwarding a shared <code>trace_id</code> / W3C <code>traceparent</code> header across HTTP/A2A boundaries so distributed agent logs stitch into one timeline.</div>
@@ -58,6 +124,21 @@ async def delegate_a2a(url: str, task: dict, trace_id: str, hops_left: int):
         r.raise_for_status()
         return r.json()</code></pre>
 
+<div class="svg-lab" id="lab-fade69">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Request → X-Trace-Id → Span Timing → p95 Benchmark</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. User Query</button>
+    <button data-f="1">2. X-Trace-Id</button>
+    <button data-f="2">3. Span Waterfall</button>
+    <button data-f="3">4. p95 &amp; Recall</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from query to trace header to span timing to benchmark">
+    <g id="fade69-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="fade69-note">Step 1: User sends a multi-hop research question to the <b>Coordinator</b> container.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why propagate <code>X-Trace-Id</code> across every A2A hop?</b><br>Without a shared trace ID, debugging why a Coordinator timed out waiting on a Specialist across separate containers is guesswork.</div>
@@ -68,6 +149,7 @@ async def delegate_a2a(url: str, task: dict, trace_id: str, hops_left: int):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Calling <code>httpx</code> with no timeout · Booting Coordinator before Specialist is healthy · Omitting <code>X-Trace-Id</code> across service boundaries.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — TDCS:</b> <i>Ship Project 9 cleanly with TDCS.</i><br><b>T</b>race ID propagation · <b>D</b>ocker Compose + healthchecks · <b>C</b>itation &amp; p95 benchmark · <b>S</b>equence diagram + <code>v0.1</code>.</div>
 <div class="box ana" data-palace data-e="🔖,🐳,⏱️,📊,🏷️"><b>Memory palace: five stops at a shipping port</b>
@@ -77,6 +159,7 @@ async def delegate_a2a(url: str, task: dict, trace_id: str, hops_left: int):
 <li><b>Timeline chart:</b> Mermaid <code>sequenceDiagram</code> — <i>README visual</i>.</li>
 <li><b>Launch tag:</b> Tags <code>v0.1</code> cleanly — <i>Shipped!</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Week 10 (GraphRAG, A2A, GRPO, Browser Agents, Synthetic Data)? (2) Which graph or stack DSA pattern needs another rep? (3) One goal for Week 11 (Multimodal Document RAG, Code Agents, Edge AI &amp; GRPO Project).</p>
 <div class="scroll"><table>
@@ -108,6 +191,7 @@ async def delegate_a2a(url: str, task: dict, trace_id: str, hops_left: int):
 <div class="box ana"><b>🤝 Week 10 HR Question: “Tell me about a time you integrated multiple independent services or teams cleanly.”</b>
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our research workflow needed multi-hop knowledge-graph retrieval without coupling the coordinator app to internal Neo4j/NetworkX schemas. <b>Task:</b> Build an interoperable two-agent architecture that stayed independently deployable and observable. <b>Action:</b> Exposed the GraphRAG engine behind an A2A Agent Card and authenticated <code>/tasks/send</code> API, added <code>hops_remaining</code> loop guards and <code>X-Trace-Id</code> propagation, and packaged both services with Docker Compose healthchecks and pytest integration tests. <b>Result:</b> Shipped a decoupled, traceable multi-agent mesh with clean citation artifacts.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Minimum Spanning Tree / Kruskal)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
@@ -199,17 +283,106 @@ assert min_connect_cost(3, [[0,1,2],[1,2,3],[0,2,1]]) == 3, "picks 1 and 2"</scr
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why propagate X-Trace-Id across A2A HTTP calls?","o":["So logs and latencies across Coordinator and Specialist stitch into one trace","To bypass authentication","To double token limits","To disable Docker"],"a":0,"e":"Distributed trace correlation makes cross-agent latency debugging trivial."},{"q":"Why use Docker Compose healthchecks between A2A agents?","o":["To ensure the Specialist is ready before the Coordinator sends requests","To delete containers","To skip pytest","To disable HTTPS"],"a":0,"e":"Healthchecks prevent startup race conditions while indexes load."},{"q":"Why put an explicit timeout on httpx A2A calls?","o":["So a hanging peer agent cannot exhaust Coordinator worker connections","To speed up CPU","To remove headers","To ignore 500 errors"],"a":0,"e":"Timeouts bound tail latency and protect upstream concurrency."},{"q":"In Kruskal’s MST, when do you skip an edge (u, v, w)?","o":["When find(u) == find(v) (they are already connected, so adding it creates a cycle)","When w is positive","When u < v","Never"],"a":0,"e":"Union-Find skips edges that would form cycles."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Deliver a 45-second pitch for Project 9 covering A2A discovery, GraphRAG, and distributed tracing.</b></p>
 <details><summary>Model answer</summary>I built a 2-service A2A mesh with Docker Compose healthchecks: a Coordinator discovers a GraphRAG Specialist via its <code>/.well-known/agent.json</code> Agent Card, delegates multi-hop queries over authenticated <code>/tasks/send</code> with <code>max_hops</code> loop guards and <code>X-Trace-Id</code> propagation, and merges structured <code>DataPart</code> citations into a unified report verified in CI.</details>
 <div data-teach data-prompt="Practice your 45-second Project 9 walkthrough aloud, highlighting why you used A2A + X-Trace-Id + Docker Compose healthchecks."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Propagate <code>X-Trace-Id</code> and strict timeouts across A2A services.</li><li>Boot the 2-agent mesh cleanly via Docker Compose healthchecks.</li><li>Master Week 10’s GraphRAG, A2A, GRPO, Browser, and Synthetic Data Q&amp;As.</li></ol></div>
 <p class="mut">Tomorrow (Day 70, Sun 28 Feb · End of Month 3!): Multimodal Document Understanding &amp; Vision-Language RAG (ColPali). DSA: 2D Matrix Binary Search.</p>
 <div class="nav"><a href="../day-068-project-graphrag-a2a-mesh/">← Day 68</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const t=ML.$('#lab-trace'),loadEl=ML.$('#d69-load');
+  let mode='blind';
+  const loads=[
+    [180,'Load 1×: Healthy p95 = 2.4s · timeout 15s · X-Trace-Id linked','s3'],
+    [255,'Load 2×: p95 = 4.1s · Specialist queue normal','s3'],
+    [340,'Load 3×: p95 = 7.8s · approaching 10s warning','s4'],
+    [430,'Load 4×: p95 = 12.6s · timeout=15s protects worker pool','s4'],
+    [508,'Load 5×: 15.0s timeout triggers fast fallback instead of hang','s5']
+  ];
+  const updT=()=>{
+    const l=+loadEl.value; ML.$('#d69-load-n').textContent=l+'×';
+    const [w,lbl,cls]=loads[l-1];
+    const b=ML.$('#d69-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+    ML.$('#d69-bar-lbl').textContent=lbl;
+    if(mode==='blind'){
+      ML.$('#d69-in2').textContent='No X-Trace-Id · no timeout';
+      ML.$('#d69-spec').textContent='Still loading index…';
+      ML.$('#d69-out').setAttribute('class','s5');
+      ML.$('#d69-out1').textContent='RACE FAIL!'; ML.$('#d69-out2').textContent='ConnRefused 502';
+      ML.$('#d69-bdg-box').setAttribute('class','s5'); ML.$('#d69-bdg').textContent='BLIND STARTUP RACE';
+    }else{
+      ML.$('#d69-in2').textContent='Waits for service_healthy';
+      ML.$('#d69-spec').textContent='/healthz 200 OK ✓';
+      ML.$('#d69-out').setAttribute('class','s3');
+      ML.$('#d69-out1').textContent='TRACED ✓'; ML.$('#d69-out2').textContent='X-Trace-Id=9f2a';
+      ML.$('#d69-bdg-box').setAttribute('class','s3'); ML.$('#d69-bdg').textContent='HEALTHY + OBSERVABLE';
+    }
+  };
+  t.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d69-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d69-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without <code>service_healthy</code>, the 1s Coordinator hits a cold 5s Specialist and fails — toggle <b>/healthz + X-Trace-Id</b> to see the fix.':'❌ <b>Not quite!</b> The Coordinator sends traffic before embeddings finish loading, causing <b>502 / Connection Refused</b>.';
+      ML.award('d69-pred',2,'Predicted Compose startup race');
+    }
+    if(m){mode=m; ML.$$('#lab-trace [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); updT();}
+  });
+  loadEl.oninput=updT;
+
+  const sNote=ML.$('#d69-ship-note'),sSvg=ML.$('#d69-svg'),sMacro=ML.$('#d69-macro');
+  const sInfo={
+    1:'<b>① X-Trace-Id:</b> Forward a shared trace header across A2A HTTP calls so logs stitch into one timeline.',
+    2:'<b>② Docker Compose:</b> Boot both containers in 1 command with <code>depends_on: condition: service_healthy</code>.',
+    3:'<b>③ Benchmark:</b> Measure 10-query hop count, p95 latency, and citation recall.',
+    4:'<b>④ Sequence Diagram + CI:</b> Document HTTP handoffs in Mermaid and gate PRs with pytest.',
+    5:'<b>⑤ Tag v0.1:</b> Ship a reproducible, reviewer-ready portfolio release.'
+  };
+  ML.$('#lab-ship').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-ship [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      sSvg.style.display=z==='zoom'?'block':'none'; sMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d69-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d69-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      sNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d69-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      sNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#fade69-stage'),fNote=ML.$('#fade69-note');
+  const fViews=[
+    `<rect x="35" y="30" width="430" height="66" rx="10" class="s1"/><text x="250" y="57" text-anchor="middle" font-size="13.5" font-weight="700">POST /research {"q": "Who supplies AlphaChip?"}</text><text x="250" y="79" text-anchor="middle" font-size="11.5" fill="var(--mut)">Coordinator generates X-Trace-Id: tr-9f2a</text>`,
+    `<g><rect x="20" y="28" width="175" height="70" rx="8" class="s2"/><text x="107" y="55" text-anchor="middle" font-size="12" font-weight="700">Coordinator</text><text x="107" y="76" text-anchor="middle" font-size="10.5">X-Trace-Id: tr-9f2a</text><path d="M200 63H280" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="285" y="28" width="195" height="70" rx="8" class="s3"/><text x="382" y="55" text-anchor="middle" font-size="12" font-weight="700">GraphRAG Specialist</text><text x="382" y="76" text-anchor="middle" font-size="10.5">Logs tr-9f2a + hops_left=2</text></g>`,
+    `<g><text x="20" y="34" font-size="11.5" font-weight="700">Coord Plan</text><rect x="115" y="20" width="75" height="18" rx="5" class="s1"/><text x="198" y="34" font-size="11">0.3s</text><text x="20" y="68" font-size="11.5" font-weight="700">2-Hop Graph</text><rect x="115" y="54" width="235" height="18" rx="5" class="s3 svg-pulse"/><text x="358" y="68" font-size="11">1.7s (bottleneck)</text><text x="20" y="102" font-size="11.5" font-weight="700">Synthesize</text><rect x="115" y="88" width="95" height="18" rx="5" class="s4"/><text x="218" y="102" font-size="11">0.4s</text></g>`,
+    `<g><rect x="24" y="28" width="210" height="72" rx="9" class="s3"/><text x="129" y="55" text-anchor="middle" font-size="12.5" font-weight="700">p95 Latency: 2.4s</text><text x="129" y="76" text-anchor="middle" font-size="11">avg 1.8 hops · 0 timeouts</text><rect x="266" y="28" width="210" height="72" rx="9" class="s3"/><text x="371" y="55" text-anchor="middle" font-size="12.5" font-weight="700">Citation Recall: 92%</text><text x="371" y="76" text-anchor="middle" font-size="11">Tagged v0.1 in CI ✓</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: User sends a multi-hop research question to the <b>Coordinator</b> container.',
+    'Step 2: Coordinator forwards <code>X-Trace-Id: tr-9f2a</code> and <code>X-Hops-Left</code> to the Specialist.',
+    'Step 3: Shared trace ID reveals which container span owns the <b>1.7s</b> GraphRAG latency.',
+    'Step 4: 10-query benchmark confirms <b>p95 = 2.4s</b> and <b>92% citation recall</b> before tagging <code>v0.1</code>.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-fade69 button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-fade69').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f)}; setF(0);
+});
+</script>
 </main></body></html>

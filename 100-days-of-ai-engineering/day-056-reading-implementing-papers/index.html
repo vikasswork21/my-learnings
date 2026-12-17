@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Use the <mark>3-pass reading method</mark>: Pass 1 (10 min: title, abstract, figures, conclusion), Pass 2 (45 min: methods + equations, skip proofs), Pass 3 (deep re-implementation).</li><li>Always verify <mark>tensor shapes and dimension contracts</mark> (<code>(B, T, D)</code>) on paper before writing a single line of PyTorch.</li><li>Prove understanding by writing a <mark>minimal PyTorch reproduction</mark> (e.g., 40-line LoRA layer or Scaled Dot-Product Attention) and checking gradient flow + loss drop on a toy dataset.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 55’s <b>CRUT</b> acronym and explain why chaos failover drills belong in CI. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">AI moves fast—new techniques (LoRA, DPO, FlashAttention, GRPO) appear in arXiv papers months before clean tutorials exist. Reading papers efficiently with the <mark>3-pass method</mark> and translating math notation directly into <mark>shape-checked PyTorch modules</mark> turns research into production superpowers.</div>
 <div class="scroll"><table>
@@ -25,23 +27,70 @@
 <tr><td>Toy ablation: overfit 1 tiny batch to confirm gradients flow.</td><td>Why overfitting 1 batch is the fastest sanity check for a new paper impl: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-p56-pass">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Paper Reading Strategy (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="p56-pred">
+    <span class="mut" style="align-self:center">You open a 28-page arXiv paper on a new attention variant. What happens if you read linearly from Page 1 to 28?</span>
+    <button data-p="a">You understand it fastest</button>
+    <button data-p="b">You burn 2h before checking if ablations work</button>
+    <button data-p="c">PyTorch auto-generates the layer</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated comparison of linear paper reading vs Keshav 3-pass method">
+    <defs><marker id="m56a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="160" height="66" rx="10" class="s1"/>
+    <text x="92" y="38" text-anchor="middle" font-size="12" font-weight="700">28-Page arXiv PDF</text>
+    <text x="92" y="58" text-anchor="middle" font-size="10.5" fill="var(--mut)">Math + Proofs + Tables</text>
+    <path d="M174 47H238" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m56a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M174,47 L238,47"/></circle>
+    <rect x="242" y="14" width="132" height="66" rx="10" class="s2 svg-pulse"/>
+    <text x="308" y="38" text-anchor="middle" font-size="12" font-weight="700" id="p56-mid-t">Linear Read</text>
+    <text x="308" y="58" text-anchor="middle" font-size="10.5" id="p56-mid-s">Page 1 → Page 28</text>
+    <path d="M376 47H414" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m56a)"/>
+    <rect x="418" y="14" width="110" height="66" rx="10" class="s5" id="p56-out-b"/>
+    <text x="473" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="p56-out-t">Low Signal</text>
+    <text x="473" y="58" text-anchor="middle" font-size="10.5" id="p56-out-s">2h lost on weak paper</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Signal Extracted vs. Time Invested:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="140" height="24" rx="6" class="s5 svg-bar" id="p56-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="p56-bar-lbl">Linear Pass: 120 min → 25% actionable signal</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="p56-sub">Pass 1 filters 80% of papers in 10 minutes so you only code the high-leverage ones.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="linear">Linear Read (Trap)</button>
+    <button data-mode="pass1">Pass 1: 10-min Skim ✓</button>
+    <button data-mode="pass2">Pass 2: Shapes &amp; Math</button>
+    <button data-mode="pass3">Pass 3: PyTorch Repro</button>
+  </div>
+  <div class="svg-lab-note" id="p56-note">Make a prediction above, or switch between <b>Linear Read</b> and <b>Pass 1–3</b> to see signal vs. time.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 3-pass AI paper reading and PyTorch implementation">
+<div class="svg-lab" id="lab-p56-flow">
+  <div class="svg-lab-head"><b>🧠 Paper-to-PyTorch Pipeline &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="p56-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="p56-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: 3-pass AI paper reading and PyTorch implementation">
 <defs><marker id="a56" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a56)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pass 1: 10-min Skim</text><text x="165" y="58" text-anchor="middle" font-size="12">abstract, architecture fig, ablation table</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Pass 2: Method &amp; Equations</text><text x="165" y="148" text-anchor="middle" font-size="12">annotate tensor shapes (B, H, T, d)</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Pass 3: Minimal PyTorch</text><text x="165" y="238" text-anchor="middle" font-size="12">code core nn.Module in &lt;60 lines</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Overfit 1 Toy Batch</text><text x="165" y="328" text-anchor="middle" font-size="12">verify loss → 0 &amp; grad norms ≠ 0</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Reproduce Key Ablation</text><text x="165" y="418" text-anchor="middle" font-size="12">compare baseline vs paper delta</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Pass 1: 10-min Skim</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">abstract, architecture fig, ablation table</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Pass 2: Method &amp; Equations</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">annotate tensor shapes (B, H, T, d)</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Pass 3: Minimal PyTorch</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">code core nn.Module in &lt;60 lines</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Overfit 1 Toy Batch</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">verify loss → 0 &amp; grad norms ≠ 0</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Reproduce Key Ablation</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">compare baseline vs paper delta</text></g>
 </svg>
+  <div class="svg-lab-note" id="p56-flow-note">Tap any stage ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>3-Pass Reading = house hunting before renovating.</b> Pass 1 walks past the curb and checks the floor plan (10 min). Pass 2 inspects the plumbing and wiring (45 min). Pass 3 draws your own blueprint and builds a scale model from scratch.</div>
 <div class="box ana"><b>Overfitting 1 batch = turning the ignition key before a road trip.</b> Before renting a multi-GPU cluster for 12 hours, make sure the loss drops to zero on 4 examples—if it doesn’t, a bug is hiding in your shapes or loss sign!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Three-Pass Method (S. Keshav)</b><br>Structured reading loop: Pass 1 (bird’s-eye skim), Pass 2 (grasp core content &amp; figures), Pass 3 (virtually re-implement and check every assumption).</div>
@@ -64,6 +113,21 @@ class LoRALinear(nn.Module):
     def forward(self, x: torch.Tensor) -&gt; torch.Tensor:  # x: (B, T, D_in)
         return self.base(x) + (x @ self.A @ self.B) * self.scale</code></pre>
 
+<div class="svg-lab" id="lab-p56-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Paper Math → Shape Contract → PyTorch → 1e-5 Check</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Paper Equation</button>
+    <button data-f="1">2. Shape Contract</button>
+    <button data-f="2">3. PyTorch Module</button>
+    <button data-f="3">4. 1e-5 Sanity Check</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from LoRA equation to shape contract to PyTorch to 1e-5 verification">
+    <g id="p56-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="p56-fade-note">Step 1: Start with the paper’s core equation: <code>h = W₀x + (α/r)·B·A·x</code>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why skip Pass 3 on 80% of papers you open?</b><br>Pass 1 filters out incremental papers in 10 minutes so you invest deep implementation hours only in foundational, high-leverage ideas.</div>
@@ -75,6 +139,7 @@ class LoRALinear(nn.Module):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Reading every equation sequentially on Pass 1 · Launching full training runs without overfitting 1 tiny batch first · Ignoring implicit broadcasting in PyTorch.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — SSOB:</b> <i>Master any AI paper with SSOB.</i><br><b>S</b>kim 3-pass · <b>S</b>hape-annotate tensors · <b>O</b>verfit 1 batch · <b>B</b>enchmark ablation.</div>
 <div class="box ana" data-palace data-e="🦅,📐,🔥,🧪,📊"><b>Memory palace: five stops in an AI lab</b>
@@ -84,6 +149,7 @@ class LoRALinear(nn.Module):
 <li><b>Scale test:</b> Matches reference within <code>1e-5</code> — <i>Sanity check</i>.</li>
 <li><b>Scoreboard:</b> Compares baseline vs. paper trick — <i>Ablation</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Given a LoRA adapter on a linear layer with <code>in_features = 4096</code>, <code>out_features = 4096</code>, and rank <code>r = 8</code>, fill in the parameter counts:</p>
 <div class="scroll"><table>
@@ -93,6 +159,7 @@ class LoRALinear(nn.Module):
 <tr><td>Trainable <code>B</code></td><td>8 × 4096</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Edit Distance / Levenshtein DP)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -177,17 +244,85 @@ assert edit_distance("same", "same") == 0, "identical"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is the goal of Pass 1 in Keshav’s 3-pass paper reading method?","o":["Verify every mathematical proof","Decide in ~10 minutes whether the paper is relevant and worth deeper passes","Run a 100-epoch GPU training job","Memorize all references"],"a":1,"e":"Pass 1 reads title, abstract, figures, and conclusion to filter papers fast."},{"q":"Why overfit 1 tiny batch before launching a full training run?","o":["It verifies forward shapes, loss sign, and gradient flow in seconds","It prevents overfitting on test data","It replaces validation sets","It disables CUDA"],"a":0,"e":"If loss cannot drop on 4 examples, there is a bug in your implementation."},{"q":"Why annotate tensor shapes like (B, T, D) beside PyTorch operations?","o":["PyTorch silently broadcasts mismatched shapes instead of raising an error","Python requires shape comments to compile","It speeds up matmul 2×","It shrinks VRAM"],"a":0,"e":"Explicit shape contracts catch subtle broadcasting bugs early."},{"q":"What is the time complexity of Levenshtein Edit Distance DP on strings of length m and n?","o":["O(m + n)","O(m · n)","O(2^n)","O(1)"],"a":1,"e":"We fill an m × n DP grid (using O(n) rolling space)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how you go from an arXiv PDF to a verified minimal PyTorch implementation in one afternoon. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Start with a 10-minute Pass 1 skim of the abstract, architecture diagram, and ablation table. On Pass 2, trace every equation and annotate exact tensor shapes like <code>(B, T, D)</code>. Then write a minimal PyTorch <code>nn.Module</code>, overfit 1 tiny batch to confirm gradient flow, compare outputs against an official reference within <code>1e-5</code>, and reproduce the paper’s core ablation.</details>
 <div data-teach data-prompt="Explain to a peer why reading ablations and overfitting 1 toy batch save hours when implementing a research paper."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use the 3-pass method so you only deep-dive high-leverage papers.</li><li>Annotate tensor shapes and overfit 1 tiny batch first.</li><li>Verify against official ops and reproduce key ablations.</li></ol></div>
 <p class="mut">Tomorrow (Day 57, Mon 15 Feb): Speculative Decoding, KV Compression &amp; Inference Frontier. DSA: Longest Increasing Subsequence (LIS).</p>
 <div class="nav"><a href="../day-055-ship-production-capstone/">← Day 55</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const p56=ML.$('#lab-p56-pass');
+  const modes={
+    linear:['Linear Read','Page 1 → Page 28','s5','Low Signal','2h lost on weak paper',140,'s5','Linear Pass: 120 min → 25% actionable signal','Reading sequentially wastes hours on background before you know if ablations hold.'],
+    pass1:['Pass 1 (10m)','Title + Figs + Tables','s3','Filter Fast','80% pruned in 10m',310,'s3','Pass 1: 10 min → 60% high-level signal','Abstract + architecture figure + ablation table tell you if the paper is worth Pass 2.'],
+    pass2:['Pass 2 (45m)','Method + Shapes','s4','Shape Map','(B, H, T, d) locked',410,'s4','Pass 2: 45 min → 85% implementation clarity','Annotate every matrix multiply with exact tensor dimensions before coding.'],
+    pass3:['Pass 3 (2h)','Minimal nn.Module','s3','Verified ✓','loss→0 & 1e-5 match',508,'s3','Pass 3: 120 min → 100% verified PyTorch repro','Overfit 1 toy batch, verify grad norms, and match official ops within 1e-5.']
+  };
+  p56.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#p56-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#p56-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Linear reading burns hours before you even check the ablation table.':'❌ <b>Not quite!</b> Reading page 1–28 linearly wastes hours — click <b>Pass 1: 10-min Skim ✓</b> to see the fix.';
+      ML.award('d56-pred',2,'Predicted 3-pass paper reading');
+    }
+    if(m){
+      ML.$$('#lab-p56-pass [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+      const [mt,ms,ob,ot,os,bw,bc,bl,sub]=modes[m];
+      ML.$('#p56-mid-t').textContent=mt; ML.$('#p56-mid-s').textContent=ms;
+      ML.$('#p56-out-b').setAttribute('class',ob); ML.$('#p56-out-t').textContent=ot; ML.$('#p56-out-s').textContent=os;
+      const bar=ML.$('#p56-bar'); bar.setAttribute('width',bw); bar.setAttribute('class','svg-bar '+bc);
+      ML.$('#p56-bar-lbl').textContent=bl; ML.$('#p56-sub').textContent=sub;
+    }
+  });
+
+  const fNote=ML.$('#p56-flow-note');
+  const sInfo={
+    1:'<b>① Pass 1 (10m):</b> Read title, abstract, architecture diagram, and ablation table to filter fast.',
+    2:'<b>② Pass 2 (45m):</b> Trace equations and annotate tensor shapes like <code>(B, H, T, d)</code>.',
+    3:'<b>③ Pass 3 (Minimal PyTorch):</b> Write the core <code>nn.Module</code> in &lt;60 clean lines.',
+    4:'<b>④ Overfit 1 Toy Batch:</b> Confirm loss drops to 0 and gradient norms are non-zero on 4 examples.',
+    5:'<b>⑤ Reproduce Key Ablation:</b> Verify baseline vs. paper delta matches the reported trend.'
+  };
+  ML.$('#lab-p56-flow').addEventListener('click',e=>{
+    if(e.target.id==='p56-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#p56-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      fNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any stage ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#p56-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); fNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#p56-fade-stage'),fadeNote=ML.$('#p56-fade-note');
+  const fViews=[
+    `<rect x="35" y="30" width="430" height="66" rx="10" class="s1"/><text x="250" y="58" text-anchor="middle" font-size="14" font-weight="700">h = W₀x + (α / r) · B · A · x</text><text x="250" y="80" text-anchor="middle" font-size="11.5" fill="var(--mut)">Hu et al. (LoRA) — freeze W₀, train low-rank A and B</text>`,
+    `<g><rect x="16" y="32" width="112" height="62" rx="8" class="s2"/><text x="72" y="58" text-anchor="middle" font-size="12" font-weight="700">x: (B, T, D)</text><text x="72" y="78" text-anchor="middle" font-size="10.5">input batch</text><path d="M132 63H164" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="168" y="32" width="128" height="62" rx="8" class="s2"/><text x="232" y="58" text-anchor="middle" font-size="12" font-weight="700">A: (D, r=8)</text><text x="232" y="78" text-anchor="middle" font-size="10.5">→ (B, T, 8)</text><path d="M300 63H332" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="336" y="32" width="148" height="62" rx="8" class="s3"/><text x="410" y="58" text-anchor="middle" font-size="12" font-weight="700">B: (8, D_out)</text><text x="410" y="78" text-anchor="middle" font-size="10.5">→ (B, T, D_out)</text></g>`,
+    `<rect x="20" y="20" width="460" height="88" rx="10" class="s4"/><text x="250" y="46" text-anchor="middle" font-size="12.5" font-weight="700">self.A = nn.Parameter(randn(d_in, r) / sqrt(r))</text><text x="250" y="68" text-anchor="middle" font-size="12.5" font-weight="700">self.B = nn.Parameter(zeros(r, d_out))</text><text x="250" y="90" text-anchor="middle" font-size="11" fill="var(--mut)">Zero-init B so ΔW = B·A = 0 at step 0 (preserves base model)</text>`,
+    `<g><rect x="22" y="28" width="210" height="72" rx="10" class="s3 svg-pulse"/><text x="127" y="58" text-anchor="middle" font-size="12.5" font-weight="700">Overfit 4 examples</text><text x="127" y="78" text-anchor="middle" font-size="11">loss: 2.41 → 0.002 ✓</text><rect x="258" y="28" width="220" height="72" rx="10" class="s3"/><text x="368" y="58" text-anchor="middle" font-size="12.5" font-weight="700">torch.allclose(y, ref, 1e-5)</text><text x="368" y="78" text-anchor="middle" font-size="11">max diff 3.1e-7 ✓</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Start with the paper’s core equation: <code>h = W₀x + (α/r)·B·A·x</code>.',
+    'Step 2: Write explicit shape contracts <code>(B, T, D)</code> so silent broadcasting cannot hide.',
+    'Step 3: Translate directly to <code>nn.Parameter</code> with zero-init <code>B</code> so step 0 matches base.',
+    'Step 4: Overfit 1 toy batch and verify numerical parity within <code>1e-5</code>.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fadeNote.innerHTML=fNotes[i];ML.$$('#lab-p56-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-p56-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f)}; setF(0);
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>On-device inference gives <mark>zero marginal API cost</mark>, <mark>offline capability</mark>, and <mark>100% local privacy</mark> (user data never leaves the device).</li><li>Use <mark>GGUF (Q4_K_M)</mark> with <code>llama.cpp</code> / Ollama for cross-platform CPU/Metal, <mark>MLX / CoreML</mark> for Apple Silicon, and <mark>WebGPU (WebLLM / Transformers.js)</mark> for in-browser zero-install AI.</li><li>Design <mark>hybrid local-cloud routing</mark>: handle autocomplete, PII classification, and simple summaries locally on a 1B–3B SLM, escalating only hard reasoning to the cloud.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 71’s <b>LETS</b> acronym and explain why coding agents must disable outbound network access in sandboxes. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Cloud APIs aren’t always ideal: mobile apps go offline, privacy-sensitive notes shouldn’t leave a laptop, and high-frequency UI autocomplete gets expensive. Quantized <mark>1B–4B Small Language Models (SLMs)</mark> run smoothly on consumer hardware via <mark>llama.cpp, MLX, and WebGPU</mark>—especially when paired with a smart cloud fallback.</div>
 <div class="scroll"><table>
@@ -25,23 +27,76 @@
 <tr><td>Hybrid routing: local 1B–3B handles 70% easy tasks; cloud handles 30% hard.</td><td>One task ideal for local on-device SLM vs. cloud frontier model: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Hybrid On-Device and Cloud AI Architecture">
+<div class="svg-lab" id="lab-d72-loop">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall: Hybrid Local-Cloud Architecture</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Hybrid</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d72-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d72-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Prompt into Local SLM to Instant Local or Cloud Escalation">
+      <defs><marker id="md72" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">User Input</text><text x="72" y="68" text-anchor="middle" font-size="11">offline or private</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md72)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Local SLM ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">1B–4B Q4_K_M</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md72)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Fast UX</text><text x="389" y="68" text-anchor="middle" font-size="11">$0 local / cloud cap</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Hybrid</b> above to zoom inside the <code>[ Local SLM ]</code> router.</p>
+  </div>
+<svg data-steps id="d72-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Hybrid On-Device and Cloud AI Architecture">
 <defs><marker id="a72" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a72)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Device Capability Check</text><text x="165" y="58" text-anchor="middle" font-size="12">free RAM, Metal/NPU/WebGPU support</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Local SLM (GGUF / MLX)</text><text x="165" y="148" text-anchor="middle" font-size="12">1B–4B Q4_K_M · offline &amp; $0 API cost</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Complexity / Confidence Gate</text><text x="165" y="238" text-anchor="middle" font-size="12">simple/private → done locally</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Optional Cloud Escalation</text><text x="165" y="328" text-anchor="middle" font-size="12">scrub PII locally → call frontier API</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Fast Unified UX</text><text x="165" y="418" text-anchor="middle" font-size="12">instant local + high ceiling on demand</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Device Capability Check</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">free RAM, Metal/NPU/WebGPU support</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Local SLM (GGUF / MLX)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">1B–4B Q4_K_M · offline &amp; $0 API cost</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Complexity / Confidence Gate</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">simple/private → done locally</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Optional Cloud Escalation</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">scrub PII locally → call frontier API</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Fast Unified UX</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">instant local + high ceiling on demand</text></g>
 </svg>
+  <div class="svg-lab-note" id="d72-loop-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<div class="svg-lab" id="lab-d72-ram">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: 16 GB Laptop RAM &amp; KV-Cache Budget (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d72-pctl">
+    <span class="mut" style="align-self:center">You load an 8B FP16 model (~16 GB weights) on a 16 GB laptop with OS + browser running. Predict:</span>
+    <button data-p="a">Runs at 40 tok/s</button>
+    <button data-p="b">Disk swap thrashing / OOM</button>
+    <button data-p="c">Auto-converts to 4-bit</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="16 GB unified memory budget bar for FP16 vs Q4_K_M and KV cache">
+    <text x="16" y="24" font-size="11.5" font-weight="700">16 GB Unified RAM Budget (OS 4 GB + Model Weights + KV Cache):</text>
+    <rect x="16" y="36" width="508" height="30" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="36" width="127" height="30" rx="6" class="s1"/><text x="79" y="55" text-anchor="middle" font-size="10.5" font-weight="700">OS+Apps 4GB</text>
+    <rect x="143" y="36" width="160" height="30" rx="6" class="s3 svg-bar" id="d72-wt-b"/>
+    <text x="223" y="55" text-anchor="middle" font-size="10.5" font-weight="700" id="d72-wt-t">8B Q4 (5 GB)</text>
+    <rect x="303" y="36" width="40" height="30" rx="6" class="s4 svg-bar" id="d72-kv-b"/>
+    <text x="16" y="92" font-size="11.5" font-weight="700" id="d72-ram-lbl">Total: 9.4 / 16.0 GB used · 6.6 GB free headroom ✓</text>
+    <text x="16" y="118" font-size="11" fill="var(--mut)" id="d72-ram-sub">Q4_K_M compresses 8B from 16 GB → 5 GB, leaving plenty of room for OS and KV cache.</text>
+    <rect x="16" y="132" width="180" height="22" rx="11" class="s3" id="d72-st-b"/><text x="106" y="147" text-anchor="middle" font-size="10.5" font-weight="700" id="d72-st-t">SMOOTH METAL INFERENCE ✓</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-m="fp16">8B FP16 (16 GB)</button>
+    <button class="on" data-m="q4_8b">8B Q4_K_M (5 GB) ✓</button>
+    <button data-m="q4_3b">3B Q4_K_M (2 GB) ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Context <input type="range" id="d72-ctx" min="512" max="8192" step="512" value="2048" style="width:90px"> <b id="d72-ctx-n">2048</b></label>
+  </div>
+  <div class="svg-lab-note" id="d72-ram-note">Make a prediction above, then switch quantization formats and drag the <b>Context</b> slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Hybrid local-cloud = a smartphone camera’s on-device chip + cloud backup.</b> Instant face detection and HDR happen right on the phone’s NPU in 10 ms offline, while heavy multi-photo indexing or cloud editing runs remotely only when needed.</div>
 <div class="box ana"><b>GGUF Q4_K_M = a vacuum-sealed carry-on bag.</b> It compresses an 8B model from 16 GB down to ~5 GB so it fits in your laptop’s unified memory with room left over for the OS and KV cache.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>GGUF &amp; llama.cpp</b><br>Single-file binary format and C++ inference engine optimized for CPU SIMD, Apple Metal, and mixed CPU/GPU offloading on consumer hardware.</div>
@@ -58,6 +113,7 @@ resp = local.chat.completions.create(
     messages=[{"role": "user", "content": "Classify intent in 1 word: reset my password."}],
 )</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why use a local 1B–3B SLM for PII scrubbing or intent routing before calling the cloud?</b><br>Running classification and redaction locally costs $0 per call, adds ~30 ms, and guarantees sensitive text never leaves the user’s device.</div>
@@ -69,6 +125,29 @@ resp = local.chat.completions.create(
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Assuming every user’s laptop has 32 GB RAM · Ignoring 2 GB WebGPU cold-start download UX · Expecting a 1B model to match a 70B model on open-ended reasoning without fine-tuning.</div>
 
+<div class="svg-lab" id="lab-d72-rt">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: WebGPU vs. llama.cpp/GGUF vs. MLX/CoreML</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-t="browser">Zero-Install Browser App</button>
+    <button data-t="desktop">Cross-Platform Desktop</button>
+    <button data-t="apple">Apple Silicon Mac/iOS</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of WebGPU, llama.cpp GGUF, and MLX CoreML runtimes">
+    <rect x="10" y="12" width="125" height="36" rx="8" class="s1"/><text x="72" y="34" text-anchor="middle" font-size="12" font-weight="700">WebGPU</text>
+    <path d="M138 30H188" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="192" y="12" width="318" height="36" rx="8" id="d72-wg-b" class="s3"/><text x="351" y="34" text-anchor="middle" font-size="11.5" id="d72-wg-t">✓ Best fit — runs in Chrome/Edge via IndexedDB cache</text>
+
+    <rect x="10" y="60" width="125" height="36" rx="8" class="s2"/><text x="72" y="82" text-anchor="middle" font-size="12" font-weight="700">llama.cpp / GGUF</text>
+    <path d="M138 78H188" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="192" y="60" width="318" height="36" rx="8" id="d72-lc-b" class="s4"/><text x="351" y="82" text-anchor="middle" font-size="11.5" id="d72-lc-t">~ Requires local binary / Ollama install</text>
+
+    <rect x="10" y="108" width="125" height="36" rx="8" class="s3"/><text x="72" y="130" text-anchor="middle" font-size="12" font-weight="700">MLX / CoreML</text>
+    <path d="M138 126H188" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="192" y="108" width="318" height="36" rx="8" id="d72-mx-b" class="s5"/><text x="351" y="130" text-anchor="middle" font-size="11.5" id="d72-mx-t">✗ Apple Silicon native only — not cross-browser</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — ZGWH:</b> <i>Ship fast on-device AI with ZGWH.</i><br><b>Z</b>ero API cost &amp; offline · <b>G</b>GUF Q4_K_M (<code>llama.cpp</code>) · <b>W</b>ebGPU in-browser · <b>H</b>ybrid local-cloud router.</div>
 <div class="box ana" data-palace data-e="📴,🗜️,🌐,🔀,🔋"><b>Memory palace: five stops on a laptop motherboard</b>
@@ -78,6 +157,7 @@ resp = local.chat.completions.create(
 <li><b>Toll booth:</b> Keeps easy/private tasks local, sends hard ones up — <i>Hybrid router</i>.</li>
 <li><b>Battery meter:</b> Caps context length for snappy battery life — <i>Edge budgets</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each edge deployment target to the best runtime &amp; format:</p>
 <div class="scroll"><table>
@@ -87,6 +167,7 @@ resp = local.chat.completions.create(
 <tr><td>Apple Silicon MacBook Pro (M-series unified RAM)</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Min Stack)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -172,17 +253,67 @@ assert simulate_min_stack([]) == [], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What are the three biggest advantages of on-device SLM inference?","o":["Zero marginal API cost, offline capability, and 100% local data privacy","Infinite context length","No RAM usage","Replaces all cloud models"],"a":0,"e":"Local models run privately offline at $0 per token."},{"q":"Why does an 8B Q4_K_M GGUF model (~5 GB) run smoothly on a 16 GB laptop where FP16 (~16 GB) fails?","o":["Q4_K_M leaves ~11 GB headroom for the OS and KV cache instead of thrashing swap","Q4_K_M skips attention","FP16 is slower on disk only","GGUF disables tokenizers"],"a":0,"e":"Unified RAM must hold OS, model weights, and KV cache simultaneously."},{"q":"What is the main UX trade-off of WebGPU in-browser LLMs?","o":["First-visit 1–2 GB model weight download before offline caching kicks in","WebGPU cannot run in Chrome","Zero privacy","Requires a Python server"],"a":0,"e":"Initial weight download latency matters for first-time visitors."},{"q":"How does Min Stack achieve O(1) getMin() after pop()?","o":["Each stack entry stores (val, running_min_up_to_here)","It sorts the stack on every pop","It scans the stack in O(n)","It uses a binary tree"],"a":0,"e":"Storing the running minimum per frame restores prior mins automatically on pop."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Design a hybrid local-cloud AI feature and explain which runtimes you’d pick for desktop, Apple Silicon, and browser. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Run sensitive or high-frequency tasks (like PII redaction, intent classification, and offline drafts) locally on a 1B–3B Q4_K_M SLM, escalating only complex reasoning to a cloud frontier model behind a unified OpenAI-compatible client. Use <code>llama.cpp</code>/GGUF for cross-platform desktop, MLX/CoreML for Apple Silicon, and WebGPU for zero-install browser execution.</details>
 <div data-teach data-prompt="Explain to a peer why hybrid local-cloud routing gives both privacy/cost savings and frontier-level intelligence."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>On-device SLMs deliver $0 marginal cost, offline support, and local privacy.</li><li>Leave RAM headroom for OS + KV cache (use Q4_K_M GGUF / MLX / WebGPU).</li><li>Route simple/private tasks locally and escalate complex reasoning to cloud APIs.</li></ol></div>
 <p class="mut">Tomorrow (Day 73, Wed 3 Mar): Real-Time Personalization, Recommendation &amp; Hybrid Retrieval. DSA: Kth Largest Element (Min-Heap).</p>
 <div class="nav"><a href="../day-071-code-agents-sandbox-swebench/">← Day 71</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const sInfo={
+    1:'<b>① Capability Check:</b> Probe free unified RAM and Metal/WebGPU support before picking a model size.',
+    2:'<b>② Local SLM:</b> Run a 1B–4B Q4_K_M model locally at $0 API cost and 100% privacy.',
+    3:'<b>③ Complexity Gate:</b> Keep PII redaction, autocomplete, and simple classification on-device.',
+    4:'<b>④ Cloud Escalation:</b> Scrub PII locally first, then escalate only hard reasoning to a frontier API.',
+    5:'<b>⑤ Unified UX:</b> Behind one OpenAI-compatible client, the user gets instant local speed + cloud ceiling.'
+  };
+  ML.$('#lab-d72-loop').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d72-loop [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));ML.$('#d72-svg').style.display=z==='zoom'?'block':'none';ML.$('#d72-macro').style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d72-blank'){const on=e.target.classList.toggle('on');ML.$$('#d72-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));ML.$('#d72-loop-note').textContent=on?'Memory test ON: tap each “???” box to recall and reveal its step!':'Labels visible. Click any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d72-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');ML.$('#d72-loop-note').innerHTML=sInfo[nd.dataset.step];}
+  });
+
+  let mode='q4_8b';
+  const ctxEl=ML.$('#d72-ctx');
+  const models={fp16:[16.0,'8B FP16 (16 GB)',0.22,'s5'],q4_8b:[5.0,'8B Q4 (5 GB)',0.18,'s3'],q4_3b:[2.0,'3B Q4 (2 GB)',0.10,'s3']};
+  const updRam=()=>{
+    const ctx=+ctxEl.value; ML.$('#d72-ctx-n').textContent=ctx;
+    const [wt,wtLbl,kvPer1k,cls]=models[mode];
+    const kv=+(ctx/1024*kvPer1k).toFixed(2), tot=+(4.0+wt+kv).toFixed(1), px=p=>Math.min(381,Math.round(p/16*508));
+    const wb=ML.$('#d72-wt-b'); wb.setAttribute('width',px(wt)); wb.setAttribute('class','svg-bar '+cls);
+    ML.$('#d72-wt-t').setAttribute('x',143+px(wt)/2); ML.$('#d72-wt-t').textContent=wtLbl;
+    const kb=ML.$('#d72-kv-b'); kb.setAttribute('x',143+px(wt)); kb.setAttribute('width',Math.max(8,Math.min(524-(143+px(wt)),px(kv))));
+    const over=tot>14.5;
+    ML.$('#d72-ram-lbl').textContent=`Total: ${tot} / 16.0 GB used (KV ${kv} GB) · ${over?'SWAP THRASHING!':'Headroom '+(16-tot).toFixed(1)+' GB ✓'}`;
+    ML.$('#d72-st-b').setAttribute('class',over?'s5':'s3');
+    ML.$('#d72-st-t').textContent=over?'OOM / DISK SWAP ✗':'SMOOTH INFERENCE ✓';
+  };
+  ctxEl.oninput=updRam; updRam();
+  ML.$('#lab-d72-ram').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){ML.$$('#d72-pctl button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#d72-ram-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> 16 GB weights + OS + KV cache exceeds 16 GB RAM, causing severe disk swap.':'❌ <b>Not quite!</b> 16 GB weights leave 0 GB for OS and KV cache — click <b>8B Q4_K_M (5 GB)</b> to see the fix.';ML.award('d72-pred',2,'Predicted 16 GB RAM swap');}
+    if(m){mode=m;ML.$$('#lab-d72-ram [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updRam();}
+  });
+
+  const rtData={
+    browser:[['s3','✓ Best fit — runs in Chrome/Edge via IndexedDB cache'],['s4','~ Requires local binary / Ollama install'],['s5','✗ Apple Silicon native only — not cross-browser']],
+    desktop:[['s4','~ Tied to browser tab & 1–2 GB IndexedDB limits'],['s3','✓ Best fit — portable C++ SIMD/Metal/CUDA GGUF'],['s4','~ Great on Mac, but excludes Windows & Linux']],
+    apple:[['s4','~ Works in Safari, slower than native Metal/ANE'],['s3','✓ Works great via Metal GPU'],['s3','✓ Best fit — unified memory + Neural Engine (ANE)']]
+  };
+  ML.$('#lab-d72-rt').onclick=e=>{const t=e.target.dataset.t;if(!t)return;ML.$$('#lab-d72-rt button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const [wg,lc,mx]=rtData[t];ML.$('#d72-wg-b').setAttribute('class',wg[0]);ML.$('#d72-wg-t').textContent=wg[1];ML.$('#d72-lc-b').setAttribute('class',lc[0]);ML.$('#d72-lc-t').textContent=lc[1];ML.$('#d72-mx-b').setAttribute('class',mx[0]);ML.$('#d72-mx-t').textContent=mx[1];};
+});
+</script>
 </main></body></html>

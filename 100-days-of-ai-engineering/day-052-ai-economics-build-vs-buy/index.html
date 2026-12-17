@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Measure <mark>cost per successful business outcome</mark> (e.g., \$/resolved ticket), not just \$/1M tokens—a cheaper model that fails and triggers a human escalation costs 50× more!</li><li>Output &amp; hidden <mark>reasoning tokens</mark> usually cost 3–10× more than input tokens, while <mark>prompt caching</mark> slashes repeated prefix costs by 50–90%.</li><li>Calculate <mark>Total Cost of Ownership (TCO)</mark> before self-hosting: an idle 24/7 GPU costs thousands per month, whereas pay-per-token APIs cost \$0 when idle.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 51’s <b>IOAG</b> acronym and explain why online LLM judges run asynchronously on a sample. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Great AI engineers think like product economists. Before shipping a feature, model its <mark>unit economics</mark>: average input/output/cached tokens × retries × multi-agent turns, compared against the <mark>business value</mark> (time saved or revenue). Then pick <mark>Buy (SaaS/API)</mark>, <mark>Hybrid (routed + cached)</mark>, or <mark>Build (self-hosted fine-tune)</mark> based on utilization and differentiation.</div>
 <div class="scroll"><table>
@@ -25,23 +27,77 @@
 <tr><td>Buy commodity; Build only what differentiates your core product.</td><td>One component to Buy (e.g., embeddings/STT) vs. Build (domain evals): ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-econ-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Cheap Token ≠ Cheap Outcome (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="ec-pred">
+    <span class="mut" style="align-self:center">100 support tickets: Model A costs $0.001/call (50% solve, $5 human escalation). Model B costs $0.02/call (90% solve). Lower total cost?</span>
+    <button data-p="a">Model A (20× cheaper token)</button>
+    <button data-p="b">Model B ($52 vs $250.10!)</button>
+    <button data-p="c">Tie</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated unit economics: cheap model escalation trap vs routed strong model">
+    <defs><marker id="m52e" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="138" height="68" rx="10" class="s1"/><text x="81" y="38" text-anchor="middle" font-size="12" font-weight="700">100 Tickets</text><text x="81" y="58" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="ec-in-s">1-turn agent</text>
+    <path d="M153 48H206" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m52e)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M153,48 L206,48"/></circle>
+    <rect x="210" y="14" width="146" height="68" rx="10" class="s5 svg-pulse" id="ec-mod-b"/><text x="283" y="38" text-anchor="middle" font-size="12" font-weight="700" id="ec-mod-t">Cheap Model A</text><text x="283" y="58" text-anchor="middle" font-size="10.5" id="ec-mod-s">50% solve · 50 escalations</text>
+    <path d="M359 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m52e)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s5" id="ec-out-b"/><text x="467" y="38" text-anchor="middle" font-size="12" font-weight="700" id="ec-out-t">$250.10 Total</text><text x="467" y="58" text-anchor="middle" font-size="10.5" id="ec-out-s">$2.50 / ticket</text>
+    <text x="16" y="118" font-size="11.5" font-weight="700">Total Cost per 100 Tickets (AI + Human Escalations × Agent Turns):</text>
+    <rect x="16" y="130" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="130" width="460" height="24" rx="6" class="s5 svg-bar" id="ec-bar"/>
+    <text x="26" y="146" font-size="11" font-weight="700" id="ec-bar-lbl">Model A (1 turn): $0.10 AI + $250.00 human = $250.10</text>
+    <text x="16" y="182" font-size="11" fill="var(--mut)" id="ec-sub">Failure rate dominates unit economics; multi-turn agents also multiply prefix tokens.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="cheap">Cheap Model A (50%)</button>
+    <button data-m="strong">Strong Model B (90% ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Turns <input type="range" id="ec-turns" min="1" max="5" value="1" style="width:90px"> <b id="ec-turns-n">1</b></label>
+  </div>
+  <div class="svg-lab-note" id="ec-note">Predict above, then toggle <b>Cheap Model A</b> vs <b>Strong Model B</b> and drag the Turns slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: AI unit economics and build vs buy decision">
+<div class="svg-lab" id="lab-orcb">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall: Unit Economics &amp; Build vs. Buy</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Economics</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="orcb-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="orcb-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Token math to cost levers to Build vs Buy">
+      <defs><marker id="m52m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="13" font-weight="700">1. Measure</text><text x="73" y="68" text-anchor="middle" font-size="10.5">$/resolved outcome</text>
+      <path d="M136 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m52m)"/>
+      <rect x="176" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="13" font-weight="700">2. Optimize</text><text x="233" y="67" text-anchor="middle" font-size="10.5">cache + route</text>
+      <path d="M292 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m52m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s5"/><text x="390" y="49" text-anchor="middle" font-size="13" font-weight="700">3. Decide</text><text x="390" y="68" text-anchor="middle" font-size="10.5">API vs GPU TCO</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Economics</b> to zoom into all five decision stages.</p>
+  </div>
+<svg data-steps id="orcb-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: AI unit economics and build vs buy decision">
 <defs><marker id="a52" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a52)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Token &amp; turn accounting</text><text x="165" y="58" text-anchor="middle" font-size="12">cached_in + uncached_in + out × turns</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cost per resolved outcome</text><text x="165" y="148" text-anchor="middle" font-size="12">factor in failure &amp; human fallback rate</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Apply cost levers first</text><text x="165" y="238" text-anchor="middle" font-size="12">prefix cache · model routing · short schema</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compare API vs GPU TCO</text><text x="165" y="328" text-anchor="middle" font-size="12">check steady utilization &amp; eng hours</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Buy commodity · Build moat</text><text x="165" y="418" text-anchor="middle" font-size="12">own your evals, data flywheel &amp; UX</text>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Token &amp; turn accounting</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">cached_in + uncached_in + out × turns</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cost per resolved outcome</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">factor in failure &amp; human fallback rate</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Apply cost levers first</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">prefix cache · model routing · short schema</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compare API vs GPU TCO</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">check steady utilization &amp; eng hours</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Buy commodity · Build moat</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">own your evals, data flywheel &amp; UX</text></g>
 </svg>
+  <div class="svg-lab-note" id="orcb-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>API vs. Self-Hosted GPU = Uber vs. leasing a fleet of trucks.</b> If you only take 10 rides a week, Uber (pay-per-token API) is dramatically cheaper than paying a monthly truck lease, insurance, and a mechanic (24/7 GPU + SRE time). Once trucks run full 24/7, owning/leasing wins.</div>
 <div class="box ana"><b>Unit economics = restaurant food cost vs. menu price.</b> Knowing flour costs \$0.50/lb doesn’t tell you if a dish is profitable—you need cost per served plate including waste, prep time, and returned orders (retries &amp; escalations).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Unit Economics (Cost per Outcome)</b><br>Total AI + infra + human-escalation cost divided by successful business outcomes (e.g., tickets resolved, invoices extracted accurately).</div>
@@ -61,6 +117,7 @@ def estimate_task_cost(p: Pricing, cached_in: int, fresh_in: int, out: int, turn
     per_turn = (cached_in * p.cached_per_m + fresh_in * p.in_per_m + out * p.out_per_m) / 1_000_000
     return round(per_turn * turns, 6)</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why can a 10× cheaper model actually INCREASE total system cost?</b><br>If a weak model resolves only 50% of support tickets (triggering \$5 human agent escalations) while a frontier model resolves 85% for \$0.02 extra, the “cheap” model loses money overall!</div>
@@ -72,6 +129,29 @@ def estimate_task_cost(p: Pricing, cached_in: int, fresh_in: int, out: int, turn
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Ignoring output &amp; reasoning token multipliers · Comparing 100%-utilized GPU math against bursty real traffic · Building custom infra for commodity problems instead of shipping product value.</div>
 
+<div class="svg-lab" id="lab-tco">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Pay-per-Token API vs. Hybrid Routed vs. Self-Hosted GPU</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-v="low">Bursty (10k req/mo)</button>
+    <button data-v="med">Growing (500k req/mo)</button>
+    <button data-v="high">Steady 24/7 (10M req/mo)</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Contrastive TCO comparison across traffic volumes">
+    <rect x="10" y="12" width="130" height="36" rx="8" class="s1"/><text x="75" y="34" text-anchor="middle" font-size="12" font-weight="700">Raw Frontier API</text>
+    <path d="M144 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="tco-api-b" class="s3"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="tco-api-t">✓ ~$40/mo · $0 idle cost · ships in 1 hour</text>
+
+    <rect x="10" y="60" width="130" height="36" rx="8" class="s2"/><text x="75" y="82" text-anchor="middle" font-size="12" font-weight="700">Hybrid (Cache+Route)</text>
+    <path d="M144 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="tco-hyb-b" class="s4"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="tco-hyb-t">~ ~$15/mo · slight routing complexity</text>
+
+    <rect x="10" y="108" width="130" height="36" rx="8" class="s4"/><text x="75" y="130" text-anchor="middle" font-size="12" font-weight="700">Self-Hosted vLLM</text>
+    <path d="M144 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="tco-gpu-b" class="s5"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="tco-gpu-t">✗ ~$2,500+/mo GPU + SRE (98% idle!)</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — ORCB:</b> <i>Keep AI ROI positive with ORCB.</i><br><b>O</b>utcome cost (not just $/token) · <b>R</b>outing + caching first · <b>C</b>ompute TCO (utilization!) · <b>B</b>uy commodity, Build moat.</div>
 <div class="box ana" data-palace data-e="🧾,🔀,🚚,💎,📈"><b>Memory palace: five stops at a CFO’s war room</b>
@@ -81,6 +161,7 @@ def estimate_task_cost(p: Pricing, cached_in: int, fresh_in: int, out: int, turn
 <li><b>Crown jewel:</b> Locks evals &amp; domain data in the safe — <i>Build moat, buy commodity</i>.</li>
 <li><b>ROI scoreboard:</b> Proves value saved beats total cost — <i>Positive ROI</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Suppose a 4-turn agent sends <code>4,000</code> cached tokens (\$0.15/1M), <code>1,000</code> fresh tokens (\$1.50/1M), and generates <code>300</code> output tokens (\$6.00/1M) per turn:</p>
 <div class="scroll"><table>
@@ -90,6 +171,7 @@ def estimate_task_cost(p: Pricing, cached_in: int, fresh_in: int, out: int, turn
 <tr><td>Output (300 × 4 turns)</td><td>1,200 × \$6.00 / 1M</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: 0/1 Knapsack Budget Optimization)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -168,17 +250,87 @@ assert max_roi([], [], 10) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why should teams optimize cost per resolved outcome rather than raw $/1M tokens?","o":["A cheap model that fails and triggers human escalations destroys unit economics","Output tokens are always free","Prompt caching increases cost","TCO excludes engineering time"],"a":0,"e":"Failed automation creates expensive retries and human support escalations."},{"q":"Which cost optimization should you usually apply BEFORE fine-tuning a custom model?","o":["Buy 8 H100 GPUs","Reorder static prefixes for prompt caching and route simple queries to a mini model","Disable evals","Remove JSON schemas"],"a":1,"e":"Prompt caching and model routing take hours to ship and cut 60–80% of cost immediately."},{"q":"When does self-hosting vLLM beat pay-per-token APIs on TCO?","o":["At 100 requests/day","When high, steady 24/7 volume keeps GPU utilization high enough to cover lease + SRE ops","When GPUs sit idle 90% of the time","Never"],"a":1,"e":"Pay-per-token wins for bursty/low traffic; dedicated GPUs win at high steady utilization or strict residency."},{"q":"In 1D 0/1 Knapsack DP, why iterate budget w backwards from budget down to cost?","o":["To avoid reusing the same item multiple times in one round","To sort the items","Python range() requires negative steps","To make it O(n²) space"],"a":0,"e":"Backward iteration reads dp[w - c] from the previous item state."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Walk through how you evaluate the unit economics and Build vs. Buy decision for a new enterprise AI feature. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>First compute cost per successful outcome—factoring in cached vs. uncached input, output/reasoning token multipliers, multi-turn growth, and human fallback costs. Apply low-effort levers first (prefix caching, model routing, concise schemas). Then compare pay-per-token API TCO against dedicated GPU TCO at realistic utilization (not 100%), buying commodity infra while building our own evals, flywheel, and domain moat.</details>
 <div data-teach data-prompt="Explain to a founder why a 10× cheaper model can lose money if its escalation rate doubles, and when self-hosting actually pays off."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Optimize cost per resolved outcome, not raw $/token.</li><li>Apply prefix caching &amp; routing before custom GPU infra.</li><li>Compare realistic TCO (utilization + ops); Buy commodity, Build your moat.</li></ol></div>
 <p class="mut">Tomorrow (Day 53, Thu 11 Feb): End-to-End AI System Design Interview Mastery. DSA: LRU Cache (<code>OrderedDict</code>).</p>
-<div class="nav"><a href="../day-051-data-feedback-flywheels/">← Day 51</a><span class="mut">Next day coming soon</span></div>
+<div class="nav"><a href="../day-051-data-feedback-flywheels/">← Day 51</a><a href="../day-053-ai-system-design-interview/">Next: Day 53 →</a></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const ec=ML.$('#lab-econ-pred');if(!ec)return;
+  let ecMode='cheap',tEl=ML.$('#ec-turns');
+  const updEc=()=>{
+    const t=+tEl.value;ML.$('#ec-turns-n').textContent=t;
+    ML.$('#ec-in-s').textContent=t+'-turn agent';
+    const aiA=+(0.10*t*t).toFixed(2),totA=+(aiA+250).toFixed(2);
+    const aiB=+(2.00*t*t).toFixed(2),totB=+(aiB+50).toFixed(2);
+    if(ecMode==='cheap'){
+      ML.$('#ec-mod-b').setAttribute('class','s5 svg-pulse');ML.$('#ec-mod-t').textContent='Cheap Model A';ML.$('#ec-mod-s').textContent='50% solve · 50 escalations';
+      ML.$('#ec-out-b').setAttribute('class','s5');ML.$('#ec-out-t').textContent='$'+totA.toFixed(2)+' Total';ML.$('#ec-out-s').textContent='$'+(totA/100).toFixed(2)+' / ticket';
+      ML.$('#ec-bar').setAttribute('width',Math.min(508,Math.round(totA*1.6)));ML.$('#ec-bar').setAttribute('class','svg-bar s5');
+      ML.$('#ec-bar-lbl').textContent='Model A ('+t+'t): $'+aiA.toFixed(2)+' AI + $250.00 human = $'+totA.toFixed(2);
+    }else{
+      ML.$('#ec-mod-b').setAttribute('class','s3 svg-pulse');ML.$('#ec-mod-t').textContent='Strong Model B';ML.$('#ec-mod-s').textContent='90% solve · 10 escalations';
+      ML.$('#ec-out-b').setAttribute('class','s3');ML.$('#ec-out-t').textContent='$'+totB.toFixed(2)+' Total';ML.$('#ec-out-s').textContent='$'+(totB/100).toFixed(2)+' / ticket';
+      ML.$('#ec-bar').setAttribute('width',Math.min(508,Math.max(85,Math.round(totB*1.6))));ML.$('#ec-bar').setAttribute('class','svg-bar s3');
+      ML.$('#ec-bar-lbl').textContent='Model B ('+t+'t): $'+aiB.toFixed(2)+' AI + $50.00 human = $'+totB.toFixed(2);
+    }
+  };
+  ec.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){
+      ML.$$('#ec-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#ec-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Model B saves $198.10 per 100 tickets because avoiding $5 human escalations dwarfs token cost!':'❌ <b>Not quite!</b> 50 human escalations × $5 = $250, making “cheap” Model A nearly 5× more expensive overall.';
+      ML.award('d52-pred',2,'Predicted unit economics');
+    }
+    if(m){ecMode=m;ML.$$('#lab-econ-pred [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updEc();}
+  });
+  tEl.oninput=updEc;
+
+  const oNote=ML.$('#orcb-note'),oSvg=ML.$('#orcb-svg'),oMac=ML.$('#orcb-macro');
+  const oInfo={
+    1:'<b>① Token &amp; turn accounting:</b> Separate cached input, uncached input, and expensive output/reasoning tokens across all turns.',
+    2:'<b>② Cost per resolved outcome:</b> Divide total AI + human escalation cost by successful business outcomes.',
+    3:'<b>③ Apply cost levers first:</b> Static prefix caching + mini-model routing cut 60–80% cost in 1 day.',
+    4:'<b>④ Compare API vs GPU TCO:</b> Include idle off-peak utilization (often 20–30%) and SRE engineering hours.',
+    5:'<b>⑤ Buy commodity · Build moat:</b> Rent generic inference/DBs; own your evals, data flywheel, and UX.'
+  };
+  ML.$('#lab-orcb').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-orcb [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));oSvg.style.display=z==='zoom'?'block':'none';oMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='orcb-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#orcb-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      oNote.textContent=on?'Memory test ON: tap each “???” box ①–⑤ to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#orcb-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');oNote.innerHTML=oInfo[nd.dataset.step];}
+  });
+
+  const tcoData={
+    low:[['s3','✓ ~$40/mo · $0 idle cost · ships in 1 hour'],['s4','~ ~$15/mo · slight routing complexity'],['s5','✗ ~$2,500+/mo GPU + SRE (98% idle!)']],
+    med:[['s4','~ ~$2,000/mo uncached frontier bill'],['s3','✓ ~$550/mo via 70% mini-route + prefix cache'],['s5','~ ~$2,800/mo GPU + SRE (still under-utilized)']],
+    high:[['s5','✗ ~$40,000/mo raw frontier API bill'],['s4','~ ~$12,000/mo routed API (good fallback)'],['s3','✓ ~$5,500/mo steady 24/7 vLLM cluster wins!']]
+  };
+  ML.$('#lab-tco').onclick=e=>{
+    const v=e.target.dataset.v;if(!v)return;
+    ML.$$('#lab-tco button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+    const [a,b,c]=tcoData[v];
+    ML.$('#tco-api-b').setAttribute('class',a[0]);ML.$('#tco-api-t').textContent=a[1];
+    ML.$('#tco-hyb-b').setAttribute('class',b[0]);ML.$('#tco-hyb-t').textContent=b[1];
+    ML.$('#tco-gpu-b').setAttribute('class',c[0]);ML.$('#tco-gpu-t').textContent=c[1];
+  };
+});
+</script>
 </main></body></html>

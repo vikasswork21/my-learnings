@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>DDP (Data Parallelism)</mark> replicates the full model on every GPU to train faster on bigger batches—great when the model fits on 1 GPU.</li><li><mark>FSDP / ZeRO-3</mark> shards weights, gradients, and optimizer states across GPUs so huge models fit in aggregate VRAM during training.</li><li>For <mark>inference serving</mark> (e.g., 70B on 4× GPUs in vLLM), use <mark>Tensor Parallelism (<code>--tensor-parallel-size 4</code>)</mark> inside a single NVLink node to split every layer’s matrix multiplies for lowest latency!</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 76’s <b>MPBC</b> acronym and explain why Project 10 compares Base vs. SFT vs. GRPO. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">When a 70B model (~140 GB FP16) won’t fit on a single 80 GB GPU—or training takes weeks—you split work across GPUs. <mark>DDP</mark> splits data batches, <mark>FSDP</mark> shards model states across GPUs, <mark>Tensor Parallelism</mark> splits individual weight matrices across fast NVLink GPUs, and <mark>Pipeline Parallelism</mark> splits layers across nodes.</div>
 <div class="scroll"><table>
@@ -25,23 +27,82 @@
 <tr><td>Tensor Parallelism splits matrices within each layer (needs NVLink!).</td><td>Why TP across slow Ethernet between servers kills inference speed: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-vram">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: DDP vs. FSDP Per-GPU VRAM (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="v77-pred">
+    <span class="mut" style="align-self:center">Training a 32B model (~64 GB FP16 weights + AdamW states) on 4× 80 GB GPUs with DDP. Predict:</span>
+    <button data-p="a">Fits (64 GB &lt; 80 GB)</button>
+    <button data-p="b">OOM! Weights + grads + AdamW ≈ 512 GB per GPU</button>
+    <button data-p="c">DDP auto-shards across 4 GPUs</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated DDP replication vs FSDP sharded VRAM per GPU">
+    <defs><marker id="m77v" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="14" width="146" height="64" rx="10" class="s1"/>
+    <text x="87" y="39" text-anchor="middle" font-size="12" font-weight="700">32B + AdamW</text>
+    <text x="87" y="58" text-anchor="middle" font-size="10.5">~512 GB total state</text>
+    <path d="M162 46H212" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m77v)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M162,46 L212,46"/></circle>
+    <rect x="216" y="14" width="150" height="64" rx="10" class="s2 svg-pulse"/>
+    <text x="291" y="39" text-anchor="middle" font-size="12" font-weight="700" id="v77-strat">DDP (Replicated)</text>
+    <text x="291" y="58" text-anchor="middle" font-size="10.5" id="v77-sub">All-Reduce grads</text>
+    <path d="M368 46H404" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m77v)"/>
+    <rect x="408" y="14" width="118" height="64" rx="10" class="s5" id="v77-out"/>
+    <text x="467" y="39" text-anchor="middle" font-size="12" font-weight="700" id="v77-out-t">CUDA OOM!</text>
+    <text x="467" y="58" text-anchor="middle" font-size="10.5" id="v77-out-s">&gt; 80 GB limit</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Per-GPU VRAM vs. 80 GB H100 Cap (4–16 GPUs):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="508" height="24" rx="6" class="s5 svg-bar" id="v77-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="v77-bar-lbl">512 GB / GPU (6.4× over 80 GB limit!)</text>
+    <text x="16" y="178" font-size="11" fill="var(--mut)" id="v77-foot">Mixed-precision AdamW needs ~16 bytes/param (FP16 weights + grads + FP32 master + Adam m/v).</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="ddp">DDP (Full Replica)</button>
+    <button data-mode="fsdp">FSDP / ZeRO-3 (Sharded ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">GPUs <input type="range" id="v77-sl" min="4" max="16" step="4" value="4" style="width:90px"> <b id="v77-sl-n">4</b></label>
+  </div>
+  <div class="svg-lab-note" id="v77-note">Predict above, then switch to <b>FSDP / ZeRO-3</b> and slide GPUs from 4 → 8 → 16.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing DDP, FSDP, Tensor Parallelism, or Pipeline Parallelism">
+<div class="svg-lab" id="lab-d77">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step DFTP</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d77-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d77-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Fits 1 GPU vs Sharded vs Intra-node TP">
+      <defs><marker id="m77m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="13" font-weight="700">Data Parallel</text><text x="73" y="68" text-anchor="middle" font-size="10.5">DDP (fits 1 GPU)</text>
+      <path d="M136 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m77m)"/>
+      <rect x="178" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="13" font-weight="700">FSDP</text><text x="233" y="67" text-anchor="middle" font-size="10.5">shard states</text>
+      <path d="M290 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m77m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s3"/><text x="390" y="49" text-anchor="middle" font-size="13" font-weight="700">TP / PP</text><text x="390" y="68" text-anchor="middle" font-size="10.5">split matrices/layers</text>
+    </svg>
+  </div>
+<svg data-steps id="d77-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Choosing DDP, FSDP, Tensor Parallelism, or Pipeline Parallelism">
 <defs><marker id="a77" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a77)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Fits on 1 GPU? → DDP</text><text x="165" y="58" text-anchor="middle" font-size="12">replicate model · split data batch</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Training OOM? → FSDP / ZeRO</text><text x="165" y="148" text-anchor="middle" font-size="12">shard params, grads &amp; AdamW states</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Serving 70B Fast? → Tensor (TP)</text><text x="165" y="238" text-anchor="middle" font-size="12">split matrices inside 1 NVLink node</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Node? → Pipeline (PP)</text><text x="165" y="328" text-anchor="middle" font-size="12">layers 0–39 on Node A, 40–79 on Node B</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Combine 3D Parallelism</text><text x="165" y="418" text-anchor="middle" font-size="12">TP intra-node + PP/FSDP inter-node</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Fits on 1 GPU? → DDP</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">replicate model · split data batch</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Training OOM? → FSDP / ZeRO</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">shard params, grads &amp; AdamW states</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Serving 70B Fast? → Tensor (TP)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">split matrices inside 1 NVLink node</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Multi-Node? → Pipeline (PP)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">layers 0–39 on Node A, 40–79 on Node B</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Combine 3D Parallelism</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">TP intra-node + PP/FSDP inter-node</text></g>
 </svg>
+  <div class="svg-lab-note" id="d77-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>DDP vs. FSDP = 4 chefs each owning a full cookbook vs. sharing 1 giant cookbook split by chapter.</b> In DDP, every chef keeps a full copy of the book (fast, but tiny kitchens run out of shelf space). In FSDP, each chef holds 1/4 of the chapters and borrows pages only while cooking that course.</div>
 <div class="box ana"><b>Tensor Parallelism = 4 people lifting one heavy piano together.</b> Every step requires instant coordination (NVLink), so you must be in the same room (node)—unlike Pipeline Parallelism (an assembly line passing boxes between rooms).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>DDP (DistributedDataParallel)</b><br>Each GPU holds a full model replica, processes a different micro-batch, and averages gradients via All-Reduce.</div>
@@ -57,6 +118,34 @@ import torch.distributed as dist
 def init_ddp():
     dist.init_process_group(backend="nccl")</code></pre>
 
+<div class="svg-lab" id="lab-par">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: DDP vs. FSDP vs. Tensor Parallel vs. Pipeline Parallel</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-w="s3b">Train 3B (Fits 1 GPU)</button>
+    <button data-w="s32b">Train 32B (OOM on 1 GPU)</button>
+    <button data-w="serve70b">Serve 70B Low-Latency</button>
+    <button data-w="node405b">Multi-Node 405B</button>
+  </div>
+  <svg viewBox="0 0 520 190" role="img" aria-label="Contrastive comparison of DDP, FSDP, Tensor Parallelism, and Pipeline Parallelism">
+    <rect x="10" y="10" width="120" height="34" rx="8" class="s1"/><text x="70" y="31" text-anchor="middle" font-size="12" font-weight="700">DDP</text>
+    <path d="M134 27H190" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="194" y="10" width="316" height="34" rx="8" id="p77-ddp-b" class="s3"/><text x="352" y="31" text-anchor="middle" font-size="11.5" id="p77-ddp-t">✓ Best — 1× All-Reduce/step, zero sharding overhead</text>
+
+    <rect x="10" y="54" width="120" height="34" rx="8" class="s2"/><text x="70" y="75" text-anchor="middle" font-size="12" font-weight="700">FSDP / ZeRO-3</text>
+    <path d="M134 71H190" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="194" y="54" width="316" height="34" rx="8" id="p77-fsdp-b" class="s4"/><text x="352" y="75" text-anchor="middle" font-size="11.5" id="p77-fsdp-t">~ Works, but extra All-Gather comms aren’t needed</text>
+
+    <rect x="10" y="98" width="120" height="34" rx="8" class="s3"/><text x="70" y="119" text-anchor="middle" font-size="12" font-weight="700">Tensor (TP)</text>
+    <path d="M134 115H190" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="194" y="98" width="316" height="34" rx="8" id="p77-tp-b" class="s5"/><text x="352" y="119" text-anchor="middle" font-size="11.5" id="p77-tp-t">✗ Overkill — 2 All-Reduces per layer slow training</text>
+
+    <rect x="10" y="142" width="120" height="34" rx="8" class="s4"/><text x="70" y="163" text-anchor="middle" font-size="12" font-weight="700">Pipeline (PP)</text>
+    <path d="M134 159H190" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="194" y="142" width="316" height="34" rx="8" id="p77-pp-b" class="s5"/><text x="352" y="163" text-anchor="middle" font-size="11.5" id="p77-pp-t">✗ Pipeline bubbles waste GPU idle cycles</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does AdamW training need ~4× more VRAM per parameter than inference?</b><br>Mixed-precision training stores FP16 weights (2B), gradients (2B), plus FP32 master weights (4B) and AdamW momentum/variance (8B) = ~16 bytes/param before activations!</div>
@@ -68,6 +157,7 @@ def init_ddp():
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Running Tensor Parallelism across slow inter-node Ethernet · Forgetting <code>torchrun</code> / <code>nccl</code> initialization · Confusing data-parallel replica scaling (throughput) with tensor parallelism (latency &amp; model size).</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — DFTP:</b> <i>Pick the right parallelism with DFTP.</i><br><b>D</b>DP (split data) · <b>F</b>SDP (shard optimizer/weights) · <b>T</b>ensor Parallel (split matrices on NVLink) · <b>P</b>ipeline Parallel (split layers across nodes).</div>
 <div class="box ana" data-palace data-e="📚,🧩,🎹,🏭,⚡"><b>Memory palace: five stops in a GPU data center</b>
@@ -77,6 +167,7 @@ def init_ddp():
 <li><b>Assembly belt:</b> Layers 0–39 pass to 40–79 — <i>Pipeline Parallel</i>.</li>
 <li><b>NCCL expressway:</b> GPU-to-GPU direct lane — <i>NCCL backend</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Pick <b>DDP</b>, <b>FSDP</b>, or <b>Tensor Parallelism (TP)</b> for each workload:</p>
 <div class="scroll"><table>
@@ -86,6 +177,7 @@ def init_ddp():
 <tr><td>Full fine-tuning a 32B model where weights + AdamW exceed 1 GPU</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Subarray Sum Equals K)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -166,17 +258,81 @@ assert subarray_sum_k([], 0) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Which parallelism strategy should you use in vLLM to serve a 70B model on 4× GPUs in one NVLink node?","o":["Tensor Parallelism (--tensor-parallel-size 4)","DDP only","CPU offloading only","Single-GPU FP32"],"a":0,"e":"TP splits weight matrices across NVLink GPUs for low-latency serving."},{"q":"How does FSDP let you train models larger than a single GPU’s VRAM?","o":["It shards parameters, gradients, and optimizer states across GPUs","It deletes the optimizer","It skips backward pass","It forces batch size 1 on CPU"],"a":0,"e":"FSDP all-gathers layer weights on demand and discards them right after."},{"q":"Why must Tensor Parallelism stay within a single NVLink node?","o":["TP syncs activations via All-Reduce twice per transformer layer, stalling over slow Ethernet","Ethernet blocks PyTorch","NVLink is only for storage","GPUs cannot talk over TCP"],"a":0,"e":"High-frequency All-Reduce requires ultra-fast intra-node interconnects."},{"q":"Why does Sliding Window fail on Subarray Sum Equals K when negative numbers exist?","o":["Adding elements can decrease the sum, breaking window monotonicity","Python lists forbid negatives","Prefix sums are O(n²)","Hash maps cannot store 0"],"a":0,"e":"Prefix Sum + Hash Map handles positives, negatives, and zeros in O(n)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Contrast DDP, FSDP, Tensor Parallelism, and Pipeline Parallelism in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Use DDP when the model fits on 1 GPU and you want to scale batch throughput across GPUs. Use FSDP/ZeRO when training weights + AdamW states exceed 1 GPU’s VRAM by sharding them across GPUs. For low-latency inference of a large model inside one NVLink node, use Tensor Parallelism to split every layer’s matrices; across multiple nodes, add Pipeline Parallelism.</details>
 <div data-teach data-prompt="Explain to a peer why AdamW training takes ~16 bytes/param and how FSDP vs. Tensor Parallelism solve different scaling limits."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>DDP replicates models to split data; FSDP shards weights, grads, and optimizer states.</li><li>Use Tensor Parallelism intra-node over NVLink for low-latency large-model serving.</li><li>Use NCCL collectives and activation checkpointing for multi-GPU efficiency.</li></ol></div>
 <p class="mut">Tomorrow (Day 78, Mon 8 Mar): Tool-Use Benchmarks &amp; Agentic Evals (TAU-bench / SWE-bench / pass^k). DSA: Group Anagrams.</p>
 <div class="nav"><a href="../day-076-ship-grpo-reasoning-model/">← Day 76</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const vSl=ML.$('#v77-sl');let vMode='ddp';
+  const updV=()=>{
+    const g=+vSl.value;ML.$('#v77-sl-n').textContent=g;
+    const perGpu=vMode==='ddp'?512:Math.round(512/g);
+    const fits=perGpu<=80;
+    const pct=Math.min(100,Math.round(perGpu/512*100)),w=Math.max(40,Math.round(508*pct/100));
+    ML.$('#v77-strat').textContent=vMode==='ddp'?'DDP (Replicated)':'FSDP / ZeRO-3 (Sharded)';
+    ML.$('#v77-sub').textContent=vMode==='ddp'?'All-Reduce grads':'All-Gather per layer';
+    ML.$('#v77-out').setAttribute('class',fits?'s3':'s5');
+    ML.$('#v77-out-t').textContent=fits?'Fits 80 GB ✓':'CUDA OOM!';
+    ML.$('#v77-out-s').textContent=perGpu+' GB / GPU';
+    ML.$('#v77-bar').setAttribute('width',w);
+    ML.$('#v77-bar').setAttribute('class','svg-bar '+(fits?'s3':'s5'));
+    ML.$('#v77-bar-lbl').textContent=`${perGpu} GB / GPU on ${g} GPUs (${fits?'Fits in 80 GB H100 ✓':'Exceeds 80 GB cap!'})`;
+  };
+  ML.$('#lab-vram').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#v77-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#v77-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> DDP keeps a full 512 GB copy (weights + grads + FP32 master + AdamW) on every GPU. Switch to <b>FSDP / ZeRO-3</b> and use 8+ GPUs to fit!':'❌ <b>Not quite!</b> 32B in mixed-precision AdamW needs ~16 bytes/param (~512 GB), so DDP OOMs immediately. Test <b>FSDP / ZeRO-3</b>!';
+      ML.award('d77-pred',2,'Predicted DDP OOM vs FSDP sharding');
+    }
+    if(m){vMode=m;ML.$$('#lab-vram [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updV()}
+  });
+  vSl.oninput=updV;updV();
+
+  const dNote=ML.$('#d77-note'),dSvg=ML.$('#d77-svg'),dMac=ML.$('#d77-macro');
+  const sInfo={
+    1:'<b>① DDP:</b> Replicates the whole model per GPU and averages gradients via NCCL All-Reduce.',
+    2:'<b>② FSDP / ZeRO-3:</b> Shards weights, gradients, and AdamW optimizer states across GPUs.',
+    3:'<b>③ Tensor Parallelism (TP):</b> Splits linear/attention matrices inside 1 NVLink node for lowest serving latency.',
+    4:'<b>④ Pipeline Parallelism (PP):</b> Assigns contiguous layer groups across nodes.',
+    5:'<b>⑤ 3D Parallelism:</b> Combines TP intra-node + PP/FSDP inter-node for frontier scale.'
+  };
+  ML.$('#lab-d77').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d77 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));dSvg.style.display=z==='zoom'?'block':'none';dMac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='d77-blank'){const on=e.target.classList.toggle('on');ML.$$('#d77-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));dNote.textContent=on?'Memory test ON: tap each “???” box to recall its strategy!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d77-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');dNote.innerHTML=sInfo[nd.dataset.step]}
+  });
+
+  const pData={
+    s3b:[['s3','✓ Best — 1× All-Reduce/step, zero sharding overhead'],['s4','~ Works, but extra All-Gather comms aren’t needed'],['s5','✗ Overkill — 2 All-Reduces per layer slow training'],['s5','✗ Pipeline bubbles waste GPU idle cycles']],
+    s32b:[['s5','✗ OOM — 32B + AdamW (~512 GB) exceeds 1 GPU'],['s3','✓ Best — shards params, grads & AdamW across 8 GPUs'],['s4','~ Helps VRAM, but FSDP scales training better'],['s4','~ Possible, but pipeline bubbles hurt efficiency']],
+    serve70b:[['s5','✗ OOM — 140 GB FP16 weights won’t fit on 1×48 GB GPU'],['s4','~ High latency — All-Gather per layer slows each token'],['s3','✓ Best — splits every layer over NVLink (--tensor-parallel-size 4)'],['s5','✗ Sequential layers add inter-GPU latency']],
+    node405b:[['s5','✗ OOM — cannot fit 405B on a single GPU'],['s3','✓ Inter-node sharding of optimizer & weights'],['s3','✓ Intra-node NVLink matrix splitting (TP=8)'],['s3','✓ Inter-node layer staging (3D Parallelism)']]
+  };
+  ML.$('#lab-par').onclick=e=>{
+    const w=e.target.dataset.w;if(!w)return;
+    ML.$$('#lab-par button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));
+    const [ddp,fsdp,tp,pp]=pData[w];
+    ML.$('#p77-ddp-b').setAttribute('class',ddp[0]);ML.$('#p77-ddp-t').textContent=ddp[1];
+    ML.$('#p77-fsdp-b').setAttribute('class',fsdp[0]);ML.$('#p77-fsdp-t').textContent=fsdp[1];
+    ML.$('#p77-tp-b').setAttribute('class',tp[0]);ML.$('#p77-tp-t').textContent=tp[1];
+    ML.$('#p77-pp-b').setAttribute('class',pp[0]);ML.$('#p77-pp-t').textContent=pp[1];
+  };
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Cascaded voice</mark> (STT → LLM → TTS) stacks three sequential latencies (~1.5–3 s); <mark>native multimodal realtime</mark> (Gemini Live / Realtime API) processes audio-in → audio-out in one model (~300–500 ms).</li><li><mark>Barge-in (interruption handling)</mark> requires bidirectional streaming (WebSockets or WebRTC) + Voice Activity Detection (VAD) so the AI stops speaking immediately when the user interrupts.</li><li>Use <mark>WebRTC</mark> from browsers/mobile for UDP low-latency media with jitter buffering, and <mark>WebSockets</mark> server-to-server for backend audio/event streams.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 45’s <b>CPQO</b> acronym and explain why 4-bit quantization speeds up token generation, not just VRAM. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Human conversation breaks if replies take longer than ~500 ms. Traditional <mark>cascaded pipelines</mark> transcribe audio to text (losing tone/emotion), run an LLM, then synthesize speech—stacking three network hops. Modern <mark>bidirectional multimodal streaming</mark> sends raw PCM/Opus audio &amp; video frames over persistent WebSockets/WebRTC directly into one model, supporting instant <mark>VAD + barge-in</mark>.</div>
 <div class="scroll"><table>
@@ -25,23 +27,84 @@
 <tr><td>VAD + Barge-in cancels TTS playback buffer on user speech.</td><td>What happens if you forget to clear the audio output queue on interrupt: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Realtime multimodal voice loop with VAD and barge-in">
+<div class="svg-lab" id="lab-barge">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: VAD + Barge-In Buffer Flush (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="bg-pred">
+    <span class="mut" style="align-self:center">User interrupts at 1.2s while 2.5s of TTS audio sits in the client speaker queue. Predict what happens if you cancel the LLM but skip flushing the buffer:</span>
+    <button data-p="a">AI stops immediately</button>
+    <button data-p="b">AI keeps talking 2.5s over user</button>
+    <button data-p="c">WebRTC drops the call</button>
+  </div>
+  <svg viewBox="0 0 540 210" role="img" aria-label="Animated barge-in buffer flush diagram">
+    <defs><marker id="m46b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="135" height="68" rx="10" class="s1"/>
+    <text x="79" y="38" text-anchor="middle" font-size="12" font-weight="700">🎙️ User Interrupts</text>
+    <text x="79" y="58" text-anchor="middle" font-size="10.5">VAD = SPEECH</text>
+    <path d="M149 48H202" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m46b)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M149,48 L202,48"/></circle>
+    <rect x="206" y="14" width="130" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="271" y="38" text-anchor="middle" font-size="12" font-weight="700">Live Session</text>
+    <text x="271" y="58" text-anchor="middle" font-size="10.5" id="bg-sig">interrupted: True</text>
+    <path d="M338 48H390" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m46b)"/>
+    <rect x="394" y="14" width="134" height="68" rx="10" class="s5" id="bg-spk-box"/>
+    <text x="461" y="38" text-anchor="middle" font-size="12" font-weight="700" id="bg-spk-t">🔊 Talks Over User</text>
+    <text x="461" y="58" text-anchor="middle" font-size="10.5" id="bg-spk-s">Queue NOT flushed</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Client Audio Playback Queue (24kHz PCM buffer):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="420" height="24" rx="6" class="s5 svg-bar" id="bg-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="bg-bar-lbl">2.5s stale audio still playing — collision!</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="bg-sub">Cancelling server generation is only half of barge-in; the client must flush its local speaker queue.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-bmode="noflush">No Buffer Flush (Bug)</button>
+    <button data-bmode="flush">VAD + Flush Queue (Fix ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Queued Audio <input type="range" id="bg-buf" min="5" max="30" value="25" style="width:90px"> <b id="bg-buf-n">2.5s</b></label>
+  </div>
+  <div class="svg-lab-note" id="bg-note">Make a prediction above, or toggle <b>VAD + Flush Queue</b> and drag the Queued Audio slider.</div>
+</div>
+
+<div class="svg-lab" id="lab-d46-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Realtime Loop</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d46-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d46-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Mic and Camera into Native Live Model to Speaker">
+      <defs><marker id="m46m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Mic / Cam</text><text x="72" y="68" text-anchor="middle" font-size="11">16kHz PCM + 1fps</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m46m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ Live Model ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">VAD + async tools</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m46m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Speaker Out</text><text x="389" y="68" text-anchor="middle" font-size="11">~350ms · barge-in</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Realtime Loop</b> above to zoom inside the live pipeline.</p>
+  </div>
+<svg data-steps id="d46-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Realtime multimodal voice loop with VAD and barge-in">
 <defs><marker id="a46" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a46)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Mic / Camera stream</text><text x="165" y="58" text-anchor="middle" font-size="12">16kHz PCM audio + 1 fps video frames</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② VAD detects speech / turn</text><text x="165" y="148" text-anchor="middle" font-size="12">if AI is talking → trigger barge-in</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bidirectional Live Session</text><text x="165" y="238" text-anchor="middle" font-size="12">WebRTC (client) ↔ WebSocket (model)</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async tool call (non-blocking)</text><text x="165" y="328" text-anchor="middle" font-size="12">run DB lookup while model acks user</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream audio chunks out</text><text x="165" y="418" text-anchor="middle" font-size="12">24kHz audio playback · flush on interrupt</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Mic / Camera stream</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">16kHz PCM audio + 1 fps video frames</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② VAD detects speech / turn</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">if AI is talking → trigger barge-in</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Bidirectional Live Session</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">WebRTC (client) ↔ WebSocket (model)</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Async tool call (non-blocking)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">run DB lookup while model acks user</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream audio chunks out</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">24kHz audio playback · flush on interrupt</text></g>
 </svg>
+  <div class="svg-lab-note" id="d46-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Cascaded vs. Native Realtime = translated letters vs. a live phone call.</b> In a cascaded pipeline, a stenographer writes down your words, mails the transcript to a writer, and a voice actor reads the reply—every handoff adds delay and strips emotion. A native multimodal model listens and speaks directly on the same line.</div>
 <div class="box ana"><b>Barge-in = two people on a walkie-talkie vs. full-duplex phone.</b> Half-duplex forces you to wait until the other person finishes their 20-second monologue. Full-duplex with VAD drops the AI’s playback buffer the instant your voice starts, just like a real conversation.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Cascaded voice pipeline</b><br>Chaining three separate models: Speech-to-Text (STT) → text LLM → Text-to-Speech (TTS). Easy to debug, but higher latency (~2 s) and loses audio nuance.</div>
@@ -67,6 +130,7 @@ async def main():
             if msg.data:
                 pass  # stream 24kHz PCM bytes straight to speaker</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does WebRTC beat raw WebSockets for browser-to-cloud voice?</b><br>WebSockets run over TCP, where one dropped packet stalls all subsequent audio (head-of-line blocking). WebRTC uses UDP + Opus + built-in acoustic echo cancellation (AEC) so the AI doesn’t hear its own voice!</div>
@@ -78,6 +142,29 @@ async def main():
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Skipping acoustic echo cancellation (AI triggers barge-in on its own speaker audio!) · Forgetting to flush the client audio buffer on <code>interrupted</code> · Shipping raw API keys in frontend WebSocket/WebRTC code.</div>
 
+<div class="svg-lab" id="lab-voice-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Cascaded vs. WebSocket vs. WebRTC</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-vq="barge">“Natural conversation + barge-in”</button>
+    <button data-vq="wifi">“Browser on lossy mobile Wi-Fi”</button>
+    <button data-vq="pii">“Strict regex PII check before TTS”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side by side comparison of Cascaded, Native WebSocket, and Native WebRTC">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="11.5" font-weight="700">Cascaded 3-Hop</text>
+    <path d="M134 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="vc-cas-b" class="s5"/><text x="359" y="34" text-anchor="middle" font-size="11" id="vc-cas-t">✗ ~2.0s lag · strips vocal emotion</text>
+
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="11.5" font-weight="700">Native WebSocket</text>
+    <path d="M134 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="vc-ws-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11" id="vc-ws-t">✓ ~350ms · great server-to-server</text>
+
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s3"/><text x="70" y="130" text-anchor="middle" font-size="11.5" font-weight="700">Native WebRTC</text>
+    <path d="M134 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="vc-rtc-b" class="s3"/><text x="359" y="130" text-anchor="middle" font-size="11" id="vc-rtc-t">✓ ~300ms · UDP + built-in echo cancel</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — VBWA:</b> <i>Keep live voice snappy with VBWA.</i><br><b>V</b>AD turn detection · <b>B</b>arge-in buffer flush · <b>W</b>ebRTC (UDP + AEC) · <b>A</b>sync non-blocking tools.</div>
 <div class="box ana" data-palace data-e="🎙️,🛑,📡,⚡,🔐"><b>Memory palace: five stops at a radio studio</b>
@@ -87,6 +174,7 @@ async def main():
 <li><b>Backstage runner:</b> Fetches stats without pausing the host — <i>Async tool calls</i>.</li>
 <li><b>Day pass badge:</b> Expires in 60 seconds at the door — <i>Ephemeral auth token</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each voice/multimodal scenario to the right transport or architecture choice:</p>
 <div class="scroll"><table>
@@ -96,6 +184,7 @@ async def main():
 <tr><td>Need 100% deterministic regex PII check before TTS</td><td>________</td><td>Inspect text output before speaking</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Run-Length Encoding)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -181,17 +270,81 @@ assert encode_runs([]) == [], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why do native multimodal realtime models feel much faster than STT → LLM → TTS?","o":["They use larger batch sizes","They process audio-in to audio-out in a single model without 3 sequential hops","They disable VAD","They buffer the entire reply first"],"a":1,"e":"Removing separate STT and TTS stages cuts latency to ~300–500 ms and preserves vocal tone."},{"q":"What must happen the instant VAD detects user barge-in?","o":["Wait for the AI sentence to finish","Cancel in-flight generation and flush the client audio playback buffer","Switch to HTTP polling","Disable echo cancellation"],"a":1,"e":"Flushing the playback queue stops the AI from talking over the user."},{"q":"Why prefer WebRTC over raw WebSockets for browser-to-server voice?","o":["WebRTC uses UDP + Opus + echo cancellation, avoiding TCP head-of-line blocking","WebRTC has no encryption","WebSockets cannot send binary bytes","WebRTC runs offline"],"a":0,"e":"UDP media transport keeps voice responsive even under minor packet loss, and AEC prevents self-echo."},{"q":"Why use ephemeral tokens for client-side realtime connections?","o":["To increase token limits","So browsers can connect without exposing your long-lived master API key","To compress audio 10×","To disable TLS"],"a":1,"e":"Short-lived tokens minted by your backend keep your master credentials private."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Compare a cascaded voice pipeline with a native realtime multimodal architecture, and explain how VAD, barge-in, and WebRTC keep latency under 500 ms. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>A cascaded pipeline chains STT → LLM → TTS, stacking ~2 seconds of sequential latency and stripping vocal tone. Native realtime models stream audio directly in and out over a single bidirectional session (~350 ms). Using WebRTC (UDP + echo cancellation) between browser and backend avoids TCP head-of-line blocking, while VAD triggers immediate barge-in by cancelling model output and flushing the client playback buffer.</details>
 <div data-teach data-prompt="Explain to a friend why a voice assistant needs barge-in and why WebRTC beats TCP WebSockets for live mic audio."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Native realtime audio-in/audio-out beats 3-hop cascaded STT→LLM→TTS on latency &amp; prosody.</li><li>VAD + barge-in must cancel generation and flush the client playback buffer.</li><li>WebRTC handles browser UDP + echo cancellation; async tools prevent dead air.</li></ol></div>
 <p class="mut">Tomorrow (Day 47, Fri 5 Feb): Week 7 Recap + Project 6: Fine-Tuned &amp; Quantized Domain Model (LoRA + DPO + Eval). DSA: Top-K Frequent Tokens (Heap).</p>
 <div class="nav"><a href="../day-045-vllm-quantization-serving/">← Day 45</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  let bMode='noflush'; const bufEl=ML.$('#bg-buf');
+  const updBg=()=>{
+    const sec=(+bufEl.value/10).toFixed(1); ML.$('#bg-buf-n').textContent=sec+'s';
+    const w=Math.round((+bufEl.value/30)*480)+28;
+    const b=ML.$('#bg-bar');
+    if(bMode==='noflush'){
+      b.setAttribute('width',w); b.setAttribute('class','svg-bar s5');
+      ML.$('#bg-bar-lbl').textContent=sec+'s stale audio still playing — collision!';
+      ML.$('#bg-spk-box').setAttribute('class','s5');
+      ML.$('#bg-spk-t').textContent='🔊 Talks Over User'; ML.$('#bg-spk-s').textContent='Queue NOT flushed';
+    }else{
+      b.setAttribute('width',28); b.setAttribute('class','svg-bar s3');
+      ML.$('#bg-bar-lbl').textContent='0.0s queued — buffer flushed immediately!';
+      ML.$('#bg-spk-box').setAttribute('class','s3');
+      ML.$('#bg-spk-t').textContent='🔇 Silent & Listening'; ML.$('#bg-spk-s').textContent='Buffer flushed ✓';
+    }
+  };
+  ML.$('#lab-barge').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.bmode;
+    if(p){
+      ML.$$('#bg-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#bg-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Even if the LLM stops generating, 2.5s of already-buffered PCM audio keeps playing unless the client flushes its queue.':'❌ <b>Not quite!</b> The client speaker queue still holds 2.5s of audio — toggle <b>VAD + Flush Queue</b> to see the fix.';
+      ML.award('d46-pred',2,'Predicted barge-in buffer behavior');
+    }
+    if(m){bMode=m; ML.$$('#lab-barge [data-bmode]').forEach(b=>b.classList.toggle('on',b.dataset.bmode===m)); updBg();}
+  });
+  bufEl.oninput=updBg;
+
+  const d46Note=ML.$('#d46-note'),d46Svg=ML.$('#d46-svg'),d46Mac=ML.$('#d46-macro');
+  const d46Info={
+    1:'<b>① Mic / Camera:</b> Captures 16kHz PCM audio + downsampled 1 fps video frames.',
+    2:'<b>② VAD:</b> Detects speech onset in milliseconds and triggers barge-in if the AI is speaking.',
+    3:'<b>③ Live Session:</b> Streams audio/video bidirectionally over WebRTC (client) and WebSocket (model).',
+    4:'<b>④ Async Tool Call:</b> Runs DB/API lookups in the background without freezing the voice stream.',
+    5:'<b>⑤ Audio Out:</b> Streams 24kHz PCM chunks to the speaker and flushes immediately on interrupt.'
+  };
+  ML.$('#lab-d46-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d46-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d46Svg.style.display=z==='zoom'?'block':'none'; d46Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d46-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d46-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d46Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d46-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d46Note.innerHTML=d46Info[nd.dataset.step];}
+  });
+
+  const vData={
+    barge:[['s5','✗ ~2.0s lag · strips vocal emotion'],['s3','✓ ~350ms · great server-to-server'],['s3','✓ ~300ms · UDP + built-in echo cancel']],
+    wifi:[['s5','✗ TCP stalls + 3 sequential hops'],['s4','~ TCP head-of-line blocking on drop'],['s3','✓ UDP Opus + jitter buffer handles loss']],
+    pii:[['s3','✓ Inspect/redact text before TTS speaks'],['s5','✗ Audio streams directly without text gate'],['s5','✗ Direct audio bypasses text regex gate']]
+  };
+  ML.$('#lab-voice-cmp').onclick=e=>{
+    const q=e.target.dataset.vq; if(!q)return;
+    ML.$$('#lab-voice-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.vq===q));
+    const [c,w,r]=vData[q];
+    ML.$('#vc-cas-b').setAttribute('class',c[0]); ML.$('#vc-cas-t').textContent=c[1];
+    ML.$('#vc-ws-b').setAttribute('class',w[0]); ML.$('#vc-ws-t').textContent=w[1];
+    ML.$('#vc-rtc-b').setAttribute('class',r[0]); ML.$('#vc-rtc-t').textContent=r[1];
+  };
+});
+</script>
 </main></body></html>

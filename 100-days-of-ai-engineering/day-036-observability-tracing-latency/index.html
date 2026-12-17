@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A <mark>trace</mark> records one full user request; <mark>spans</mark> record each child step (retrieval, reranker, LLM call, tool) with exact start/end times and token counts.</li><li>Track <mark>p50 and p95 latency</mark> (not just averages) against a per-step latency budget so slow tail requests don’t hide.</li><li>Always <b>scrub PII and secrets</b> before writing prompts or tool payloads to trace logs.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 35’s <b>TRPH</b> acronym and explain why <code>stdio</code> MCP servers must never <code>print()</code> debug logs to <code>stdout</code>. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">When a multi-step RAG or agent request takes 9 seconds, guessing which step was slow wastes hours. <mark>Distributed tracing</mark> (OpenTelemetry / LangSmith) breaks each request into timed <mark>spans</mark> so you see instantly whether the bottleneck is embedding, reranking, a slow tool, or an LLM call.</div>
 <div class="scroll"><table>
@@ -25,23 +27,78 @@
 <tr><td>Scrub emails, phones, and API keys before logging spans.</td><td>One sensitive field in my app that must be masked in logs: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-p95-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Mean vs. p95 Latency (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="p95-pred">
+    <span class="mut" style="align-self:center">19 requests take 200 ms. 1 request hits a 429 retry and takes 4,200 ms. Predict:</span>
+    <button data-p="a">Mean jumps to 4,200 ms</button>
+    <button data-p="b">Mean looks fine (~400 ms), p95 spikes to 4,200 ms</button>
+    <button data-p="c">Both stay at 200 ms</button>
+  </div>
+  <svg viewBox="0 0 540 190" role="img" aria-label="Animated comparison of mean vs p95 latency under tail spikes">
+    <line x1="280" y1="16" x2="280" y2="145" stroke="var(--warnb)" stroke-dasharray="5 4"/>
+    <text x="284" y="26" font-size="10.5" font-weight="700" fill="var(--warnb)">Budget: 1,500 ms</text>
+    <text x="16" y="54" font-size="12" font-weight="700">Mean (avg)</text>
+    <rect x="110" y="38" width="400" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="110" y="38" width="48" height="24" rx="6" class="s3 svg-bar" id="p95-mean-bar"/>
+    <text x="166" y="54" font-size="11.5" font-weight="700" id="p95-mean-lbl">400 ms (looks healthy!)</text>
+    <text x="16" y="104" font-size="12" font-weight="700">p95 (tail)</text>
+    <rect x="110" y="88" width="400" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="110" y="88" width="336" height="24" rx="6" class="s5 svg-bar" id="p95-tail-bar"/>
+    <text x="118" y="104" font-size="11.5" font-weight="700" id="p95-tail-lbl">4,200 ms (5% of users suffer!)</text>
+    <circle r="4.5" fill="var(--warnb)" id="p95-dot"><animateMotion dur="2s" repeatCount="indefinite" path="M110,100 L446,100"/></circle>
+    <text x="16" y="168" font-size="11" fill="var(--mut)" id="p95-sub">1 slow retry out of 20 barely moves the mean, but p95 catches the pain immediately.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-mode="normal">Normal (20/20 fast)</button>
+    <button class="on" data-mode="spike">1 Retry Spike (5% tail)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Spike <input type="range" id="p95-slider" min="800" max="5000" step="200" value="4200" style="width:95px"> <b id="p95-ms">4200 ms</b></label>
+  </div>
+  <div class="svg-lab-note" id="p95-note">Make a prediction above, or toggle <b>Normal</b> vs <b>1 Retry Spike</b> and drag the Spike slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: tracing spans and latency budget across a RAG request">
+<div class="svg-lab" id="lab-trace-zoom">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Trace</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="trace-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="trace-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Root Trace to Child Spans to p95 Alert">
+      <defs><marker id="mm36" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Root Trace</text><text x="72" y="68" text-anchor="middle" font-size="11">trace_id + scrub PII</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm36)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s2 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Spans ]</text><text x="235" y="67" text-anchor="middle" font-size="10.5">retrieve · rerank · LLM</text>
+      <path d="M296 53H334" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm36)"/>
+      <rect x="338" y="22" width="110" height="62" rx="10" class="s5"/><text x="393" y="49" text-anchor="middle" font-size="13" font-weight="700">p95 Alert</text><text x="393" y="68" text-anchor="middle" font-size="11">budget check</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Trace</b> above to zoom inside the child spans.</p>
+  </div>
+<svg data-steps id="trace-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: tracing spans and latency budget across a RAG request">
 <defs><marker id="a36" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a36)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Start root trace (trace_id)</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII from incoming user query</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Span: retrieve (120 ms)</text><text x="165" y="148" text-anchor="middle" font-size="12">log doc_count &amp; cache_hit=False</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Span: rerank (280 ms)</text><text x="165" y="238" text-anchor="middle" font-size="12">top 30 → top 5 chunks</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Span: llm_call (1,450 ms)</text><text x="165" y="328" text-anchor="middle" font-size="12">record TTFT, tokens_in, tokens_out, $</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export &amp; alert on p95</text><text x="165" y="418" text-anchor="middle" font-size="12">flag traces exceeding latency budget</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Start root trace (trace_id)</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII from incoming user query</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Span: retrieve (120 ms)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">log doc_count &amp; cache_hit=False</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Span: rerank (280 ms)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">top 30 → top 5 chunks</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Span: llm_call (1,450 ms)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">record TTFT, tokens_in, tokens_out, $</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Export &amp; alert on p95</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">flag traces exceeding latency budget</text></g>
 </svg>
+  <div class="svg-lab-note" id="trace-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Trace &amp; spans = a parcel tracking timeline.</b> Knowing “your parcel took 5 days” (average) doesn’t tell you what broke. Seeing “Warehouse scan: 1 hr → Airport customs: 4 days → Local delivery: 3 hrs” (spans) shows customs is the bottleneck.</div>
 <div class="box ana"><b>p95 latency = timing 100 metro commutes.</b> If 95 rides take 25 minutes and 5 take 90 minutes, the average looks okay—but p95 exposes the worst delays your real riders suffer.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Trace</b><br>The complete end-to-end record of one request from API entry to final response, identified by a unique <code>trace_id</code>.</div>
@@ -60,6 +117,21 @@ with tracer.start_as_current_span("rag_request") as root:
         reply = model.invoke(build_prompt(docs, safe_query))
         span.set_attribute("llm.tokens_out", reply.usage_metadata["output_tokens"])</code></pre>
 
+<div class="svg-lab" id="lab-span-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Raw Request → Span Waterfall → Budget Fix</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Raw Request</button>
+    <button data-f="1">2. Span Waterfall</button>
+    <button data-f="2">3. Bottleneck Found</button>
+    <button data-f="3">4. Budget Fixed ✓</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from raw request to span waterfall and budget optimization">
+    <g id="d36-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d36-fade-note">Step 1: A user complains “The RAG chat feels slow (1.85s)!” — without spans, you’re guessing blindly.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why track p95 and p99 latency instead of just the mean (average)?</b><br>A few 15-second timeouts or 429 retries barely move the mean, yet ruin UX for 1 in 20 users. <mark>Percentiles (p95)</mark> expose tail latency spikes immediately.</div>
@@ -71,6 +143,7 @@ with tracer.start_as_current_span("rag_request") as root:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Logging raw PII/API keys in trace attributes · Optimizing a 20 ms step when an LLM call takes 3,000 ms · Tracking only average latency · Tracing synchronously on the hot path if export blocks responses.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — TSPL:</b> <i>Debug production fast with TSPL.</i><br><b>T</b>race ID end-to-end · <b>S</b>pans with token/ms tags · <b>P</b>II scrubbed · <b>L</b>atency p95 budgets.</div>
 <div class="box ana" data-palace data-e="📦,⏱️,🧼,📊,🚨"><b>Memory palace: five stops at a courier hub</b>
@@ -80,6 +153,7 @@ with tracer.start_as_current_span("rag_request") as root:
 <li><b>Percentile board:</b> Shows p95 delivery time, not just average — <i>p95 latency</i>.</li>
 <li><b>Red siren:</b> Rings when any belt breaks its millisecond budget — <i>Budget alerts</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Break down a request in your own project into 4 spans and assign a realistic <b>latency budget (ms)</b> summing to ≤ 2,500 ms:</p>
 <div class="scroll"><table>
@@ -88,6 +162,37 @@ with tracer.start_as_current_span("rag_request") as root:
 <tr><td><code>llm_call</code></td><td>___ ms</td><td><code>model, tokens_in, tokens_out</code></td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-p95-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Mean vs. p95 Latency (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="p95-pred">
+    <span class="mut" style="align-self:center">19 requests take 200 ms. 1 request hits a 429 retry and takes 4,200 ms. Predict:</span>
+    <button data-p="a">Mean jumps to 4,200 ms</button>
+    <button data-p="b">Mean looks fine (~400 ms), p95 spikes to 4,200 ms</button>
+    <button data-p="c">Both stay at 200 ms</button>
+  </div>
+  <svg viewBox="0 0 540 190" role="img" aria-label="Animated comparison of mean vs p95 latency under tail spikes">
+    <line x1="280" y1="16" x2="280" y2="145" stroke="var(--warnb)" stroke-dasharray="5 4"/>
+    <text x="284" y="26" font-size="10.5" font-weight="700" fill="var(--warnb)">Budget: 1,500 ms</text>
+    <text x="16" y="54" font-size="12" font-weight="700">Mean (avg)</text>
+    <rect x="110" y="38" width="400" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="110" y="38" width="48" height="24" rx="6" class="s3 svg-bar" id="p95-mean-bar"/>
+    <text x="166" y="54" font-size="11.5" font-weight="700" id="p95-mean-lbl">400 ms (looks healthy!)</text>
+    <text x="16" y="104" font-size="12" font-weight="700">p95 (tail)</text>
+    <rect x="110" y="88" width="400" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="110" y="88" width="336" height="24" rx="6" class="s5 svg-bar" id="p95-tail-bar"/>
+    <text x="118" y="104" font-size="11.5" font-weight="700" id="p95-tail-lbl">4,200 ms (5% of users suffer!)</text>
+    <circle r="4.5" fill="var(--warnb)" id="p95-dot"><animateMotion dur="2s" repeatCount="indefinite" path="M110,100 L446,100"/></circle>
+    <text x="16" y="168" font-size="11" fill="var(--mut)" id="p95-sub">1 slow retry out of 20 barely moves the mean, but p95 catches the pain immediately.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-mode="normal">Normal (20/20 fast)</button>
+    <button class="on" data-mode="spike">1 Retry Spike (5% tail)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Spike <input type="range" id="p95-slider" min="800" max="5000" step="200" value="4200" style="width:95px"> <b id="p95-ms">4200 ms</b></label>
+  </div>
+  <div class="svg-lab-note" id="p95-note">Make a prediction above, or toggle <b>Normal</b> vs <b>1 Retry Spike</b> and drag the Spike slider.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: monotonic deque / sliding window max)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -178,17 +283,96 @@ def max_window_latency(latencies, k):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is the relationship between a Trace and a Span?","o":["They are unrelated","A Trace is the full request; Spans are the timed child steps inside it","A Span contains multiple Traces","Traces only measure GPU RAM"],"a":1,"e":"One trace_id groups all spans (retrieve, rerank, LLM, tool) of a single request."},{"q":"Why monitor p95 latency instead of only mean latency?","o":["Mean is harder to compute","Mean hides slow tail spikes that hurt 1 in 20 real users","p95 is always smaller","p95 ignores timeouts"],"a":1,"e":"Tail percentiles expose slow outliers caused by retries or huge prompts."},{"q":"What must happen before exporting user prompts and tool arguments to trace logs?","o":["Convert to XML","Scrub PII and secrets (emails, phone numbers, API keys)","Increase temperature","Disable spans"],"a":1,"e":"Logs are shared across teams—never leak raw PII or credentials into traces."},{"q":"Why does the monotonic deque store indices instead of raw values?","o":["Python deques only hold ints","Indices let us check in O(1) when the front element has slid past i - k","Values cannot be compared","To use O(n²) space"],"a":1,"e":"Index comparison (dq[0] <= i - k) expires out-of-window elements cleanly."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>How do you instrument an AI service to spot latency bottlenecks and control cost safely? Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>Wrap every request in an OpenTelemetry/LangSmith trace_id with child spans for retrieve, rerank, tool calls, and LLM calls, logging token counts and model IDs. Scrub PII before exporting logs, and alert on p95 latency against per-span budgets so you optimize the actual slowest stage.</details>
 <div data-teach data-prompt="Explain to someone the difference between a trace and a span, and why p95 beats average latency."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>One <code>trace_id</code> end-to-end; timed spans per step with token tags.</li><li>Alert on p95 latency against per-span budgets.</li><li>Scrub PII and secrets before exporting logs.</li></ol></div>
 <p class="mut">Tomorrow (Day 37, Tue 26 Jan): Prompt caching, semantic caching &amp; model routing. DSA: weighted random / prefix sum + binary search.</p>
 <div class="nav"><a href="../day-035-mcp-tools-resources-prompts/">← Day 35</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const p95=ML.$('#lab-p95-predict');
+  let pMode='spike';
+  const updP95=()=>{
+    const sp=+ML.$('#p95-slider').value; ML.$('#p95-ms').textContent=sp+' ms';
+    if(pMode==='normal'){
+      ML.$('#p95-mean-bar').setAttribute('width',16); ML.$('#p95-mean-lbl').textContent='200 ms (healthy)';
+      ML.$('#p95-tail-bar').setAttribute('width',18); ML.$('#p95-tail-bar').setAttribute('class','svg-bar s3');
+      ML.$('#p95-tail-lbl').textContent='220 ms (within 1,500 ms budget ✓)';
+      ML.$('#p95-dot').style.display='none';
+    }else{
+      const mean=Math.round((19*200+sp)/20);
+      const mw=Math.min(400,Math.max(16,Math.round(mean/5000*400)));
+      const tw=Math.min(400,Math.max(20,Math.round(sp/5000*400)));
+      ML.$('#p95-mean-bar').setAttribute('width',mw); ML.$('#p95-mean-lbl').textContent=mean+' ms (looks fine!)';
+      ML.$('#p95-tail-bar').setAttribute('width',tw); ML.$('#p95-tail-bar').setAttribute('class','svg-bar '+(sp>1500?'s5':'s4'));
+      ML.$('#p95-tail-lbl').textContent=sp+' ms ('+(sp>1500?'over budget! 🔴':'near budget')+')';
+      ML.$('#p95-dot').style.display='inline';
+    }
+  };
+  p95.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#p95-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#p95-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> 19 fast calls keep the mean ~400 ms, while p95 jumps straight to 4,200 ms.':'❌ <b>Not quite!</b> The 19 fast 200 ms calls pull the mean down to ~400 ms, hiding the 4,200 ms tail that p95 exposes.';
+      ML.award('d36-pred',2,'Predicted mean vs p95');
+    }
+    if(m){pMode=m; ML.$$('#lab-p95-predict [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); updP95();}
+  });
+  ML.$('#p95-slider').oninput=updP95; updP95();
+
+  const tNote=ML.$('#trace-note'),tSvg=ML.$('#trace-svg'),tMacro=ML.$('#trace-macro');
+  const sInfo={
+    1:'<b>① Root Trace:</b> Assigns one <code>trace_id</code> and scrubs emails/keys before any span is exported.',
+    2:'<b>② Retrieve (120 ms):</b> Logs <code>doc_count</code> and <code>cache_hit</code> to spot vector DB slowdowns.',
+    3:'<b>③ Rerank (280 ms):</b> Cross-encoder narrows top 30 chunks down to top 5.',
+    4:'<b>④ LLM Call (1,450 ms):</b> Records TTFT, <code>tokens_in</code>, <code>tokens_out</code>, and cost.',
+    5:'<b>⑤ Export &amp; Alert:</b> Compares total duration against p95 latency budget.'
+  };
+  ML.$('#lab-trace-zoom').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-trace-zoom [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      tSvg.style.display=z==='zoom'?'block':'none'; tMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='trace-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#trace-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      tNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its trace stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#trace-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); tNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#d36-fade-stage'),fNote=ML.$('#d36-fade-note');
+  const fViews=[
+    `<rect x="35" y="34" width="430" height="58" rx="10" class="s1"/><text x="250" y="60" text-anchor="middle" font-size="14" font-weight="700">POST /chat → 1,850 ms total</text><text x="250" y="80" text-anchor="middle" font-size="11.5" fill="var(--mut)">“Why is it slow?” — no spans logged yet</text>`,
+    `<g><text x="16" y="32" font-size="11.5" font-weight="700">retrieve</text><rect x="95" y="18" width="32" height="18" rx="4" class="s2"/><text x="135" y="32" font-size="11">120 ms</text><text x="16" y="64" font-size="11.5" font-weight="700">rerank</text><rect x="127" y="50" width="68" height="18" rx="4" class="s3"/><text x="203" y="64" font-size="11">280 ms</text><text x="16" y="96" font-size="11.5" font-weight="700">llm_call</text><rect x="195" y="82" width="260" height="18" rx="4" class="s4"/><text x="462" y="96" font-size="11" font-weight="700">1,450 ms</text></g>`,
+    `<g><text x="16" y="32" font-size="11.5" font-weight="700">retrieve</text><rect x="95" y="18" width="32" height="18" rx="4" class="s2"/><text x="135" y="32" font-size="11">6% of time</text><text x="16" y="64" font-size="11.5" font-weight="700">rerank</text><rect x="127" y="50" width="68" height="18" rx="4" class="s3"/><text x="203" y="64" font-size="11">15% of time</text><text x="16" y="96" font-size="11.5" font-weight="700">llm_call</text><rect x="195" y="82" width="260" height="18" rx="4" class="s5 svg-pulse"/><text x="325" y="95" text-anchor="middle" font-size="11" font-weight="700">78% bottleneck! (max_tokens=900)</text></g>`,
+    `<g><text x="16" y="32" font-size="11.5" font-weight="700">retrieve</text><rect x="95" y="18" width="32" height="18" rx="4" class="s2"/><text x="135" y="32" font-size="11">120 ms</text><text x="16" y="64" font-size="11.5" font-weight="700">rerank</text><rect x="127" y="50" width="68" height="18" rx="4" class="s3"/><text x="203" y="64" font-size="11">280 ms</text><text x="16" y="96" font-size="11.5" font-weight="700">llm_call</text><rect x="195" y="82" width="110" height="18" rx="4" class="s3"/><text x="313" y="96" font-size="11" font-weight="700">520 ms (routed + streamed ✓)</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: A user complains “The RAG chat feels slow (1.85s)!” — without spans, you’re guessing blindly.',
+    'Step 2: Distributed tracing renders a waterfall of timed child spans: <code>retrieve</code>, <code>rerank</code>, and <code>llm_call</code>.',
+    'Step 3: 78% of the latency sits in <code>llm_call</code> — optimizing <code>retrieve</code> (120 ms) would barely help.',
+    'Step 4: Routing easy queries + streaming SSE cuts <code>llm_call</code> from 1,450 ms → 520 ms, well inside budget!'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-span-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i));};
+  ML.$('#lab-span-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f);}; setF(0);
+});
+</script>
 </main></body></html>

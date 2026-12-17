@@ -13,10 +13,12 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A portfolio project = a repo with working code, tests and a README someone can run in 2 minutes.</li><li>Cost = tokens × price ÷ 1,000,000, for input and output separately.</li><li>Recall the week before building: retrieval beats rereading.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 1 recap</h2>
 <p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 1–4 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
 <div data-recap data-from="2026-12-21" data-to="2026-12-24" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project: LLM Playground</h2>
 <div class="box key"><b>Goal.</b> A small tool where you paste a prompt, choose a model, and see the <mark>estimated tokens</mark> and <mark>cost</mark>. It reuses what you learned on Day 2 and is the <mark>first repo</mark> on your portfolio.</div>
 
@@ -30,6 +32,34 @@
 <rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compute cost</text><text x="165" y="328" text-anchor="middle" font-size="12">in × price + out × price</text>
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Show result</text><text x="165" y="418" text-anchor="middle" font-size="12">CLI first, then a small API</text>
 </svg>
+
+<div class="svg-lab" id="lab-d5-pipeline">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Playground Token &amp; Cost Pipeline</b><span class="pill pill-pat">Live Simulator</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="small">small ($0.5 / $1.5)</button>
+    <button data-m="medium">medium ($2 / $8)</button>
+    <button data-m="large">large ($10 / $30)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:5px">Chars <input type="range" id="d5p-ch" min="40" max="8000" step="200" value="400" style="width:80px"> <b id="d5p-vch">400</b></label>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:5px">Out <input type="range" id="d5p-out" min="50" max="2000" step="50" value="500" style="width:80px"> <b id="d5p-vout">500</b></label>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Playground token estimation and cost calculation pipeline">
+    <defs><marker id="md5p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="16" width="110" height="58" rx="9" class="s1"/><text x="67" y="40" text-anchor="middle" font-size="11.5" font-weight="700">Prompt</text><text x="67" y="58" text-anchor="middle" font-size="10.5" id="d5p-s1">400 chars</text>
+    <path d="M124 45H156" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md5p)"/>
+    <rect x="160" y="16" width="120" height="58" rx="9" class="s2 svg-pulse"/><text x="220" y="40" text-anchor="middle" font-size="11.5" font-weight="700">ceil(len ÷ 4)</text><text x="220" y="58" text-anchor="middle" font-size="10.5" id="d5p-s2">100 tokens in</text>
+    <path d="M282 45H314" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md5p)"/>
+    <rect x="318" y="16" width="102" height="58" rx="9" class="s3"/><text x="369" y="40" text-anchor="middle" font-size="11.5" font-weight="700">prices.json</text><text x="369" y="58" text-anchor="middle" font-size="10.5" id="d5p-s3">small</text>
+    <path d="M422 45H444" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md5p)"/>
+    <rect x="448" y="16" width="80" height="58" rx="9" class="s4 svg-pulse"/><text x="488" y="40" text-anchor="middle" font-size="11.5" font-weight="700">Total</text><text x="488" y="58" text-anchor="middle" font-size="10.5" font-weight="700" id="d5p-tot">$0.0008</text>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="2.2s" repeatCount="indefinite" path="M124,45 L444,45"/></circle>
+    <text x="14" y="102" font-size="11" font-weight="700" id="d5p-in-lbl">Input cost: $0.000050</text>
+    <rect x="165" y="90" width="355" height="16" rx="4" fill="var(--bg)"/><rect id="d5p-bi" x="165" y="90" width="10" height="16" rx="4" class="s2 svg-bar"/>
+    <text x="14" y="132" font-size="11" font-weight="700" id="d5p-out-lbl">Output cost: $0.000750</text>
+    <rect x="165" y="120" width="355" height="16" rx="4" fill="var(--bg)"/><rect id="d5p-bo" x="165" y="120" width="40" height="16" rx="4" class="s5 svg-bar"/>
+    <text x="14" y="155" font-size="10.5" fill="var(--mut)">Output tokens usually cost 3–4× more per token than input tokens.</text>
+  </svg>
+  <div class="svg-lab-note" id="d5p-note">Switch models or drag <b>Chars</b> and <b>Out</b> to watch your <code>playground_core.py</code> pipeline compute input vs. output cost in real time.</div>
+</div>
 
 <h3>Build steps (tick as you go)</h3>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
@@ -66,6 +96,25 @@
 </div>
 <div class="box warn"><b>Pitfalls:</b> hard-coding prices in code · skipping the README until “later” · committing an API key (this project doesn’t need one, so don’t add any).</div>
 
+<div class="svg-lab" id="lab-d5-guard">
+  <div class="svg-lab-head"><b>🛡️ Interactive Motion: Validate-First Pure Core</b><span class="pill pill-easy">Defensive Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-g="valid">("a"*400, out=500)</button>
+    <button data-g="partial">("abc", out=10)</button>
+    <button data-g="neg">("hi", out=-1)</button>
+    <button data-g="empty">("", out=0)</button>
+  </div>
+  <svg viewBox="0 0 540 105" role="img" aria-label="Guard clause filtering invalid inputs before math.ceil and cost calculation">
+    <defs><marker id="md5g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="20" width="125" height="58" rx="9" class="s1"/><text x="72" y="44" text-anchor="middle" font-size="11" font-weight="700">1. Guard ≥ 0</text><text x="72" y="62" text-anchor="middle" font-size="10" id="d5g-1">min(...) ≥ 0 ✓</text>
+    <path d="M138 49H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md5g)"/>
+    <rect x="178" y="20" width="150" height="58" rx="9" id="d5g-b2" class="s2 svg-pulse"/><text x="253" y="44" text-anchor="middle" font-size="11" font-weight="700">2. math.ceil(len/4)</text><text x="253" y="62" text-anchor="middle" font-size="10" id="d5g-2">tokens_in = 100</text>
+    <path d="M331 49H367" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md5g)"/>
+    <rect x="371" y="20" width="157" height="58" rx="9" id="d5g-b3" class="s3"/><text x="449" y="44" text-anchor="middle" font-size="11" font-weight="700" id="d5g-3t">3. Return dict</text><text x="449" y="62" text-anchor="middle" font-size="10" id="d5g-3s">total = 0.0042</text>
+  </svg>
+  <div class="svg-lab-note" id="d5g-note">Valid inputs pass the guard, round partial tokens <b>up</b> with <code>math.ceil</code>, and round floats to 6 decimals. Try <code>("hi", out=-1)</code>!</div>
+</div>
+
 <h3>README checklist</h3>
 <div class="scroll"><table>
 <tr><th>Section</th><th>One line to write</th></tr>
@@ -76,6 +125,7 @@
 <tr><td>Next steps</td><td>Add the API (Sunday), streaming cost, more models</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>Memory hooks</h2>
 <div class="box key"><b>Project steps: RICE</b> → “No biryani without <b>RICE</b>” = <b>R</b>epo, <b>I</b>mplement, <b>C</b>LI/API, <b>E</b>xplain (README).</div>
 <div class="box ana" data-palace data-e="📦,⚙️,🖥️,📖"><b>Memory palace: your workshop, 4 stops.</b>
@@ -84,6 +134,7 @@
 <li><b>Monitor:</b> a terminal on the left and a web tap on the right, both pouring numbers. <i>(CLI/API)</i></li>
 <li><b>Shelf:</b> a thick book with screenshots poking out, titled README. <i>(Explain)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question: the cost calculator</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -179,17 +230,56 @@ def estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m)
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why estimate tokens before calling a model?","o":["To make the model faster","To predict cost and check the prompt fits the window","To lower the temperature","To skip the API key"],"a":1,"e":"Tokens drive both cost and what fits (Day 2)."},{"q":"What should a portfolio README show first?","o":["A long history of the project","What it does, a demo and how to run it","Your CV","Only the licence"],"a":1,"e":"Reviewers decide fast: what, demo, how to run."},{"q":"Price is $2 per million tokens. 5,000 input tokens cost…","o":["$0.01","$0.10","$2.00","$0.0001"],"a":0,"e":"5,000 × 2 ÷ 1,000,000 = $0.01."},{"q":"Why write tests for a tiny cost calculator?","o":["Tests make code run faster","Money maths hides silent bugs, and tests keep it correct when you change things","GitHub requires tests","Tests replace the README"],"a":1,"e":"Rounding and unit mistakes are easy to miss without tests."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check (say it aloud)</h2>
 <p><b>Explain your project in 30 seconds to an interviewer: what it does, one design choice, and one thing you would add next.</b></p>
 <details><summary>Model answer</summary>It estimates tokens and cost for a prompt before you call an LLM, so you can budget and avoid overflowing the context window. I kept prices in a JSON file so they can change without touching code, and I added tests because money maths hides rounding bugs. Next I would add a small API and an exact tokenizer option.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, your week 1 in 2 minutes: from how an LLM works to what you built today."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Repo + working code + tests + a README someone can run in 2 minutes.</li><li>Cost = tokens × price ÷ 1,000,000, input and output separately.</li><li>Retrieval practice beats rereading.</li></ol></div>
 <p class="mut">Tomorrow (Day 6, Sunday): finish the playground, add a small API, polish the README and push.</p>
 <div class="nav"><a href="../day-004-controlling-output/">← Day 4</a><span class="mut">Next day coming soon</span></div>
+<script>addEventListener('DOMContentLoaded',()=>{const $=ML.$;
+const d5Prices={small:[0.5,1.5],medium:[2,8],large:[10,30]};
+let d5M='small';
+const updD5P=()=>{
+  const ch=+$('#d5p-ch').value,out=+$('#d5p-out').value,[pin,pout]=d5Prices[d5M];
+  $('#d5p-vch').textContent=ch.toLocaleString(); $('#d5p-vout').textContent=out.toLocaleString();
+  const tin=Math.ceil(ch/4),cin=tin*pin/1e6,cout=out*pout/1e6,tot=cin+cout;
+  $('#d5p-s1').textContent=ch.toLocaleString()+' chars';
+  $('#d5p-s2').textContent=tin.toLocaleString()+' tok in';
+  $('#d5p-s3').textContent=d5M;
+  $('#d5p-tot').textContent='$'+tot.toFixed(4);
+  $('#d5p-in-lbl').textContent='Input cost: $'+cin.toFixed(6);
+  $('#d5p-out-lbl').textContent='Output cost: $'+cout.toFixed(6);
+  $('#d5p-bi').setAttribute('width',Math.max(4,Math.min(355,Math.round(cin/0.06*355))));
+  $('#d5p-bo').setAttribute('width',Math.max(4,Math.min(355,Math.round(cout/0.06*355))));
+};
+ML.$$('#lab-d5-pipeline [data-m]').forEach(b=>b.onclick=()=>{d5M=b.dataset.m;ML.$$('#lab-d5-pipeline [data-m]').forEach(x=>x.classList.toggle('on',x===b));updD5P();ML.award('d5-pipe',2,'Explored playground pipeline')});
+$('#d5p-ch').oninput=()=>{updD5P();ML.award('d5-pipe',2,'Explored playground pipeline')};
+$('#d5p-out').oninput=()=>{updD5P();ML.award('d5-pipe',2,'Explored playground pipeline')};
+updD5P();
+
+const d5GuardData={
+  valid:['min(...) ≥ 0 ✓','s2 svg-pulse','tokens_in = 100','s3','3. Return dict','total = 0.0042','Valid inputs pass the guard, round partial tokens up, and return a clean 6-decimal dict.'],
+  partial:['min(...) ≥ 0 ✓','s2 svg-pulse','ceil(3/4) = 1 tok','s3','3. Return dict','total = 0.000082','<code>math.ceil(3 / 4) = 1</code>: even 3 characters bill as 1 whole token!'],
+  neg:['-1 < 0 → STOP!','s5','Skipped (halted)','s5 svg-pulse','ValueError!','values must be non-negative','🛡️ <b>Guard caught it at line 1!</b> Failing loudly prevents silent negative bills.'],
+  empty:['min(...) ≥ 0 ✓','s2','ceil(0/4) = 0 tok','s3','3. Return dict','total = 0.0','Empty prompt + 0 output cleanly returns <code>0.0</code> without division errors.']
+};
+ML.$('#lab-d5-guard').onclick=e=>{
+  const g=e.target.dataset.g; if(!g)return;
+  ML.$$('#lab-d5-guard button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  const [g1,b2,g2,b3,g3t,g3s,note]=d5GuardData[g];
+  $('#d5g-1').textContent=g1; $('#d5g-b2').setAttribute('class',b2); $('#d5g-2').textContent=g2;
+  $('#d5g-b3').setAttribute('class',b3); $('#d5g-3t').textContent=g3t; $('#d5g-3s').textContent=g3s;
+  $('#d5g-note').innerHTML=note; ML.award('d5-guard',2,'Tested pure core guards');
+};
+})</script>
 </main></body></html>

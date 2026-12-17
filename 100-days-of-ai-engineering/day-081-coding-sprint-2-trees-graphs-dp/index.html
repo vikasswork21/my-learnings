@@ -13,11 +13,52 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Spot the <mark>4 structural triggers</mark> fast: “Level-by-level / shortest unweighted” → <code>deque</code> BFS; “Cycle / connected / dependencies” → DFS or Kahn’s; “Top K / streaming median” → <code>heapq</code>; “Count ways / min cost with choices” → DP.</li><li>In <mark>level-order BFS</mark>, snapshot <code>level_size = len(q)</code> at the start of each level loop so you group each depth cleanly.</li><li>For <mark>DP interviews</mark>, always state the 3 things aloud first: <code>dp[i]</code> meaning, recurrence relation, and base cases.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 80’s <b>UMPC</b> acronym and explain why <code>last[ch] &gt;= l</code> prevents sliding-window bugs. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">When interviews move past arrays/hashing, 90% of remaining questions come from four families: <mark>Trees, Graphs, Heaps, and DP</mark>. Having crisp, bug-free 10-line Python templates for <mark>level-order BFS, 3-color/visited DFS, bounded heaps, and 1D DP</mark> lets you focus on problem nuances instead of syntax.</div>
+
+<div class="svg-lab" id="lab-bfs-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Level-Order BFS Snapshot &amp; Queue Cost (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="bfs-pred">
+    <span class="mut" style="align-self:center">Queue starts with <code>[3]</code>. If you append children <code>9, 20</code> inside <code>while q:</code> <i>without</i> <code>for _ in range(len(q)):</code>, what happens?</span>
+    <button data-p="a">Clean [[3], [9, 20]]</button>
+    <button data-p="b">All nodes mix into one flat list</button>
+    <button data-p="c">Infinite loop</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated BFS level snapshot and deque vs list.pop(0) cost">
+    <defs><marker id="m81a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="160" height="68" rx="10" class="s1"/>
+    <text x="92" y="36" text-anchor="middle" font-size="12" font-weight="700">QUEUE (deque)</text>
+    <text x="92" y="55" text-anchor="middle" font-size="11" id="bfs-q-txt">Snapshot len(q) = 1</text>
+    <text x="92" y="71" text-anchor="middle" font-size="10" fill="var(--mut)" id="bfs-op-txt">popleft() → O(1)</text>
+    <path d="M174 48H224" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m81a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M174,48 L224,48"/></circle>
+    <rect x="228" y="14" width="130" height="68" rx="10" class="s2 svg-pulse" id="bfs-loop-box"/>
+    <text x="293" y="38" text-anchor="middle" font-size="12" font-weight="700" id="bfs-loop-t">Level Loop</text>
+    <text x="293" y="58" text-anchor="middle" font-size="10.5" id="bfs-loop-s">for _ in range(1):</text>
+    <path d="M360 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m81a)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s3" id="bfs-out-box"/>
+    <text x="467" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="bfs-out-t">[[3], [9, 20]]</text>
+    <text x="467" y="58" text-anchor="middle" font-size="10.5" id="bfs-out-s">Depths isolated ✓</text>
+    <text x="16" y="116" font-size="11.5" font-weight="700">Queue Pop Cost at N Nodes (deque.popleft vs list.pop(0)):</text>
+    <rect x="16" y="128" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="128" width="90" height="24" rx="6" class="s3 svg-bar" id="bfs-bar"/>
+    <text x="26" y="144" font-size="11" font-weight="700" id="bfs-bar-lbl">N = 1,000 · deque.popleft(): ~1,000 ops (O(N))</text>
+    <text x="16" y="180" font-size="11" fill="var(--mut)" id="bfs-sub">Snapshotting len(q) freezes the current depth; deque.popleft() avoids O(N) array shifts.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-snap="yes">With len(q) Snapshot ✓</button>
+    <button data-snap="no">No Snapshot (Mixed)</button>
+    <button class="on" data-qimpl="deque">deque.popleft() O(1)</button>
+    <button data-qimpl="list">list.pop(0) O(N)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">N <input type="range" id="bfs-n" min="1" max="5" value="2" style="width:85px"> <b id="bfs-n-lbl">1k</b></label>
+  </div>
+  <div class="svg-lab-note" id="bfs-note">Make a prediction above, then toggle <b>Snapshot</b> or <b>list.pop(0)</b> and drag the N slider.</div>
+</div>
 <div class="scroll"><table>
 <tr><th>✍️ Problem Cue</th><th>💭 Template Choice</th></tr>
 <tr><td>“Print/group tree nodes by depth” or “Min hops”</td><td><code>deque</code> BFS with <code>for _ in range(len(q))</code>: ________</td></tr>
@@ -25,23 +66,47 @@
 <tr><td>“Min cost / number of ways / subsequence”</td><td>State + Recurrence + Base Case DP: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Rapid Pattern Selection for Trees, Graphs, Heaps, DP">
+<div class="svg-lab" id="lab-d81-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step BDHM</button>
+      <button data-z="macro">2-Block Macro</button>
+      <button id="d81-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d81-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Problem Cue to Python Template and Big-O">
+      <defs><marker id="m81m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="130" height="62" rx="10" class="s1"/><text x="77" y="49" text-anchor="middle" font-size="13" font-weight="700">Problem Cue</text><text x="77" y="68" text-anchor="middle" font-size="11">Level / Cycle / Top-K / Min</text>
+      <path d="M144 53H182" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m81m)"/>
+      <rect x="186" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="241" y="48" text-anchor="middle" font-size="13" font-weight="700">[ BDHM ]</text><text x="241" y="67" text-anchor="middle" font-size="10.5">4 core templates</text>
+      <path d="M298 53H336" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m81m)"/>
+      <rect x="340" y="22" width="108" height="62" rx="10" class="s5"/><text x="394" y="49" text-anchor="middle" font-size="13" font-weight="700">Trace &amp; Big-O</text><text x="394" y="68" text-anchor="middle" font-size="11">[], 1-node, cycle</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step BDHM</b> above to zoom inside the template selector.</p>
+  </div>
+<svg data-steps id="d81-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Rapid Pattern Selection for Trees, Graphs, Heaps, DP">
 <defs><marker id="a81" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a81)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Level / Shortest Hops? → BFS</text><text x="165" y="58" text-anchor="middle" font-size="12">deque + len(q) snapshot + seen</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Paths / Cycles / Prereqs? → DFS</text><text x="165" y="148" text-anchor="middle" font-size="12">3-color DFS or Kahn’s indegree</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Top-K / Weighted Path? → Heap</text><text x="165" y="238" text-anchor="middle" font-size="12">heapq min-heap or Dijkstra</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Optimal Choices? → DP</text><text x="165" y="328" text-anchor="middle" font-size="12">define state, transition, base case</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; State Big-O</text><text x="165" y="418" text-anchor="middle" font-size="12">check empty/single/cycle edges</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Level / Shortest Hops? → BFS</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">deque + len(q) snapshot + seen</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Paths / Cycles / Prereqs? → DFS</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">3-color DFS or Kahn’s indegree</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Top-K / Weighted Path? → Heap</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">heapq min-heap or Dijkstra</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Optimal Choices? → DP</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">define state, transition, base case</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Trace &amp; State Big-O</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">check empty/single/cycle edges</text></g>
 </svg>
+  <div class="svg-lab-note" id="d81-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Level-order BFS = ripples in a pond.</b> Each ring of ripples (<code>len(q)</code>) expands one step outward at a time—snapshotting the ring size lets you collect every node at depth <code>d</code> together before moving to depth <code>d + 1</code>.</div>
 <div class="box ana"><b>DP state definition = naming the columns of a spreadsheet before typing formulas.</b> Once you state aloud what <code>dp[i]</code> represents, the formula writes itself!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; BFS template</h2>
 <div class="grid">
 <div class="box def"><b>Level-Order BFS Snapshot</b><br>Inside <code>while q:</code>, looping <code>for _ in range(len(q)):</code> processes all nodes at the exact current tree depth before advancing to the next depth.</div>
@@ -62,6 +127,7 @@ def bfs_levels(root_idx: int, children_fn):
         levels.append(level)
     return levels</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why use <code>collections.deque.popleft()</code> instead of <code>list.pop(0)</code> in BFS?</b><br><code>list.pop(0)</code> shifts every remaining element in <code>O(n)</code>, turning an <code>O(n)</code> BFS into <code>O(n²)</code>! <code>deque.popleft()</code> is strict <code>O(1)</code>.</div>
@@ -73,6 +139,29 @@ def bfs_levels(root_idx: int, children_fn):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Using <code>list.pop(0)</code> in BFS · Forgetting a tie-breaker index in <code>heapq</code> tuples · Skipping base cases in DP.</div>
 
+<div class="svg-lab" id="lab-d81-contrast">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: BFS vs. Heap vs. DP</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-c="hops">“Shortest unweighted path”</button>
+    <button data-c="topk">“Top 5 frequent error codes”</button>
+    <button data-c="mincost">“Min cost to climb N stairs”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side by side comparison of BFS, Heap, and DP on interview cues">
+    <rect x="10" y="12" width="110" height="36" rx="8" class="s1"/><text x="65" y="34" text-anchor="middle" font-size="12" font-weight="700">deque BFS</text>
+    <path d="M124 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="c81-b1" class="s3"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="c81-t1">✓ Optimal O(V+E) — first visit = shortest hops</text>
+
+    <rect x="10" y="60" width="110" height="36" rx="8" class="s2"/><text x="65" y="82" text-anchor="middle" font-size="12" font-weight="700">heapq Top-K</text>
+    <path d="M124 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="c81-b2" class="s4"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="c81-t2">~ Overkill — Dijkstra unnecessary when weight=1</text>
+
+    <rect x="10" y="108" width="110" height="36" rx="8" class="s3"/><text x="65" y="130" text-anchor="middle" font-size="12" font-weight="700">1D/2D DP</text>
+    <path d="M124 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="c81-b3" class="s5"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="c81-t3">✗ Fails on cycles — needs DAG ordering</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — BDHM:</b> <i>Pick your Sprint 2 template with BDHM.</i><br><b>B</b>FS (<code>deque</code> + <code>len(q)</code>) · <b>D</b>FS (visited / 3-color) · <b>H</b>eap (<code>heapq</code> + tie-breaker) · <b>M</b>emo/Tabulation DP.</div>
 <div class="box ana" data-palace data-e="🌊,🌲,⛰️,📊,✅"><b>Memory palace: five stops at an algorithm dojo</b>
@@ -82,6 +171,7 @@ def bfs_levels(root_idx: int, children_fn):
 <li><b>Formula board:</b> States <code>dp[i]</code> before coding — <i>DP</i>.</li>
 <li><b>Checkered mat:</b> Traces <code>[]</code> and 1-node tree — <i>Edge check</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each interview prompt to the fastest Pythonic pattern:</p>
 <div class="scroll"><table>
@@ -91,6 +181,7 @@ def bfs_levels(root_idx: int, children_fn):
 <tr><td>“Find the 5 most frequent error codes in a log stream”</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Binary Tree Level Order Traversal)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -182,17 +273,105 @@ def level_order(tree):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use deque.popleft() instead of list.pop(0) in BFS?","o":["list.pop(0) is O(n) due to shifting, making BFS O(n²), while deque.popleft() is O(1)","deque is sorted","list has no pop method","deque uses zero memory"],"a":0,"e":"Always use collections.deque for O(1) FIFO queue operations."},{"q":"Why snapshot len(q) at the start of each level-order BFS iteration?","o":["So children appended during the loop aren’t mixed into the current depth level","To double queue size","To sort levels","To skip None nodes"],"a":0,"e":"Freezing the loop count to len(q) groups each depth cleanly."},{"q":"Why add a tie-breaker index (score, idx, dict_item) when pushing dicts into heapq?","o":["If two scores tie, Python tries to compare dicts with < and raises TypeError","heapq forbids tuples","To make pop O(n)","To sort descending"],"a":0,"e":"An integer tie-breaker prevents Python from comparing non-orderable dicts."},{"q":"What should you state aloud before coding any DP solution in an interview?","o":["The meaning of dp[i], the recurrence relation, and the base cases","Only variable names","The final answer","Only Big-O space"],"a":0,"e":"Confirming your state and recurrence early prevents off-by-one bugs."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how you choose between BFS, DFS, Heap, and DP in under 30 seconds during a coding interview.</b></p>
 <details><summary>Model answer</summary>If the problem asks for tree levels or shortest unweighted hops, use <code>deque</code> BFS with a <code>len(q)</code> snapshot. For cycles, connected components, or prerequisites, use DFS or Kahn’s topological sort. For Top-K or streaming extrema, use <code>heapq</code> (with tie-breakers on dicts). For counting ways or optimal sequential choices, define <code>dp[i]</code>, the recurrence, and base cases before coding.</details>
 <div data-teach data-prompt="Explain to a peer why list.pop(0) breaks BFS complexity and how len(q) snapshots isolate tree depths."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use <code>deque</code> + <code>len(q)</code> snapshots for O(n) level-order BFS.</li><li>Match Trees, Graphs, Heaps, and DP triggers before writing code.</li><li>Always guard empty inputs and tie-break <code>heapq</code> tuples cleanly.</li></ol></div>
 <p class="mut">Tomorrow (Day 82, Fri 12 Mar): Week 12 Recap + Project 11: Self-Correcting Browser + Vision Agent. DSA: Word Ladder BFS.</p>
 <div class="nav"><a href="../day-080-coding-sprint-1-arrays-sliding-window/">← Day 80</a><span class="mut">Next day coming soon</span></div>
-</main></body></html>
+</main>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. BFS Predict-First & Queue Cost
+  const bLab=ML.$('#lab-bfs-predict'),nEl=ML.$('#bfs-n');
+  let snap='yes',qImpl='deque';
+  const nVals=[[100,'100'],[1000,'1k'],[5000,'5k'],[20000,'20k'],[100000,'100k']];
+  const updBfs=()=>{
+    const [n,nLbl]=nVals[+nEl.value-1];
+    ML.$('#bfs-n-lbl').textContent=nLbl;
+    if(snap==='yes'){
+      ML.$('#bfs-q-txt').textContent='Snapshot len(q) = 1';
+      ML.$('#bfs-loop-box').setAttribute('class','s2 svg-pulse');
+      ML.$('#bfs-loop-t').textContent='Level Loop';
+      ML.$('#bfs-loop-s').textContent='for _ in range(1):';
+      ML.$('#bfs-out-box').setAttribute('class','s3');
+      ML.$('#bfs-out-t').textContent='[[3], [9, 20]]';
+      ML.$('#bfs-out-s').textContent='Depths isolated ✓';
+    }else{
+      ML.$('#bfs-q-txt').textContent='No snapshot (live q)';
+      ML.$('#bfs-loop-box').setAttribute('class','s5 svg-pulse');
+      ML.$('#bfs-loop-t').textContent='Mixed Loop';
+      ML.$('#bfs-loop-s').textContent='children join current level!';
+      ML.$('#bfs-out-box').setAttribute('class','s5');
+      ML.$('#bfs-out-t').textContent='[[3, 9, 20]]';
+      ML.$('#bfs-out-s').textContent='Levels merged ✗';
+    }
+    const bar=ML.$('#bfs-bar');
+    if(qImpl==='deque'){
+      ML.$('#bfs-op-txt').textContent='popleft() → O(1)';
+      const w=Math.max(70,Math.round((+nEl.value/5)*180));
+      bar.setAttribute('width',w); bar.setAttribute('class','svg-bar s3');
+      ML.$('#bfs-bar-lbl').textContent=`N = ${nLbl} · deque.popleft(): ~${n.toLocaleString()} ops (O(N))`;
+    }else{
+      ML.$('#bfs-op-txt').textContent='pop(0) → O(N) shift';
+      const w=Math.min(508,110+Math.pow(+nEl.value,2)*16);
+      bar.setAttribute('width',w); bar.setAttribute('class','svg-bar s5');
+      ML.$('#bfs-bar-lbl').textContent=`N = ${nLbl} · list.pop(0): ~${(n*n/2).toLocaleString()} shifts (O(N²))`;
+    }
+  };
+  bLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,s=e.target.dataset.snap,qi=e.target.dataset.qimpl;
+    if(p){
+      ML.$$('#bfs-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#bfs-note').innerHTML=p==='b'?'✅ <b>Exact!</b> Without freezing <code>len(q)</code>, appended children get popped in the same pass and flatten into one level.':'❌ <b>Watch out!</b> Without <code>for _ in range(len(q)):</code>, children <code>9, 20</code> are processed in the same loop and flatten into <code>[[3, 9, 20]]</code>.';
+      ML.award('d81-pred',2,'Predicted BFS snapshot');
+    }
+    if(s){snap=s; ML.$$('#lab-bfs-predict [data-snap]').forEach(b=>b.classList.toggle('on',b.dataset.snap===s)); updBfs();}
+    if(qi){qImpl=qi; ML.$$('#lab-bfs-predict [data-qimpl]').forEach(b=>b.classList.toggle('on',b.dataset.qimpl===qi)); updBfs();}
+  });
+  nEl.oninput=updBfs; updBfs();
+
+  // 2. Zoom-In Schema & Active Recall
+  const dNote=ML.$('#d81-note'),dSvg=ML.$('#d81-svg'),dMac=ML.$('#d81-macro');
+  const dInfo={
+    1:'<b>① Level / Shortest Hops → BFS:</b> Use <code>deque</code> + <code>for _ in range(len(q)):</code> + <code>seen</code> set on push.',
+    2:'<b>② Paths / Cycles / Prereqs → DFS:</b> 3-color DFS (unvisited/visiting/done) for cycles, or Kahn’s indegree BFS for topo sort.',
+    3:'<b>③ Top-K / Weighted Path → Heap:</b> Maintain size-<code>K</code> min-heap with <code>(score, idx, item)</code> tie-breakers.',
+    4:'<b>④ Optimal Choices → DP:</b> State <code>dp[i]</code> meaning, recurrence relation, and base cases aloud before coding.',
+    5:'<b>⑤ Trace &amp; Big-O:</b> Dry-run empty <code>[]</code>, 1-node tree, and cycle edge cases.'
+  };
+  ML.$('#lab-d81-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d81-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); dSvg.style.display=z==='zoom'?'block':'none'; dMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d81-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d81-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); dNote.textContent=on?'Memory test ON: tap each “???” box to recall its template!':'Labels visible. Click any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d81-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); dNote.innerHTML=dInfo[nd.dataset.step];}
+  });
+
+  // 3. Contrastive Comparison
+  const cData={
+    hops:[['s3','✓ Optimal O(V+E) — first visit = shortest hops'],['s4','~ Overkill — Dijkstra unnecessary when weight=1'],['s5','✗ Fails on cycles — needs DAG ordering']],
+    topk:[['s5','✗ Wrong tool — BFS explores graph, not frequencies'],['s3','✓ Optimal O(N log K) — bounded min-heap of size 5'],['s5','✗ Wrong tool — no overlapping subproblems']],
+    mincost:[['s4','~ State-space BFS works only if edge costs are uniform'],['s4','~ Dijkstra works but slower O(N log N) than DP'],['s3','✓ Optimal O(N) time, O(1) space — dp[i]=cost+min(dp[i-1],dp[i-2])']]
+  };
+  ML.$('#lab-d81-contrast').onclick=e=>{
+    const c=e.target.dataset.c; if(!c)return;
+    ML.$$('#lab-d81-contrast button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+    const [r1,r2,r3]=cData[c];
+    ML.$('#c81-b1').setAttribute('class',r1[0]); ML.$('#c81-t1').textContent=r1[1];
+    ML.$('#c81-b2').setAttribute('class',r2[0]); ML.$('#c81-t2').textContent=r2[1];
+    ML.$('#c81-b3').setAttribute('class',r3[0]); ML.$('#c81-t3').textContent=r3[1];
+  };
+});
+</script>
+</body></html>

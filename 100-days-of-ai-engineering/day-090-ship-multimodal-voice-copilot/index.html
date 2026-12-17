@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Publish a <mark>TTFA + Token-Savings scorecard</mark> in Project 12’s README (e.g., TTFA p50/p95 ms, % frames skipped by keyframe diff, barge-in flush latency).</li><li>Include a <mark>60-second demo video/GIF</mark> showing real barge-in interruption + screen understanding + async tool response.</li><li>Master Week 13’s <mark>5 Technical Q&amp;As + 1 HR story</mark> covering 100M-doc RAG, Multi-Tenant Billing, Voice Copilots, Incident Ops, and Hiring Funnels.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Open yesterday’s Project 12 repo. Run pytest to verify <code>PlaybackBuffer</code> barge-in flush and <code>should_send_frame()</code> pass.</div>
 
+<hr class="sec-sep">
 <h2>1 · Build &amp; ship steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Compute &amp; log TTFA p50/p95 and % frames skipped by keyframe diffing across a sample session (25 min)</li>
@@ -24,23 +26,86 @@
 <li>Add Docker + GitHub Actions CI (<code>pytest</code> + <code>ruff</code>) and tag <code>v0.1</code> (20 min)</li>
 </ul>
 
+<div class="svg-lab" id="lab-d90-p95">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Mean vs. p95 TTFA &amp; Token-Savings Scorecard (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d90-pred">
+    <span class="mut" style="align-self:center">19 turns take 240 ms TTFA, and 1 turn stalls at 1,900 ms. Why is reporting only the mean (323 ms) misleading?</span>
+    <button data-p="a">Hides the 1.9s tail spike that breaks voice UX</button>
+    <button data-p="b">p95 is always smaller</button>
+    <button data-p="c">Mean includes video tokens</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated p50 vs p95 TTFA telemetry and vision token savings">
+    <defs><marker id="md90" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="146" height="68" rx="10" class="s1"/>
+    <text x="85" y="38" text-anchor="middle" font-size="11.5" font-weight="700">20 Voice Turns</text>
+    <text x="85" y="56" text-anchor="middle" font-size="10.5">19×240ms + 1×1900ms</text>
+    <path d="M160 48H212" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md90)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M160,48 L212,48"/></circle>
+    <rect x="216" y="14" width="152" height="68" rx="10" class="s5 svg-pulse" id="d90-mid-b"/>
+    <text x="292" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d90-mid-t">Mean Only: 323 ms</text>
+    <text x="292" y="56" text-anchor="middle" font-size="10.5" id="d90-mid-s">Hides 1,900ms stall!</text>
+    <path d="M370 48H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md90)"/>
+    <rect x="412" y="14" width="116" height="68" rx="10" class="s5" id="d90-out-b"/>
+    <text x="470" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d90-out-t">Blind Spot!</text>
+    <text x="470" y="56" text-anchor="middle" font-size="10.5" id="d90-out-s">Tail spike unfixed</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Session Vision Token Cost (1-fps Keyframe-Diff Skip %):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="80" height="24" rx="6" class="s3 svg-bar" id="d90-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="d90-bar-lbl">85% frames skipped → 15% vision token burn ($0.03/call ✓)</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)">Toggle <b>p50 / p95 Telemetry</b> and drag Frames Skipped % to build your README scorecard.</text>
+    <rect x="16" y="190" width="508" height="22" rx="6" class="s5" id="d90-foot-b"/>
+    <text x="270" y="205" text-anchor="middle" font-size="11" font-weight="700" id="d90-foot-t">Reporting mean=323ms hides the 1-in-20 1.9s freeze</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="mean">Mean Only (323ms)</button>
+    <button data-mode="p95">p50 / p95 Telemetry ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Frames Skipped <input type="range" id="d90-skip" min="0" max="90" step="5" value="85" style="width:90px"> <b id="d90-skip-n">85%</b></label>
+  </div>
+  <div class="svg-lab-note" id="d90-note">Predict first above, then switch to <b>p50 / p95 Telemetry</b> to surface the tail spike.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 12 Multimodal Copilot">
+<div class="svg-lab" id="lab-d90-ship">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step TDCM</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d90-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d90-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Metrics & Demo into README & CI into Tag v0.1">
+      <defs><marker id="md90m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="125" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="12.5" font-weight="700">p95 + 60s Demo</text><text x="74" y="68" text-anchor="middle" font-size="10.5">prove speed &amp; cost</text>
+      <path d="M139 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md90m)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ README + CI ]</text><text x="235" y="67" text-anchor="middle" font-size="10.5">offline pytest gate</text>
+      <path d="M296 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md90m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s5"/><text x="390" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Tag v0.1</text><text x="390" y="68" text-anchor="middle" font-size="10.5">pin &amp; share</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step TDCM</b> above to zoom into all five ship stages.</p>
+  </div>
+<svg data-steps id="d90-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Ship Project 12 Multimodal Copilot">
 <defs><marker id="a90" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a90)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① TTFA + Token Savings Metrics</text><text x="165" y="58" text-anchor="middle" font-size="12">p50/p95 TTFA &amp; % frames skipped</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② 60s Barge-In + Vision Demo</text><text x="165" y="148" text-anchor="middle" font-size="12">proves sub-400ms feel &amp; interruption</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Mermaid + Trade-offs README</text><text x="165" y="238" text-anchor="middle" font-size="12">why WebRTC + native audio + 1fps</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Docker + Offline CI Gate</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff pass without live mic</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Feature on LinkedIn</text><text x="165" y="418" text-anchor="middle" font-size="12">high-signal multimodal flagship</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① TTFA + Token Savings Metrics</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">p50/p95 TTFA &amp; % frames skipped</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② 60s Barge-In + Vision Demo</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">proves sub-400ms feel &amp; interruption</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Mermaid + Trade-offs README</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">why WebRTC + native audio + 1fps</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Docker + Offline CI Gate</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + ruff pass without live mic</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Tag v0.1 &amp; Feature on LinkedIn</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">high-signal multimodal flagship</text></g>
 </svg>
+  <div class="svg-lab-note" id="d90-ship-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test TDCM.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>60s barge-in demo video = hearing a sports car’s engine vs. reading its brochure.</b> Saying “low-latency voice agent” on paper sounds like everyone else; showing yourself interrupting the AI mid-sentence and getting an instant pivot sells itself!</div>
 <div class="box ana"><b>Offline mocked CI = testing a plane’s autopilot in a simulator before flying.</b> You still run <code>pytest</code> on buffer flush and frame throttling in GitHub Actions without needing a live microphone on the CI server.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; TTFA percentile helper</h2>
 <div class="grid">
 <div class="box def"><b>Percentile Telemetry (p50 / p95)</b><br>Reporting median (p50) and tail (p95) TTFA latencies rather than averages, which hide painful 2-second outliers.</div>
@@ -54,6 +119,7 @@ def percentile(values: list[float], p: float = 0.95) -&gt; float:
     idx = min(len(s) - 1, int(p * (len(s) - 1)))
     return round(s[idx], 2)</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why report p95 TTFA alongside p50 TTFA?</b><br>Users forgive occasional 250 ms replies, but if 1 in 20 turns stalls for 1.8 seconds (p95), the voice experience feels broken.</div>
@@ -64,6 +130,21 @@ def percentile(values: list[float], p: float = 0.95) -&gt; float:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Reporting only average latency instead of p95 · Recording a 5-minute unedited video instead of a tight 60-second demo · Requiring live mic hardware for CI tests.</div>
 
+<div class="svg-lab" id="lab-d90-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: 60s Demo → Offline CI → Scorecard → Tag v0.1</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. 60s Barge-In Demo</button>
+    <button data-f="1">2. Offline Pytest Gate</button>
+    <button data-f="2">3. TTFA Scorecard</button>
+    <button data-f="3">4. Tag v0.1</button>
+  </div>
+  <svg viewBox="0 0 500 120" role="img" aria-label="Concreteness fading from live demo to offline CI to README scorecard to shipped v0.1">
+    <g id="d90-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d90-fade-note">Step 1: Record a tight 60-second video/GIF showing voice Q&amp;A, screen reasoning, and mid-sentence barge-in.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — TDCM:</b> <i>Ship Project 12 cleanly with TDCM.</i><br><b>T</b>TFA p95 + % frames skipped · <b>D</b>emo 60s barge-in · <b>C</b>I offline tests · <b>M</b>ermaid + tag <code>v0.1</code>.</div>
 <div class="box ana" data-palace data-e="⏱️,🎬,🧪,🗺️,🏷️"><b>Memory palace: five stops at a launch theater</b>
@@ -73,6 +154,7 @@ def percentile(values: list[float], p: float = 0.95) -&gt; float:
 <li><b>Blueprint slide:</b> Clean Mermaid architecture — <i>README</i>.</li>
 <li><b>Tag v0.1:</b> Pinned &amp; shared on LinkedIn — <i>Shipped!</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Week 13 (100M RAG, Multi-Tenant Billing, Voice Design, Canary/Postmortems, Hiring Funnel)? (2) Which system design trade-off needs another rep? (3) One goal for Week 14 (the Final Sprint: Behavioral STAR, Live Coding Mocks, Take-Home Playbook &amp; Day 100 Graduation!).</p>
 <div class="scroll"><table>
@@ -104,6 +186,7 @@ def percentile(values: list[float], p: float = 0.95) -&gt; float:
 <div class="box ana"><b>🤝 Week 13 HR Question: “Tell me about a time you handled a high-pressure production issue or tight deadline.”</b>
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> A model/prompt update caused a silent 15% JSON schema regression on live traffic while HTTP status remained 200 OK. <b>Task:</b> Stop user impact immediately and prevent any repeat regression. <b>Action:</b> Triggered an instant feature-flag rollback in under 60 seconds, bisected the prompt change in staging, added automated schema-drop canary rollback gates, and wrote a blameless postmortem adding the exact failing payload to CI golden evals. <b>Result:</b> Restored 99%+ schema validity within a minute and hardened future deployments.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Permutations Backtracking)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -192,17 +275,97 @@ assert permute([]) == [[]], "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why report p95 TTFA alongside p50 TTFA in Project 12?","o":["Average/median hides 1.5–2s tail spikes that ruin conversational voice UX","p95 is always smaller than p50","To skip unit tests","To disable barge-in"],"a":0,"e":"Tail latency directly determines whether a voice agent feels sluggish."},{"q":"Why show '% frames skipped' in your multimodal README?","o":["It quantifies real vision-token cost savings from keyframe diffing","It proves 60 fps works","It disables screenshots","To hide TTFA"],"a":0,"e":"Quantified cost optimizations distinguish production engineering."},{"q":"Why include an offline mock-session mode for CI?","o":["So pytest + ruff verify buffer flush and throttling without live mic hardware","Because Python lacks audio libs","To skip Docker","To disable WebSockets"],"a":0,"e":"Deterministic offline tests keep CI green and fast."},{"q":"In Permutations backtracking, why append `path[:]` instead of `path`?","o":["`path` is mutated in-place by `append`/`pop`, so without copying every result turns empty","`path[:]` sorts the list","Python forbids appending lists","To save O(n!) space"],"a":0,"e":"Slicing `path[:]` snapshots the current permutation before backtracking mutates `path`."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Deliver a 45-second pitch for Project 12 covering TTFA, keyframe diffing, barge-in, and offline CI.</b></p>
 <details><summary>Model answer</summary>I built a real-time Multimodal Voice &amp; Vision Copilot over <code>google-genai</code> Live API and FastAPI, featuring a 1-fps keyframe-diff filter that cuts redundant vision tokens, async tool execution with spoken acks, and a <code>PlaybackBuffer</code> that flushes immediately on barge-in. I verified it with offline pytest suites, p50/p95 TTFA telemetry, a 60-second barge-in demo, and Docker CI.</details>
 <div data-teach data-prompt="Practice your 45-second Project 12 pitch aloud, highlighting p95 TTFA and % frames skipped."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Publish p50/p95 TTFA and % frames skipped in Project 12’s README.</li><li>Record a 60-second barge-in + screen-reasoning demo and ship CI <code>v0.1</code>.</li><li>Master Week 13’s 100M RAG, Multi-Tenant, Voice, Incident &amp; Funnel Q&amp;As.</li></ol></div>
 <p class="mut">Tomorrow (Day 91, Sun 21 Mar): Week 14 (Final Week!) · Behavioral &amp; Leadership Interviews: STAR Stories for AI Engineers. DSA: Valid Palindrome.</p>
 <div class="nav"><a href="../day-089-project-multimodal-voice-copilot/">← Day 89</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const lab=ML.$('#lab-d90-p95'),skipEl=ML.$('#d90-skip');
+  let mode='mean';
+  const upd=()=>{
+    const s=+skipEl.value; ML.$('#d90-skip-n').textContent=s+'%';
+    const burn=100-s;
+    const w=Math.max(40,Math.round(burn/100*508));
+    const cost=(0.20*(burn/100)).toFixed(2);
+    const bar=ML.$('#d90-bar');
+    bar.setAttribute('width',w);
+    bar.setAttribute('class','svg-bar '+(s>=70?'s3':s>=35?'s4':'s5'));
+    ML.$('#d90-bar-lbl').textContent=`${s}% frames skipped → ${burn}% vision token burn ($${cost}/call)`;
+    if(mode==='mean'){
+      ML.$('#d90-mid-b').setAttribute('class','s5 svg-pulse');
+      ML.$('#d90-mid-t').textContent='Mean Only: 323 ms';
+      ML.$('#d90-mid-s').textContent='Hides 1,900ms stall!';
+      ML.$('#d90-out-b').setAttribute('class','s5');
+      ML.$('#d90-out-t').textContent='Blind Spot!';
+      ML.$('#d90-out-s').textContent='Tail spike unfixed';
+      ML.$('#d90-foot-b').setAttribute('class','s5');
+      ML.$('#d90-foot-t').textContent='Reporting mean=323ms hides the 1-in-20 1.9s freeze';
+    }else{
+      ML.$('#d90-mid-b').setAttribute('class','s3 svg-pulse');
+      ML.$('#d90-mid-t').textContent='p50: 240ms | p95: 1900ms';
+      ML.$('#d90-mid-s').textContent='Tail spike exposed ✓';
+      ML.$('#d90-out-b').setAttribute('class','s3');
+      ML.$('#d90-out-t').textContent='Actionable ✓';
+      ML.$('#d90-out-s').textContent='Fix cold-start / tool lag';
+      ML.$('#d90-foot-b').setAttribute('class','s3');
+      ML.$('#d90-foot-t').textContent='p50=240ms, p95=1,900ms → pinpoints tail outliers for optimization ✓';
+    }
+  };
+  lab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d90-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d90-note').innerHTML=p==='a'?'✅ <b>Spot on!</b> A single 1.9s stall barely moves the mean, but it ruins conversational voice feel — always report p50 &amp; p95!':'❌ <b>Not quite!</b> The mean (323 ms) hides the 1,900 ms tail spike that makes 1 in 20 turns feel broken.';
+      ML.award('d90-pred',2,'Predicted p95 tail latency insight');
+    }
+    if(m){mode=m;ML.$$('#lab-d90-p95 [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));upd();}
+  });
+  skipEl.oninput=upd; upd();
+
+  const sNote=ML.$('#d90-ship-note'),sSvg=ML.$('#d90-svg'),sMacro=ML.$('#d90-macro');
+  const sInfo={
+    1:'<b>① TTFA + Token Savings:</b> Measure p50/p95 TTFA and % frames skipped by keyframe diffing.',
+    2:'<b>② 60s Barge-In + Vision Demo:</b> Show real mid-sentence interruption + screen Q&amp;A in 60 seconds.',
+    3:'<b>③ Mermaid + Trade-offs README:</b> Explain why WebRTC + native audio + 1-fps keyframe diffing were chosen.',
+    4:'<b>④ Docker + Offline CI Gate:</b> Run <code>pytest</code> + <code>ruff</code> on mocked sessions without live mic hardware.',
+    5:'<b>⑤ Tag v0.1 &amp; Feature on LinkedIn:</b> Pin your flagship multimodal project with demo GIF and metrics.'
+  };
+  ML.$('#lab-d90-ship').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d90-ship [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));sSvg.style.display=z==='zoom'?'block':'none';sMacro.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d90-blank'){const on=e.target.classList.toggle('on');ML.$$('#d90-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));sNote.textContent=on?'Memory test ON: tap each “???” box to recall TDCM!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d90-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');sNote.innerHTML=sInfo[nd.dataset.step];}
+  });
+
+  const fStage=ML.$('#d90-fade-stage'),fNote=ML.$('#d90-fade-note');
+  const fViews=[
+    `<rect x="30" y="26" width="440" height="64" rx="10" class="s1"/><text x="250" y="54" text-anchor="middle" font-size="13.5" font-weight="700">60s Demo GIF: Voice Q&amp;A + Screen + Barge-In</text><text x="250" y="76" text-anchor="middle" font-size="11.5">Recruiters &amp; HMs see sub-400ms interruption pivot in 10 seconds</text>`,
+    `<rect x="20" y="26" width="460" height="64" rx="10" class="s2 svg-pulse"/><text x="250" y="53" text-anchor="middle" font-size="12.5" font-weight="700">GitHub Actions: pytest + ruff (0 mic hardware)</text><text x="250" y="75" text-anchor="middle" font-size="11.5">Tests PlaybackBuffer flush &amp; should_send_frame() in 5 ms</text>`,
+    `<g><rect x="20" y="28" width="142" height="58" rx="8" class="s3"/><text x="91" y="55" text-anchor="middle" font-size="12" font-weight="700">p50: 240 ms</text><text x="91" y="73" text-anchor="middle" font-size="10.5">p95: 390 ms</text><rect x="179" y="28" width="142" height="58" rx="8" class="s3"/><text x="250" y="55" text-anchor="middle" font-size="12" font-weight="700">85% Skipped</text><text x="250" y="73" text-anchor="middle" font-size="10.5">keyframe diff</text><rect x="338" y="28" width="142" height="58" rx="8" class="s4"/><text x="409" y="55" text-anchor="middle" font-size="12" font-weight="700">Flush &lt;1 ms</text><text x="409" y="73" text-anchor="middle" font-size="10.5">barge-in</text></g>`,
+    `<rect x="30" y="26" width="440" height="64" rx="10" class="s3"/><text x="250" y="54" text-anchor="middle" font-size="13.5" font-weight="700">Tagged v0.1 + Pinned on GitHub &amp; LinkedIn ✓</text><text x="250" y="76" text-anchor="middle" font-size="11.5">Ready for Week 14 Behavioral, Live Coding &amp; Graduation!</text>`
+  ];
+  const fNotes=[
+    'Step 1: Record a tight 60-second video/GIF showing voice Q&amp;A, screen reasoning, and mid-sentence barge-in.',
+    'Step 2: Gate every commit with offline <code>pytest</code> + <code>ruff</code> in Docker &amp; GitHub Actions.',
+    'Step 3: Publish a quantitative TTFA + Token-Savings scorecard right at the top of your README.',
+    'Step 4: Tag <code>v0.1</code> and feature Project 12 on GitHub &amp; LinkedIn.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d90-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d90-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+});
+</script>
 </main></body></html>

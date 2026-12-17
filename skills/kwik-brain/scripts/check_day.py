@@ -75,6 +75,7 @@ def main():
         pre = html.unescape(st.group(1))
         # keep helper definitions from the starter that the solution relies on
         helpers = re.sub(r"def (\w+)\([^)]*\):\n\s+pass\s*$", "", pre.strip(), flags=re.M)
+        helpers = re.sub(r"^class \w+[^:\n]*:\s*(?=\n\S|\Z)", "", helpers, flags=re.M)
         try:
             exec(compile(helpers + "\n" + code + "\n" + html.unescape(ts.group(1)), "page", "exec"), {})
             ok.append("solution passes the page's own tests")

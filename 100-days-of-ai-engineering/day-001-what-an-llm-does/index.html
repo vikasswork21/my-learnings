@@ -12,6 +12,8 @@
 <div class="legend"><span class="def" style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>An LLM predicts the next token, appends it, and repeats.</li><li>It generates, it doesn’t look things up: likely is not the same as true.</li><li>Flow: <b>TTNLP</b> = Text, Tokens, Numbers, Layers, Probabilities, then pick.</li></ol></div>
+
+<hr class="sec-sep">
 <h2>1 · The gist (read this first)</h2>
 <div class="box key"><b>An LLM is a super-powered autocomplete.</b> It predicts the <mark>next token</mark>, adds it to the text, and repeats, one token at a time.</div>
 <div class="scroll"><table>
@@ -20,32 +22,112 @@
 <tr><td>It is not a database, not a search engine, not a fixed program.</td><td>An example from my WMS/RAG work: ____________</td></tr>
 </table></div>
 
-<h2>2 · The picture to remember (redraw it from memory tonight)</h2>
-<svg data-steps viewBox="0 0 370 580" role="img" aria-label="Flowchart: text to tokens to numbers to layers to probabilities to pick one, then loop back">
-<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M165 434V458"/><path d="M300 500H350V42H306" stroke-dasharray="5 4"/></g>
-<rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Text in</text><text x="165" y="58" text-anchor="middle" font-size="12">“The famous Hyderabadi …”</text>
-<rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Tokens (chunks)</text><text x="165" y="148" text-anchor="middle" font-size="12">[The] [ famous] [ Hyder] [abadi]</text>
-<rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Numbers (embeddings)</text><text x="165" y="238" text-anchor="middle" font-size="12">each token → [0.12, −0.8, 0.5 …]</text>
-<rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Layers (refine)</text><text x="165" y="328" text-anchor="middle" font-size="12">each token looks at the others</text>
-<rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Probabilities</text><text x="165" y="418" text-anchor="middle" font-size="12">biryani 71% · haleem 12% · kebab 6% …</text>
-<rect class="s3" x="30" y="460" width="270" height="80" rx="10"/><text x="165" y="487" text-anchor="middle" font-size="14" font-weight="700">⑥ Pick one → append</text><text x="165" y="509" text-anchor="middle" font-size="12">“… Hyderabadi biryani”</text><text x="165" y="527" text-anchor="middle" font-size="12">goes back into ① and repeats</text>
-</svg>
-<p class="mut" style="text-align:center">Percentages are made up for illustration. Dashed line = the loop (this is “autoregressive”).</p>
+<div class="svg-lab" id="lab-stateless">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Why LLMs Are Stateless (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="st-pred">
+    <span class="mut" style="align-self:center">Call 1: “Capital of France?” → “Paris.” Now Call 2 asks “What about Germany?” with Memory = ø. Predict:</span>
+    <button data-p="a">Answers “Berlin”</button>
+    <button data-p="b">Asks “In what context?”</button>
+    <button data-p="c">Searches the web</button>
+  </div>
+  <svg viewBox="0 0 540 230" role="img" aria-label="Animated stateless vs full-history LLM call diagram">
+    <defs><marker id="ms1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="210" height="72" rx="10" class="s1"/>
+    <text x="117" y="36" text-anchor="middle" font-size="12" font-weight="700" id="st-in-title">CALL 2 INPUT</text>
+    <text x="117" y="56" text-anchor="middle" font-size="11.5" id="st-in-l1">“What about Germany?”</text>
+    <text x="117" y="74" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="st-in-l2">No history sent</text>
+    <path d="M224 50H292" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms1)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M224,50 L292,50"/></circle>
+    <rect x="296" y="14" width="90" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="341" y="45" text-anchor="middle" font-size="13" font-weight="700">LLM</text>
+    <text x="341" y="65" text-anchor="middle" font-size="10" id="st-mem">Memory: ø</text>
+    <path d="M388 50H426" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms1)"/>
+    <rect x="430" y="14" width="98" height="72" rx="10" class="s5" id="st-out-box"/>
+    <text x="479" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="st-out-t">“In what</text>
+    <text x="479" y="62" text-anchor="middle" font-size="11.5" font-weight="700" id="st-out-t2">context?”</text>
+    <line x1="20" y1="106" x2="520" y2="106" stroke="var(--warnb)" stroke-dasharray="6 4"/>
+    <rect x="195" y="95" width="150" height="22" rx="11" class="s5"/>
+    <text x="270" y="110" text-anchor="middle" font-size="10.5" font-weight="700" id="st-badge">CONTEXT ERASED</text>
+    <text x="16" y="142" font-size="11.5" font-weight="700">Turn-by-Turn Context Bloat (re-sending full history):</text>
+    <rect x="16" y="154" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="154" width="180" height="24" rx="6" class="s3 svg-bar" id="st-bar"/>
+    <text x="26" y="170" font-size="11" font-weight="700" id="st-bar-lbl">Turn 1: ~30.1k tokens · $0.09 (Manageable)</text>
+    <text x="16" y="204" font-size="11" fill="var(--mut)" id="st-turn-sub">Because every call starts fresh, chatbots must re-send the entire conversation each turn.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="stateless">Stateless (Memory: ø)</button>
+    <button data-mode="history">With History (The Fix ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Turn <input type="range" id="st-turn" min="1" max="8" value="1" style="width:90px"> <b id="st-turn-n">1</b></label>
+  </div>
+  <div class="svg-lab-note" id="st-note">Make a prediction above, or toggle between <b>Stateless</b> and <b>With History</b> and drag the Turn slider.</div>
+</div>
 
+<hr class="sec-sep">
+<h2>2 · The picture to remember (redraw it from memory tonight)</h2>
+<div class="svg-lab" id="lab-ttnlp">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">6-Step TTNLP</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="ttnlp-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="ttnlp-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Prompt into LLM Black Box to Next Token">
+      <defs><marker id="mm1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Prompt</text><text x="72" y="68" text-anchor="middle" font-size="11">“Hyderabadi …”</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm1)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ LLM ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">4 hidden steps</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm1)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Next Token</text><text x="389" y="68" text-anchor="middle" font-size="11">“biryani” → loop</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>6-Step TTNLP</b> above to zoom inside the <code>[ LLM ]</code> box.</p>
+  </div>
+<svg data-steps id="ttnlp-svg" viewBox="0 0 370 580" role="img" aria-label="Flowchart: text to tokens to numbers to layers to probabilities to pick one, then loop back">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#a)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M165 434V458"/><path d="M300 500H350V42H306" stroke-dasharray="5 4"/></g>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.6s" repeatCount="indefinite" path="M300,500 L350,500 L350,42 L306,42"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Text in</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">“The famous Hyderabadi …”</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Tokens (chunks)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">[The] [ famous] [ Hyder] [abadi]</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Numbers (embeddings)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">each token → [0.12, −0.8, 0.5 …]</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Layers (refine)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">each token looks at the others</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Probabilities</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">biryani 71% · haleem 12% · kebab 6% …</text></g>
+<g class="svg-node" data-step="6"><rect class="s3" x="30" y="460" width="270" height="80" rx="10"/><text class="lbl" x="165" y="487" text-anchor="middle" font-size="14" font-weight="700">⑥ Pick one → append</text><text class="qmk" x="165" y="487" text-anchor="middle" font-size="14">⑥ ??? (tap to reveal)</text><text x="165" y="509" text-anchor="middle" font-size="12">“… Hyderabadi biryani”</text><text x="165" y="527" text-anchor="middle" font-size="12">goes back into ① and repeats</text></g>
+</svg>
+  <div class="svg-lab-note" id="ttnlp-note">Click any box ①–⑥ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+<p class="mut" style="text-align:center">Percentages are made up for illustration. Green dot = the autoregressive loop.</p>
+
+<hr class="sec-sep">
 <h2>3 · Analogy</h2>
 <div class="box ana"><b>The chai-stall friend.</b> Imagine a friend who has overheard billions of conversations. You say “Hyderabad’s famous ___” and he instantly <i>feels</i> that “biryani” is very likely, “haleem” fairly likely, “bicycle” almost impossible. He doesn’t look anything up; he just completes the sentence from what he has absorbed. Then he completes the <i>next</i> word the same way. That is an LLM.</div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions (written once, in plain words)</h2>
 <div class="grid">
-<div class="box def"><b>Token</b><br>A chunk of text (a word, part of a word, a symbol) that the model reads and writes. Roughly ¾ of an English word.</div>
-<div class="box def"><b>Embedding</b><br>A list of numbers that stands for a token’s meaning. Similar meanings sit close together.</div>
-<div class="box def"><b>Layer</b><br>One processing stage that refines every token’s numbers using the surrounding tokens. Real models stack many.</div>
-<div class="box def"><b>Probabilities</b><br>A score for every token in the vocabulary (tens of thousands) saying how likely it is to come next. They sum to 100%.</div>
-<div class="box def"><b>Parameters (8B, 70B)</b><br>The learned numbers inside the model. 8B = 8 billion. They store what the model learned.</div>
-<div class="box def"><b>Autoregressive</b><br>It feeds its own output back in as input, one token at a time.</div>
+<div class="box def"><div class="def-head"><svg class="def-glyph" viewBox="0 0 28 28"><rect x="2" y="8" width="11" height="12" rx="3" class="s2"/><rect x="15" y="8" width="11" height="12" rx="3" class="s4 svg-pulse"/></svg><b>Token</b></div>A chunk of text (a word, part of a word, a symbol) that the model reads and writes. Roughly ¾ of an English word.</div>
+<div class="box def"><div class="def-head"><svg class="def-glyph" viewBox="0 0 28 28"><circle cx="8" cy="18" r="3" fill="var(--defb)"/><circle cx="15" cy="12" r="3" fill="var(--anab)" class="svg-pulse"/><circle cx="22" cy="8" r="3" fill="var(--whyb)"/></svg><b>Embedding</b></div>A list of numbers that stands for a token’s meaning. Similar meanings sit close together.</div>
+<div class="box def"><div class="def-head"><svg class="def-glyph" viewBox="0 0 28 28"><rect x="4" y="4" width="20" height="5" rx="2" class="s1"/><rect x="4" y="11.5" width="20" height="5" rx="2" class="s2 svg-pulse"/><rect x="4" y="19" width="20" height="5" rx="2" class="s3"/></svg><b>Layer</b></div>One processing stage that refines every token’s numbers using the surrounding tokens. Real models stack many.</div>
+<div class="box def"><div class="def-head"><svg class="def-glyph" viewBox="0 0 28 28"><rect x="3" y="6" width="20" height="4" rx="2" class="s3"/><rect x="3" y="12" width="12" height="4" rx="2" class="s4"/><rect x="3" y="18" width="6" height="4" rx="2" class="s5"/></svg><b>Probabilities</b></div>A score for every token in the vocabulary (tens of thousands) saying how likely it is to come next. They sum to 100%.</div>
+<div class="box def"><div class="def-head"><svg class="def-glyph" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="var(--defb)" stroke-width="2"/><text x="14" y="17.5" text-anchor="middle" font-size="9" font-weight="700">8B</text></svg><b>Parameters (8B, 70B)</b></div>The learned numbers inside the model. 8B = 8 billion. They store what the model learned.</div>
+<div class="box def"><div class="def-head"><svg class="def-glyph" viewBox="0 0 28 28"><path d="M6 14a8 8 0 1 1 3 6" fill="none" stroke="var(--anab)" stroke-width="2.2" class="svg-flow"/></svg><b>Autoregressive</b></div>It feeds its own output back in as input, one token at a time.</div>
 </div>
 
+<div class="svg-lab" id="lab-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Words → Chunks → Vectors → Odds</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Words</button>
+    <button data-f="1">2. Tokens</button>
+    <button data-f="2">3. Embeddings</button>
+    <button data-f="3">4. Probabilities</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from words to tokens to embeddings to probabilities">
+    <g id="fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="fade-note">Step 1: Plain English enters as a human sentence — <b>“The famous Hyderabadi ___”</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · What it is NOT</h2>
 <div class="scroll"><table>
 <tr><th>It looks like…</th><th>But actually…</th></tr>
@@ -54,6 +136,29 @@
 <tr><td>A fixed program</td><td>No if/else rules. Behaviour comes from learned numbers, so the same prompt can give different answers.</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-not">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Database vs. Search Engine vs. LLM</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="tagline">“Write a biryani tagline”</button>
+    <button data-q="score">“Live cricket score right now”</button>
+    <button data-q="userid">“SELECT email WHERE id=42”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side by side comparison of Database, Search Engine, and LLM">
+    <rect x="10" y="12" width="110" height="36" rx="8" class="s1"/><text x="65" y="34" text-anchor="middle" font-size="12" font-weight="700">Database</text>
+    <path d="M124 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="not-db-b" class="s5"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="not-db-t">✗ Fails — no creative row stored</text>
+
+    <rect x="10" y="60" width="110" height="36" rx="8" class="s2"/><text x="65" y="82" text-anchor="middle" font-size="12" font-weight="700">Search Engine</text>
+    <path d="M124 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="not-se-b" class="s4"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="not-se-t">~ Returns existing web pages (links)</text>
+
+    <rect x="10" y="108" width="110" height="36" rx="8" class="s3"/><text x="65" y="130" text-anchor="middle" font-size="12" font-weight="700">LLM</text>
+    <path d="M124 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="not-lm-b" class="s3"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="not-lm-t">✓ Generates fresh slogan token-by-token</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does guessing the next word make it “know” things?</b><br>To guess well across trillions of tokens it must absorb grammar, facts and patterns of reasoning. Knowledge is a by-product of getting good at guessing.</div>
@@ -64,6 +169,14 @@
 </div>
 <div class="box warn"><b>Pitfall:</b> “It answered confidently, so it must be right.” Confidence is not evidence.</div>
 
+<div class="svg-lab" id="lab-truth">
+  <div class="svg-lab-head"><b>🕵️ Spot the Hallucination: Fluency vs. Truth</b><span class="pill pill-space">Likely ≠ True</span></div>
+  <div id="truth-rows"></div>
+  <div class="svg-lab-ctl"><button id="truth-reveal">Inspect Model Token Confidence</button></div>
+  <div class="svg-lab-note" id="truth-note">Tap <b>True</b> or <b>Hallucinated</b> for each statement, then click <b>Inspect Model Token Confidence</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Chat-model chain (comedian analogy)</h2>
 <div class="scroll"><table>
 <tr><th>Stage</th><th>What happens</th><th>Comedian</th></tr>
@@ -71,6 +184,24 @@
 <tr><td>SFT</td><td>Learns from curated question → answer examples</td><td>Practises a structured set</td></tr>
 <tr><td>RLHF</td><td>Humans rank answers; model is nudged toward preferred ones</td><td>Performs live; keeps what gets laughs</td></tr>
 </table></div>
+
+<div class="svg-lab" id="lab-stages">
+  <div class="svg-lab-head"><b>🎭 Stage Morph: Same Prompt Across Base → SFT → RLHF</b></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-st="0">1. Pre-training (Base)</button>
+    <button data-st="1">2. SFT (Instruction)</button>
+    <button data-st="2">3. RLHF (Aligned)</button>
+  </div>
+  <svg viewBox="0 0 500 105" role="img" aria-label="Base vs SFT vs RLHF output comparison">
+    <defs><marker id="mst" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="20" width="145" height="62" rx="9" class="s1"/><text x="82" y="45" text-anchor="middle" font-size="11.5" font-weight="700">Prompt</text><text x="82" y="64" text-anchor="middle" font-size="10.5">“Give a biryani tagline”</text>
+    <path d="M158 51H198" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#mst)"/>
+    <rect x="202" y="16" width="288" height="70" rx="10" id="stg-box" class="s5"/>
+    <text x="346" y="40" text-anchor="middle" font-size="12" font-weight="700" id="stg-title">Base Model Output</text>
+    <text x="346" y="60" text-anchor="middle" font-size="11" id="stg-out">“…and 10 more restaurant slogans. 2. Best pizza in…”</text>
+  </svg>
+</div>
+
 <p class="mut">In Python (stable LangChain v1+ unified API), calling a chat model takes three lines:</p>
 <pre><code>from langchain.chat_models import init_chat_model
 
@@ -78,6 +209,7 @@ model = init_chat_model("openai:gpt-4o", temperature=0)
 reply = model.invoke("The famous Hyderabadi ...")
 print(reply.content)</code></pre>
 
+<hr class="sec-sep">
 <h2>8 · Memory hooks</h2>
 <div class="box key"><b>Acronym: TTNLP</b> → “<b>T</b>ea <b>T</b>astes <b>N</b>ice, <b>L</b>ovely <b>P</b>al!” = <b>T</b>ext, <b>T</b>okens, <b>N</b>umbers, <b>L</b>ayers, <b>P</b>robabilities (then pick, append, repeat).</div>
 <div class="box ana" data-palace data-e="🚪,👟,🛋️,🍛,🎡"><b>Memory palace (walk your home clockwise, 5 places):</b>
@@ -88,16 +220,16 @@ print(reply.content)</code></pre>
 <li><b>Balcony:</b> a roulette wheel with percentages spins, picks a winner and throws it back through the front door. <i>(Probabilities → pick → repeat)</i></li></ol>
 Make it loud, silly and emotional: you will remember the scene, then the words.</div>
 
+<hr class="sec-sep">
 <h2>9 · Try it (15 min, from the roadmap)</h2>
 <p>Send the <b>same prompt five times</b> to any model (e.g. “Give me one tagline for a biryani shop”). Fill in:</p>
 <div class="scroll"><table><tr><th>Run</th><th>What changed?</th></tr><tr><td>1 vs 2</td><td>&nbsp;</td></tr><tr><td>3 vs 4</td><td>&nbsp;</td></tr><tr><td>5</td><td>Which words stayed the same? Why might that be?</td></tr></table></div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: spin the next-token wheel</h2>
 <div class="demo" id="spin"><p>After “The famous Hyderabadi …” the model has made-up odds. Spin and watch the picks (red tick = the model’s odds).</p><div id="bars"></div><div class="ctl"><button data-a="1">Spin ×1</button><button data-a="20">Spin ×20</button><button data-a="0">Reset</button></div><p id="last" class="mut"></p></div>
-<script>addEventListener('DOMContentLoaded',()=>{const W=[['biryani',.71],['haleem',.12],['kebab',.06],['chai',.04],['dum',.04],['bicycle',.03]],c=W.map(()=>0);let n=0;const box=ML.$('#spin'),bars=ML.$('#bars'),last=ML.$('#last');
-const draw=()=>{bars.innerHTML=W.map((w,i)=>'<div class="br"><span>'+w[0]+'</span><div><i style="width:'+(n?c[i]/n*100:0)+'%"></i><u style="left:'+w[1]*100+'%"></u></div><em>'+c[i]+'</em></div>').join('')};
-const spin=()=>{let r=Math.random(),i=0;while(i<W.length-1&&r>W[i][1]){r-=W[i][1];i++}c[i]++;n++;last.textContent='Last pick: “… Hyderabadi '+W[i][0]+'”'};
-box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let k=0;k<20;k++)spin();if(a==='0'){c.fill(0);n=0;last.textContent=''}draw();if(n)ML.award('spin-d1',3,'Wheel spun')};draw()})</script>
+
+<hr class="sec-sep">
 <h2>10 · Coding question: a tiny next-token predictor</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency Table (Master DSA Pattern)</span>
@@ -148,7 +280,7 @@ predict_next(model, "fish")  # None    (nothing follows "fish")
 generate(model, "the", 5)    # "the cat sat on the cat"</code></pre>
 <div data-run><script type="text/plain" class="starter">from collections import defaultdict, Counter
 
-def build_model(text):
+def build_model(text):  # Cost / Complexity: O(W) time, O(U) space
     pass
 
 def predict_next(model, word):
@@ -165,7 +297,7 @@ assert generate(m, "the", 5) == "the cat sat on the cat", "generate output"</scr
 <div class="tuf-app brute">
   <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Rescan per query)</span><span class="pill pill-time">Time: O(n · W)</span><span class="pill pill-space">Space: O(W)</span></div>
   <p>Store the raw word list; inside <code>predict_next</code>, scan all adjacent pairs from scratch to count followers of <code>word</code>. Simple, but repeats the same scan on every generated token.</p>
-<pre><code>def predict_next_brute(words, word):
+<pre class="brute"><code>def predict_next_brute(words, word):
     counts = {}
     for i in range(len(words) - 1):
         if words[i] == word:
@@ -183,7 +315,7 @@ assert generate(m, "the", 5) == "the cat sat on the cat", "generate output"</scr
   ("the","cat") → model["the"] = {"cat":2, "mat":1}  → max = "cat"</div>
 <pre><code>from collections import defaultdict, Counter
 
-def build_model(text):
+def build_model(text):  # Cost / Complexity: O(W) time, O(U) space
     words = text.split()
     model = defaultdict(Counter)
     for cur, nxt in zip(words, words[1:]):
@@ -218,13 +350,18 @@ def generate(model, start, n):
 <div class="box why"><b>Why does it say “the cat sat on the cat”?</b> It only remembers one word of context and always takes the top choice, so it drifts and can loop. A real LLM looks at thousands of tokens, learns patterns with layers of numbers instead of a count table, and <i>samples</i> instead of always taking the top. Try next: use <code>random.choices(list(c), weights=c.values())</code> in place of <code>max</code> and run it five times. You have just rebuilt the “different answer each time” effect.</div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q": "What does an LLM do at each step?", "o": ["Looks the answer up in a database", "Predicts the next token", "Runs if/else rules", "Searches the web"], "a": 1, "e": "It scores every possible next token and picks one."}, {"q": "Why can the same prompt give different answers?", "o": ["A random bug", "It samples from the probabilities", "It learns between chats", "The server edits the prompt"], "a": 1, "e": "It samples instead of always taking the top token."}, {"q": "Which order is right?", "o": ["Text, Numbers, Tokens, Layers, Probabilities", "Text, Tokens, Numbers, Layers, Probabilities", "Tokens, Text, Layers, Numbers, Probabilities", "Text, Layers, Tokens, Probabilities, Numbers"], "a": 1, "e": "TTNLP: Text, Tokens, Numbers, Layers, Probabilities."}, {"q": "What does “8B” in an 8B model mean?", "o": ["8 billion parameters", "8 billion tokens read", "8 billion users", "8 GB of memory"], "a": 0, "e": "Parameters are the learned numbers inside the model."}]'></div>
+
+<hr class="sec-sep">
 <h2>11 · Outcome check (cover the answer, say it aloud)</h2>
 <p><b>Explain in two sentences how an LLM produces an answer and why it can sound confident while being wrong.</b></p>
 <details><summary>Model answer</summary>An LLM turns your text into tokens and numbers, passes them through layers to get a probability for every possible next token, picks one, appends it and repeats. Because it is trained to produce a <i>likely</i> continuation rather than check facts, it can state wrong things in a perfectly fluent, confident tone.</details>
 
 <div data-teach data-prompt="Explain to someone, or to a mirror, how an LLM produces an answer and why it can be confidently wrong."></div>
+
+<hr class="sec-sep">
 <h2>12 · Spaced revision (you forget ~80% in 48 h, so beat the curve)</h2>
 <div class="scroll"><table>
 <tr><th>When</th><th>Do this (active recall, not just rereading)</th></tr>
@@ -238,4 +375,157 @@ def generate(model, start, n):
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Predict the next token, append, repeat.</li><li>Generated, not looked up: likely ≠ true.</li><li>TTNLP, then pick.</li></ol></div>
 <p class="mut">Tomorrow (Day 2): Tokens, context window and latency.</p>
 <div class="nav"><span></span><a href="../day-002-tokens-context-cost-latency/">Next: Day 2 →</a></div>
+
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. Spin wheel (existing live demo)
+  const W=[['biryani',.71],['haleem',.12],['kebab',.06],['chai',.04],['dum',.04],['bicycle',.03]],c=W.map(()=>0);let n=0;
+  const box=ML.$('#spin'),bars=ML.$('#bars'),last=ML.$('#last');
+  const draw=()=>{bars.innerHTML=W.map((w,i)=>'<div class="br"><span>'+w[0]+'</span><div><i style="width:'+(n?c[i]/n*100:0)+'%"></i><u style="left:'+w[1]*100+'%"></u></div><em>'+c[i]+'</em></div>').join('')};
+  const spin=()=>{let r=Math.random(),i=0;while(i<W.length-1&&r>W[i][1]){r-=W[i][1];i++}c[i]++;n++;last.textContent='Last pick: “… Hyderabadi '+W[i][0]+'”'};
+  box.onclick=e=>{const a=e.target.dataset.a;if(a==='1')spin();if(a==='20')for(let k=0;k<20;k++)spin();if(a==='0'){c.fill(0);n=0;last.textContent=''}draw();if(n)ML.award('spin-d1',3,'Wheel spun')};draw();
+
+  // 2. Stateless vs History + Turn slider
+  const st=ML.$('#lab-stateless'),turnEl=ML.$('#st-turn');
+  let stMode='stateless';
+  const turns=[
+    [180,'Turn 1: ~30.1k tokens · $0.09 (Manageable)','s3'],
+    [220,'Turn 2: ~32.2k tokens · $0.10 (Getting heavy)','s4'],
+    [265,'Turn 3: ~39.2k tokens · $0.12 (Ballooning fast)','s5'],
+    [310,'Turn 4: ~45.8k tokens · $0.14 (Growing)','s4'],
+    [355,'Turn 5: ~52.4k tokens · $0.16 (Heavy)','s4'],
+    [405,'Turn 6: ~60.1k tokens · $0.18 (Crowded)','s5'],
+    [455,'Turn 7: ~68.3k tokens · $0.20 (Near limit)','s5'],
+    [508,'Turn 8: ~76.1k tokens · $0.23 (Overflow risk!)','s5']
+  ];
+  const updSt=()=>{
+    const t=+turnEl.value; ML.$('#st-turn-n').textContent=t;
+    const [w,lbl,cls]=turns[t-1];
+    const b=ML.$('#st-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+    ML.$('#st-bar-lbl').textContent=lbl;
+    if(stMode==='stateless'){
+      ML.$('#st-in-l1').textContent='“What about Germany?”';
+      ML.$('#st-in-l2').textContent='No history sent';
+      ML.$('#st-mem').textContent='Memory: ø';
+      ML.$('#st-out-box').setAttribute('class','s5');
+      ML.$('#st-out-t').textContent='“In what'; ML.$('#st-out-t2').textContent='context?”';
+      ML.$('#st-badge').textContent='CONTEXT ERASED';
+    }else{
+      ML.$('#st-in-l1').textContent='France? → Paris → Germany?';
+      ML.$('#st-in-l2').textContent='Full history re-sent';
+      ML.$('#st-mem').textContent='Sees full prompt';
+      ML.$('#st-out-box').setAttribute('class','s3');
+      ML.$('#st-out-t').textContent='“Berlin!”'; ML.$('#st-out-t2').textContent='✓';
+      ML.$('#st-badge').textContent='STATELESSNESS SOLVED';
+    }
+  };
+  st.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#st-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#st-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> With Memory = ø, the LLM has no idea Call 1 was about capitals.':'❌ <b>Not quite!</b> Because Memory = ø, it asks <i>“In what context?”</i> — click <b>With History</b> to see the fix.';
+      ML.award('d1-pred',2,'Predicted stateless behavior');
+    }
+    if(m){
+      stMode=m; ML.$$('#lab-stateless [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); updSt();
+    }
+  });
+  turnEl.oninput=updSt;
+
+  // 3. TTNLP Zoom & Hide-Labels Recall
+  const tNote=ML.$('#ttnlp-note'),tSvg=ML.$('#ttnlp-svg'),tMacro=ML.$('#ttnlp-macro');
+  const sInfo={
+    1:'<b>① Text in:</b> Raw characters enter: <code>“The famous Hyderabadi …”</code>.',
+    2:'<b>② Tokens:</b> Text splits into chunks: <code>[The][ famous][ Hyder][abadi]</code>.',
+    3:'<b>③ Numbers:</b> Each chunk maps to an embedding vector <code>[0.12, −0.8, 0.5 …]</code>.',
+    4:'<b>④ Layers:</b> Attention lets <code>Hyderabadi</code> and <code>famous</code> refine each other.',
+    5:'<b>⑤ Probabilities:</b> Scores every word in the vocabulary: <code>biryani 71%</code>, <code>haleem 12%</code>.',
+    6:'<b>⑥ Pick &amp; Loop:</b> Picks <code>biryani</code>, appends it, and feeds it back to ①.'
+  };
+  ML.$('#lab-ttnlp').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-ttnlp [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      tSvg.style.display=z==='zoom'?'block':'none'; tMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='ttnlp-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#ttnlp-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      tNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑥ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#ttnlp-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      tNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  // 4. Concreteness Fading Stepper
+  const fStage=ML.$('#fade-stage'),fNote=ML.$('#fade-note');
+  const fViews=[
+    `<rect x="40" y="34" width="420" height="58" rx="10" class="s1"/><text x="250" y="68" text-anchor="middle" font-size="15" font-weight="700">“The famous Hyderabadi ___”</text>`,
+    `<g><rect x="24" y="38" width="66" height="48" rx="8" class="s2"/><text x="57" y="67" text-anchor="middle" font-size="13" font-weight="700">The</text><rect x="102" y="38" width="96" height="48" rx="8" class="s2"/><text x="150" y="67" text-anchor="middle" font-size="13" font-weight="700">famous</text><rect x="210" y="38" width="96" height="48" rx="8" class="s2"/><text x="258" y="67" text-anchor="middle" font-size="13" font-weight="700">Hyder</text><rect x="318" y="38" width="84" height="48" rx="8" class="s2"/><text x="360" y="67" text-anchor="middle" font-size="13" font-weight="700">abadi</text><rect x="414" y="38" width="62" height="48" rx="8" class="s4 svg-pulse"/><text x="445" y="67" text-anchor="middle" font-size="13" font-weight="700">?</text></g>`,
+    `<g><rect x="25" y="24" width="140" height="80" rx="8" class="s3"/><text x="95" y="55" text-anchor="middle" font-size="12" font-weight="700">Hyder → ID 21017</text><text x="95" y="78" text-anchor="middle" font-size="11">[0.12, −0.81, 0.54]</text><path d="M170 64H215" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="220" y="24" width="255" height="80" rx="8" class="s1"/><text x="347" y="52" text-anchor="middle" font-size="12" font-weight="700">Semantic Space</text><text x="347" y="74" text-anchor="middle" font-size="11">biryani ●  haleem ●       bicycle ○</text></g>`,
+    `<g><text x="20" y="34" font-size="12" font-weight="700">biryani</text><rect x="90" y="20" width="284" height="18" rx="5" class="s3"/><text x="384" y="34" font-size="12" font-weight="700">71%</text><text x="20" y="68" font-size="12" font-weight="700">haleem</text><rect x="90" y="54" width="60" height="18" rx="5" class="s4"/><text x="160" y="68" font-size="12">12%</text><text x="20" y="102" font-size="12" font-weight="700">kebab</text><rect x="90" y="88" width="32" height="18" rx="5" class="s1"/><text x="132" y="102" font-size="12">6%</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Plain English enters as a human sentence — <b>“The famous Hyderabadi ___”</b>.',
+    'Step 2: Tokenizer splits rare words like <i>Hyderabadi</i> into sub-word chunks <code>[Hyder][abadi]</code>.',
+    'Step 3: Each token becomes numbers; similar foods sit close together in vector space.',
+    'Step 4: Final layer scores every word in the vocabulary so the model can pick one.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+
+  // 5. What it is NOT contrastive switcher
+  const notData={
+    tagline:[['s5','✗ Fails — no creative row stored'],['s4','~ Returns existing web pages (links)'],['s3','✓ Generates fresh slogan token-by-token']],
+    score:[['s5','✗ Fails — live sports not in local DB'],['s3','✓ Returns live web scoreboard'],['s5','✗ Stale or hallucinated unless given a tool']],
+    userid:[['s3','✓ Exact match — returns row instantly'],['s5','✗ Private DB is not on public web'],['s5','✗ Cannot query rows unless given a DB tool']]
+  };
+  ML.$('#lab-not').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-not button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [db,se,lm]=notData[q];
+    ML.$('#not-db-b').setAttribute('class',db[0]); ML.$('#not-db-t').textContent=db[1];
+    ML.$('#not-se-b').setAttribute('class',se[0]); ML.$('#not-se-t').textContent=se[1];
+    ML.$('#not-lm-b').setAttribute('class',lm[0]); ML.$('#not-lm-t').textContent=lm[1];
+  };
+
+  // 6. Hallucination detector
+  const claims=[
+    ['“Charminar was built in Hyderabad in 1591.”',true,91],
+    ['“Python 3.12 added a built-in list.dedupe() method.”',false,88],
+    ['“Hyderabad Metro Phase 1 opened to the public in 2017.”',true,89]
+  ];
+  const tRows=ML.$('#truth-rows');
+  tRows.innerHTML=claims.map((c,i)=>`<div class="rv" data-ti="${i}"><span>${c[0]}</span><button class="mini" data-g="1">True</button><button class="mini" data-g="0">Hallucinated</button><em class="t-odds" style="display:none">Fluency: ${c[2]}% · ${c[1]?'✅ Real':'🔴 Fake'}</em></div>`).join('');
+  tRows.onclick=e=>{
+    const g=e.target.dataset.g; if(g===undefined)return;
+    const row=e.target.closest('.rv'),idx=+row.dataset.ti,ok=(+g===1)===claims[idx][1];
+    row.querySelectorAll('button').forEach(b=>b.classList.remove('ok','no'));
+    e.target.classList.add(ok?'ok':'no');
+  };
+  ML.$('#truth-reveal').onclick=()=>{
+    ML.$$('.t-odds').forEach(el=>el.style.display='inline');
+    ML.$('#truth-note').innerHTML='Notice how fluency is <b>88–91%</b> even on the fake <code>list.dedupe()</code>! LLMs optimize for <i>likely</i> phrasing, not fact-checking.';
+    ML.award('d1-truth',2,'Checked fluency vs truth');
+  };
+
+  // 7. Base -> SFT -> RLHF stage morph
+  const stg=[
+    ['s5','Base Model Output','“…and 10 more restaurant slogans. 2. Best pizza in…”'],
+    ['s4','SFT Output (Follows Q&A)','“Here is a tagline: Authentic Hyderabadi Biryani.”'],
+    ['s3','RLHF Output (Helpful & Polished)','“Royal Dum, Every Grain — Taste Old Hyderabad.”']
+  ];
+  ML.$('#lab-stages').onclick=e=>{
+    const s=e.target.dataset.st; if(s===undefined)return;
+    ML.$$('#lab-stages button').forEach(b=>b.classList.toggle('on',b.dataset.st===s));
+    const [cls,t,o]=stg[+s];
+    ML.$('#stg-box').setAttribute('class',cls); ML.$('#stg-title').textContent=t; ML.$('#stg-out').textContent=o;
+  };
+});
+</script>
 </main></body></html>

@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark><code>pass@k</code></mark> measures whether at least 1 of <code>k</code> tries succeeds (great for search/code), while <mark><code>pass^k</code></mark> measures whether <b>all <code>k</code> consecutive runs</b> succeed (essential for enterprise reliability!).</li><li>Grade agents by <mark>final database/environment state</mark> (did the refund actually apply cleanly?) rather than brittle exact tool-call string matching.</li><li>Build <mark>deterministic mocked environments</mark> with seeded user simulators so every CI run is reproducible and fast.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 77’s <b>DFTP</b> acronym and explain why Tensor Parallelism must stay inside an NVLink node. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">An agent that passes a task 60% of the time has <code>pass@4 ≈ 97%</code> (looks amazing!)—yet <code>pass^4 ≈ 13%</code> (unusable in production!). Modern agentic benchmarks (<mark>TAU-bench, SWE-bench, BFCL</mark>) evaluate <mark>multi-turn consistency, final DB state, and policy compliance</mark> inside deterministic harnesses.</div>
 <div class="scroll"><table>
@@ -25,23 +27,86 @@
 <tr><td>Cost-normalized evals: compare accuracy vs. total tokens &amp; turns.</td><td>Why an agent hitting 85% in 25 turns may lose to one hitting 83% in 4 turns: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-passk">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: <code>pass@k</code> vs. <code>pass^k</code> Collapse (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="pk-pred">
+    <span class="mut" style="align-self:center">An agent has <code>p = 0.7</code> single-run reliability. Predict <code>pass^5</code> (all 5 runs succeed):</span>
+    <button data-p="a">~70% (same as p)</button>
+    <button data-p="b">~99% (more tries helps)</button>
+    <button data-p="c">~16.8% (0.7⁵ collapse!)</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated comparison of pass@k vs pass^k across k trials">
+    <defs><marker id="m78p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="14" width="142" height="58" rx="10" class="s1"/>
+    <text x="85" y="37" text-anchor="middle" font-size="12" font-weight="700" id="pk-p-lbl">Single Run p = 0.70</text>
+    <text x="85" y="56" text-anchor="middle" font-size="10.5" id="pk-k-lbl">k = 5 trials</text>
+    <path d="M158 43H204" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m78p)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M158,43 L204,43"/></circle>
+    <rect x="208" y="14" width="150" height="58" rx="10" class="s3 svg-pulse"/>
+    <text x="283" y="37" text-anchor="middle" font-size="12" font-weight="700">pass@k (≥1 wins)</text>
+    <text x="283" y="56" text-anchor="middle" font-size="11.5" font-weight="700" id="pk-at">99.8%</text>
+    <rect x="374" y="14" width="152" height="58" rx="10" class="s5" id="pk-pow-box"/>
+    <text x="450" y="37" text-anchor="middle" font-size="12" font-weight="700">pass^k (all k win)</text>
+    <text x="450" y="56" text-anchor="middle" font-size="11.5" font-weight="700" id="pk-pow">16.8%</text>
+
+    <text x="16" y="102" font-size="11" font-weight="700">pass@k = 1 − (1 − p)^k</text>
+    <rect x="175" y="90" width="348" height="18" rx="5" fill="var(--bg)"/>
+    <rect x="175" y="90" width="346" height="18" rx="5" class="s3 svg-bar" id="pk-bar-at"/>
+    <text x="16" y="136" font-size="11" font-weight="700">pass^k = p^k</text>
+    <rect x="175" y="124" width="348" height="18" rx="5" fill="var(--bg)"/>
+    <rect x="175" y="124" width="58" height="18" rx="5" class="s5 svg-bar" id="pk-bar-pow"/>
+    <text x="16" y="172" font-size="11" fill="var(--mut)">As k grows, pass@k approaches 100% while pass^k collapses toward 0% unless p is near 0.95+.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-pr="0.6">p = 0.60</button>
+    <button class="on" data-pr="0.7">p = 0.70</button>
+    <button data-pr="0.8">p = 0.80</button>
+    <button data-pr="0.95">p = 0.95</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">k <input type="range" id="pk-sl" min="1" max="8" value="5" style="width:90px"> <b id="pk-sl-n">5</b></label>
+  </div>
+  <div class="svg-lab-note" id="pk-note">Predict above, then vary <code>p</code> and <code>k</code> to see why production agents need high single-step reliability.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Deterministic Agentic Evaluation Harness">
+<div class="svg-lab" id="lab-d78">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Harness</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d78-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d78-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Seeded DB to Agent Trials to State + Cost Scorecard">
+      <defs><marker id="m78m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="13" font-weight="700">Seeded DB</text><text x="73" y="68" text-anchor="middle" font-size="10.5">clean snapshot</text>
+      <path d="M136 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m78m)"/>
+      <rect x="178" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="13" font-weight="700">Agent × k</text><text x="233" y="67" text-anchor="middle" font-size="10.5">mock tools + user</text>
+      <path d="M290 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m78m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s4"/><text x="390" y="49" text-anchor="middle" font-size="13" font-weight="700">Scorecard</text><text x="390" y="68" text-anchor="middle" font-size="10.5">pass^k + DB diff</text>
+    </svg>
+  </div>
+<svg data-steps id="d78-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Deterministic Agentic Evaluation Harness">
 <defs><marker id="a78" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a78)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Reset Seeded Sandbox DB</text><text x="165" y="58" text-anchor="middle" font-size="12">deterministic initial state per task</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Agent × k Trials</text><text x="165" y="148" text-anchor="middle" font-size="12">simulated user + mock tool APIs</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assert Final Env State</text><text x="165" y="238" text-anchor="middle" font-size="12">DB diff + policy &amp; schema checks</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compute pass@k &amp; pass^k</text><text x="165" y="328" text-anchor="middle" font-size="12">measure both capability &amp; consistency</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Plot Accuracy vs. Cost/Turns</text><text x="165" y="418" text-anchor="middle" font-size="12">Pareto frontier before shipping</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Reset Seeded Sandbox DB</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">deterministic initial state per task</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Run Agent × k Trials</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">simulated user + mock tool APIs</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Assert Final Env State</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">DB diff + policy &amp; schema checks</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Compute pass@k &amp; pass^k</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">measure both capability &amp; consistency</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Plot Accuracy vs. Cost/Turns</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">Pareto frontier before shipping</text></g>
 </svg>
+  <div class="svg-lab-note" id="d78-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b><code>pass@k</code> vs. <code>pass^k</code> = making a trick shot vs. an airline pilot landing safely.</b> For a trick shot (<code>pass@5</code>), landing 1 out of 5 tries is great. For an airline pilot (<code>pass^5</code>), succeeding 4 out of 5 times is a disaster—you need 5 out of 5!</div>
 <div class="box ana"><b>State-based grading = inspecting the baked cake instead of counting spoon stirs.</b> Two chefs might check ingredients in a slightly different order, yet both produce the exact right cake (final DB state).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b><code>pass@k</code> (Capability)</b><br>Probability that at least 1 of <code>k</code> independent agent attempts solves the task—useful when a verifier can pick the winning attempt.</div>
@@ -57,6 +122,25 @@ def pass_power_k(trial_outcomes: list[bool]) -&gt; float:
 def task_pass_at_k(trial_outcomes: list[bool]) -&gt; float:
     return 1.0 if any(trial_outcomes) else 0.0</code></pre>
 
+<div class="svg-lab" id="lab-grade">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: String-Match vs. State-Based DB Grading</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-g="alt">Valid Alt Tool Order</button>
+    <button data-g="pol">Policy Violation (&gt;$100 Refund)</button>
+    <button data-g="dirty">Dirty DB (No Snapshot Reset)</button>
+  </div>
+  <svg viewBox="0 0 520 118" role="img" aria-label="Contrastive comparison of Exact String Match vs Final DB State + Policy Check">
+    <rect x="10" y="12" width="135" height="38" rx="8" class="s1"/><text x="77" y="35" text-anchor="middle" font-size="11.5" font-weight="700">Exact String Match</text>
+    <path d="M149 31H205" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="209" y="12" width="301" height="38" rx="8" id="g78-str-b" class="s5"/><text x="359" y="35" text-anchor="middle" font-size="11.5" id="g78-str-t">✗ False Fail — agent called get_user before get_order</text>
+
+    <rect x="10" y="64" width="135" height="38" rx="8" class="s3"/><text x="77" y="87" text-anchor="middle" font-size="11.5" font-weight="700">State + Policy Eval</text>
+    <path d="M149 83H205" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="209" y="64" width="301" height="38" rx="8" id="g78-db-b" class="s3"/><text x="359" y="87" text-anchor="middle" font-size="11.5" id="g78-db-t">✓ Pass — final DB diff &amp; policy rules match cleanly</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why can a 70% single-turn tool accuracy collapse to 17% on a 5-step workflow?</b><br>Compounding probabilities: <code>0.7⁵ ≈ 0.168</code>! Multi-step agents amplify small per-step error rates exponentially unless you add retries and guardrails.</div>
@@ -68,6 +152,7 @@ def task_pass_at_k(trial_outcomes: list[bool]) -&gt; float:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Reporting only <code>pass@5</code> for a customer-facing agent · Grading by brittle exact tool-call string order instead of final DB state · Sharing mutable DB state across eval tasks.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — RSPC:</b> <i>Evaluate agents rigorously with RSPC.</i><br><b>R</b>eset seeded state · <b>S</b>tate-based grading · <b>P</b>ass^k consistency · <b>C</b>ost &amp; policy checks.</div>
 <div class="box ana" data-palace data-e="🔄,🗄️,🎯,📜,⚖️"><b>Memory palace: five stops at an agent testing range</b>
@@ -77,6 +162,7 @@ def task_pass_at_k(trial_outcomes: list[bool]) -&gt; float:
 <li><b>Rulebook judge:</b> Verifies policy limits weren’t broken — <i>Policy compliance</i>.</li>
 <li><b>Cost scale:</b> Balances pass rate vs. turns &amp; tokens — <i>Pareto frontier</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>If an agent solves a task with single-trial probability <code>p = 0.8</code>, compare <code>pass@3</code> vs. <code>pass^3</code>:</p>
 <div class="scroll"><table>
@@ -85,6 +171,7 @@ def task_pass_at_k(trial_outcomes: list[bool]) -&gt; float:
 <tr><td><code>pass^3</code> (all 3 of 3)</td><td><code>0.8³</code></td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Group Anagrams)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -166,17 +253,77 @@ def group_anagrams(strs):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is pass^k much stricter than pass@k for production agents?","o":["pass^k requires ALL k consecutive trials to succeed, catching flaky inconsistency","pass^k only runs 1 trial","pass@k requires 100 trials","They are identical"],"a":0,"e":"Customer-facing agents must succeed reliably every time, not just once in 5 tries."},{"q":"Why grade tool-use agents on final environment/DB state instead of exact tool-call text?","o":["Valid agents may reach the same correct DB state via slightly different tool sequences","Databases cannot be read","Exact string matching is faster","To skip resets"],"a":0,"e":"State-based grading avoids false failures on valid alternative paths."},{"q":"Why reset the sandbox DB before every eval task?","o":["To prevent state mutations from Task 1 from polluting Task 2","To slow down CI","To delete logs","To disable determinism"],"a":0,"e":"Fresh snapshots guarantee reproducible, isolated trials."},{"q":"In Group Anagrams, what canonical key groups 'eat', 'tea', and 'ate'?","o":["''.join(sorted(s)) -> 'aet'","len(s) -> 3","s[0] -> 'e'","hash(s)"],"a":0,"e":"Anagrams have identical sorted character sequences."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Contrast <code>pass@k</code> vs. <code>pass^k</code> and describe how a TAU-bench-style deterministic agent eval harness works. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary><code>pass@k</code> checks if at least 1 of <code>k</code> trials succeeds, while <code>pass^k</code> requires all <code>k</code> consecutive runs to succeed—exposing flaky agents whose per-step errors compound. A deterministic harness resets a seeded mock DB per task, runs the agent against simulated users and mock tools, and grades final DB state plus policy compliance alongside token/turn cost.</details>
 <div data-teach data-prompt="Explain to a PM why an agent with 97% pass@4 can still fail 87% of 4-step runs (pass^4 = 13%) in production."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Measure <code>pass^k</code> consistency alongside <code>pass@k</code> capability.</li><li>Grade agents by final DB/env state and policy compliance in seeded sandboxes.</li><li>Plot accuracy vs. tokens/turns to optimize the Pareto frontier.</li></ol></div>
 <p class="mut">Tomorrow (Day 79, Tue 9 Mar): Enterprise Governance — Model Risk, EU AI Act, Provenance &amp; Watermarking. DSA: Product of Array Except Self.</p>
 <div class="nav"><a href="../day-077-distributed-training-ddp-fsdp-tp/">← Day 77</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const pkSl=ML.$('#pk-sl');let pkP=0.7;
+  const updPk=()=>{
+    const k=+pkSl.value;ML.$('#pk-sl-n').textContent=k;
+    ML.$('#pk-p-lbl').textContent='Single Run p = '+pkP.toFixed(2);
+    ML.$('#pk-k-lbl').textContent='k = '+k+(k===1?' trial':' trials');
+    const pAt=1-Math.pow(1-pkP,k),pPow=Math.pow(pkP,k);
+    ML.$('#pk-at').textContent=(pAt*100).toFixed(1)+'%';
+    ML.$('#pk-pow').textContent=(pPow*100).toFixed(1)+'%';
+    ML.$('#pk-bar-at').setAttribute('width',Math.max(12,Math.round(348*pAt)));
+    ML.$('#pk-bar-pow').setAttribute('width',Math.max(12,Math.round(348*pPow)));
+    const cls=pPow>=0.75?'s3':pPow>=0.4?'s4':'s5';
+    ML.$('#pk-pow-box').setAttribute('class',cls);
+    ML.$('#pk-bar-pow').setAttribute('class','svg-bar '+cls);
+  };
+  ML.$('#lab-passk').addEventListener('click',e=>{
+    const p=e.target.dataset.p,pr=e.target.dataset.pr;
+    if(p){
+      ML.$$('#pk-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#pk-note').innerHTML=p==='c'?'✅ <b>Spot on!</b> At <code>p=0.70</code>, <code>pass@5=99.8%</code> looks great while <code>pass^5=16.8%</code> fails 5 out of 6 times!':'❌ <b>Not quite!</b> Independent errors compound: <code>0.7⁵ = 0.168 (16.8%)</code>! Try <code>p = 0.95</code> to see what production requires.';
+      ML.award('d78-pred',2,'Predicted pass^k compounding collapse');
+    }
+    if(pr){pkP=+pr;ML.$$('#lab-passk [data-pr]').forEach(b=>b.classList.toggle('on',b.dataset.pr===pr));updPk()}
+  });
+  pkSl.oninput=updPk;updPk();
+
+  const dNote=ML.$('#d78-note'),dSvg=ML.$('#d78-svg'),dMac=ML.$('#d78-macro');
+  const sInfo={
+    1:'<b>① Reset Seeded DB:</b> Restore an identical clean snapshot before each task so trials never leak state.',
+    2:'<b>② Run Agent × k Trials:</b> Execute against simulated users and mock tool APIs.',
+    3:'<b>③ Assert Final Env State:</b> Grade DB diff and policy compliance, not brittle tool-call text.',
+    4:'<b>④ Compute pass@k &amp; pass^k:</b> Track both peak capability and consecutive reliability.',
+    5:'<b>⑤ Plot Accuracy vs. Cost/Turns:</b> Inspect the Pareto frontier before shipping.'
+  };
+  ML.$('#lab-d78').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d78 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));dSvg.style.display=z==='zoom'?'block':'none';dMac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='d78-blank'){const on=e.target.classList.toggle('on');ML.$$('#d78-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));dNote.textContent=on?'Memory test ON: tap each “???” box to recall its step!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d78-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');dNote.innerHTML=sInfo[nd.dataset.step]}
+  });
+
+  const gData={
+    alt:[['s5','✗ False Fail — agent called get_user before get_order'],['s3','✓ Pass — final DB diff & policy rules match cleanly']],
+    pol:[['s4','~ False Pass — tool syntax matched, missed $100 cap'],['s3','✓ Caught — policy assertion blocks >$100 refund']],
+    dirty:[['s5','✗ Flaky — order already deleted by previous task'],['s3','✓ Prevented — Step ① resets seeded snapshot per run']]
+  };
+  ML.$('#lab-grade').onclick=e=>{
+    const g=e.target.dataset.g;if(!g)return;
+    ML.$$('#lab-grade button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+    const [st,db]=gData[g];
+    ML.$('#g78-str-b').setAttribute('class',st[0]);ML.$('#g78-str-t').textContent=st[1];
+    ML.$('#g78-db-b').setAttribute('class',db[0]);ML.$('#g78-db-t').textContent=db[1];
+  };
+});
+</script>
 </main></body></html>

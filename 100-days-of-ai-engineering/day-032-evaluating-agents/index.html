@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Grade agents on <mark>three axes</mark>: <b>Final Outcome</b> (was it right?), <b>Tool Trajectory</b> (did it call the right tools/args?), and <b>Efficiency</b> (steps &amp; token cost).</li><li>Pick the right <mark>trajectory match mode</mark>: strict exact order, in-order (allowing extra lookups), or unordered superset.</li><li>Run trajectory evals with <mark>mocked/deterministic tools</mark> in CI so agent regressions are caught before production.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 31’s <b>SHIC</b> acronym and explain why wrapping a subagent as a tool isolates context. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">An agent can stumble into the right final answer after calling the wrong tool 6 times and burning 20,000 tokens. <mark>Agent evaluation</mark> inspects the full <mark>tool-call trajectory</mark>, step count, and final state—catching wasteful loops and silent side-effect bugs early.</div>
 <div class="scroll"><table>
@@ -25,22 +27,74 @@
 <tr><td>Mock external tools in CI evals for speed and repeatability.</td><td>One destructive tool I must always mock in evals: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-d32-traj">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Trajectory Match Modes (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d32-pred">
+    <span class="mut" style="align-self:center">Expected: <code>["get_order", "refund"]</code>. Agent ran <code>["get_order", "check_policy", "refund"]</code>. Which mode passes?</span>
+    <button data-p="a">Only strict</button>
+    <button data-p="b">in_order &amp; superset</button>
+    <button data-p="c">None of them</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated trajectory grading comparison across strict, in_order, and superset">
+    <defs><marker id="md32" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="110" height="50" rx="9" class="s1"/><text x="67" y="43" text-anchor="middle" font-size="11.5" font-weight="700">get_order</text>
+    <path d="M124 39H160" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#md32)"/>
+    <rect x="164" y="14" width="126" height="50" rx="9" class="s2 svg-pulse" id="d32-n2"/><text x="227" y="43" text-anchor="middle" font-size="11.5" font-weight="700" id="d32-n2-t">check_policy</text>
+    <path d="M292 39H328" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#md32)"/>
+    <rect x="332" y="14" width="96" height="50" rx="9" class="s1"/><text x="380" y="43" text-anchor="middle" font-size="11.5" font-weight="700">refund</text>
+    <path d="M430 39H456" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#md32)"/>
+    <rect x="460" y="14" width="68" height="50" rx="9" class="s5" id="d32-res-b"/><text x="494" y="43" text-anchor="middle" font-size="12" font-weight="700" id="d32-res-t">FAIL ✗</text>
+    <text x="16" y="96" font-size="11.5" font-weight="700">Step &amp; Token Budget Impact:</text>
+    <rect x="16" y="106" width="508" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="106" width="210" height="22" rx="6" class="s4 svg-bar" id="d32-bar"/>
+    <text x="26" y="121" font-size="11" font-weight="700" id="d32-bar-lbl">3 steps · ~1,400 tokens (1 extra safe read call)</text>
+    <text x="16" y="154" font-size="11" fill="var(--mut)" id="d32-sub">Switch match modes below to see how strict, in_order, and superset grade this trace.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="strict">mode="strict"</button>
+    <button data-mode="in_order">mode="in_order" ✓</button>
+    <button data-mode="superset">mode="superset"</button>
+  </div>
+  <div class="svg-lab-note" id="d32-note">Make a prediction above, then toggle between <b>strict</b>, <b>in_order</b>, and <b>superset</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Evaluating an agent's outcome, trajectory, and efficiency">
+<div class="svg-lab" id="lab-d32-steps">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Eval Loop</button>
+      <button data-z="macro">3-Axis OTES Macro</button>
+      <button id="d32-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d32-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: 3 axes of Agent Evaluation — Outcome, Trajectory, Efficiency">
+      <rect x="12" y="20" width="136" height="66" rx="10" class="s1"/><text x="80" y="47" text-anchor="middle" font-size="13" font-weight="700">1. Outcome</text><text x="80" y="67" text-anchor="middle" font-size="10.5">reply + DB state</text>
+      <rect x="162" y="20" width="136" height="66" rx="10" class="s3 svg-pulse"/><text x="230" y="47" text-anchor="middle" font-size="13" font-weight="700">2. Trajectory</text><text x="230" y="67" text-anchor="middle" font-size="10.5">tools + args order</text>
+      <rect x="312" y="20" width="136" height="66" rx="10" class="s5"/><text x="380" y="47" text-anchor="middle" font-size="13" font-weight="700">3. Efficiency</text><text x="380" y="67" text-anchor="middle" font-size="10.5">steps + token budget</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Eval Loop</b> above to zoom into the CI evaluation pipeline.</p>
+  </div>
+<svg data-steps id="d32-steps-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Evaluating an agent's outcome, trajectory, and efficiency">
 <defs><marker id="a32" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a32)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run agent on eval task</text><text x="165" y="58" text-anchor="middle" font-size="12">with deterministic mocked tools</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Capture trace &amp; state</text><text x="165" y="148" text-anchor="middle" font-size="12">tool names, args, steps, tokens</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Grade trajectory</text><text x="165" y="238" text-anchor="middle" font-size="12">strict, in-order, or subset match</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grade final outcome</text><text x="165" y="328" text-anchor="middle" font-size="12">schema + DB state + rubric judge</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Check step &amp; cost budget</text><text x="165" y="418" text-anchor="middle" font-size="12">fail if steps &gt; cap or cost spikes</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run agent on eval task</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">with deterministic mocked tools</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Capture trace &amp; state</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">tool names, args, steps, tokens</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Grade trajectory</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">strict, in-order, or subset match</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grade final outcome</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">schema + DB state + rubric judge</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Check step &amp; cost budget</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">fail if steps &gt; cap or cost spikes</text></g>
 </svg>
+  <div class="svg-lab-note" id="d32-steps-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and recall them.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Agent eval = a driving test, not just arriving at the destination.</b> If a candidate reaches the office in 45 minutes after running two red lights and making three U-turns (bad trajectory), they still fail the test even though they arrived at the right address (final answer).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Trajectory</b><br>The ordered sequence of tool names and arguments an agent invoked during one run (e.g., <code>["lookup_order", "issue_refund"]</code>).</div>
@@ -56,6 +110,7 @@
     it = iter(actual)
     return all(step in it for step in expected)  # in_order subsequence check!</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why isn’t final-answer grading enough for agents?</b><br>An agent might answer “Refund processed” after calling the wrong account, retrying 5 times, or skipping a required verification step. Trajectory evals catch the hidden bugs.</div>
@@ -65,8 +120,28 @@
 <div class="box why"><b>Why pair single-step evals with full-run evals?</b><br>Full-run evals are slow and pricey; single-step evals (“given these messages, which tool should it pick next?”) run in seconds and pinpoint tool-selection bugs fast.</div>
 </div>
 
+<div class="svg-lab" id="lab-d32-axes">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Final-Text-Only vs. 3-Axis Agent Eval</b><span class="pill pill-time">Bug Detection</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-bug="hallucinate">“Hallucinated DB write”</button>
+    <button data-bug="loop">“Right answer after 9 loops”</button>
+    <button data-bug="clean">“Clean 2-step success”</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Final text only vs 3-axis agent evaluation comparison">
+    <rect x="10" y="12" width="132" height="36" rx="8" class="s1"/><text x="76" y="34" text-anchor="middle" font-size="12" font-weight="700">Final-Text-Only</text>
+    <path d="M146 30H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="12" width="304" height="36" rx="8" id="d32-f-b" class="s4"/><text x="358" y="34" text-anchor="middle" font-size="11.5" id="d32-f-t">⚠️ False Pass — says “Refunded!” (never called DB)</text>
+
+    <rect x="10" y="60" width="132" height="36" rx="8" class="s2"/><text x="76" y="82" text-anchor="middle" font-size="12" font-weight="700">3-Axis Eval (OTES)</text>
+    <path d="M146 78H202" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="206" y="60" width="304" height="36" rx="8" id="d32-o-b" class="s3"/><text x="358" y="82" text-anchor="middle" font-size="11.5" id="d32-o-t">✓ Caught! Mocked DB state + trajectory missing refund</text>
+  </svg>
+  <div class="svg-lab-note" id="d32-axes-note">Click each scenario above to see why final-answer-only evals miss silent agent failures.</div>
+</div>
+
 <div class="box warn"><b>Pitfalls to watch for:</b> Grading only final prose · Using brittle <code>strict</code> trajectory matching on open-ended tasks · Running evals against live payment/email APIs · Ignoring step-count &amp; cost regressions.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — OTES:</b> <i>Grade every agent with OTES.</i><br><b>O</b>utcome (reply + DB state) · <b>T</b>rajectory (tools &amp; order) · <b>E</b>fficiency (steps &amp; tokens) · <b>S</b>andbox (mocked tools).</div>
 <div class="box ana" data-palace data-e="🚗,🗺️,🧪,💰,🚦"><b>Memory palace: five stops on a driving test</b>
@@ -76,6 +151,7 @@
 <li><b>Fuel gauge:</b> Didn’t burn 3× petrol on detours — <i>Step &amp; token cost budget</i>.</li>
 <li><b>Inspector’s clipboard:</b> Passes only if route, outcome, and fuel all pass — <i>CI gate</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Write 3 agent test cases for a support agent and define the <b>Expected Trajectory</b> and <b>Match Mode</b> for each:</p>
 <div class="scroll"><table>
@@ -84,6 +160,7 @@
 <tr><td>“Refund ORD-10 if eligible”</td><td><code>["get_order", "check_policy", "refund"]</code></td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: 2D DP — Longest Common Subsequence)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -166,17 +243,85 @@ assert lcs_length([], ["a"]) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is grading only the final text reply risky for tool-using agents?","o":["Final text is always empty","It misses agents that looped 10 times, called wrong tools, or skipped DB updates","Python cannot compare strings","It disables streaming"],"a":1,"e":"Trajectory and final-state checks catch wasteful loops and hallucinated actions."},{"q":"When is in_order trajectory grading better than strict equality?","o":["When extra helpful read/check calls should still pass","When you want to forbid all tools","When order never matters","When testing empty strings"],"a":0,"e":"in_order checks that required milestones ran in order without penalizing extra reads."},{"q":"Why mock external write tools during CI agent evals?","o":["So tests run deterministically, fast, and without real side effects","To increase API bills","To skip assertions","To disable checkpoints"],"a":0,"e":"Mocked tools prevent sending real emails/refunds in CI and keep runs repeatable."},{"q":"What is the time complexity of 2D DP Longest Common Subsequence for lengths m and n?","o":["O(m + n)","O(m · n)","O(2^m)","O(log n)"],"a":1,"e":"Filling each cell in the (m+1)×(n+1) grid once takes O(m · n) time."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>How do you evaluate an agent in CI? Name the three axes and two trajectory modes. Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>Evaluate on three axes with mocked tools: Final Outcome (answer + mocked DB state), Tool Trajectory (strict exact match, in-order subsequence, or unordered superset), and Efficiency (step count and token cost). Track all three in CI so accuracy gains don’t hide 3× cost spikes or extra loops.</details>
 <div data-teach data-prompt="Explain to someone why agent evals need trajectory grading, not just final-answer grading."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Grade agents on Outcome, Trajectory, and Efficiency.</li><li>Use <code>in_order</code> vs. <code>strict</code> trajectory matching appropriately.</li><li>Run evals with mocked tools and step/cost budgets in CI.</li></ol></div>
 <p class="mut">Tomorrow (Day 33, Fri 22 Jan): Week 5 Recap + Project 4: Stateful Multi-Tool Support Agent.</p>
 <div class="nav"><a href="../day-031-multi-agent-patterns/">← Day 31</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const tr=ML.$('#lab-d32-traj');
+  const modes={
+    strict:['s5','FAIL ✗','<b>strict:</b> Requires exact list equality <code>["get_order", "refund"]</code> — fails because <code>check_policy</code> was added.'],
+    in_order:['s3','PASS ✓','<b>in_order:</b> Checks that <code>get_order</code> appears before <code>refund</code> — allows extra safe read calls!'],
+    superset:['s3','PASS ✓','<b>superset:</b> Checks both tools ran in <i>any</i> order — careful, it wouldn’t catch <code>refund</code> before <code>get_order</code>!']
+  };
+  tr.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d32-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d32-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Both <code>in_order</code> and <code>superset</code> pass when an extra read step is inserted, while <code>strict</code> fails.':'❌ <b>Not quite!</b> Try toggling <code>in_order</code> and <code>superset</code> below to see why <code>strict</code> is the only one that fails.';
+      ML.award('d32-pred',2,'Predicted trajectory match');
+    }
+    if(m){
+      ML.$$('#lab-d32-traj [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+      const [cls,txt,note]=modes[m];
+      ML.$('#d32-res-b').setAttribute('class',cls); ML.$('#d32-res-t').textContent=txt;
+      ML.$('#d32-note').innerHTML=note;
+    }
+  });
+
+  const sNote=ML.$('#d32-steps-note'),sSvg=ML.$('#d32-steps-svg'),sMacro=ML.$('#d32-macro');
+  const sInfo={
+    1:'<b>① Run task:</b> Execute the agent against deterministic mocked tools (no live Stripe/email calls).',
+    2:'<b>② Capture trace:</b> Record every tool name, argument dict, step count, and token spend.',
+    3:'<b>③ Grade trajectory:</b> Verify required tools ran using <code>strict</code>, <code>in_order</code>, or <code>superset</code>.',
+    4:'<b>④ Grade outcome:</b> Check final text <i>and</i> inspect the mocked DB to confirm real state changes.',
+    5:'<b>⑤ Check budget:</b> Fail CI if average steps or token cost regresses past your SLA threshold.'
+  };
+  ML.$('#lab-d32-steps').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-d32-steps [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      sSvg.style.display=z==='zoom'?'block':'none'; sMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d32-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d32-steps-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      sNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d32-steps-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); sNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const bugs={
+    hallucinate:[['s4','⚠️ False Pass — says “Refunded!” (never called DB)'],['s3','✓ Caught! Mocked DB state + trajectory missing refund'],'Final-text grading trusts polite lies; checking mocked DB state catches hallucinated actions.'],
+    loop:[['s4','⚠️ False Pass — final answer looks right'],['s3','✓ Caught! Step budget (9 > 4) fails efficiency gate'],'An agent that retries 9 times triples your bill and breaks latency SLAs.'],
+    clean:[['s3','✓ Pass — reply matches'],['s3','✓ Pass — 2 steps, valid trajectory, DB updated'],'All three OTES axes agree on a healthy, efficient run.']
+  };
+  ML.$('#lab-d32-axes').onclick=e=>{
+    const bg=e.target.dataset.bug; if(!bg)return;
+    ML.$$('#lab-d32-axes button').forEach(b=>b.classList.toggle('on',b.dataset.bug===bg));
+    const [f,o,msg]=bugs[bg];
+    ML.$('#d32-f-b').setAttribute('class',f[0]); ML.$('#d32-f-t').textContent=f[1];
+    ML.$('#d32-o-b').setAttribute('class',o[0]); ML.$('#d32-o-t').textContent=o[1];
+    ML.$('#d32-axes-note').innerHTML=msg;
+  };
+});
+</script>
 </main></body></html>

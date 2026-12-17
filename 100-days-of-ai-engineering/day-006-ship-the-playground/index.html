@@ -13,12 +13,15 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>One core, two doors: the CLI and the API both call the same functions.</li><li>Validate input at the edge (Pydantic) and return clear errors.</li><li>A project is finished when it is pushed, documented and pinned.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Do your due cards first: <a href="../review/"><b>🃏 open the review</b></a>. Then recall yesterday’s RICE steps (Repo, Implement, CLI/API, Explain) without looking.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Yesterday you built the core. Today you wrap it in an <mark>API</mark>, make it easy for a stranger to understand with a <mark>README</mark>, and <mark>publish</mark> it. Shipping is a skill interviewers look for.</div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Architecture: core logic used by CLI and API, with tests and README around it">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -30,9 +33,11 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + push + pin</text><text x="165" y="418" text-anchor="middle" font-size="12">what · demo · run · choices · next</text>
 </svg>
 
+<hr class="sec-sep">
 <h2>3 · Analogy</h2>
 <div class="box ana"><b>A restaurant with one kitchen and two counters.</b> Dine-in (the CLI) and delivery (the API) both order from the same kitchen (the core). Fix a recipe once and both counters improve.</div>
 
+<hr class="sec-sep">
 <h2>4 · Build steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Add a <code>cheapest_models</code> helper to the core (use today’s coding question) (30 min)</li>
@@ -69,6 +74,28 @@ def estimate(body: EstimateIn):
 def models():
     return list(PRICES)</code></pre>
 
+<div class="svg-lab" id="lab-d6-req">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: FastAPI Request-Response &amp; Edge Validation</b><span class="pill pill-pat">API Flow</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-req="ok">POST /estimate (valid “small”)</button>
+    <button data-req="422">POST /estimate (out = -5 → 422)</button>
+    <button data-req="404">POST /estimate (model = “gpt-99” → 404)</button>
+  </div>
+  <svg viewBox="0 0 540 122" role="img" aria-label="FastAPI request flow through Pydantic validation, model lookup, and playground_core">
+    <defs><marker id="md6r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="8" y="20" width="94" height="58" rx="9" class="s1"/><text x="55" y="45" text-anchor="middle" font-size="11" font-weight="700">Client</text><text x="55" y="63" text-anchor="middle" font-size="10" id="d6r-in">out=500</text>
+    <path d="M104 49H132" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md6r)"/>
+    <rect x="136" y="20" width="112" height="58" rx="9" id="d6r-b2" class="s2 svg-pulse"/><text x="192" y="44" text-anchor="middle" font-size="11" font-weight="700">Pydantic Gate</text><text x="192" y="62" text-anchor="middle" font-size="10" id="d6r-s2">ge=0 ✓</text>
+    <path d="M250 49H278" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md6r)"/>
+    <rect x="282" y="20" width="116" height="58" rx="9" id="d6r-b3" class="s3"/><text x="340" y="44" text-anchor="middle" font-size="11" font-weight="700">PRICES.get()</text><text x="340" y="62" text-anchor="middle" font-size="10" id="d6r-s3">core.estimate()</text>
+    <path d="M400 49H428" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md6r)"/>
+    <rect x="432" y="20" width="100" height="58" rx="9" id="d6r-b4" class="s3"/><text x="482" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d6r-st">200 OK</text><text x="482" y="62" text-anchor="middle" font-size="10" id="d6r-res">$0.0008</text>
+    <circle id="d6r-dot" r="4" fill="var(--defb)"><animateMotion dur="2s" repeatCount="indefinite" path="M104,49 L428,49"/></circle>
+    <text x="12" y="104" font-size="10.5" fill="var(--mut)" id="d6r-sub">Valid JSON passes Pydantic and PRICES.get(), then calls playground_core.estimate_cost().</text>
+  </svg>
+  <div class="svg-lab-note" id="d6r-note">Test all 3 requests above to see where bad inputs get stopped: Pydantic rejects <code>out=-5</code> before your route even runs!</div>
+</div>
+
 <h3>README template</h3>
 <pre><code># LLM Playground
 Estimate tokens and cost for a prompt before you call an LLM.
@@ -88,6 +115,7 @@ uvicorn app:app --reload      # API docs at /docs
 ## Next steps
 - Exact tokenizer option, streaming cost, more models</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Endpoint</b><br>A URL plus method (like <code>POST /estimate</code>) that does one job.</div>
@@ -96,6 +124,7 @@ uvicorn app:app --reload      # API docs at /docs
 <div class="box def"><b>Pinning a repo</b><br>Showing up to 6 repos at the top of your GitHub profile.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why share one core between the CLI and the API?</b><br>One place to fix bugs and change prices. Both doors stay consistent, and you test the logic once.</div>
@@ -105,6 +134,26 @@ uvicorn app:app --reload      # API docs at /docs
 </div>
 <div class="box warn"><b>Pitfalls:</b> API logic copied from the CLI instead of shared · no error for an unknown model · pushing without a README · leaving secrets (none needed here) in the repo.</div>
 
+<div class="svg-lab" id="lab-d6-onedoor">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: One Core (Two Doors) vs. Copy-Pasted Logic</b><span class="pill pill-easy">Clean Architecture</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-arch="shared">Shared Core (CLI + API → core.py ✓)</button>
+    <button data-arch="copy">Copy-Pasted Logic (Buggy ✗)</button>
+  </div>
+  <svg viewBox="0 0 520 125" role="img" aria-label="Shared core serving CLI and API vs duplicated logic drifting out of sync">
+    <defs><marker id="md6a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="34" width="160" height="58" rx="10" class="s1 svg-pulse"/>
+    <text x="94" y="58" text-anchor="middle" font-size="11.5" font-weight="700" id="d6a-core">playground_core.py</text>
+    <text x="94" y="76" text-anchor="middle" font-size="10" id="d6a-fix">Fix rounding bug once</text>
+    <path d="M178 50 C 225 50, 225 32, 272 32" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md6a)"/>
+    <path d="M178 76 C 225 76, 225 94, 272 94" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md6a)"/>
+    <rect x="276" y="12" width="230" height="40" rx="8" id="d6a-cli" class="s3"/><text x="391" y="36" text-anchor="middle" font-size="11.5" font-weight="700" id="d6a-ct">CLI Door: Updated &amp; Tested ✓</text>
+    <rect x="276" y="74" width="230" height="40" rx="8" id="d6a-api" class="s3"/><text x="391" y="98" text-anchor="middle" font-size="11.5" font-weight="700" id="d6a-at">API Door: Updated &amp; Tested ✓</text>
+  </svg>
+  <div class="svg-lab-note" id="d6a-note">With <b>One Core</b>, fixing a bug or updating <code>prices.json</code> automatically fixes both the CLI and FastAPI.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Finish line: SHIP</b> → “Ship it!” = <b>S</b>hare the core, <b>H</b>andle bad input, <b>I</b>llustrate with a demo, <b>P</b>ublish and pin.</div>
 <div class="box ana" data-palace data-e="🏗️,🛂,🖼️,📌"><b>Memory palace: a harbour, 4 stops.</b>
@@ -113,6 +162,7 @@ uvicorn app:app --reload      # API docs at /docs
 <li><b>Billboard:</b> a giant screenshot of your tool glowing above the dock. <i>(Illustrate)</i></li>
 <li><b>Lighthouse top:</b> a flag pinned to the highest point. <i>(Publish and pin)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <div data-teach data-prompt="Write 3 lines: what I learned this week, what was hardest, and one thing I will do differently next week."></div>
 <div class="scroll"><table>
@@ -144,6 +194,7 @@ uvicorn app:app --reload      # API docs at /docs
 <div class="box ana"><b>🤝 Week 1 HR Question: “Tell me about yourself and why you are transitioning into AI Engineering.”</b>
 <details><summary>Model structure (60-second pitch)</summary><b>Present → Past → Future:</b> Start with your current software/engineering background and what you build today (e.g., backend/WMS/APIs), highlight concrete projects you’ve shipped (like your LLM Playground CLI + FastAPI cost estimator with automated tests), and connect to why this role excites you: bringing software engineering rigor—testing, cost control, and reliability—to LLM applications. Keep it grounded in shipped work, not buzzwords.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: pick the cheapest models</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
@@ -238,16 +289,50 @@ assert [n for n, _ in cheapest_models("hello", 10, tie, top_n=2)] == ["a", "b"],
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why should the CLI and API share one core module?","o":["It makes the code shorter to type","Fixes and changes happen in one place and both stay consistent","Python requires it","It makes the API faster"],"a":1,"e":"One source of truth means one place to fix and test."},{"q":"What does Pydantic do for your API?","o":["Deploys it","Validates input against a schema and rejects bad data with clear errors","Encrypts the traffic","Counts tokens"],"a":1,"e":"The model describes the allowed shape; bad input is stopped at the edge."},{"q":"What status fits an unknown model name?","o":["200 OK","404 Not Found","500 Server Error","301 Redirect"],"a":1,"e":"The model resource you asked for does not exist."},{"q":"What makes a portfolio project finished?","o":["Perfect code","Pushed, documented with a README, and pinned","Hundreds of features","A long commit history"],"a":1,"e":"Shipped and explained beats perfect and hidden."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Describe how you would add a new model to the playground, and where you would change the code.</b></p>
 <details><summary>Model answer</summary>I would add one entry to <code>prices.json</code> with its input and output price per million tokens. No code changes are needed, because the core and both the CLI and API read prices from that file. I would add a test using the new model’s name and update the README’s model list.</details>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>One core, two doors (CLI and API).</li><li>Validate at the edge; clear errors.</li><li>Finished = pushed, documented, pinned.</li></ol></div>
 <p class="mut">Tomorrow (Day 7, Monday): where LLMs fail, hallucination and how to test for it. Your cards also come up in the 🃏 review on the home page.</p>
 <div class="nav"><a href="../day-005-project-llm-playground/">← Day 5</a><span class="mut">Next day coming soon</span></div>
+<script>addEventListener('DOMContentLoaded',()=>{const $=ML.$;
+const d6ReqData={
+  ok:['out=500','s2 svg-pulse','ge=0 ✓','s3','core.estimate()','s3','200 OK','$0.0008','Valid JSON passes Pydantic and PRICES.get(), then calls playground_core.estimate_cost().','✅ <b>200 OK!</b> FastAPI serialized the dict returned by <code>playground_core.py</code> directly to JSON.'],
+  422:['out=-5','s5 svg-pulse','ge=0 FAILED!','s1','Skipped','s5','422 Error','Invalid field','Stopped at Pydantic Gate before your Python route function even ran!','🛡️ <b>422 Unprocessable Entity!</b> <code>Field(500, ge=0)</code> rejected negative output at the edge.'],
+  404:['model="gpt-99"','s2','ge=0 ✓','s5 svg-pulse','None → 404!','s5','404 Not Found','Unknown model','Passed Pydantic types, but PRICES.get("gpt-99") returned None.','🔎 <b>404 Not Found!</b> Explicit <code>HTTPException(404)</code> tells the caller the model name is missing from <code>prices.json</code>.']
+};
+ML.$('#lab-d6-req').onclick=e=>{
+  const r=e.target.dataset.req; if(!r)return;
+  ML.$$('#lab-d6-req button').forEach(b=>b.classList.toggle('on',b.dataset.req===r));
+  const [rin,b2,s2,b3,s3,b4,st,res,sub,note]=d6ReqData[r];
+  $('#d6r-in').textContent=rin; $('#d6r-b2').setAttribute('class',b2); $('#d6r-s2').textContent=s2;
+  $('#d6r-b3').setAttribute('class',b3); $('#d6r-s3').textContent=s3; $('#d6r-b4').setAttribute('class',b4);
+  $('#d6r-st').textContent=st; $('#d6r-res').textContent=res; $('#d6r-sub').textContent=sub; $('#d6r-note').innerHTML=note;
+  ML.award('d6-req',2,'Tested FastAPI edge validation');
+};
+
+ML.$('#lab-d6-onedoor').onclick=e=>{
+  const a=e.target.dataset.arch; if(!a)return;
+  ML.$$('#lab-d6-onedoor button').forEach(b=>b.classList.toggle('on',b.dataset.arch===a));
+  if(a==='shared'){
+    $('#d6a-core').textContent='playground_core.py'; $('#d6a-fix').textContent='Fix rounding bug once';
+    $('#d6a-api').setAttribute('class','s3'); $('#d6a-at').textContent='API Door: Updated & Tested ✓';
+    $('#d6a-note').innerHTML='With <b>One Core</b>, fixing a bug or updating <code>prices.json</code> automatically fixes both the CLI and FastAPI.';
+  }else{
+    $('#d6a-core').textContent='CLI copy (edited)'; $('#d6a-fix').textContent='API has separate copy';
+    $('#d6a-api').setAttribute('class','s5 svg-pulse'); $('#d6a-at').textContent='API Door: Stale / Buggy ✗';
+    $('#d6a-note').innerHTML='⚠️ <b>Copy-pasted logic drifts!</b> You fixed the CLI, but the API still returns old/buggy numbers.';
+  }
+  ML.award('d6-arch',2,'Compared shared core vs copy-paste');
+};
+})</script>
 </main></body></html>

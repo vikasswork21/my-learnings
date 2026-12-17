@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>MCP</mark> connects an agent to its <b>tools &amp; data</b> (vertical), while <mark>A2A (Agent-to-Agent)</mark> lets independent agents across teams/frameworks discover and delegate tasks to <b>each other</b> (horizontal).</li><li>Every A2A agent publishes an <mark>Agent Card</mark> at <code>/.well-known/agent.json</code> advertising its skills, auth scheme, and supported modalities.</li><li>A2A models delegation as an <mark>async Task state machine</mark> (<code>submitted → working → input-required → completed/failed</code>) with SSE streaming and artifact parts.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 63’s <b>ELGP</b> acronym and explain the difference between Local and Global GraphRAG. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Inside one codebase, LangGraph subgraphs share Python memory. Across departments or vendors (e.g., a LangGraph Research Agent calling a CrewAI Billing Agent), agents cannot share internal memory—so <mark>A2A</mark> standardizes discovery (<mark>Agent Card</mark>), task negotiation, and <mark>opaque typed handoffs</mark> over HTTP/JSON-RPC + SSE.</div>
 <div class="scroll"><table>
@@ -25,23 +27,48 @@
 <tr><td>Task states include input-required for HITL / clarification pauses.</td><td>Why long-running A2A tasks use async task IDs + SSE instead of 1 blocking call: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: A2A Agent Card discovery and async Task delegation">
+<div class="svg-lab" id="lab-a2a">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step A2A Flow</button>
+      <button data-z="macro">MCP vs A2A Macro</button>
+      <button id="a2a-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="a2a-macro" style="display:none">
+    <svg viewBox="0 0 460 115" role="img" aria-label="Macro view: A2A Horizontal Agent-to-Agent and MCP Vertical Agent-to-Tool">
+      <defs><marker id="mm64" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="18" width="135" height="68" rx="10" class="s1 svg-pulse"/><text x="79" y="45" text-anchor="middle" font-size="12" font-weight="700">Agent A</text><text x="79" y="64" text-anchor="middle" font-size="10.5">Supervisor</text>
+      <path d="M150 52H206" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm64)"/>
+      <text x="178" y="42" text-anchor="middle" font-size="10" font-weight="700">A2A</text>
+      <rect x="210" y="18" width="135" height="68" rx="10" class="s3 svg-pulse"/><text x="277" y="45" text-anchor="middle" font-size="12" font-weight="700">Agent B</text><text x="277" y="64" text-anchor="middle" font-size="10.5">Opaque Peer</text>
+      <path d="M348 52H374" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm64)"/>
+      <rect x="378" y="18" width="72" height="68" rx="10" class="s2"/><text x="414" y="45" text-anchor="middle" font-size="11.5" font-weight="700">MCP</text><text x="414" y="64" text-anchor="middle" font-size="10">Tools</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step A2A Flow</b> above to zoom into discovery, task states, and artifacts.</p>
+  </div>
+<svg data-steps id="a2a-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: A2A Agent Card discovery and async Task delegation">
 <defs><marker id="a64" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a64)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Fetch Agent Card</text><text x="165" y="58" text-anchor="middle" font-size="12">GET /.well-known/agent.json</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send Task (tasks/send)</text><text x="165" y="148" text-anchor="middle" font-size="12">typed Message + task_id over JSON-RPC</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Remote Agent uses MCP</text><text x="165" y="238" text-anchor="middle" font-size="12">executes private tools · streams SSE</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Handle input-required</text><text x="165" y="328" text-anchor="middle" font-size="12">optional HITL / clarification round-trip</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return Typed Artifacts</text><text x="165" y="418" text-anchor="middle" font-size="12">completed payload · zero shared memory</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Fetch Agent Card</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">GET /.well-known/agent.json</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Send Task (tasks/send)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">typed Message + task_id over JSON-RPC</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Remote Agent uses MCP</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">executes private tools · streams SSE</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Handle input-required</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">optional HITL / clarification round-trip</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return Typed Artifacts</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">completed payload · zero shared memory</text></g>
 </svg>
+  <div class="svg-lab-note" id="a2a-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>MCP vs. A2A = USB-C peripherals vs. B2B contracts.</b> A chef (agent) uses USB-C tools (MCP: oven, scale, recipe DB) in their own kitchen. When they need legal review, they don’t hand the lawyer their knife—they send a formal B2B work order (A2A Task) to the Law Firm Agent and get back a signed artifact!</div>
 <div class="box ana"><b>Agent Card = a specialist’s business card + API menu.</b> It tells other agents “Here are my 3 skills, here is the OAuth token I require, and here is whether I support streaming.”</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Agent Card</b><br>JSON metadata served at <code>/.well-known/agent.json</code> describing an A2A agent’s endpoint, capabilities (streaming/push), auth, and skill schemas.</div>
@@ -64,6 +91,34 @@ class AgentCard(BaseModel):
     streaming: bool = True
     skills: list[Skill]</code></pre>
 
+<div class="svg-lab" id="lab-a2a-state">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: A2A Task State Machine (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="a2a-pred">
+    <span class="mut" style="align-self:center">Procurement Agent sends a task to Billing Agent, which sees the invoice ID is missing. Predict:</span>
+    <button data-p="a">Guesses an ID</button>
+    <button data-p="b">Pauses in <code>input-required</code> &amp; asks cleanly</button>
+    <button data-p="c">Drops HTTP socket</button>
+  </div>
+  <svg viewBox="0 0 540 135" role="img" aria-label="Animated A2A task state machine">
+    <defs><marker id="ms64" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="24" width="110" height="54" rx="9" class="s1"/><text x="65" y="48" text-anchor="middle" font-size="11.5" font-weight="700">submitted</text><text x="65" y="65" text-anchor="middle" font-size="10">task_id assigned</text>
+    <path d="M123 51H155" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms64)"/>
+    <rect x="159" y="24" width="110" height="54" rx="9" class="s2 svg-pulse" id="a2a-s2"/><text x="214" y="48" text-anchor="middle" font-size="11.5" font-weight="700" id="a2a-s2-t">working</text><text x="214" y="65" text-anchor="middle" font-size="10" id="a2a-s2-s">SSE streaming…</text>
+    <path d="M272 51H304" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms64)"/>
+    <rect x="308" y="24" width="115" height="54" rx="9" class="s4" id="a2a-s3"/><text x="365" y="48" text-anchor="middle" font-size="11" font-weight="700" id="a2a-s3-t">input-required</text><text x="365" y="65" text-anchor="middle" font-size="10" id="a2a-s3-s">needs invoice_id</text>
+    <path d="M426 51H454" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms64)"/>
+    <rect x="458" y="24" width="72" height="54" rx="9" class="s3" id="a2a-s4"/><text x="494" y="48" text-anchor="middle" font-size="11" font-weight="700" id="a2a-s4-t">done ✓</text><text x="494" y="65" text-anchor="middle" font-size="9.5" id="a2a-s4-s">Artifact</text>
+    <text x="14" y="110" font-size="11" fill="var(--mut)" id="a2a-st-sub">Opaque boundary: Billing Agent runs its own MCP tools privately and returns typed Artifacts.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-am="hitl">HITL (input-required)</button>
+    <button data-am="happy">Happy Path</button>
+    <button data-am="loop">No max_hops Guard</button>
+  </div>
+  <div class="svg-lab-note" id="a2a-st-note">Make a prediction above, then toggle between <b>HITL</b>, <b>Happy Path</b>, and <b>No max_hops Guard</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why not just expose every remote agent as a simple MCP tool?</b><br>MCP tools are designed for stateless/short tool calls, whereas peer agents run multi-minute workflows, ask clarifying questions (<code>input-required</code>), and stream intermediate artifacts.</div>
@@ -75,6 +130,7 @@ class AgentCard(BaseModel):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Infinite A2A ping-pong loops without <code>max_hops</code> · Exposing A2A endpoints without OAuth/mTLS authentication · Using A2A for tiny 10ms local functions where a Python call or MCP tool belongs.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — CATS:</b> <i>Connect autonomous agents safely with CATS.</i><br><b>C</b>ard discovery (<code>agent.json</code>) · <b>A</b>sync Task states · <b>T</b>yped Artifacts (opaque boundary) · <b>S</b>afe auth + hop limits.</div>
 <div class="box ana" data-palace data-e="🪪,📋,🔌,✋,📦"><b>Memory palace: five stops at an inter-company courier</b>
@@ -84,6 +140,7 @@ class AgentCard(BaseModel):
 <li><b>Callback buzzer:</b> Pauses at <code>input-required</code> for clarity — <i>HITL state</i>.</li>
 <li><b>Sealed crate:</b> Delivers typed JSON/File artifacts — <i>Artifacts</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Classify each integration as <b>LangGraph Subgraph</b>, <b>MCP</b>, or <b>A2A</b>:</p>
 <div class="scroll"><table>
@@ -93,6 +150,29 @@ class AgentCard(BaseModel):
 <tr><td>Two nodes inside one Python app share the same typed state dict</td><td>________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-interop">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: LangGraph Subgraph vs. MCP vs. A2A</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-io="db">Query Postgres &amp; Slack</button>
+    <button data-io="legal">Call Legal Team’s Remote Agent</button>
+    <button data-io="local">Share State Dict in 1 Python App</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of LangGraph Subgraph, MCP, and A2A">
+    <rect x="10" y="12" width="135" height="36" rx="8" class="s1"/><text x="77" y="34" text-anchor="middle" font-size="11.5" font-weight="700">LangGraph Subgraph</text>
+    <path d="M149 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="io-lg-b" class="s5"/><text x="354" y="34" text-anchor="middle" font-size="11" id="io-lg-t">✗ Couples DB driver directly into agent graph</text>
+
+    <rect x="10" y="60" width="135" height="36" rx="8" class="s2"/><text x="77" y="82" text-anchor="middle" font-size="11.5" font-weight="700">MCP (Agent ↔ Tool)</text>
+    <path d="M149 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="io-mc-b" class="s3"/><text x="354" y="82" text-anchor="middle" font-size="11" id="io-mc-t">✓ Best — standard vertical tool &amp; data access</text>
+
+    <rect x="10" y="108" width="135" height="36" rx="8" class="s3"/><text x="77" y="130" text-anchor="middle" font-size="11.5" font-weight="700">A2A (Agent ↔ Agent)</text>
+    <path d="M149 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="io-aa-b" class="s4"/><text x="354" y="130" text-anchor="middle" font-size="11" id="io-aa-t">~ Overkill — Postgres is a tool, not a peer agent</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Clone Adjacency Graph)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -180,17 +260,72 @@ assert clone_graph({}) == {}, "empty graph"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How do MCP and A2A differ in an enterprise AI architecture?","o":["MCP connects an agent to tools/data; A2A connects independent peer agents to each other","They are identical","A2A replaces HTTP","MCP is only for GPUs"],"a":0,"e":"MCP is vertical (agent-to-tool); A2A is horizontal (agent-to-agent)."},{"q":"Where does an A2A agent publish its capabilities and auth requirements?","o":["In /.well-known/agent.json (the Agent Card)","Inside stdout logs","In a PNG image","In CSS"],"a":0,"e":"Standard Agent Card discovery lets clients inspect skills before sending tasks."},{"q":"What does the A2A `input-required` task state enable?","o":["Pausing cleanly for human clarification or missing info without failing the task","Deleting the database","Skipping authentication","Disabling SSE"],"a":0,"e":"Long-running tasks can pause for user/caller input and resume cleanly."},{"q":"Why insert `clones[u]` into the map BEFORE recursing on neighbors when cloning a graph?","o":["So cyclic back-edges find `u` in `clones` and terminate instead of looping infinitely","To sort neighbors","To save 1 byte","Python forbids post-insert"],"a":0,"e":"Pre-registration breaks cycles in O(V + E)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how MCP and A2A work together, and walk through an A2A task lifecycle from discovery to completion. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>MCP connects an agent to its tools and data sources, while A2A connects autonomous peer agents across services without sharing internal memory. A caller fetches the peer’s Agent Card at <code>/.well-known/agent.json</code>, submits a typed task over JSON-RPC, receives SSE updates through <code>working</code> or <code>input-required</code> states while the peer runs its own MCP tools privately, and gets back typed artifacts upon completion.</details>
 <div data-teach data-prompt="Explain to a peer when to use an in-process LangGraph subgraph vs. an A2A boundary vs. an MCP server."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>MCP = agent-to-tool; A2A = agent-to-agent across opaque boundaries.</li><li>Discover skills via <code>/.well-known/agent.json</code> and track async Task states.</li><li>Enforce auth and <code>max_hops</code> guards on every A2A mesh.</li></ol></div>
 <p class="mut">Tomorrow (Day 65, Tue 23 Feb): Reasoning Models, Test-Time Compute &amp; GRPO. DSA: Evaluate Reverse Polish Notation (Stack).</p>
 <div class="nav"><a href="../day-063-knowledge-graphs-graphrag/">← Day 63</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const a2=ML.$('#lab-a2a'),a2Note=ML.$('#a2a-note'),a2Svg=ML.$('#a2a-svg'),a2Mac=ML.$('#a2a-macro');
+  const a2Info={
+    1:'<b>① Fetch Agent Card:</b> Inspect <code>/.well-known/agent.json</code> for skills, streaming support, and auth scheme.',
+    2:'<b>② Send Task:</b> Submit a typed Message with a unique <code>task_id</code> over JSON-RPC.',
+    3:'<b>③ Remote Agent uses MCP:</b> The peer privately calls its own tools and streams progress via SSE.',
+    4:'<b>④ Handle input-required:</b> If info is missing, the task pauses cleanly for caller/human input.',
+    5:'<b>⑤ Return Typed Artifacts:</b> Delivers <code>TextPart</code> / <code>DataPart</code> / <code>FilePart</code> without sharing internal memory.'
+  };
+  a2.addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-a2a [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));a2Svg.style.display=z==='zoom'?'block':'none';a2Mac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='a2a-blank'){const on=e.target.classList.toggle('on');ML.$$('#a2a-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));a2Note.textContent=on?'Memory test ON: tap each “???” box to recall its step!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#a2a-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');a2Note.innerHTML=a2Info[nd.dataset.step]}
+  });
+
+  const st=ML.$('#lab-a2a-state');
+  const stModes={
+    hitl:['s2 svg-pulse','working','SSE streaming…','s4','input-required','needs invoice_id','s3','done ✓','Artifact','Opaque boundary: Billing Agent pauses in input-required, gets invoice_id, and resumes cleanly.'],
+    happy:['s2 svg-pulse','working','MCP DB lookup','s3','verifying','schema valid ✓','s3','done ✓','DataPart','Happy path: submitted → working → completed with typed JSON DataPart.'],
+    loop:['s5 svg-pulse','A → B → A','hop 47…','s5','ping-pong!','no trace_id','s5','failed ✗','$$$ burn','Pitfall: without max_hops and trace_id loop detection, peer agents can ping-pong forever!']
+  };
+  st.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.am;
+    if(p){ML.$$('#a2a-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#a2a-st-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> A2A’s <code>input-required</code> state lets the remote agent pause for missing data instead of guessing or crashing.':'❌ <b>Not quite!</b> A2A has a dedicated <code>input-required</code> state for HITL/clarification pauses.';ML.award('d64-a2a',2,'Predicted A2A input-required')}
+    if(m){
+      ML.$$('#lab-a2a-state [data-am]').forEach(b=>b.classList.toggle('on',b.dataset.am===m));
+      const d=stModes[m];
+      ML.$('#a2a-s2').setAttribute('class',d[0]);ML.$('#a2a-s2-t').textContent=d[1];ML.$('#a2a-s2-s').textContent=d[2];
+      ML.$('#a2a-s3').setAttribute('class',d[3]);ML.$('#a2a-s3-t').textContent=d[4];ML.$('#a2a-s3-s').textContent=d[5];
+      ML.$('#a2a-s4').setAttribute('class',d[6]);ML.$('#a2a-s4-t').textContent=d[7];ML.$('#a2a-s4-s').textContent=d[8];
+      ML.$('#a2a-st-sub').textContent=d[9];
+    }
+  });
+
+  const ioData={
+    db:[['s5','✗ Couples DB driver directly into agent graph'],['s3','✓ Best — standard vertical tool &amp; data access'],['s4','~ Overkill — Postgres is a tool, not a peer agent']],
+    legal:[['s5','✗ Fails — separate team/service cannot share RAM'],['s4','~ Weak — hides long async HITL task lifecycle'],['s3','✓ Best — Agent Card + opaque async Task + Artifacts']],
+    local:[['s3','✓ Best — zero network hop, shared Python state dict'],['s5','✗ Unnecessary JSON-RPC serialization overhead'],['s5','✗ Huge latency penalty for in-process calls']]
+  };
+  ML.$('#lab-interop').onclick=e=>{
+    const o=e.target.dataset.io;if(!o)return;
+    ML.$$('#lab-interop button').forEach(b=>b.classList.toggle('on',b.dataset.io===o));
+    const [lg,mc,aa]=ioData[o];
+    ML.$('#io-lg-b').setAttribute('class',lg[0]);ML.$('#io-lg-t').innerHTML=lg[1];
+    ML.$('#io-mc-b').setAttribute('class',mc[0]);ML.$('#io-mc-t').innerHTML=mc[1];
+    ML.$('#io-aa-b').setAttribute('class',aa[0]);ML.$('#io-aa-t').innerHTML=aa[1];
+  };
+});
+</script>
 </main></body></html>

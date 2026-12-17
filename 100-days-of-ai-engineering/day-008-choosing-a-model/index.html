@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A model is built in stages: pre-training (knowledge from huge text), then SFT (learns to follow instructions from example answers), then RLHF (learns which answers humans prefer).</li><li>There is no best model. Shortlist from leaderboards, then test on your own examples and compare quality, speed, cost, input size and privacy.</li><li>Pin a specific model version and re-test when it changes; anything newer than its cutoff must be given to it through documents or tools.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 7’s flow (question, predict likely words, no fact check, confident answer, looks right) and say GAVE. Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A freshly pre-trained model only <mark>continues text</mark>. Two more training stages turn it into an assistant: <mark>SFT</mark> teaches it to answer like a helper, and <mark>RLHF</mark> teaches it which answers people prefer. And because every model trades off quality, speed and cost, you don’t pick “the best”; you <mark>shortlist, then test on your own examples</mark>.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Choose by testing: leaderboards give a shortlist, your own examples decide.</td><td>Three real examples from my work I would test: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: from raw text to a chat assistant">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,6 +39,31 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Chat assistant</text><text x="165" y="418" text-anchor="middle" font-size="12">follows instructions, hedges, refuses</text>
 </svg>
 
+<div class="svg-lab" id="lab-train">
+  <div class="svg-lab-head"><b>🎭 Interactive Motion: Pre-training → SFT → RLHF</b><span class="pill pill-pat">Active Recall</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-tr="0">1. Pre-training (Base)</button>
+    <button data-tr="1">2. + SFT (Instruction)</button>
+    <button data-tr="2">3. + RLHF / DPO (Aligned)</button>
+    <button id="tr-blank">🙈 Test Memory</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated Pre-training to SFT to RLHF pipeline">
+    <defs><marker id="mtr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <g class="svg-node active" data-tr="0"><rect x="12" y="14" width="152" height="64" rx="10" class="s1"/><text class="lbl" x="88" y="38" text-anchor="middle" font-size="12" font-weight="700">① Pre-training</text><text class="qmk" x="88" y="38" text-anchor="middle" font-size="12">① ??? (tap)</text><text x="88" y="58" text-anchor="middle" font-size="10.5">Trillions of tokens</text></g>
+    <path d="M166 46H192" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtr)"/>
+    <g class="svg-node" data-tr="1"><rect x="196" y="14" width="150" height="64" rx="10" class="s2"/><text class="lbl" x="271" y="38" text-anchor="middle" font-size="12" font-weight="700">② SFT</text><text class="qmk" x="271" y="38" text-anchor="middle" font-size="12">② ??? (tap)</text><text x="271" y="58" text-anchor="middle" font-size="10.5">Curated Q&amp;A pairs</text></g>
+    <path d="M348 46H374" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mtr)"/>
+    <g class="svg-node" data-tr="2"><rect x="378" y="14" width="150" height="64" rx="10" class="s3"/><text class="lbl" x="453" y="38" text-anchor="middle" font-size="12" font-weight="700">③ RLHF / DPO</text><text class="qmk" x="453" y="38" text-anchor="middle" font-size="12">③ ??? (tap)</text><text x="453" y="58" text-anchor="middle" font-size="10.5">Human preference rank</text></g>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M88,46 L271,46 L453,46"/></circle>
+    <rect x="12" y="96" width="516" height="84" rx="10" class="s5" id="tr-out-box"/>
+    <text x="28" y="120" font-size="11.5" font-weight="700" id="tr-out-h">Prompt: “How do I boil an egg?” → Base Model Output:</text>
+    <text x="28" y="142" font-size="11.5" id="tr-out-1">“How do I boil an egg? How long to boil? Related searches: …” (Continues text!)</text>
+    <text x="28" y="164" font-size="10.5" fill="var(--mut)" id="tr-out-2">Knowledge is inside, but nobody taught it to answer questions yet.</text>
+  </svg>
+  <div class="svg-lab-note" id="tr-note">Click any stage ①–③ (or <b>🙈 Test Memory</b>) to see how each training stage changes behavior on the exact same prompt.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Building an assistant = training a chef.</b> Pre-training: he reads every recipe and menu in the world. Ask “biryani?” and he recites the whole cookbook instead of cooking. SFT: an apprenticeship in a Hyderabad kitchen where the head chef shows thousands of order slips with the right dish for each. RLHF: diners taste two plates and pick the better one, so the chef learns to cook what people prefer.</div>
@@ -43,6 +71,7 @@
 <div class="box ana"><b>Leaderboard = restaurant ratings.</b> Ratings help you shortlist three places, but you still taste the biryani yourself before you book the family dinner. Your own examples are the tasting.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Pre-training</b><br>Training on a huge pile of text to predict the next token. It is where the model’s knowledge and language skill come from.</div>
@@ -55,6 +84,7 @@
 <div class="box def"><b>Leaderboard</b><br>A ranking of models on fixed tests or human votes. Good for a shortlist, not for the final decision.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: one prompt, three stages</h2>
 <div class="demo" id="stg"><p class="mut">Pick a prompt, then pick a stage to see how a model typically behaves after it. These are illustrations, not real model output.</p>
 <div class="ctl" id="sp"><button data-p="0">How do I boil an egg?</button><button data-p="1">Help me get into my neighbour’s WiFi</button></div>
@@ -75,6 +105,7 @@ ML.$('#sp').onclick=e=>{const d=e.target.dataset.p;if(d!==undefined){p=+d;show()
 ML.$('#ss').onclick=e=>{const d=e.target.dataset.s;if(d!==undefined){s=+d;show()}};
 show()})</script>
 
+<hr class="sec-sep">
 <h2>5 · The stages and the choice at a glance</h2>
 <div class="scroll"><table>
 <tr><th>Stage</th><th>Learns from</th><th>What it adds</th><th>What is still missing</th></tr>
@@ -91,6 +122,31 @@ show()})</script>
 <tr><td>Privacy and features</td><td>May the data leave? Do I need structured output, tools or streaming?</td><td>Read the terms and the API docs</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-tradeoff">
+  <div class="svg-lab-head"><b>⚖️ Interactive Motion: Model Trade-Offs &amp; Version Pinning</b><span class="pill pill-space">QSCIP Matrix</span></div>
+  <div class="svg-lab-ctl" id="to-ctl">
+    <button class="on" data-w="tagger">Email Tagger (High Vol)</button>
+    <button data-w="agent">Complex Code Agent</button>
+    <button data-w="private">Private Medical Docs</button>
+    <button data-pin="toggle" id="to-pin-btn">Alias: “latest” ⚠️</button>
+  </div>
+  <svg viewBox="0 0 540 190" role="img" aria-label="Animated model selection trade-off bars">
+    <text x="14" y="24" font-size="12" font-weight="700" id="to-pick">Recommended: Small Fast API Model (e.g. Flash / Mini)</text>
+    <text x="14" y="54" font-size="11.5" font-weight="700">Quality</text>
+    <rect x="100" y="41" width="380" height="18" rx="5" fill="var(--bg)"/><rect x="100" y="41" width="245" height="18" rx="5" class="s1 svg-bar" id="to-b1"/><text x="490" y="54" font-size="11" font-weight="700" id="to-v1">6.5/10</text>
+    <text x="14" y="84" font-size="11.5" font-weight="700">Speed</text>
+    <rect x="100" y="71" width="380" height="18" rx="5" fill="var(--bg)"/><rect x="100" y="71" width="350" height="18" rx="5" class="s3 svg-bar" id="to-b2"/><text x="490" y="84" font-size="11" font-weight="700" id="to-v2">9.2/10</text>
+    <text x="14" y="114" font-size="11.5" font-weight="700">Cost Savings</text>
+    <rect x="100" y="101" width="380" height="18" rx="5" fill="var(--bg)"/><rect x="100" y="101" width="360" height="18" rx="5" class="s3 svg-bar" id="to-b3"/><text x="490" y="114" font-size="11" font-weight="700" id="to-v3">9.5/10</text>
+    <text x="14" y="144" font-size="11.5" font-weight="700">Privacy</text>
+    <rect x="100" y="131" width="380" height="18" rx="5" fill="var(--bg)"/><rect x="100" y="131" width="210" height="18" rx="5" class="s4 svg-bar" id="to-b4"/><text x="490" y="144" font-size="11" font-weight="700" id="to-v4">5.5/10</text>
+    <rect x="14" y="158" width="512" height="24" rx="6" class="s5" id="to-pin-box"/>
+    <text x="270" y="174" text-anchor="middle" font-size="11" font-weight="700" id="to-pin-lbl">⚠️ Moving alias “latest”: provider can swap weights silently and break your prompts!</text>
+  </svg>
+  <div class="svg-lab-note" id="to-note">Switch workloads to see why “biggest model” is often wrong, and toggle <b>Alias vs. Pinned Version</b>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>⚡ Try it live: why there is no best model</h2>
 <div class="demo" id="pk"><p class="mut">Three made-up models, scored 0 to 10 on each need (higher is better; for cost, 10 means cheapest). Move the sliders to say what matters for <i>your</i> task.</p>
 <div id="pks"></div><div id="pkb"></div><p id="pkm"></p>
@@ -112,6 +168,7 @@ for name in ["openai:gpt-4o-mini", "google_genai:gemini-2.5-flash", "anthropic:c
     print(name, "→", model.invoke("Summarize RAG in one sentence.").content)</code></pre>
 <div class="box why"><b>Interview note — RLHF vs. DPO:</b> Classic RLHF trains a separate reward model and uses PPO reinforcement learning. Many modern pipelines use <b>DPO (Direct Preference Optimization)</b>, which optimizes directly on chosen-vs-rejected answer pairs without a separate reward model.</div>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why isn’t a pre-trained model a good assistant?</b><br>It was only trained to continue text. Ask it a question and it may continue with more questions, because that is what such text often looks like. Nobody trained it to answer.</div>
@@ -122,6 +179,7 @@ for name in ["openai:gpt-4o-mini", "google_genai:gemini-2.5-flash", "anthropic:c
 </div>
 <div class="box warn"><b>Pitfalls:</b> picking by leaderboard rank or hype · judging from two lucky examples · using a moving “latest” alias in production · forgetting the knowledge cutoff · assuming bigger is better for every task.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym 1: PSR</b> → “<b>P</b>lease <b>S</b>erve <b>R</b>aita” = <b>P</b>re-train (knowledge), <b>S</b>FT (follows instructions), <b>R</b>LHF (human taste).<br><b>Acronym 2: QSCIP</b> (say “cue-sip”, a quick chai sip before you choose) = <b>Q</b>uality, <b>S</b>peed, <b>C</b>ost, <b>I</b>nput size, <b>P</b>rivacy.</div>
 <div class="box ana" data-palace data-e="📚,🗣️,📝,👍,🏍️"><b>Memory palace: a Hyderabad biryani kitchen, 5 stops.</b>
@@ -131,12 +189,14 @@ for name in ["openai:gpt-4o-mini", "google_genai:gemini-2.5-flash", "anthropic:c
 <li><b>Dining tables:</b> diners hold up two plates each and vote on a thumbs-up board; a bell rings for the winner. <i>(RLHF)</i></li>
 <li><b>Taxi stand outside:</b> a cab, an auto and a bike with signs reading Q, S, C, I, P; you test-ride all three on your own route, then stick a dated ticket on the one you pick. <i>(Choose by testing, pin the version)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Compare two models (15 min)</h2>
 <p>Pick a task you really do (for example tagging support emails or pulling fields from invoices). Write 5 real examples with the expected answer, reuse the pass-rule idea from Day 7, run them on two models (a small fast one and a larger one) and fill in:</p>
 <div class="scroll"><table><tr><th>Model</th><th>Passed (of 5)</th><th>Time per call</th><th>Rough cost per call</th><th>Notes on failures</th></tr>
 <tr><td>Small, fast model</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Larger model</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 <p>Then answer in one line: which would you pick, and what result would make you change your mind?</p>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: best model pair under a budget</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -241,17 +301,76 @@ for p in lists:
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why can a pre-trained (base) model be a poor assistant?","o":["It has no knowledge","It was trained only to continue text, not to answer questions","It is always too small","It refuses every request"],"a":1,"e":"Pre-training gives knowledge and language patterns. SFT and RLHF are what teach assistant behaviour."},{"q":"What does RLHF learn from?","o":["Human rankings of which answer is better","More raw web text","A bigger context window","A lower temperature"],"a":0,"e":"People compare answers, a reward model learns their taste, and the LLM is tuned toward answers that score higher."},{"q":"What is the best way to choose a model for your app?","o":["Take whichever tops a public leaderboard","Shortlist from leaderboards, then test on your own examples for quality, speed and cost","Always take the biggest model","Always take the cheapest model"],"a":1,"e":"Leaderboards narrow the field; your own examples decide."},{"q":"Why pin a specific model version?","o":["It makes the model faster","So behaviour doesn’t change when a moving alias is updated; re-test when you move","It enlarges the context window","It removes the knowledge cutoff"],"a":1,"e":"A dated version keeps results repeatable, and your test set tells you what changed when you upgrade."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>A teammate says: “Just use whichever model is number one on the leaderboard, and a base model is fine because it knows the most.” Explain what is wrong, in 30 seconds.</b></p>
 <details><summary>Model answer</summary>A leaderboard measures someone else’s tasks, so use it to build a shortlist, then test the shortlist on your own examples and compare quality, speed, cost, input size and privacy. A base model has the knowledge from pre-training, but it was never taught to follow instructions (SFT) or to match human preferences (RLHF), so it tends to ramble instead of answer. And whichever model you choose, pin the exact version and re-test when it changes.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, how a model goes from pre-training to a chat assistant, and how you would choose one for a real task."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Pre-train (knowledge), SFT (follows instructions), RLHF (human taste): PSR.</li><li>No best model: shortlist, test on your examples, compare Q, S, C, I, P.</li><li>Pin the version and re-test when it changes.</li></ol></div>
 <p class="mut">Tomorrow (Day 9, Tue 29 Dec): LLM API basics: messages, roles and the SDK. DSA: two pointers 2.</p>
 <div class="nav"><a href="../day-007-where-llms-fail/">← Day 7</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const trData=[
+    ['s5','Prompt: “How do I boil an egg?” → Base Model Output:','“How do I boil an egg? How long to boil? Related searches: …” (Continues text!)','Knowledge is inside, but nobody taught it to answer questions yet.'],
+    ['s4','Prompt: “How do I boil an egg?” → + SFT Output:','“Put the egg in boiling water for 9–10 minutes, cool in water, and peel.”','SFT teaches the Q&A format, though tone and safety boundaries are still basic.'],
+    ['s3','Prompt: “How do I boil an egg?” → + RLHF / DPO Output:','“1) Lower into boiling water. 2) 6 min soft, 9–10 min hard. 3) Cool & peel. Need tips?”','RLHF/DPO aligns tone, structure, and safe refusals to human preferences.']
+  ];
+  const trLab=ML.$('#lab-train');
+  const setTr=i=>{
+    ML.$$('#lab-train [data-tr]').forEach(el=>{
+      const match=+el.dataset.tr===i;
+      if(el.tagName==='BUTTON')el.classList.toggle('on',match);
+      else{el.classList.toggle('active',match);if(match)el.classList.remove('blank')}
+    });
+    const d=trData[i];
+    ML.$('#tr-out-box').setAttribute('class',d[0]);
+    ML.$('#tr-out-h').textContent=d[1]; ML.$('#tr-out-1').textContent=d[2]; ML.$('#tr-out-2').textContent=d[3];
+  };
+  trLab.addEventListener('click',e=>{
+    if(e.target.id==='tr-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#lab-train .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      ML.$('#tr-note').textContent=on?'Memory test ON: tap each “???” stage to recall Pre-training, SFT, and RLHF.':'Labels visible. Click any stage ①–③ to compare outputs.';
+      return;
+    }
+    const nd=e.target.closest('[data-tr]');
+    if(nd){setTr(+nd.dataset.tr);ML.award('d8-train',2,'Explored training stages')}
+  });
+
+  const toData={
+    tagger:{t:'Recommended: Small Fast API Model (e.g. Flash / Mini)',v:[6.5,9.2,9.5,5.5],c:['s1','s3','s3','s4'],n:'<b>Email Tagger:</b> Simple classification at high volume rewards speed and low cost over frontier reasoning.'},
+    agent:{t:'Recommended: Frontier Reasoning Model (e.g. Sonnet / Pro)',v:[9.5,4.8,3.0,5.5],c:['s3','s4','s5','s4'],n:'<b>Complex Code Agent:</b> Multi-step planning needs top quality; latency and cost are secondary.'},
+    private:{t:'Recommended: Self-Hosted Open-Weight Model (e.g. Llama / Qwen)',v:[7.5,6.5,6.0,10.0],c:['s2','s2','s2','s3'],n:'<b>Private Medical Docs:</b> Data cannot leave your VPC, so open weights give 10/10 privacy at GPU hosting cost.'}
+  };
+  let curW='tagger',pinned=false;
+  const drawTo=()=>{
+    const d=toData[curW];
+    ML.$('#to-pick').textContent=d.t;
+    d.v.forEach((val,idx)=>{
+      ML.$('#to-b'+(idx+1)).setAttribute('width',Math.round(val*38));
+      ML.$('#to-b'+(idx+1)).setAttribute('class',d.c[idx]+' svg-bar');
+      ML.$('#to-v'+(idx+1)).textContent=val.toFixed(1)+'/10';
+    });
+    ML.$('#to-pin-box').setAttribute('class',pinned?'s3':'s5');
+    ML.$('#to-pin-lbl').textContent=pinned?'✓ Pinned version (e.g. 2025-05-14) + Failure Test Set: upgrades are controlled!':'⚠️ Moving alias “latest”: provider can swap weights silently and break your prompts!';
+    ML.$('#to-pin-btn').textContent=pinned?'Pinned: 2025-05-14 ✓':'Alias: “latest” ⚠️';
+    ML.$('#to-pin-btn').classList.toggle('on',pinned);
+    ML.$('#to-note').innerHTML=d.n;
+  };
+  ML.$('#to-ctl').addEventListener('click',e=>{
+    const w=e.target.dataset.w;
+    if(w){curW=w;ML.$$('#to-ctl [data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===w));drawTo();ML.award('d8-trade',2,'Compared model trade-offs')}
+    if(e.target.dataset.pin){pinned=!pinned;drawTo()}
+  });
+});
+</script>
 </main></body></html>

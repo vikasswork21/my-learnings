@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>A conversation is a list of messages with roles (system, user, assistant). The model keeps nothing between calls, so your app resends the whole list every time.</li><li>Read the whole response: the text, the token usage and why it stopped. They tell you what the call cost and whether the answer was cut off.</li><li>Keep API keys on the server in environment variables, never in browser code or git, and use prompt templates for reusable prompts.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 8’s pipeline (pre-training, base model, SFT, RLHF, chat assistant) and recite the five things to compare when choosing a model (Q, S, C, I, P). Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Calling an LLM API means sending a <mark>list of messages</mark> and getting a message back. The list holds the rules (<mark>system</mark>), what the person said (<mark>user</mark>) and what the model said earlier (<mark>assistant</mark>). Because the model keeps no state between calls, its “memory” is just <mark>your app resending the list</mark>. And the reply carries more than text: <mark>token usage</mark> and a <mark>stop reason</mark>.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Read the text, the stop reason and the token usage. Keep the key on the server.</td><td>One thing I will log for every call in my own code: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: one API call, from messages to a stored reply">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,6 +39,44 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Append the reply</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for the next turn</text>
 </svg>
 
+<div class="svg-lab" id="lab-messages">
+  <div class="svg-lab-head"><b>📡 Interactive Motion: Stateless <code>messages[]</code> Resend Loop</b><span class="pill pill-pat">SUA Roles</span></div>
+  <div class="svg-lab-ctl" id="msg-ctl">
+    <button class="on" data-t="1">Turn 1</button>
+    <button data-t="2">Turn 2</button>
+    <button data-t="3">Turn 3</button>
+    <button class="on" data-hm="full">Full History ✓</button>
+    <button data-hm="last">Last Message Only ✗</button>
+  </div>
+  <svg viewBox="0 0 540 205" role="img" aria-label="Animated messages list resend diagram">
+    <defs><marker id="mm9" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="12" width="185" height="122" rx="10" class="s1"/>
+    <text x="104" y="32" text-anchor="middle" font-size="11.5" font-weight="700" id="m-list-h">messages[] (2 items)</text>
+    <text x="22" y="52" font-size="10.5" id="m-l1">system: “Be concise.”</text>
+    <text x="22" y="70" font-size="10.5" id="m-l2">user: “I’m Vikas.”</text>
+    <text x="22" y="88" font-size="10.5" fill="var(--mut)" id="m-l3"></text>
+    <text x="22" y="106" font-size="10.5" fill="var(--mut)" id="m-l4"></text>
+    <text x="22" y="124" font-size="10.5" fill="var(--mut)" id="m-l5"></text>
+    <path d="M200 62H260" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm9)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M200,62 L260,62"/></circle>
+    <rect x="264" y="24" width="102" height="76" rx="10" class="s2 svg-pulse"/>
+    <text x="315" y="54" text-anchor="middle" font-size="12.5" font-weight="700">LLM API</text>
+    <text x="315" y="74" text-anchor="middle" font-size="10">Memory: ø</text>
+    <path d="M368 62H404" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm9)"/>
+    <circle r="4.5" fill="var(--anab)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M368,62 L404,62"/></circle>
+    <rect x="408" y="20" width="120" height="84" rx="10" class="s3" id="m-out-box"/>
+    <text x="468" y="44" text-anchor="middle" font-size="11" font-weight="700" id="m-out-h">ASSISTANT REPLY</text>
+    <text x="468" y="64" text-anchor="middle" font-size="10.5" id="m-out-1">“Hi Vikas!”</text>
+    <text x="468" y="84" text-anchor="middle" font-size="9.5" id="m-out-2">stop: stop · 42 tok</text>
+    <text x="14" y="156" font-size="11" font-weight="700">Input Tokens Billed This Turn (entire resent list):</text>
+    <rect x="14" y="166" width="514" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="166" width="120" height="22" rx="6" class="s4 svg-bar" id="m-bar"/>
+    <text x="24" y="181" font-size="11" font-weight="700" id="m-bar-lbl">Turn 1: ~45 input tokens sent</text>
+  </svg>
+  <div class="svg-lab-note" id="m-note">Click <b>Turn 1 → 2 → 3</b> to watch the list grow, then switch to <b>Last Message Only</b> on Turn 3.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>The model = a support desk where a new agent picks up every call.</b> The agent has no memory of yesterday. All they know is the ticket history sheet you hand over (the messages) and the policy card pinned at the desk (the system message). Hand over a shorter sheet and they know less.</div>
@@ -43,6 +84,7 @@
 <div class="box ana"><b>The response = a courier slip.</b> The parcel is the text. The slip also shows the bill (token usage) and whether it arrived complete or was cut short (stop reason). Reading only the parcel misses half the information.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Message and role</b><br>One item in the conversation: a role (system, user or assistant) plus its content. A conversation is a list of these.</div>
@@ -55,6 +97,7 @@
 <div class="box def"><b>API key</b><br>A secret that identifies and bills your account. Treat it like a password.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: the model has no memory</h2>
 <div class="demo" id="nm"><p class="mut">A three-turn chat. Press <b>Send next turn</b> and watch what is actually sent. Then switch how much history you send and run turn 3 again. (Scripted replies, for illustration.)</p>
 <div class="ctl" id="nmc"><button data-a="m1">Send full history</button><button data-a="m0">Send only the last message</button></div>
@@ -71,6 +114,7 @@ ML.$('#nmc').onclick=e=>{const a=e.target.dataset.a;if(!a)return;full=a==='m1';r
 ML.$('#nmn').onclick=e=>{const a=e.target.dataset.a;if(a==='n'){if(n<3)n++;render()}if(a==='r'){n=0;render()}};
 render()})</script>
 
+<hr class="sec-sep">
 <h2>5 · Messages, responses and the shape of the code</h2>
 <div class="scroll"><table>
 <tr><th>Role</th><th>Written by</th><th>Used for</th><th>Example</th></tr>
@@ -95,6 +139,33 @@ messages.append({"role": "user", "content": "Give an example."})
 reply = model.invoke(messages)                  # call 2: resend EVERYTHING
 # usage and stop reason live on the reply object; field names depend on the provider</code></pre>
 
+<div class="svg-lab" id="lab-response">
+  <div class="svg-lab-head"><b>🧾 Interactive Motion: Response Anatomy (TST) &amp; Key Safety</b><span class="pill pill-time">Text · Stop · Tokens</span></div>
+  <div class="svg-lab-ctl" id="rsp-ctl">
+    <button class="on" data-sr="stop">stop (Finished ✓)</button>
+    <button data-sr="length">length (Cut off! ⚠️)</button>
+    <button data-sr="tool">tool_calls (Wants Tool 🔧)</button>
+    <button data-key="toggle" id="rsp-key-btn">Key: Server Env Var ✓</button>
+  </div>
+  <svg viewBox="0 0 540 140" role="img" aria-label="Animated API response anatomy: text, stop reason, and token usage">
+    <defs><marker id="mr9" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="32" width="135" height="68" rx="10" class="s1 svg-pulse"/>
+    <text x="77" y="58" text-anchor="middle" font-size="12" font-weight="700">API Response</text>
+    <text x="77" y="78" text-anchor="middle" font-size="10" id="r-key-lbl">Auth: Server $API_KEY ✓</text>
+    <path d="M147 52L196 28" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mr9)"/>
+    <path d="M147 66H196" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mr9)"/>
+    <path d="M147 80L196 104" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mr9)"/>
+    <circle r="3.5" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M147,52 L196,28"/></circle>
+    <circle r="3.5" fill="var(--anab)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M147,66 L196,66"/></circle>
+    <circle r="3.5" fill="var(--keyb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M147,80 L196,104"/></circle>
+    <rect x="200" y="10" width="328" height="34" rx="8" class="s2"/><text x="214" y="31" font-size="11" font-weight="700" id="r-t1">1. Text: “A token is a small chunk of text.”</text>
+    <rect x="200" y="49" width="328" height="34" rx="8" class="s3" id="r-s-box"/><text x="214" y="70" font-size="11" font-weight="700" id="r-t2">2. Stop reason: "stop" (Complete answer ✓)</text>
+    <rect x="200" y="88" width="328" height="34" rx="8" class="s4"/><text x="214" y="109" font-size="11" font-weight="700" id="r-t3">3. Usage: 85 in + 12 out = 97 tokens ($0.0004)</text>
+  </svg>
+  <div class="svg-lab-note" id="rsp-note">Inspect all three fields (<b>TST</b>). Toggle <b>length</b> to see what happens when <code>max_tokens</code> cuts off a reply!</div>
+</div>
+
+<hr class="sec-sep">
 <h2>⚡ Try it live: read the whole response</h2>
 <div class="demo" id="rr"><p class="mut">The same question with a different <b>max output tokens</b> limit. Illustrative numbers: your messages are about 85 tokens; made-up prices of $3 per million input tokens and $15 per million output tokens; one word is about 1.3 tokens.</p>
 <div class="br"><span>max output</span><input type="range" min="10" max="80" step="5" value="30" id="rs"><b id="rv">30</b></div>
@@ -105,6 +176,7 @@ o.innerHTML='<b>Text:</b> '+txt+'<br><b>Stop reason:</b> '+(cut?'length (cut off
 seen.add(cut?'cut':'stop');if(seen.size>=2)ML.award('resp-d9',5,'Response read')};
 s.oninput=draw;draw()})</script>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why do you resend the whole conversation on every call?</b><br>The model keeps no state between calls. Each call is a fresh prediction from the text you give it (Day 1). The “memory” is your app’s list of messages.</div>
@@ -115,6 +187,7 @@ s.oninput=draw;draw()})</script>
 </div>
 <div class="box warn"><b>Pitfalls:</b> API key in browser code or in git · assuming the model remembers earlier calls · printing only the text and ignoring the stop reason · letting the history grow forever · copy-pasting prompt strings across files · treating the system message as a security boundary.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym 1: SUA</b> → “<b>S</b>ome <b>U</b>sers <b>A</b>sk” = <b>S</b>ystem (rules), <b>U</b>ser (request), <b>A</b>ssistant (earlier reply).<br><b>Acronym 2: TST</b> → “<b>T</b>ea, <b>S</b>ugar, <b>T</b>oast” = <b>T</b>ext, <b>S</b>top reason, <b>T</b>okens: the three things to read in every response.</div>
 <div class="box ana" data-palace data-e="📌,🙈,📄,✉️,🧾"><b>Memory palace: a HITEC City call centre, 5 stops.</b>
@@ -124,12 +197,14 @@ s.oninput=draw;draw()})</script>
 <li><b>Form-letter stamp:</b> a stamp with blanks for name and date. <i>(Prompt template)</i></li>
 <li><b>Exit:</b> a receipt printer prints the text, a “stopped because…” line and token counts, while the keys stay locked in the manager’s safe, never at the front desk. <i>(Read the response, keep keys secret)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Three-turn chat on a real model (15 min)</h2>
 <p>Use any chat model, through LangChain or your provider’s SDK. Keep the key in an environment variable. Make a template such as <i>“You are a {role}. Answer in {style}.”</i> Then run a three-turn chat: turn 1 “My name is …”, turn 2 “I am learning …”, turn 3 “What is my name and what am I learning?” Run turn 3 twice: once with the full history and once with only the last message. Finally, set a very low output limit and run it again. Fill in:</p>
 <div class="scroll"><table><tr><th>Run</th><th>Messages sent</th><th>Answer correct?</th><th>Input tokens</th><th>Output tokens</th><th>Stop reason</th></tr>
 <tr><td>Full history</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Last message only</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Very low output limit</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 <p>Then answer in one line: why did the second run forget, and what would you log in production?</p>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: clean a chat history in place</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -232,17 +307,78 @@ for n in range(0, 8):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must your app resend the conversation history on every call?","o":["Because the API deletes your key after each call","The model keeps no state between calls, so it only knows what you send","To make the answers shorter","Because the system prompt expires"],"a":1,"e":"Each call is a fresh prediction from the messages you send. The apparent memory is your app’s list."},{"q":"Which role holds the standing rules for the assistant?","o":["system","user","assistant","response"],"a":0,"e":"The system message sets who the assistant is and how it should behave for the whole conversation."},{"q":"A reply ends mid-sentence. What should you check first?","o":["The stop reason","The API key","The knowledge cutoff","The system prompt length"],"a":0,"e":"A stop reason of length means the answer hit the maximum output limit and was cut off."},{"q":"Where should an API key live?","o":["In front-end JavaScript so the app can call the API","In an environment variable or secret store on the server","In the README of a public repo","Inside the system prompt"],"a":1,"e":"Anything that runs in a browser or sits in git can be read by others. Keep keys on the server."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>A teammate’s chatbot forgets the user’s name by turn 3, and the bill grows with every turn. Explain both in 30 seconds.</b></p>
 <details><summary>Model answer</summary>The model keeps no memory between calls, so it only knows what is in the messages you send. If the bot forgets the name, the app is probably sending only the latest message and not the history. The fix is to keep a list of system, user and assistant messages and resend it every turn. The bill grows because that whole history is sent and billed as input tokens on every call, so each turn costs more than the last. To control it you trim or summarise old turns, and you read the token usage on each response to watch the cost.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, what is in one API call to a chat model, why the model seems to remember a conversation, and what you check in the response."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Messages with roles, SUA. No memory between calls, so resend the history every time.</li><li>Read the response: TST (text, stop reason, tokens).</li><li>Keys stay on the server, and prompts come from templates.</li></ol></div>
 <p class="mut">Tomorrow (Day 10, Wed 30 Dec): structured output with Pydantic. DSA: sliding window (fixed), max sum of k.</p>
 <div class="nav"><a href="../day-008-choosing-a-model/">← Day 8</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  let turn=1,hMode='full';
+  const drawMsg=()=>{
+    ML.$$('#msg-ctl [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===turn));
+    ML.$$('#msg-ctl [data-hm]').forEach(b=>b.classList.toggle('on',b.dataset.hm===hMode));
+    const lines=['system: “Be concise.”'];
+    let tok=45,out1='“Hi Vikas!”',out2='stop · 42 tok',oc='s3',note='';
+    if(hMode==='last'){
+      const q=turn===1?'“I’m Vikas.”':turn===2?'“I use FastAPI.”':'“What is my name?”';
+      lines.push('user: '+q);
+      tok=42;
+      if(turn===3){out1='“I don’t know!”';out2='✗ Forgot name!';oc='s5';note='❌ <b>Stateless trap:</b> Only the last message was sent, so the model has zero memory of Turn 1 or 2.'}
+      else note='Sending only the last message keeps tokens low, but erases earlier turns.';
+    }else{
+      if(turn>=1)lines.push('user: “I’m Vikas.”');
+      if(turn>=2){lines.push('assistant: “Hi Vikas!”');lines.push('user: “I use FastAPI.”');tok=110;out1='“Great stack!”';}
+      if(turn>=3){lines.push('assistant: “Great stack!” (+ user: “Name?”)');tok=185;out1='“Vikas (FastAPI)!”';out2='✓ Remembered!';note='✅ <b>Full history resent:</b> Turn 3 sends all 6 messages, so input tokens (and cost) grow every turn.';}
+      else if(turn===2)note='Turn 2 resends Turn 1 + Turn 2 together.';
+      else note='Turn 1 sends <code>system</code> + first <code>user</code> message.';
+    }
+    ML.$('#m-list-h').textContent='messages[] ('+(hMode==='full'&&turn===3?6:lines.length)+' items)';
+    for(let i=1;i<=5;i++)ML.$('#m-l'+i).textContent=lines[i-1]||'';
+    ML.$('#m-out-box').setAttribute('class',oc);
+    ML.$('#m-out-1').textContent=out1; ML.$('#m-out-2').textContent=out2;
+    ML.$('#m-bar').setAttribute('width',Math.round(tok*2.5));
+    ML.$('#m-bar').setAttribute('class',(tok>150?'s5':tok>80?'s4':'s3')+' svg-bar');
+    ML.$('#m-bar-lbl').textContent='Turn '+turn+': ~'+tok+' input tokens sent';
+    ML.$('#m-note').innerHTML=note;
+  };
+  ML.$('#msg-ctl').addEventListener('click',e=>{
+    const t=e.target.dataset.t,hm=e.target.dataset.hm;
+    if(t){turn=+t;drawMsg();ML.award('d9-msg',2,'Traced stateless resend')}
+    if(hm){hMode=hm;drawMsg()}
+  });
+
+  let sr='stop',keySafe=true;
+  const srData={
+    stop:{c:'s3',t1:'1. Text: “A token is a small chunk of text.”',t2:'2. Stop reason: "stop" (Complete answer ✓)',t3:'3. Usage: 85 in + 12 out = 97 tokens ($0.0004)',n:'✅ <b>stop:</b> Model finished naturally. Safe to display to the user.'},
+    length:{c:'s5',t1:'1. Text: “A token is a small chunk of…” (CUT OFF)',t2:'2. Stop reason: "length" (Hit max_tokens! ⚠️)',t3:'3. Usage: 85 in + 10 out = 95 tokens ($0.0003)',n:'⚠️ <b>length:</b> Answer was truncated mid-sentence! Raise <code>max_tokens</code> or handle the truncation.'},
+    tool:{c:'s4',t1:'1. Text: "" (empty) + tool_calls=[get_weather]',t2:'2. Stop reason: "tool_calls" (Needs your code 🔧)',t3:'3. Usage: 85 in + 18 out = 103 tokens ($0.0005)',n:'🔧 <b>tool_calls:</b> Model paused to ask your code to run a tool (Day 11).'}
+  };
+  const drawRsp=()=>{
+    const d=srData[sr];
+    ML.$('#r-s-box').setAttribute('class',d.c);
+    ML.$('#r-t1').textContent=d.t1; ML.$('#r-t2').textContent=d.t2; ML.$('#r-t3').textContent=d.t3;
+    ML.$('#r-key-lbl').textContent=keySafe?'Auth: Server $API_KEY ✓':'Auth: Browser JS ✗ LEAKED!';
+    ML.$('#rsp-key-btn').textContent=keySafe?'Key: Server Env Var ✓':'Key: Browser JS ✗';
+    ML.$('#rsp-key-btn').classList.toggle('on',!keySafe);
+    ML.$('#rsp-note').innerHTML=keySafe?d.n:'🚨 <b>Security pitfall:</b> Never put API keys in frontend JS or git — anyone can steal your quota!';
+  };
+  ML.$('#rsp-ctl').addEventListener('click',e=>{
+    const s=e.target.dataset.sr;
+    if(s){sr=s;ML.$$('#rsp-ctl [data-sr]').forEach(b=>b.classList.toggle('on',b.dataset.sr===s));drawRsp();ML.award('d9-rsp',2,'Inspected API response')}
+    if(e.target.dataset.key){keySafe=!keySafe;drawRsp()}
+  });
+});
+</script>
 </main></body></html>

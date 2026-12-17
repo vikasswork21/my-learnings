@@ -13,28 +13,55 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Measure your RAG assistant’s <mark>Context Recall</mark> and <mark>Faithfulness</mark> before shipping—put the real numbers in your README.</li><li>Add an <mark>LRU cache</mark> for repeated identical queries to cut embedding + LLM latency and cost to near zero.</li><li>Expose <code>POST /ask</code> via FastAPI returning <code>{answer, citations, grounded}</code> so UIs can render verifiable links.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 26’s <b>CHRG</b> acronym and explain how an inverted index works. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A RAG demo only becomes portfolio-grade when you <mark>measure its retrieval &amp; faithfulness</mark>, cache frequent queries, and expose a clean <mark>FastAPI endpoint</mark> with verified citations.</div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Shipping RAG Assistant v0.1 with cache and evals">
+<div class="svg-lab" id="lab-ship27">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Ship</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="ship27-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="ship27-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Eval into Cache plus API to Ship v0.1">
+      <defs><marker id="mm27" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">15-Case Eval</text><text x="72" y="68" text-anchor="middle" font-size="11">measure &amp; fix</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm27)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Cache + API ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">LRU + POST /ask</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm27)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Ship v0.1</text><text x="389" y="68" text-anchor="middle" font-size="11">README + metrics</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Ship</b> above to zoom inside the release checklist.</p>
+  </div>
+<svg data-steps id="ship27-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Shipping RAG Assistant v0.1 with cache and evals">
 <defs><marker id="a27" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a27)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run 15-case RAG eval</text><text x="165" y="58" text-anchor="middle" font-size="12">log Context Recall &amp; Faithfulness</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Fix weakest stage</text><text x="165" y="148" text-anchor="middle" font-size="12">chunking/BM25 or prompt grounding</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add LRU query cache</text><text x="165" y="238" text-anchor="middle" font-size="12">instant hits on repeated FAQs</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wrap in FastAPI</text><text x="165" y="328" text-anchor="middle" font-size="12">POST /ask → {answer, citations}</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 4</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Run 15-case RAG eval</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">log Context Recall &amp; Faithfulness</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Fix weakest stage</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">chunking/BM25 or prompt grounding</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add LRU query cache</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">instant hits on repeated FAQs</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Wrap in FastAPI</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">POST /ask → {answer, citations}</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 4</text></g>
 </svg>
+  <div class="svg-lab-note" id="ship27-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>LRU cache = the FAQ sticky note on a receptionist’s monitor.</b> The 50 most-asked questions (“Wi-Fi password?”, “Office hours?”) stay pinned on top in O(1); rare questions go to the archive, and stale notes get evicted when the board is full.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Build steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Run 15-case eval set and record Context Recall &amp; Faithfulness baseline (30 min)</li>
@@ -44,6 +71,7 @@
 <li>Tag <code>v0.1</code>, push, and complete Week 4 Interview + HR Prep below (20 min)</li>
 </ul>
 
+<hr class="sec-sep">
 <h2>5 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>LRU Cache</b><br>Least Recently Used cache: keeps up to <i>N</i> recent items in O(1), evicting the oldest-unused item when full.</div>
@@ -62,6 +90,7 @@ class AskReq(BaseModel):
 def ask(req: AskReq):
     return answer_with_rag(req.question, tenant=req.tenant)</code></pre>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why key an LRU cache by <code>(tenant, normalized_question)</code> instead of just <code>question</code>?</b><br>Without <code>tenant</code> in the cache key, Tenant B could receive Tenant A’s cached private answer—a severe data leak!</div>
@@ -71,6 +100,59 @@ def ask(req: AskReq):
 </div>
 <div class="box warn"><b>Pitfalls:</b> Caching across tenants without <code>tenant</code> in the key · Serving stale cache after doc updates · Returning plain strings with no citation IDs.</div>
 
+<div class="svg-lab" id="lab-lru27">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Tenant-Scoped LRU Cache (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="lru27-pred">
+    <span class="mut" style="align-self:center"><code>QueryCache(cap=2)</code> holds <code>[("acme","wifi"), ("acme","vpn")]</code>. Now <code>("beta","wifi")</code> arrives. Predict:</span>
+    <button data-p="a">Returns Acme’s Wi-Fi answer</button>
+    <button data-p="b">Cache miss + evicts ("acme","wifi")</button>
+    <button data-p="c">Crashes FastAPI</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated tenant-scoped LRU cache hit, miss, and eviction">
+    <defs><marker id="ml27" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="142" height="68" rx="10" class="s1"/>
+    <text x="83" y="36" text-anchor="middle" font-size="12" font-weight="700">INCOMING /ask</text>
+    <text x="83" y="55" text-anchor="middle" font-size="11" id="lru27-in">("beta", "wifi")</text>
+    <text x="83" y="72" text-anchor="middle" font-size="10" fill="var(--mut)" id="lru27-op">Key includes tenant</text>
+    <path d="M156 48H198" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ml27)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M156,48 L198,48"/></circle>
+    <rect x="202" y="14" width="188" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="296" y="34" text-anchor="middle" font-size="11.5" font-weight="700">OrderedDict (cap=2)</text>
+    <text x="296" y="53" text-anchor="middle" font-size="10.5" id="lru27-q1">Head (LRU): ("acme","vpn")</text>
+    <text x="296" y="70" text-anchor="middle" font-size="10.5" id="lru27-q2">Tail (MRU): ("beta","wifi")</text>
+    <path d="M392 48H424" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ml27)"/>
+    <rect x="428" y="14" width="100" height="68" rx="10" class="s4" id="lru27-out"/>
+    <text x="478" y="42" text-anchor="middle" font-size="12" font-weight="700" id="lru27-o1">MISS → RAG</text>
+    <text x="478" y="61" text-anchor="middle" font-size="10.5" id="lru27-o2">Evicted acme/wifi</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">End-to-End Request Latency:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="460" height="24" rx="6" class="s4 svg-bar" id="lru27-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="lru27-bar-lbl">Cache Miss: ~1,450 ms (Embed + Retrieve + Rerank + LLM)</text>
+    <text x="16" y="174" font-size="11" fill="var(--mut)">Keying by (tenant, normalized_question) isolates tenants and drops repeat FAQ latency to O(1).</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-ev="miss">Miss ("beta","wifi")</button>
+    <button data-ev="hit">Hit ("acme","wifi") ✓</button>
+    <button data-ev="flush">Re-index Docs (Invalidate)</button>
+  </div>
+  <div class="svg-lab-note" id="lru27-note">Make a prediction above, or simulate a <b>Miss</b>, <b>Hit</b>, or <b>Re-index</b> event.</div>
+</div>
+
+<div class="svg-lab" id="lab-triad27">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Raw Bug → RAG Triad → Targeted Fix → Shipped API</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. User Bug</button>
+    <button data-f="1">2. Triad Split</button>
+    <button data-f="2">3. Fix Bottleneck</button>
+    <button data-f="3">4. FastAPI JSON</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from raw RAG bug to shipped FastAPI JSON">
+    <g id="triad27-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="triad27-note">Step 1: A user reports <b>“The bot said UNKNOWN even though the answer is on page 4!”</b></div>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — CAFE:</b> <i>Serve fast RAG from your CAFE.</i><br><b>C</b>ache by <code>(tenant, query)</code> · <b>A</b>PI <code>POST /ask</code> · <b>F</b>aithfulness + Recall in README · <b>E</b>vict stale entries on re-index.</div>
 <div class="box ana" data-palace data-e="📌,🔑,🌐,📊,🚀"><b>Memory palace: five stops at an Irani café</b>
@@ -80,6 +162,7 @@ def ask(req: AskReq):
 <li><b>Quality board:</b> Shows 95% fresh &amp; accurate score — <i>RAG Triad metrics in README</i>.</li>
 <li><b>Open sign:</b> Flip to v0.1 Open — <i>Tag and ship</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Module 4 (RAG)? (2) Which retrieval or DSA pattern needs another rep? (3) One goal for Module 5 (Agents &amp; LangGraph).</p>
 <div class="scroll"><table>
@@ -111,6 +194,7 @@ def ask(req: AskReq):
 <div class="box ana"><b>🤝 Week 4 HR Question: “Describe a time you had to explain a complex technical trade-off to a non-technical stakeholder.”</b>
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Stakeholder wanted 100% accuracy and instant speed on a RAG assistant over 50-page PDFs. <b>Task:</b> Explain why stuffing entire PDFs or running heavy rerankers on everything hurts speed and accuracy. <b>Action:</b> Used a clear analogy (reading the table of contents + index cards before answering) and showed measured latency vs. accuracy numbers from the eval suite. <b>Result:</b> Aligned on a two-stage hybrid retriever + LRU cache that hit sub-2s replies with 95% faithfulness.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: LRU cache for RAG queries</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -220,17 +304,75 @@ class QueryCache:
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must tenant_id be part of the RAG query cache key?","o":["To use more RAM","So Tenant B never receives Tenant A’s cached private answer","OrderedDict requires tuples","To disable BM25"],"a":1,"e":"Tenant-scoped keys prevent cross-tenant data leaks."},{"q":"What happens if you re-index updated documents without clearing the query cache?","o":["Queries run faster and stay accurate","Users receive stale answers from deleted or outdated docs","FastAPI crashes","HNSW stops working"],"a":1,"e":"Always invalidate or version-tag cache keys when the document index updates."},{"q":"Why return citations as a structured list in POST /ask?","o":["So frontends can render clickable source links without regex hacks","It reduces JSON size","It skips Pydantic","It eliminates retrieval"],"a":0,"e":"Structured citations make answers verifiable in the UI."},{"q":"What is the time complexity of OrderedDict.move_to_end and popitem(last=False)?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":2,"e":"OrderedDict uses a doubly linked list + dict under the hood for O(1) LRU ops."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>What did you ship in Project 3, and how did you verify its quality? Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>I shipped a grounded RAG Q&amp;A assistant behind a FastAPI POST /ask endpoint with tenant-scoped pre-filtering, hybrid dense+BM25 retrieval, verified inline citations, and an O(1) tenant-scoped LRU cache—backed by a 15-case RAG Triad eval measuring Context Recall and Faithfulness.</details>
 <div data-teach data-prompt="Explain to someone how an LRU cache works in O(1) and why RAG APIs need tenant-scoped cache keys."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Measure Context Recall &amp; Faithfulness and publish them in your README.</li><li>Tenant-scope your O(1) LRU cache and invalidate on re-index.</li><li>Expose structured <code>{answer, citations}</code> via FastAPI.</li></ol></div>
 <p class="mut">Tomorrow (Day 28, Sun 17 Jan): Module 5 opens — AI Agents, the ReAct loop &amp; <code>create_agent</code>. DSA: graph cycle detection (3-color DFS).</p>
 <div class="nav"><a href="../day-026-project-rag-assistant/">← Day 26</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const sNote=ML.$('#ship27-note'),sSvg=ML.$('#ship27-svg'),sMacro=ML.$('#ship27-macro');
+  const sInfo={
+    1:'<b>① Run 15-case RAG eval:</b> Log baseline Context Recall and Faithfulness before optimizing anything.',
+    2:'<b>② Fix weakest stage:</b> Low Recall → tune chunk overlap or BM25; low Faithfulness → tighten <code>&lt;doc&gt;</code> grounding.',
+    3:'<b>③ Add LRU query cache:</b> Key by <code>(tenant, normalized_question)</code> and invalidate whenever docs are re-indexed.',
+    4:'<b>④ Wrap in FastAPI:</b> Expose <code>POST /ask</code> returning structured <code>{answer, citations, cached}</code>.',
+    5:'<b>⑤ README + tag v0.1:</b> Document your architecture diagram and measured eval table, then tag <code>v0.1</code>.'
+  };
+  ML.$('#lab-ship27').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-ship27 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));sSvg.style.display=z==='zoom'?'block':'none';sMacro.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='ship27-blank'){const on=e.target.classList.toggle('on');ML.$$('#ship27-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));sNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#ship27-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');sNote.innerHTML=sInfo[nd.dataset.step]}
+  });
+
+  const lLab=ML.$('#lab-lru27');
+  const evData={
+    miss:['("beta", "wifi")','Key includes tenant','Head (LRU): ("acme","vpn")','Tail (MRU): ("beta","wifi")','s4','MISS → RAG','Evicted acme/wifi',460,'s4','Cache Miss: ~1,450 ms (Embed + Retrieve + Rerank + LLM)'],
+    hit:['("acme", "wifi")','O(1) move_to_end()','Head (LRU): ("acme","vpn")','Tail (MRU): ("acme","wifi")','s3','HIT ✓ (O(1))','cached: true',28,'s3','Cache Hit: ~12 ms (Zero embedding or LLM cost!)'],
+    flush:['re-index(tenant="acme")','Version bump / clear','Cache cleared: []','No stale policy answers!','s1','FLUSHED ✓','Ready for fresh docs',140,'s1','Cache Invalidated: prevents stale answers after doc updates']
+  };
+  lLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,ev=e.target.dataset.ev;
+    if(p){ML.$$('#lru27-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#lru27-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Because <code>tenant</code> is part of the key, <code>("beta","wifi")</code> misses and evicts the oldest entry <code>("acme","wifi")</code>.':'❌ <b>Careful!</b> Tenant-scoped keys prevent Beta from reading Acme’s cache—it misses and evicts the LRU entry <code>("acme","wifi")</code>.';ML.award('d27-pred',2,'Predicted tenant-scoped LRU')}
+    if(ev){
+      ML.$$('#lab-lru27 [data-ev]').forEach(b=>b.classList.toggle('on',b.dataset.ev===ev));
+      const d=evData[ev];
+      ML.$('#lru27-in').textContent=d[0];ML.$('#lru27-op').textContent=d[1];
+      ML.$('#lru27-q1').textContent=d[2];ML.$('#lru27-q2').textContent=d[3];
+      ML.$('#lru27-out').setAttribute('class',d[4]);ML.$('#lru27-o1').textContent=d[5];ML.$('#lru27-o2').textContent=d[6];
+      const b=ML.$('#lru27-bar');b.setAttribute('width',d[7]);b.setAttribute('class','svg-bar '+d[8]);
+      ML.$('#lru27-bar-lbl').textContent=d[9];
+    }
+  });
+
+  const tStage=ML.$('#triad27-stage'),tNote=ML.$('#triad27-note');
+  const tViews=[
+    `<rect x="40" y="34" width="420" height="58" rx="10" class="s5"/><text x="250" y="68" text-anchor="middle" font-size="14" font-weight="700">“It replied UNKNOWN, but the answer is on page 4!”</text>`,
+    `<g><rect x="25" y="24" width="215" height="80" rx="8" class="s5"/><text x="132" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Context Recall: 0.60</text><text x="132" y="76" text-anchor="middle" font-size="11">Retriever missed page 4!</text><rect x="260" y="24" width="215" height="80" rx="8" class="s3"/><text x="367" y="54" text-anchor="middle" font-size="12.5" font-weight="700">Faithfulness: 0.96</text><text x="367" y="76" text-anchor="middle" font-size="11">Generator obeyed UNKNOWN ✓</text></g>`,
+    `<g><rect x="25" y="24" width="200" height="80" rx="8" class="s2"/><text x="125" y="55" text-anchor="middle" font-size="12" font-weight="700">Fix: 600-char + BM25</text><text x="125" y="76" text-anchor="middle" font-size="11">page 4 chunk now retrieved</text><path d="M230 64H265" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="270" y="24" width="205" height="80" rx="8" class="s3"/><text x="372" y="55" text-anchor="middle" font-size="12.5" font-weight="700">Recall: 0.60 → 0.93 ✓</text><text x="372" y="76" text-anchor="middle" font-size="11">Faithfulness stays 0.96</text></g>`,
+    `<rect x="25" y="18" width="450" height="94" rx="10" class="s1"/><text x="250" y="45" text-anchor="middle" font-size="12" font-weight="700">POST /ask → 200 OK</text><text x="250" y="68" text-anchor="middle" font-size="11">{"answer": "30 days [hr-1]", "citations": [{"doc_id":"hr-1","page":4}], "cached": false}</text><text x="250" y="92" text-anchor="middle" font-size="10.5" fill="var(--mut)">README badge: Recall 0.93 · Faithfulness 0.96</text>`
+  ];
+  const tNotes=[
+    'Step 1: A user reports <b>“The bot said UNKNOWN even though the answer is on page 4!”</b>',
+    'Step 2: The RAG Triad pinpoints the culprit: <b>Context Recall is 0.60</b> (retriever), while Faithfulness is already 0.96.',
+    'Step 3: Fixing chunk overlap + BM25 lifts <b>Context Recall to 0.93</b> without touching the prompt.',
+    'Step 4: Ship <code>POST /ask</code> returning structured citations and publish the real eval numbers in your README.'
+  ];
+  const setTriad=i=>{tStage.innerHTML=tViews[i];tNote.innerHTML=tNotes[i];ML.$$('#lab-triad27 button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-triad27').onclick=e=>{if(e.target.dataset.f!==undefined)setTriad(+e.target.dataset.f)};setTriad(0);
+});
+</script>
 </main></body></html>

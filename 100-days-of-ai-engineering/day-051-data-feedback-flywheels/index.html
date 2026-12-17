@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Combine <mark>explicit signals</mark> (thumbs up/down) with <mark>implicit signals</mark> (user edits, retries, copy-paste, ticket escalation)—implicit signals cover ~100% of traffic vs. &lt;2% explicit clicks.</li><li>Run <mark>sampled online evals</mark> (e.g., 5% of production traces via an async LLM judge) to catch silent quality drops without blocking user latency.</li><li>Promote real production failures through <mark>active learning</mark> into your golden regression suite and fine-tuning pool, while alerting on <mark>input/embedding/output drift</mark>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 50’s <b>DLRA</b> acronym and explain why PII redaction must happen before external LLM calls. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Models and user behavior degrade over time as docs, slang, and upstream APIs change. A <mark>data flywheel</mark> captures production traces (scrubbed of PII), scores a representative sample with <mark>online evaluators</mark>, routes uncertain or failed cases for human review (<mark>active learning</mark>), and feeds verified fixes back into prompts, RAG, and fine-tunes.</div>
 <div class="scroll"><table>
@@ -25,23 +27,78 @@
 <tr><td>Drift: embedding cosine shift, refusal spike, schema error spike.</td><td>One early warning sign that a provider silently updated a model: ________</td></tr>
 </table></div>
 
-<h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production AI data and feedback flywheel">
-<defs><marker id="a51" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a51)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Capture scrubbed traces</text><text x="165" y="58" text-anchor="middle" font-size="12">prompt, retrieved docs, reply, latency</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Log implicit + explicit signals</text><text x="165" y="148" text-anchor="middle" font-size="12">edits, retries, accept rate, 👍/👎</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Async online evals + drift</text><text x="165" y="238" text-anchor="middle" font-size="12">sample 5% · alert on faithfulness/refusal</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Active learning curation</text><text x="165" y="328" text-anchor="middle" font-size="12">human labels high-disagreement failures</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Upgrade golden eval + SFT/DPO</text><text x="165" y="418" text-anchor="middle" font-size="12">every bug becomes a permanent test</text>
-</svg>
+<div class="svg-lab" id="lab-flywheel-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Explicit vs. Implicit Signals (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="fw-pred">
+    <span class="mut" style="align-self:center">10,000 sessions today: 120 click 👍/👎, while 3,400 edit or retry. If you only collect 👍/👎, predict:</span>
+    <button data-p="a">Covers 99% of bugs</button>
+    <button data-p="b">Misses ~98% &amp; skews angry</button>
+    <button data-p="c">Breaks PII scrubbing</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated feedback signal coverage and async online sampling diagram">
+    <defs><marker id="m51f" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="145" height="68" rx="10" class="s1"/><text x="84" y="40" text-anchor="middle" font-size="12" font-weight="700">10,000 Live Traces</text><text x="84" y="60" text-anchor="middle" font-size="10.5" fill="var(--mut)">PII-scrubbed ingress</text>
+    <path d="M160 48H218" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m51f)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M160,48 L218,48"/></circle>
+    <rect x="222" y="14" width="135" height="68" rx="10" class="s5 svg-pulse" id="fw-sig-box"/><text x="289" y="38" text-anchor="middle" font-size="12" font-weight="700" id="fw-sig-t">Explicit Only</text><text x="289" y="58" text-anchor="middle" font-size="10.5" id="fw-sig-s">120 clicks (1.2%)</text>
+    <path d="M360 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m51f)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s4" id="fw-out-box"/><text x="467" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="fw-out-t">Blind to 98.8%</text><text x="467" y="58" text-anchor="middle" font-size="10.5" id="fw-out-s">Skewed signal</text>
+    <text x="16" y="118" font-size="11.5" font-weight="700">Async Online Judge Sample Rate (0 ms user latency):</text>
+    <rect x="16" y="130" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="130" width="130" height="24" rx="6" class="s3 svg-bar" id="fw-bar"/>
+    <text x="26" y="146" font-size="11" font-weight="700" id="fw-bar-lbl">5% sample = 500 traces/day · $0.75/day · catches drift fast</text>
+    <text x="16" y="182" font-size="11" fill="var(--mut)" id="fw-sub">Async reservoir sampling scores 5% off the critical path—zero added TTFT.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="explicit">Explicit Only (👍/👎)</button>
+    <button data-m="implicit">Implicit + Async Judge ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Sample <input type="range" id="fw-rate" min="1" max="20" value="5" style="width:90px"> <b id="fw-rate-n">5%</b></label>
+  </div>
+  <div class="svg-lab-note" id="fw-note">Predict above, then toggle <b>Explicit Only</b> vs <b>Implicit + Async Judge</b> and drag the Sample slider.</div>
+</div>
 
+<hr class="sec-sep">
+<h2>2 · The picture to remember</h2>
+<div class="svg-lab" id="lab-ioag">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall: IOAG Flywheel</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step IOAG</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="ioag-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="ioag-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Capture traces to Eval and Curate to Golden Set">
+      <defs><marker id="m51m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="13" font-weight="700">1. Capture</text><text x="73" y="68" text-anchor="middle" font-size="10.5">PII-scrubbed + edits</text>
+      <path d="M136 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m51m)"/>
+      <rect x="176" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="13" font-weight="700">2. Eval/Curate</text><text x="233" y="67" text-anchor="middle" font-size="10.5">5% judge + active</text>
+      <path d="M292 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m51m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s5"/><text x="390" y="49" text-anchor="middle" font-size="13" font-weight="700">3. Upgrade</text><text x="390" y="68" text-anchor="middle" font-size="10.5">golden + SFT/DPO</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step IOAG</b> to zoom into every stage of the flywheel.</p>
+  </div>
+<svg data-steps id="ioag-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production AI data and feedback flywheel">
+<defs><marker id="a51" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a51)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M300 402H346V42H306" stroke-dasharray="5 4"/></g>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.6s" repeatCount="indefinite" path="M300,402 L346,402 L346,42 L306,42"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Capture scrubbed traces</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">prompt, retrieved docs, reply, latency</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Log implicit + explicit signals</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">edits, retries, accept rate, 👍/👎</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Async online evals + drift</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">sample 5% · alert on faithfulness/refusal</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Active learning curation</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">human labels high-disagreement failures</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Upgrade golden eval + SFT/DPO</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">every bug becomes a permanent test</text></g>
+</svg>
+  <div class="svg-lab-note" id="ioag-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Data flywheel = a flight data recorder + simulator updates.</b> Every time a pilot overrides autopilot (implicit feedback), the incident is replayed by engineers (active learning) and added to the flight simulator (golden eval set) so the fleet never repeats the same mistake.</div>
 <div class="box ana"><b>Online sampling = quality-control tasting in a chocolate factory.</b> You can’t bite every single candy bar on the conveyor belt (too slow and costly), so you pull a random 5% sample (reservoir sampling) to detect recipe drift early.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Implicit vs. Explicit Feedback</b><br><b>Explicit:</b> thumbs up/down or star ratings (sparse, skewed). <b>Implicit:</b> acceptance rate, user edit distance, immediate re-query, or human escalation (dense, unbiased).</div>
@@ -60,6 +117,7 @@ ls.create_feedback(
     comment="User kept 92% of drafted reply without rewrite",
 )</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why is thumbs-up/down alone a weak signal for improving AI quality?</b><br>Usually &lt;2% of users click rating buttons, and angry users over-index on thumbs-down. Implicit signals (accepted code completions, edit distance, re-asks) measure real utility on nearly every session.</div>
@@ -71,6 +129,29 @@ ls.create_feedback(
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Optimizing only for thumbs-up clicks (Goodhart’s Law) · Logging unmasked PII into feedback datasets · Fine-tuning on noisy unverified user outputs without human/judge filtering (model collapse).</div>
 
+<div class="svg-lab" id="lab-drift">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Healthy vs. Data Drift vs. Silent Model Drift</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-d="healthy">Healthy Baseline</button>
+    <button data-d="data">Data Drift (New Topics)</button>
+    <button data-d="model">Silent Model Drift</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Contrastive comparison of healthy baseline, data drift, and silent model drift">
+    <rect x="10" y="12" width="135" height="36" rx="8" class="s1"/><text x="77" y="34" text-anchor="middle" font-size="12" font-weight="700">Input Embeddings</text>
+    <path d="M148 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="dr-in-b" class="s3"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="dr-in-t">✓ Cosine shift &lt; 0.05 (stable user queries)</text>
+
+    <rect x="10" y="60" width="135" height="36" rx="8" class="s2"/><text x="77" y="82" text-anchor="middle" font-size="12" font-weight="700">Output / Refusals</text>
+    <path d="M148 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="dr-out-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="dr-out-t">✓ Faithfulness 0.92 · Schema errors 0.1%</text>
+
+    <rect x="10" y="108" width="135" height="36" rx="8" class="s4"/><text x="77" y="130" text-anchor="middle" font-size="12" font-weight="700">Flywheel Fix</text>
+    <path d="M148 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="dr-fix-b" class="s1"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="dr-fix-t">Keep sampling 5% async traces</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — IOAG:</b> <i>Spin your AI flywheel with IOAG.</i><br><b>I</b>mplicit signals · <b>O</b>nline sampled evals · <b>A</b>ctive learning curation · <b>G</b>olden regression + drift alerts.</div>
 <div class="box ana" data-palace data-e="👀,🧪,🎯,📉,🏆"><b>Memory palace: five stops at a test kitchen</b>
@@ -80,6 +161,7 @@ ls.create_feedback(
 <li><b>Spice gauge:</b> Alerts if supplier pepper potency suddenly shifts — <i>Drift detection</i>.</li>
 <li><b>Master recipe book:</b> Locks in every fix permanently — <i>Golden regression set</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Match each flywheel signal to the action your pipeline should trigger:</p>
 <div class="scroll"><table>
@@ -89,6 +171,7 @@ ls.create_feedback(
 <tr><td>Human reviewer corrects 50 tricky edge-case replies</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Reservoir Sampling)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -179,17 +262,84 @@ def reservoir_sample(stream, k, seed=42):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why pair implicit feedback with explicit thumbs-up/down ratings?","o":["Implicit signals (edits, retries, accept rate) cover nearly 100% of sessions vs. <2% explicit clicks","Explicit clicks cost extra API tokens","Implicit signals skip privacy checks","Thumbs-down is illegal in GDPR"],"a":0,"e":"Implicit behavioral signals eliminate sparse-click bias."},{"q":"Why run online LLM-as-judge evals asynchronously on a sample?","o":["To avoid adding judge latency and 2× cost to live user requests","Because judges cannot read JSON","To disable tracing","To bypass rate limits"],"a":0,"e":"Async sampling monitors production quality without slowing down users."},{"q":"What does active learning do in an AI flywheel?","o":["Labels only the easiest 100% confident examples","Prioritizes uncertain, escalated, or heavily edited traces for human review","Deletes all failed traces","Trains without an eval set"],"a":1,"e":"Focusing human review on high-disagreement/failure cases maximizes improvement per label."},{"q":"What space complexity does Reservoir Sampling use for a stream of 10 million traces?","o":["O(n)","O(k) — only the sample size","O(n log n)","O(n²)"],"a":1,"e":"Algorithm R keeps only k items in memory regardless of stream length."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how to build a self-improving AI data flywheel without slowing down live requests or leaking PII. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Capture PII-scrubbed production traces and log both explicit ratings and dense implicit signals like user edit distance and retries. Run an async LLM-as-judge over a uniform 5% sample (e.g., via reservoir sampling) to track quality and drift. Route low-confidence or escalated failures through active learning for human review, then promote verified fixes into your golden regression suite and SFT/DPO datasets.</details>
 <div data-teach data-prompt="Explain to a PM why implicit feedback + sampled online evals + active learning beat waiting for thumbs-down complaints."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Track implicit user signals (edits, retries) alongside explicit ratings.</li><li>Run async sampled online evals + drift alerts off the critical path.</li><li>Promote active-learning failures into permanent golden eval &amp; tuning sets.</li></ol></div>
 <p class="mut">Tomorrow (Day 52, Wed 10 Feb): AI Engineering Economics — Unit Economics, Build vs. Buy &amp; ROI. DSA: 0/1 Knapsack DP.</p>
-<div class="nav"><a href="../day-050-ai-security-redteam-pii/">← Day 50</a><span class="mut">Next day coming soon</span></div>
+<div class="nav"><a href="../day-050-ai-security-redteam-pii/">← Day 50</a><a href="../day-052-ai-economics-build-vs-buy/">Next: Day 52 →</a></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const fw=ML.$('#lab-flywheel-pred');if(!fw)return;
+  let fwMode='explicit',rateEl=ML.$('#fw-rate');
+  const updFw=()=>{
+    const r=+rateEl.value;ML.$('#fw-rate-n').textContent=r+'%';
+    const w=Math.min(508,Math.max(52,Math.round(r*25.4)));
+    const b=ML.$('#fw-bar');b.setAttribute('width',w);
+    b.setAttribute('class','svg-bar '+(r<=10?'s3':'s4'));
+    ML.$('#fw-bar-lbl').textContent=r+'% sample = '+(r*100)+' traces/day · $'+(r*0.15).toFixed(2)+'/day · '+(r>=3?'catches drift fast':'slow drift detection');
+    if(fwMode==='explicit'){
+      ML.$('#fw-sig-box').setAttribute('class','s5 svg-pulse');ML.$('#fw-sig-t').textContent='Explicit Only';ML.$('#fw-sig-s').textContent='120 clicks (1.2%)';
+      ML.$('#fw-out-box').setAttribute('class','s4');ML.$('#fw-out-t').textContent='Blind to 98.8%';ML.$('#fw-out-s').textContent='Skewed signal';
+    }else{
+      ML.$('#fw-sig-box').setAttribute('class','s3 svg-pulse');ML.$('#fw-sig-t').textContent='Implicit + Judge';ML.$('#fw-sig-s').textContent='100% behavioral';
+      ML.$('#fw-out-box').setAttribute('class','s3');ML.$('#fw-out-t').textContent='Full Coverage ✓';ML.$('#fw-out-s').textContent='Edits + retries';
+    }
+  };
+  fw.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){
+      ML.$$('#fw-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#fw-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Under 2% of users click 👍/👎, and angry users over-index. Track edits &amp; retries!':'❌ <b>Not quite!</b> Relying on 120 clicks misses 98.8% of sessions — click <b>Implicit + Async Judge ✓</b> to see the fix.';
+      ML.award('d51-pred',2,'Predicted feedback bias');
+    }
+    if(m){fwMode=m;ML.$$('#lab-flywheel-pred [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updFw();}
+  });
+  rateEl.oninput=updFw;
+
+  const iNote=ML.$('#ioag-note'),iSvg=ML.$('#ioag-svg'),iMac=ML.$('#ioag-macro');
+  const iInfo={
+    1:'<b>① Capture scrubbed traces:</b> Strip emails/keys before logging prompt, retrieved docs, reply, and latency.',
+    2:'<b>② Log signals:</b> Combine sparse 👍/👎 with dense implicit signals (edit distance, retries, escalations).',
+    3:'<b>③ Async online evals:</b> Score a 5% reservoir sample off the critical path; alert on faithfulness or refusal spikes.',
+    4:'<b>④ Active learning:</b> Route low-confidence or high-edit traces to human reviewers instead of easy FAQs.',
+    5:'<b>⑤ Upgrade golden eval + SFT/DPO:</b> Every production bug becomes a permanent regression test.'
+  };
+  ML.$('#lab-ioag').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-ioag [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));iSvg.style.display=z==='zoom'?'block':'none';iMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='ioag-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#ioag-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      iNote.textContent=on?'Memory test ON: tap each “???” box ①–⑤ to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#ioag-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');iNote.innerHTML=iInfo[nd.dataset.step];}
+  });
+
+  const drData={
+    healthy:[['s3','✓ Cosine shift < 0.05 (stable user queries)'],['s3','✓ Faithfulness 0.92 · Schema errors 0.1%'],['s1','Keep sampling 5% async traces']],
+    data:[['s5','⚠ Cosine shift +0.34 (new product / slang)'],['s4','~ Faithfulness 0.81 (missing docs in index)'],['s2','Re-index new docs + curate active-learning cases']],
+    model:[['s3','✓ Cosine shift < 0.04 (same user queries)'],['s5','✗ Refusal/JSON errors jumped 5× overnight!'],['s5','Pin snapshot ID + roll back alias immediately']]
+  };
+  ML.$('#lab-drift').onclick=e=>{
+    const d=e.target.dataset.d;if(!d)return;
+    ML.$$('#lab-drift button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+    const [a,b,c]=drData[d];
+    ML.$('#dr-in-b').setAttribute('class',a[0]);ML.$('#dr-in-t').textContent=a[1];
+    ML.$('#dr-out-b').setAttribute('class',b[0]);ML.$('#dr-out-t').textContent=b[1];
+    ML.$('#dr-fix-b').setAttribute('class',c[0]);ML.$('#dr-fix-t').textContent=c[1];
+  };
+});
+</script>
 </main></body></html>

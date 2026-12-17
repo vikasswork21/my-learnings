@@ -13,23 +13,85 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 13 ties together <mark>100M-Doc RAG</mark>, <mark>Multi-Tenant SaaS Platforms</mark>, <mark>Low-Latency Voice Design</mark>, <mark>Canary/Incident Ops</mark>, and <mark>Hiring Funnels</mark>.</li><li>Build a pure-Python <mark>audio buffer + barge-in state machine</mark> and <mark>1-fps frame-diff gate</mark> so you can unit-test interruption and token throttling without live mic hardware.</li><li>Mint <mark>ephemeral session tokens</mark> on your FastAPI backend and measure <mark>TTFA (Time to First Audio)</mark> on every turn.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 13 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 84–88. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-03-14" data-to="2027-03-18" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 12: End-to-End Multimodal Voice + Vision Copilot</h2>
 <div class="box key"><b>Goal.</b> Build a live Multimodal Copilot using <code>google-genai</code> Live API + FastAPI: (1) backend ephemeral-token / WebSocket bridge, (2) 1-fps visual keyframe-diff filter, (3) barge-in audio queue flush, (4) async non-blocking tool execution, and (5) TTFA latency logger.</div>
 
+<div class="svg-lab" id="lab-d89-bargein">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Barge-In Buffer Flush &amp; 1-fps Diff Gate (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d89-pred">
+    <span class="mut" style="align-self:center">AI has 12 audio chunks queued in <code>PlaybackBuffer</code>. User interrupts (<code>interrupted=True</code>). Without flushing, predict:</span>
+    <button data-p="a">AI keeps talking over the user</button>
+    <button data-p="b">TTFA gets faster</button>
+    <button data-p="c">Keyframe diff resets</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated PlaybackBuffer barge-in flush and 1-fps keyframe diff gate">
+    <defs><marker id="md89" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="146" height="68" rx="10" class="s1"/>
+    <text x="85" y="38" text-anchor="middle" font-size="11.5" font-weight="700">User Barge-In</text>
+    <text x="85" y="56" text-anchor="middle" font-size="10.5">interrupted = True</text>
+    <path d="M160 48H212" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md89)"/>
+    <circle r="4.5" fill="var(--warnb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M160,48 L212,48"/></circle>
+    <rect x="216" y="14" width="152" height="68" rx="10" class="s5 svg-pulse" id="d89-mid-b"/>
+    <text x="292" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d89-mid-t">PlaybackBuffer (12)</text>
+    <text x="292" y="56" text-anchor="middle" font-size="10.5" id="d89-mid-s">Queue NOT cleared</text>
+    <path d="M370 48H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md89)"/>
+    <rect x="412" y="14" width="116" height="68" rx="10" class="s5" id="d89-out-b"/>
+    <text x="470" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d89-out-t">Collision!</text>
+    <text x="470" y="56" text-anchor="middle" font-size="10.5" id="d89-out-s">Plays old 12 chunks</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">1-fps Keyframe-Diff Vision Token Burn (Static Screen %):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="254" height="24" rx="6" class="s3 svg-bar" id="d89-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="d89-bar-lbl">80% static screen → 80% vision tokens saved by should_send_frame()</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)">Toggle <b>flush_on_barge_in()</b> and slide Static Screen % to see both pure-Python modules in action.</text>
+    <rect x="16" y="190" width="508" height="22" rx="6" class="s5" id="d89-buf-b"/>
+    <text x="270" y="205" text-anchor="middle" font-size="11" font-weight="700" id="d89-buf-t">Buffer still holds 12 stale chunks → AI talks over user</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="noflush">No Flush (Overlap)</button>
+    <button data-mode="flush">flush_on_barge_in() ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Static Screen <input type="range" id="d89-stat" min="0" max="95" step="5" value="80" style="width:90px"> <b id="d89-stat-n">80%</b></label>
+  </div>
+  <div class="svg-lab-note" id="d89-note">Predict first above, then click <b>flush_on_barge_in()</b> to clear the deque in O(1) time.</div>
+</div>
+
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 12 Multimodal Voice and Vision Copilot">
+<div class="svg-lab" id="lab-d89-arch">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step KBTF</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d89-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d89-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Input Gate into Gemini Live into Barge-In & TTFA">
+      <defs><marker id="md89m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="125" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="12.5" font-weight="700">PCM + Diff Gate</text><text x="74" y="68" text-anchor="middle" font-size="10.5">drop static frames</text>
+      <path d="M139 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md89m)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s2 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ Gemini Live ]</text><text x="235" y="67" text-anchor="middle" font-size="10.5">aio.live.connect()</text>
+      <path d="M296 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md89m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s4"/><text x="390" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Flush + TTFA</text><text x="390" y="68" text-anchor="middle" font-size="10.5">barge-in + p95</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step KBTF</b> above to zoom into all five Project 12 stages.</p>
+  </div>
+<svg data-steps id="d89-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 12 Multimodal Voice and Vision Copilot">
 <defs><marker id="a89" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a89)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Audio + Keyframe-Diff In</text><text x="165" y="58" text-anchor="middle" font-size="12">16kHz PCM + send frame only on change</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Gemini Live Bidirectional</text><text x="165" y="148" text-anchor="middle" font-size="12">client.aio.live.connect() session</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Async Tool + Spoken Ack</text><text x="165" y="238" text-anchor="middle" font-size="12">run lookup without blocking audio</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Barge-In Queue Flush</text><text x="165" y="328" text-anchor="middle" font-size="12">clear speaker buffer on interrupted</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Log TTFA + Transcripts</text><text x="165" y="418" text-anchor="middle" font-size="12">track p50/p95 Time-to-First-Audio</text>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a89)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/><path d="M300 402H345V42H306" stroke-dasharray="5 4"/></g>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.4s" repeatCount="indefinite" path="M300,402 L345,402 L345,42 L306,42"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Audio + Keyframe-Diff In</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">16kHz PCM + send frame only on change</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Gemini Live Bidirectional</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">client.aio.live.connect() session</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Async Tool + Spoken Ack</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">run lookup without blocking audio</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Barge-In Queue Flush</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">clear speaker buffer on interrupted</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Log TTFA + Transcripts</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">track p50/p95 Time-to-First-Audio</text></g>
 </svg>
+  <div class="svg-lab-note" id="d89-arch-note">Tap any box ①–⑤ to inspect its module, or toggle <b>🙈 Test Memory</b> to test yourself on KBTF.</div>
+</div>
 
 <div class="box ana"><b>Analogy: a live TV sports commentator with a stats producer.</b> The commentator (Live model) watches the field (keyframe diffs), stops immediately if the co-host jumps in (barge-in flush), and keeps talking smoothly while the producer (async tool) pulls up player stats!</div>
 
@@ -62,6 +124,22 @@ class PlaybackBuffer:
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Leaving API keys in frontend JS · Forgetting to clear <code>PlaybackBuffer</code> on <code>interrupted</code> · Sending 30 identical screen frames per second.</div>
 
+<div class="svg-lab" id="lab-d89-cmp">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Security &amp; Testability Architecture</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="auth">Browser API Key vs. Ephemeral Token</button>
+    <button data-q="test">Live Mic CI vs. Pure-Python Pytest</button>
+  </div>
+  <svg viewBox="0 0 520 112" role="img" aria-label="Contrastive comparison of auth and testing strategies">
+    <rect x="10" y="12" width="130" height="38" rx="8" class="s5"/><text x="75" y="35" text-anchor="middle" font-size="12" font-weight="700" id="d89-l1">Naive Setup</text>
+    <path d="M144 31H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="12" width="308" height="38" rx="8" id="d89-b1" class="s5"/><text x="356" y="35" text-anchor="middle" font-size="11.5" id="d89-t1">✗ Master Gemini key exposed in client JS bundle</text>
+    <rect x="10" y="62" width="130" height="38" rx="8" class="s3"/><text x="75" y="85" text-anchor="middle" font-size="12" font-weight="700" id="d89-l2">Project 12</text>
+    <path d="M144 81H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="62" width="308" height="38" rx="8" id="d89-b2" class="s3"/><text x="356" y="85" text-anchor="middle" font-size="11.5" id="d89-t2">✓ FastAPI mints short-lived token / WS proxy</text>
+  </svg>
+</div>
+
 <h3>Memory hooks</h3>
 <div class="box key"><b>Acronym — KBTF:</b> <i>Build Project 12 cleanly with KBTF.</i><br><b>K</b>eyframe diff · <b>B</b>arge-in buffer flush · <b>T</b>ool async ack · <b>F</b>ast TTFA telemetry.</div>
 <div class="box ana" data-palace data-e="🖼️,🛑,⚡,⏱️,🔐"><b>Memory palace: five stops at a live broadcast booth</b>
@@ -71,6 +149,7 @@ class PlaybackBuffer:
 <li><b>TTFA stopwatch:</b> Logs Time-to-First-Audio p95 — <i>TTFA</i>.</li>
 <li><b>Day-pass token:</b> Keeps master API key on server — <i>Auth</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question (with today’s DSA: Container With Most Water)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -150,17 +229,91 @@ assert max_area([5]) == 0 and max_area([]) == 0, "too short"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why isolate PlaybackBuffer and keyframe diffing in pure Python modules?","o":["So pytest can verify barge-in flush and throttling in 5 ms without live mic/speaker hardware","Because FastAPI cannot import deque","To skip Live API","To disable WebSockets"],"a":0,"e":"Pure logic modules make real-time edge cases testable in CI."},{"q":"What does TTFA measure in a Voice Copilot?","o":["Time from end of user speech to first audio chunk playing back","Total call duration","GPU temperature","Video resolution"],"a":0,"e":"TTFA directly captures conversational responsiveness."},{"q":"Why never put long-lived Gemini API keys in browser JS?","o":["Client JS is public; mint ephemeral tokens on your backend or proxy via WebSocket","Browsers forbid strings","WebSockets encrypt keys poorly","To reduce frame rate"],"a":0,"e":"Keep master credentials strictly server-side."},{"q":"In Container With Most Water, why always move the shorter pointer inward?","o":["Moving the taller pointer can never increase min(h[l], h[r]) while width shrinks","Because height is sorted","To use O(n) space","To find the minimum area"],"a":0,"e":"Only replacing the shorter limiting wall can beat the current area."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Walk through Project 12’s realtime audio/vision pipeline and unit-test strategy. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>My backend proxies or mints ephemeral tokens for a bidirectional <code>google-genai</code> Live session. A 1-fps keyframe-diff gate drops redundant screen frames, async tool tasks speak a quick ack without blocking audio, and a <code>PlaybackBuffer</code> flushes queued chunks instantly on barge-in—all unit-tested offline in pytest alongside p95 TTFA logging.</details>
 <div data-teach data-prompt="Explain to a peer how PlaybackBuffer, keyframe diffing, and async tool acks keep a multimodal copilot responsive."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Unit-test barge-in buffer flush and keyframe diffing in pure Python.</li><li>Keep master API keys on the backend and log p95 TTFA.</li><li>Run tool calls asynchronously so audio never stalls.</li></ol></div>
 <p class="mut">Tomorrow (Day 90, Sat 20 Mar): Project 12 Day 2 — Ship Multimodal Copilot + Week 13 Interview Prep (5 Technical + 1 HR).</p>
 <div class="nav"><a href="../day-088-resume-outreach-hiring-funnel/">← Day 88</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const lab=ML.$('#lab-d89-bargein'),statEl=ML.$('#d89-stat');
+  let mode='noflush';
+  const upd=()=>{
+    const s=+statEl.value; ML.$('#d89-stat-n').textContent=s+'%';
+    const w=Math.max(40,Math.round((100-s)/100*508));
+    const bar=ML.$('#d89-bar');
+    bar.setAttribute('width',w);
+    bar.setAttribute('class','svg-bar '+(s>=60?'s3':s>=30?'s4':'s5'));
+    ML.$('#d89-bar-lbl').textContent=`${s}% static screen → ${s}% vision tokens saved by should_send_frame()`;
+    if(mode==='noflush'){
+      ML.$('#d89-mid-b').setAttribute('class','s5 svg-pulse');
+      ML.$('#d89-mid-t').textContent='PlaybackBuffer (12)';
+      ML.$('#d89-mid-s').textContent='Queue NOT cleared';
+      ML.$('#d89-out-b').setAttribute('class','s5');
+      ML.$('#d89-out-t').textContent='Collision!';
+      ML.$('#d89-out-s').textContent='Plays old 12 chunks';
+      ML.$('#d89-buf-b').setAttribute('class','s5');
+      ML.$('#d89-buf-t').textContent='Buffer still holds 12 stale chunks → AI talks over user';
+    }else{
+      ML.$('#d89-mid-b').setAttribute('class','s3 svg-pulse');
+      ML.$('#d89-mid-t').textContent='PlaybackBuffer (0)';
+      ML.$('#d89-mid-s').textContent='dropped = 12 chunks ✓';
+      ML.$('#d89-out-b').setAttribute('class','s3');
+      ML.$('#d89-out-t').textContent='Instant Pivot ✓';
+      ML.$('#d89-out-s').textContent='Listens to user cleanly';
+      ML.$('#d89-buf-b').setAttribute('class','s3');
+      ML.$('#d89-buf-t').textContent='flush_on_barge_in() cleared 12 chunks in <1 ms ✓';
+    }
+  };
+  lab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d89-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d89-note').innerHTML=p==='a'?'✅ <b>Correct!</b> Without flushing the deque, those 12 queued audio chunks keep playing over the user’s interruption.':'❌ <b>Not quite!</b> Queued chunks keep playing in the speaker until flushed — click <b>flush_on_barge_in()</b> to see the fix.';
+      ML.award('d89-pred',2,'Predicted barge-in buffer collision');
+    }
+    if(m){mode=m;ML.$$('#lab-d89-bargein [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));upd();}
+  });
+  statEl.oninput=upd; upd();
+
+  const aNote=ML.$('#d89-arch-note'),aSvg=ML.$('#d89-svg'),aMacro=ML.$('#d89-macro');
+  const aInfo={
+    1:'<b>① Audio + Keyframe-Diff In:</b> <code>frame_filter.py</code> suppresses unchanged screen frames while streaming 16kHz PCM.',
+    2:'<b>② Gemini Live Bidirectional:</b> <code>live_bridge.py</code> opens <code>client.aio.live.connect()</code> over WebSocket.',
+    3:'<b>③ Async Tool + Spoken Ack:</b> Non-blocking tasks fetch data while the model keeps conversational flow.',
+    4:'<b>④ Barge-In Queue Flush:</b> <code>audio_buffer.py</code> clears all queued output chunks immediately on <code>interrupted</code>.',
+    5:'<b>⑤ Log TTFA + Transcripts:</b> Records p50/p95 Time-to-First-Audio and transcripts for evals.'
+  };
+  ML.$('#lab-d89-arch').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d89-arch [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));aSvg.style.display=z==='zoom'?'block':'none';aMacro.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d89-blank'){const on=e.target.classList.toggle('on');ML.$$('#d89-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));aNote.textContent=on?'Memory test ON: tap each “???” box to recall KBTF!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d89-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');aNote.innerHTML=aInfo[nd.dataset.step];}
+  });
+
+  const cmp={
+    auth:['Naive Setup','s5','✗ Master Gemini key exposed in client JS bundle','Project 12','s3','✓ FastAPI mints short-lived token / WS proxy'],
+    test:['Live Mic CI','s5','✗ Flaky CI — requires audio hardware & paid API','Pure Python','s3','✓ pytest tests PlaybackBuffer & diff in 5 ms']
+  };
+  ML.$('#lab-d89-cmp').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-d89-cmp button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [l1,c1,t1,l2,c2,t2]=cmp[q];
+    ML.$('#d89-l1').textContent=l1; ML.$('#d89-b1').setAttribute('class',c1); ML.$('#d89-t1').textContent=t1;
+    ML.$('#d89-l2').textContent=l2; ML.$('#d89-b2').setAttribute('class',c2); ML.$('#d89-t2').textContent=t2;
+  };
+});
+</script>
 </main></body></html>

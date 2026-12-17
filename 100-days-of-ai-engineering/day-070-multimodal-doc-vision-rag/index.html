@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Traditional PDF OCR pipelines</mark> shred multi-column layouts, footnotes, charts, and merged table cells before text ever reaches the LLM.</li><li><mark>Vision-Language RAG (ColPali style)</mark> renders each PDF page as an image, embeds visual page patches directly with a VLM, and feeds the top-<code>k</code> <mark>page images</mark> straight to a multimodal LLM!</li><li>Use <mark>late-interaction (MaxSim)</mark> or hybrid text+image page retrieval so visual diagrams and exact text keywords both rank accurately.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 69’s <b>TDCS</b> acronym and explain why A2A services propagate <code>X-Trace-Id</code>. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Enterprise PDFs are full of bar charts, CAD diagrams, and nested tables where plain text extraction fails silently. <mark>Multimodal Document RAG</mark> treats each page as a rich visual document—embedding page screenshots directly with a Vision-Language Model (<mark>ColPali</mark>) and passing the retrieved page images straight to a VLM to answer with full layout fidelity.</div>
 <div class="scroll"><table>
@@ -25,23 +27,87 @@
 <tr><td>Trade-off: page images cost more storage/vision tokens than plain text.</td><td>When to use fast text RAG vs. Vision-Language RAG: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-colpali">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Naive OCR vs. ColPali Vision RAG (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d70-pred">
+    <span class="mut" style="align-self:center">Query: <i>“What was Q3 margin in the bar chart?”</i> on a 2-column PDF. Naive <code>pypdf</code> runs. Predict:</span>
+    <button data-p="a">Reads bar height</button>
+    <button data-p="b">Scrambles columns, misses chart</button>
+    <button data-p="c">Auto-crops PNG</button>
+  </div>
+  <svg viewBox="0 0 540 230" role="img" aria-label="Animated Naive OCR vs ColPali Vision-Language RAG diagram">
+    <defs><marker id="md70" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="165" height="72" rx="10" class="s1"/>
+    <text x="94" y="36" text-anchor="middle" font-size="12" font-weight="700">DENSE PDF PAGE</text>
+    <text x="94" y="55" text-anchor="middle" font-size="11" id="d70-in1">2-col text + bar chart</text>
+    <text x="94" y="73" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d70-in2">pypdf text dump</text>
+    <path d="M179 50H236" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md70)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M179,50 L236,50"/></circle>
+    <rect x="240" y="14" width="130" height="72" rx="10" class="s2 svg-pulse"/>
+    <text x="305" y="42" text-anchor="middle" font-size="12" font-weight="700">RETRIEVER</text>
+    <text x="305" y="62" text-anchor="middle" font-size="10.5" id="d70-ret">512-tok text chunks</text>
+    <path d="M372 50H408" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md70)"/>
+    <rect x="412" y="14" width="116" height="72" rx="10" class="s5" id="d70-out"/>
+    <text x="470" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d70-out1">BLIND!</text>
+    <text x="470" y="63" text-anchor="middle" font-size="10.5" id="d70-out2">Chart lost in OCR</text>
+    <line x1="20" y1="106" x2="520" y2="106" stroke="var(--warnb)" stroke-dasharray="6 4"/>
+    <rect x="175" y="95" width="190" height="22" rx="11" class="s5" id="d70-bdg-box"/>
+    <text x="270" y="110" text-anchor="middle" font-size="10.5" font-weight="700" id="d70-bdg">LAYOUT SHREDDED</text>
+    <text x="16" y="142" font-size="11.5" font-weight="700">Vision Token Cost by Top-k Retrieved Page PNGs:</text>
+    <rect x="16" y="154" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="154" width="165" height="24" rx="6" class="s3 svg-bar" id="d70-bar"/>
+    <text x="26" y="170" font-size="11" font-weight="700" id="d70-bar-lbl">Top-3 pages: ~1.5k vision tokens · sweet spot ✓</text>
+    <text x="16" y="204" font-size="11" fill="var(--mut)">Cap retrieved pages at top 3–5; sending 10+ full-res PNGs spikes VLM latency and cost.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="ocr">Naive OCR + Chunk</button>
+    <button data-mode="colpali">ColPali + VLM (The Fix ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Top-k Pages <input type="range" id="d70-k" min="1" max="10" value="3" style="width:90px"> <b id="d70-k-n">3</b></label>
+  </div>
+  <div class="svg-lab-note" id="d70-note">Make a prediction above, or toggle <b>Naive OCR + Chunk</b> vs. <b>ColPali + VLM</b> and drag Top-k Pages.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Vision-Language Document RAG pipeline">
+<div class="svg-lab" id="lab-vrag">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Pipeline</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d70-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d70-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Render Pages to MaxSim Patches to VLM Answer">
+      <defs><marker id="mm70" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="124" height="62" rx="10" class="s1"/><text x="74" y="49" text-anchor="middle" font-size="13" font-weight="700">Render PNGs</text><text x="74" y="68" text-anchor="middle" font-size="11">Skip brittle OCR</text>
+      <path d="M138 53H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm70)"/>
+      <rect x="178" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="13" font-weight="700">MaxSim Rank</text><text x="235" y="67" text-anchor="middle" font-size="10.5">Patch embeddings</text>
+      <path d="M294 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm70)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">VLM + Cite</text><text x="391" y="68" text-anchor="middle" font-size="11">Top 3–5 pages</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Pipeline</b> above to zoom into the full ColPali Vision RAG flow.</p>
+  </div>
+<svg data-steps id="d70-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Vision-Language Document RAG pipeline">
 <defs><marker id="a70" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a70)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Render PDF Pages as Images</text><text x="165" y="58" text-anchor="middle" font-size="12">skip brittle OCR &amp; table heuristics</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② VLM Patch Embeddings</text><text x="165" y="148" text-anchor="middle" font-size="12">ColPali encodes layout, charts &amp; text</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ MaxSim Query-to-Page Match</text><text x="165" y="238" text-anchor="middle" font-size="12">late interaction scores top-k pages</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Pass Page PNGs to VLM</text><text x="165" y="328" text-anchor="middle" font-size="12">reads tables, charts &amp; numbers visually</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Cite Page Number + Crop</text><text x="165" y="418" text-anchor="middle" font-size="12">verifiable visual provenance</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Render PDF Pages as Images</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">skip brittle OCR &amp; table heuristics</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② VLM Patch Embeddings</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">ColPali encodes layout, charts &amp; text</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ MaxSim Query-to-Page Match</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">late interaction scores top-k pages</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Pass Page PNGs to VLM</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">reads tables, charts &amp; numbers visually</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Cite Page Number + Crop</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">verifiable visual provenance</text></g>
 </svg>
+  <div class="svg-lab-note" id="d70-vrag-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>OCR vs. Vision-Language RAG = reading a shuffled transcript vs. looking at the actual slide.</b> If someone copies all text off a PowerPoint bar chart into Notepad, you lose which bar belongs to which year. Vision-Language RAG looks straight at the slide!</div>
 <div class="box ana"><b>Late-interaction MaxSim = matching every word in your question to the best patch on the page.</b> Instead of squishing an entire dense page into 1 vector, each region of the page keeps its own vector so “Q3 revenue” locks onto the exact table cell.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Vision-Language RAG (ColPali)</b><br>Indexing PDF pages directly as images using a VLM’s patch embeddings, eliminating complex OCR, layout-detection, and table-stitching pipelines.</div>
@@ -62,6 +128,21 @@ resp = client.models.generate_content(
     contents=[types.Part.from_bytes(data=page_bytes, mime_type="image/png"), "What was Q3 margin in the chart?"],
 )</code></pre>
 
+<div class="svg-lab" id="lab-fade70">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Page PNG → Visual Patches → MaxSim → Binary Quant</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Page PNG</button>
+    <button data-f="1">2. 1,024 Patches</button>
+    <button data-f="2">3. MaxSim Score</button>
+    <button data-f="3">4. Binary Quant</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from PDF page PNG to patches to MaxSim to binary quantization">
+    <g id="fade70-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="fade70-note">Step 1: PDF page 12 is rendered as a crisp <b>PNG image</b> preserving chart axes and table columns.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does naive PDF text extraction fail on two-column academic papers or financial tables?</b><br>Text extractors often read straight across column boundaries or scramble row/column alignment, feeding nonsense numbers to the LLM.</div>
@@ -73,6 +154,7 @@ resp = client.models.generate_content(
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Sending 20 full-res PNGs when top 3 pages suffice · Ignoring multi-vector RAM cost (use binary quantization!) · Using Vision RAG on pure plain-text Markdown docs where text RAG is 10× cheaper.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — RPVM:</b> <i>Read visual PDFs accurately with RPVM.</i><br><b>R</b>ender pages as images · <b>P</b>atch embeddings (ColPali) · <b>V</b>LM visual QA · <b>M</b>axSim + binary quant.</div>
 <div class="box ana" data-palace data-e="🖼️,🧩,🎯,👁️,📄"><b>Memory palace: five stops at an art &amp; blueprint archive</b>
@@ -82,6 +164,7 @@ resp = client.models.generate_content(
 <li><b>VLM magnifying glass:</b> Reads the chart directly — <i>VLM generation</i>.</li>
 <li><b>Page stamp:</b> Shows cited page PNG to user — <i>Visual provenance</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Choose <b>Text-Only RAG</b>, <b>Layout Parser (Docling)</b>, or <b>Vision-Language RAG (ColPali)</b> for each corpus:</p>
 <div class="scroll"><table>
@@ -91,6 +174,7 @@ resp = client.models.generate_content(
 <tr><td>Clean digital PDFs needing structured Markdown export</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: 2D Matrix Binary Search)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Master DSA Pattern)</span>
@@ -178,17 +262,101 @@ assert search_matrix([], 1) is False, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does Vision-Language RAG (ColPali) beat traditional OCR on financial/engineering PDFs?","o":["It embeds page images directly, preserving charts, diagrams, and table layouts","It removes all images","It is 10× smaller than plain text","It skips embeddings"],"a":0,"e":"Visual patch embeddings preserve spatial layout and chart visuals without brittle OCR rules."},{"q":"How does MaxSim late interaction score a query against a page?","o":["Sums each query token’s max similarity with any visual patch on that page","Averages all pixels into 1 number","Uses only page filenames","Runs OCR twice"],"a":0,"e":"Patch-level matching lets specific query terms lock onto exact regions of a dense page."},{"q":"How do you keep multi-vector Vision RAG RAM under control?","o":["Binary quantization (32× smaller) or coarse-to-fine two-stage retrieval","Send 50 pages per prompt","Disable vector search","Store raw BMPs in RAM"],"a":0,"e":"Binary quantization compresses patch vectors dramatically with minimal recall loss."},{"q":"In 2D Matrix Binary Search, how do you convert 1D index `mid` to `(row, col)`?","o":["divmod(mid, C)","divmod(mid, R)","mid % R, mid // R","mid * C"],"a":0,"e":"Row is mid // num_cols and column is mid % num_cols."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how Vision-Language RAG (ColPali) works and when you would choose it over plain-text RAG. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>When PDFs contain charts, schematics, or complex tables that OCR scrambles, Vision-Language RAG renders each page as an image, encodes visual patches with a VLM, and ranks pages using MaxSim late interaction (often binary-quantized for RAM efficiency). The top 3–5 retrieved page PNGs are then passed directly to a multimodal LLM, while plain-text Markdown corpora still use cheaper text RAG.</details>
 <div data-teach data-prompt="Explain to a teammate why ColPali-style Vision RAG replaces fragile OCR + table-extraction scripts on visual PDFs."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Use Vision-Language RAG on chart/table-heavy PDFs where OCR breaks layout.</li><li>Score pages with MaxSim patch matching + binary quantization.</li><li>Cap retrieved page images (top 3–5) and cite page numbers visually.</li></ol></div>
 <p class="mut">Tomorrow (Day 71, Mon 1 Mar · Start of Month 4!): Code Generation Agents, Sandboxed Execution &amp; SWE-Bench Patterns. DSA: Daily Temperatures (Monotonic Stack).</p>
 <div class="nav"><a href="../day-069-ship-graphrag-a2a-mesh/">← Day 69</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const c=ML.$('#lab-colpali'),kEl=ML.$('#d70-k');
+  let mode='ocr';
+  const updK=()=>{
+    const k=+kEl.value; ML.$('#d70-k-n').textContent=k;
+    const tok=(k*0.5).toFixed(1),w=Math.min(508,Math.round(k*50.8));
+    const cls=k<=4?'s3':k<=6?'s4':'s5';
+    const note=k<=4?'sweet spot ✓':k<=6?'getting heavy':'too many pages — high VLM latency!';
+    const b=ML.$('#d70-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar '+cls);
+    ML.$('#d70-bar-lbl').textContent=`Top-${k} pages: ~${tok}k vision tokens · ${note}`;
+    if(mode==='ocr'){
+      ML.$('#d70-in2').textContent='pypdf text dump';
+      ML.$('#d70-ret').textContent='512-tok text chunks';
+      ML.$('#d70-out').setAttribute('class','s5');
+      ML.$('#d70-out1').textContent='BLIND!'; ML.$('#d70-out2').textContent='Chart lost in OCR';
+      ML.$('#d70-bdg-box').setAttribute('class','s5'); ML.$('#d70-bdg').textContent='LAYOUT SHREDDED';
+    }else{
+      ML.$('#d70-in2').textContent='Page PNG (1024 patches)';
+      ML.$('#d70-ret').textContent='MaxSim + BM25 hybrid';
+      ML.$('#d70-out').setAttribute('class','s3');
+      ML.$('#d70-out1').textContent='Q3 = 24% ✓'; ML.$('#d70-out2').textContent='Cites Page 12 PNG';
+      ML.$('#d70-bdg-box').setAttribute('class','s3'); ML.$('#d70-bdg').textContent='FULL VISUAL FIDELITY';
+    }
+  };
+  c.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#d70-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d70-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Plain <code>pypdf</code> scrambles 2-column reading order and misses bar-chart heights — toggle <b>ColPali + VLM</b> to see the fix.':'❌ <b>Not quite!</b> Naive text extraction cannot see bar charts and scrambles multi-column layouts.';
+      ML.award('d70-pred',2,'Predicted OCR layout failure');
+    }
+    if(m){mode=m; ML.$$('#lab-colpali [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); updK();}
+  });
+  kEl.oninput=updK;
+
+  const vNote=ML.$('#d70-vrag-note'),vSvg=ML.$('#d70-svg'),vMacro=ML.$('#d70-macro');
+  const vInfo={
+    1:'<b>① Render Pages:</b> Convert each PDF page to a PNG so tables, charts, and diagrams stay intact.',
+    2:'<b>② Patch Embeddings:</b> ColPali encodes the page into ~1,024 visual patch vectors.',
+    3:'<b>③ MaxSim Match:</b> Sums each query token’s max similarity to any patch on the page.',
+    4:'<b>④ VLM Visual QA:</b> Pass the top 3–5 page PNGs directly to a multimodal LLM (e.g., Gemini).',
+    5:'<b>⑤ Visual Provenance:</b> Return the exact page number and visual crop so users verify at a glance.'
+  };
+  ML.$('#lab-vrag').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-vrag [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      vSvg.style.display=z==='zoom'?'block':'none'; vMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='d70-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d70-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      vNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d70-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      vNote.innerHTML=vInfo[nd.dataset.step];
+    }
+  });
+
+  const fStage=ML.$('#fade70-stage'),fNote=ML.$('#fade70-note');
+  const fViews=[
+    `<rect x="40" y="24" width="420" height="80" rx="10" class="s1"/><text x="250" y="54" text-anchor="middle" font-size="13.5" font-weight="700">report_page_12.png (2-Col + Bar Chart)</text><text x="250" y="78" text-anchor="middle" font-size="11.5" fill="var(--mut)">Q1: 18%  ·  Q2: 21%  ·  Q3: 24% (visual bars)</text>`,
+    `<g><rect x="24" y="28" width="160" height="72" rx="8" class="s2"/><text x="104" y="56" text-anchor="middle" font-size="12" font-weight="700">32×32 Patch Grid</text><text x="104" y="76" text-anchor="middle" font-size="10.5">1,024 visual vectors</text><path d="M190 64H245" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="250" y="28" width="225" height="72" rx="8" class="s2 svg-pulse"/><text x="362" y="56" text-anchor="middle" font-size="12" font-weight="700">Patch #412 = Q3 Bar</text><text x="362" y="76" text-anchor="middle" font-size="10.5">[0.41, −0.22, 0.89 …] (128-d)</text></g>`,
+    `<g><rect x="20" y="24" width="175" height="80" rx="8" class="s3"/><text x="107" y="54" text-anchor="middle" font-size="12" font-weight="700">Query Token “Q3”</text><text x="107" y="74" text-anchor="middle" font-size="10.5">max cos(q, patch) = 0.91</text><path d="M200 64H245" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="250" y="24" width="230" height="80" rx="8" class="s3"/><text x="365" y="54" text-anchor="middle" font-size="12" font-weight="700">MaxSim = Σ max_j(q_i · p_j)</text><text x="365" y="74" text-anchor="middle" font-size="10.5">Page 12 ranks #1!</text></g>`,
+    `<g><rect x="24" y="28" width="210" height="72" rx="9" class="s4"/><text x="129" y="55" text-anchor="middle" font-size="12.5" font-weight="700">Float32 → Binary (1-bit)</text><text x="129" y="76" text-anchor="middle" font-size="11">32× smaller RAM footprint</text><rect x="266" y="28" width="210" height="72" rx="9" class="s3"/><text x="371" y="55" text-anchor="middle" font-size="12.5" font-weight="700">VLM Reads Page 12</text><text x="371" y="76" text-anchor="middle" font-size="11">“Q3 margin was 24%.”</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: PDF page 12 is rendered as a crisp <b>PNG image</b> preserving chart axes and table columns.',
+    'Step 2: ColPali divides the page into <b>1,024 visual patches</b> so each region keeps its own vector.',
+    'Step 3: <b>MaxSim</b> locks each query word onto the highest-scoring patch on the page.',
+    'Step 4: <b>Binary quantization</b> shrinks patch vectors 32× in RAM; top-3 PNGs go to Gemini for the final answer.'
+  ];
+  const setF=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-fade70 button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-fade70').onclick=e=>{if(e.target.dataset.f!==undefined)setF(+e.target.dataset.f)}; setF(0);
+});
+</script>
 </main></body></html>

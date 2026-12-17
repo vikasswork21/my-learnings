@@ -12,9 +12,11 @@
 <div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Token ≈ 4 characters. Tokens set what fits, what you pay and how long you wait.</li><li>Input + output share one window; chats resend the whole history each turn.</li><li>Cost = in × price + out × price. Wait = first-token time + output ÷ speed.</li></ol></div>
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min, before new material)</h2>
 <div class="box why">Close everything. Redraw Day 1’s 6-box flowchart and say the TTNLP acronym aloud. Then peek. Two minutes of struggling now is worth more than a re-read.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Everything an LLM does is measured in <mark>tokens</mark>. Tokens decide <mark>what fits</mark> (context window), <mark>what you pay</mark> (cost) and <mark>how long you wait</mark> (latency).</div>
 <div class="scroll"><table>
@@ -23,6 +25,7 @@
 <tr><td>Context window = max tokens the model can see at once (input + output).</td><td>What would I lose if my chat history got too long? ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 360 350" role="img" aria-label="A vertical bar showing the context window split into system prompt, chat history, retrieved documents, your question and room for the answer">
 <rect class="s1 svg-pulse" x="20" y="10" width="150" height="40"/><rect class="s2 svg-pulse" x="20" y="50" width="150" height="110"/><rect class="s3 svg-pulse" x="20" y="160" width="150" height="70"/><rect class="s4 svg-pulse" x="20" y="230" width="150" height="30"/><rect class="s5 svg-pulse" x="20" y="260" width="150" height="50"/>
@@ -31,6 +34,38 @@
 <text x="95" y="335" text-anchor="middle" font-size="12">Everything must fit: input + output ≤ window limit</text>
 </svg>
 
+<div class="svg-lab" id="lab-d2-window">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Context-Window Budget &amp; “Lost in the Middle”</b><span class="pill pill-pat">Dual Coding</span></div>
+  <svg viewBox="0 0 540 190" role="img" aria-label="Interactive stacked context window bar and U-shaped recall curve">
+    <text x="14" y="22" font-size="11.5" font-weight="700">8,000-Token Context Window Budget (Input + Output):</text>
+    <rect x="14" y="32" width="512" height="28" rx="6" fill="var(--bg)" stroke="var(--bd)"/>
+    <rect id="d2w-sys" x="14" y="32" width="32" height="28" rx="4" class="s1 svg-bar"/>
+    <rect id="d2w-his" x="46" y="32" width="128" height="28" class="s2 svg-bar"/>
+    <rect id="d2w-rag" x="174" y="32" width="96" height="28" class="s3 svg-bar"/>
+    <rect id="d2w-qry" x="270" y="32" width="13" height="28" class="s4 svg-bar"/>
+    <rect id="d2w-out" x="283" y="32" width="32" height="28" rx="4" class="s5 svg-bar"/>
+    <text x="14" y="78" font-size="10.5" fill="var(--mut)" id="d2w-lbl">Used: 4,200 / 8,000 tokens (53%) · Fits ✓</text>
+    <rect x="406" y="64" width="120" height="22" rx="11" id="d2w-badge" class="s3"/>
+    <text x="466" y="79" text-anchor="middle" font-size="10.5" font-weight="700" id="d2w-bt">FITS ✓</text>
+    <text x="14" y="108" font-size="11.5" font-weight="700">Model Recall Attention Across Window (Lost in the Middle):</text>
+    <path d="M24 122 Q 270 184 516 122" fill="none" stroke="var(--defb)" stroke-width="2.5" class="svg-flow"/>
+    <circle cx="34" cy="126" r="5" fill="var(--anab)" class="svg-pulse"/>
+    <circle cx="270" cy="153" r="5" fill="var(--warnb)" class="svg-pulse"/>
+    <circle cx="506" cy="126" r="5" fill="var(--anab)" class="svg-pulse"/>
+    <text x="24" y="176" font-size="10.5" font-weight="700">High recall (Start: System)</text>
+    <text x="270" y="176" text-anchor="middle" font-size="10.5" fill="var(--warnb)" font-weight="700">Low recall (Middle: Buried RAG)</text>
+    <text x="516" y="176" text-anchor="end" font-size="10.5" font-weight="700">High recall (End: Question)</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">History <input type="range" id="d2w-h" min="500" max="5000" step="250" value="2000" style="width:90px"> <b id="d2w-hn">2,000</b></label>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">RAG Docs <input type="range" id="d2w-r" min="0" max="4500" step="250" value="1500" style="width:90px"> <b id="d2w-rn">1,500</b></label>
+    <button class="on" data-out="500">Reserve 500 out</button>
+    <button data-out="2000">Reserve 2,000 out</button>
+  </div>
+  <div class="svg-lab-note" id="d2w-note">Drag <b>History</b> and <b>RAG Docs</b> or change <b>Output Reserve</b>. Notice how everything shares one fixed bar—and facts in the middle get the lowest recall.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Context window = whiteboard.</b> The model can only work with what’s on the board. When it’s full, the oldest notes get wiped. Nothing off the board exists for it.</div>
@@ -38,6 +73,7 @@
 <div class="box ana"><b>Latency = Hyderabad traffic.</b> First a wait before the vehicle moves (time to first token), then a steady speed (tokens per second).</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Token</b><br>A reusable chunk from a fixed vocabulary. Common words are 1 token; rare words split into pieces.</div>
@@ -48,6 +84,7 @@
 <div class="box def"><b>max_tokens</b><br>A cap you set on the answer length. Too low = the answer is cut off mid-sentence.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>5 · Worked numbers (illustrative prices, check your provider)</h2>
 <div class="scroll"><table>
 <tr><th>Question</th><th>Formula</th><th>Example</th></tr>
@@ -63,6 +100,30 @@ tokens = enc.encode("The famous Hyderabadi biryani")
 print(len(tokens), tokens)  # token count + token IDs</code></pre>
 <div class="box why"><b>Interview note — “Lost in the middle”:</b> Even when a prompt fits inside a 128k context window, models recall facts at the <b>very start</b> and <b>very end</b> much better than facts buried in the middle. Keep critical rules at the top and the question at the bottom.</div>
 
+<div class="svg-lab" id="lab-d2-tok">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Same Meaning, Different Token Cost</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-tk="en">English (6 tokens)</button>
+    <button data-tk="hi">Hindi (19 tokens)</button>
+    <button data-tk="py">Python Code (11 tokens)</button>
+  </div>
+  <svg viewBox="0 0 520 140" role="img" aria-label="Tokenization comparison across English, Hindi, and Python">
+    <defs><marker id="md2t" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="16" width="210" height="56" rx="9" class="s1"/>
+    <text x="115" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d2t-src">“The famous Hyderabadi biryani”</text>
+    <text x="115" y="58" text-anchor="middle" font-size="10.5" fill="var(--mut)" id="d2t-sub">29 chars · ~4.8 chars/token</text>
+    <path d="M224 44H268" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md2t)"/>
+    <rect x="272" y="16" width="238" height="56" rx="9" class="s2 svg-pulse" id="d2t-box"/>
+    <text x="391" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="d2t-chunks">[The][ famous][ Hyder][abadi][ bir][yani]</text>
+    <text x="391" y="58" text-anchor="middle" font-size="10.5" id="d2t-cnt">6 tokens · 1.0× baseline cost</text>
+    <text x="12" y="98" font-size="11" font-weight="700">Relative Cost &amp; Window Footprint:</text>
+    <rect x="12" y="108" width="498" height="18" rx="5" fill="var(--bg)"/>
+    <rect x="12" y="108" width="140" height="18" rx="5" class="s3 svg-bar" id="d2t-bar"/>
+  </svg>
+  <div class="svg-lab-note" id="d2t-note">English averages ~4 chars per token. Switch to <b>Hindi</b> or <b>Python</b> to see how tokenizer training data changes token count and cost.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why tokens and not words or letters?</b><br>A fixed vocabulary of reusable chunks handles any word, typo or new name, while keeping sequences much shorter than letters would.</div>
@@ -73,6 +134,7 @@ print(len(tokens), tokens)  # token count + token IDs</code></pre>
 </div>
 <div class="box warn"><b>Pitfalls:</b> assuming characters ≈ tokens · forgetting the answer shares the window · setting <code>max_tokens</code> so low that answers get cut off.</div>
 
+<hr class="sec-sep">
 <h2>7 · Levers you control</h2>
 <div class="scroll"><table>
 <tr><th>Goal</th><th>Do this</th></tr>
@@ -81,6 +143,26 @@ print(len(tokens), tokens)  # token count + token IDs</code></pre>
 <tr><td>Avoid overflow</td><td>Trim or summarise old history, retrieve only relevant chunks</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-d2-lat">
+  <div class="svg-lab-head"><b>⏱️ Interactive Motion: TTFT (Wait) + Decode Speed (Stream)</b><span class="pill pill-space">Latency Formula</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mod="fast">Fast Small Model (0.2s TTFT · 90 tok/s)</button>
+    <button data-mod="big">Large Heavy Model (1.4s TTFT · 35 tok/s)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Output <input type="range" id="d2l-out" min="100" max="800" step="100" value="400" style="width:85px"> <b id="d2l-on">400</b> tok</label>
+  </div>
+  <svg viewBox="0 0 520 130" role="img" aria-label="Latency breakdown into TTFT prefill wait and token streaming">
+    <text x="12" y="22" font-size="11.5" font-weight="700" id="d2l-title">Total Wait = 0.2s (TTFT) + 400 ÷ 90 (4.4s) = 4.6s</text>
+    <rect x="12" y="34" width="496" height="26" rx="6" fill="var(--bg)"/>
+    <rect id="d2l-ttft" x="12" y="34" width="22" height="26" rx="4" class="s5 svg-bar"/>
+    <rect id="d2l-dec" x="34" y="34" width="160" height="26" rx="4" class="s3 svg-bar"/>
+    <path d="M16 84H504" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow"/>
+    <circle r="5" fill="var(--defb)"><animateMotion id="d2l-anim" dur="2.2s" repeatCount="indefinite" path="M16,84 L504,84"/></circle>
+    <text x="12" y="110" font-size="10.5" fill="var(--mut)">Red = TTFT (prefill all input in parallel) · Green = streaming output (1 token at a time)</text>
+  </svg>
+  <div class="svg-lab-note" id="d2l-note">Streaming shows the first word right after <b>TTFT</b>, so a fast TTFT feels responsive even when the full answer takes several seconds.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>8 · Memory hooks</h2>
 <div class="box key"><b>Acronym: TCCL</b> → “<b>T</b>ea <b>C</b>ups <b>C</b>ost <b>L</b>ittle” = <b>T</b>okens, <b>C</b>ontext, <b>C</b>ost, <b>L</b>atency.</div>
 <div class="box ana" data-palace data-e="🔠,📋,🛺,⏳"><b>Memory palace: your study room, 4 stops.</b>
@@ -89,6 +171,7 @@ print(len(tokens), tokens)  # token count + token IDs</code></pre>
 <li><b>Desk:</b> an auto meter ticking up for every tile you read and a faster tick for every tile you write. <i>(Cost)</i></li>
 <li><b>Shelf:</b> an hourglass: sand waits before the first grain falls, then drips steadily. <i>(Latency)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>9 · Try it (15 min)</h2>
 <p>Use your provider’s token counter (or <code>tiktoken</code>) on these three and fill in:</p>
 <div class="scroll"><table><tr><th>Text</th><th>Characters</th><th>Tokens</th><th>Chars per token</th></tr>
@@ -96,12 +179,64 @@ print(len(tokens), tokens)  # token count + token IDs</code></pre>
 <tr><td>The same sentence in Hindi or Telugu</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
 <tr><td>A 3-line Python function</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: chat growth and token meter</h2>
 <div class="demo" id="sim"><b>Chat growth simulator</b> <span class="mut">(illustrative: window 8,000 · system 500 · 300 per turn · answer 500 · $2/M in, $8/M out)</span><br><label>Turns so far: <input id="tn" type="range" min="1" max="40" value="5"> <b id="tv">5</b></label><div class="meter"><i id="mf"></i></div><p id="ms"></p>
 <hr><b>Token meter</b> <span class="mut">(rough: 1 token ≈ 4 characters)</span><textarea id="tx" rows="2" placeholder="Type or paste text…"></textarea><p id="tk" class="mut"></p></div>
 <script>addEventListener('DOMContentLoaded',()=>{const $=ML.$,tn=$('#tn'),f=$('#mf');const up=()=>{const t=+tn.value,i=500+t*300,tot=i+500;$('#tv').textContent=t;f.style.width=Math.min(100,tot/80)+'%';f.classList.toggle('over',tot>8000);$('#ms').textContent='Input '+i+' tokens · cost per call $'+(i*2/1e6+500*8/1e6).toFixed(4)+' · '+(tot>8000?'⚠️ Overflow: oldest turns must be trimmed':'fits ✓ ('+(8000-tot)+' tokens left)')};
 tn.oninput=()=>{up();ML.award('sim-d2',3,'Simulator used')};up();
-$('#tx').oninput=e=>{const n=Math.ceil(e.target.value.length/4);$('#tk').textContent=e.target.value.length+' characters ≈ '+n+' tokens';ML.award('meter-d2',3,'Token meter used')}})</script>
+$('#tx').oninput=e=>{const n=Math.ceil(e.target.value.length/4);$('#tk').textContent=e.target.value.length+' characters ≈ '+n+' tokens';ML.award('meter-d2',3,'Token meter used')};
+
+// Interactive SVG 1: Context-Window Budget
+let d2Out=500;
+const updD2W=()=>{
+  const h=+$('#d2w-h').value,r=+$('#d2w-r').value,sys=500,qry=200,tot=sys+h+r+qry+d2Out,sc=512/8000;
+  $('#d2w-hn').textContent=h.toLocaleString(); $('#d2w-rn').textContent=r.toLocaleString();
+  const wSys=sys*sc,wH=h*sc,wR=r*sc,wQ=qry*sc,wO=d2Out*sc;
+  const setR=(id,x,w)=>{const el=$(id);el.setAttribute('x',Math.min(526,x));el.setAttribute('width',Math.max(0,Math.min(w,526-x)))};
+  let cx=14; setR('#d2w-sys',cx,wSys); cx+=wSys; setR('#d2w-his',cx,wH); cx+=wH; setR('#d2w-rag',cx,wR); cx+=wR; setR('#d2w-qry',cx,wQ); cx+=wQ; setR('#d2w-out',cx,wO);
+  const over=tot>8000,pct=Math.round(tot/80);
+  $('#d2w-lbl').textContent=`Used: ${tot.toLocaleString()} / 8,000 tokens (${pct}%) · ${over?'OVERFLOW by '+(tot-8000).toLocaleString()+' tok!':'Fits ✓'}`;
+  $('#d2w-badge').setAttribute('class',over?'s5':'s3'); $('#d2w-bt').textContent=over?'OVERFLOW ⚠️':'FITS ✓';
+  $('#d2w-note').innerHTML=over?'⚠️ <b>Window exceeded!</b> Either trim old chat history, retrieve fewer RAG chunks, or lower output reserve.':'✅ <b>Fits!</b> Put critical instructions in System (start) and the Question at the end so neither gets lost in the middle.';
+};
+$('#d2w-h').oninput=()=>{updD2W();ML.award('d2-win',2,'Explored context budget')};
+$('#d2w-r').oninput=()=>{updD2W();ML.award('d2-win',2,'Explored context budget')};
+ML.$$('#lab-d2-window [data-out]').forEach(b=>b.onclick=()=>{d2Out=+b.dataset.out;ML.$$('#lab-d2-window [data-out]').forEach(x=>x.classList.toggle('on',x===b));updD2W()});
+updD2W();
+
+// Interactive SVG 2: Tokenizer Comparison
+const d2TokData={
+  en:['“The famous Hyderabadi biryani”','29 chars · ~4.8 chars/token','[The][ famous][ Hyder][abadi][ bir][yani]','6 tokens · 1.0× baseline cost',140,'s3','English averages ~4 chars/token because BPE vocabularies are heavily English-weighted.'],
+  hi:['“प्रसिद्ध हैदराबादी बिरयानी”','27 chars · ~1.4 chars/token','[प्र][सि][द्ध][ है][द][रा][बा][दी][ बि][र][या][नी]…','19 tokens · 3.2× cost & context!',460,'s5','Same meaning in Hindi splits into <b>19 tokens</b> (3.2× cost and 3.2× less room in the context window)!'],
+  py:['def add(a, b): return a + b','27 chars · ~2.5 chars/token','[def][ add][(][a][,][ b][):][ return][ a][ +][ b]','11 tokens · 1.8× baseline cost',260,'s4','Code punctuation (<code>(</code>, <code>,</code>, <code>):</code>) splits into extra tokens compared to plain English prose.']
+};
+ML.$('#lab-d2-tok').onclick=e=>{
+  const k=e.target.dataset.tk; if(!k)return;
+  ML.$$('#lab-d2-tok button').forEach(b=>b.classList.toggle('on',b.dataset.tk===k));
+  const [src,sub,ch,cnt,w,cls,note]=d2TokData[k];
+  $('#d2t-src').textContent=src; $('#d2t-sub').textContent=sub; $('#d2t-chunks').textContent=ch; $('#d2t-cnt').textContent=cnt;
+  const bar=$('#d2t-bar'); bar.setAttribute('width',w); bar.setAttribute('class','svg-bar '+cls);
+  $('#d2t-note').innerHTML=note; ML.award('d2-tok',2,'Compared tokenizers');
+};
+
+// Interactive SVG 3: TTFT vs Throughput
+let d2Mod='fast';
+const updD2L=()=>{
+  const out=+$('#d2l-out').value; $('#d2l-on').textContent=out;
+  const [ttft,spd]=d2Mod==='fast'?[0.2,90]:[1.4,35];
+  const dec=out/spd,tot=ttft+dec,sc=496/25;
+  const wT=Math.max(8,ttft*sc),wD=Math.min(496-wT,dec*sc);
+  $('#d2l-ttft').setAttribute('width',wT);
+  $('#d2l-dec').setAttribute('x',12+wT); $('#d2l-dec').setAttribute('width',wD);
+  $('#d2l-title').textContent=`Total Wait = ${ttft.toFixed(1)}s (TTFT) + ${out} ÷ ${spd} (${dec.toFixed(1)}s) = ${tot.toFixed(1)}s`;
+  $('#d2l-anim').setAttribute('dur',Math.max(0.8,tot*0.4).toFixed(1)+'s');
+};
+$('#d2l-out').oninput=()=>{updD2L();ML.award('d2-lat',2,'Explored latency formula')};
+ML.$$('#lab-d2-lat [data-mod]').forEach(b=>b.onclick=()=>{d2Mod=b.dataset.mod;ML.$$('#lab-d2-lat [data-mod]').forEach(x=>x.classList.toggle('on',x===b));updD2L()});
+updD2L();
+})</script>
+<hr class="sec-sep">
 <h2>10 · Coding question: trim chat history to fit the window</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
@@ -202,13 +337,16 @@ except ValueError:
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q": "Roughly how many English characters make one token?", "o": ["1", "4", "10", "25"], "a": 1, "e": "About 4 characters, or ¾ of a word."}, {"q": "Why does a long chat cost more on every turn?", "o": ["The model gets tired", "The app resends the whole history each turn", "Tokens get more expensive", "Output tokens double each turn"], "a": 1, "e": "The model has no memory between calls, so history is resent."}, {"q": "What must fit inside the context window?", "o": ["Input only", "Output only", "Input plus output", "Neither"], "a": 2, "e": "Input and output share the same window."}, {"q": "First token after 0.5 s, then 400 tokens at 50 tokens/s. Total wait?", "o": ["0.5 s", "8 s", "8.5 s", "50.5 s"], "a": 2, "e": "0.5 + 400 ÷ 50 = 8.5 seconds."}]'></div>
+<hr class="sec-sep">
 <h2>11 · Outcome check (say it aloud)</h2>
 <p><b>Your chatbot gets slower and more expensive the longer a conversation runs. Explain why and give two fixes.</b></p>
 <details><summary>Model answer</summary>The model has no memory, so the app resends the whole history on every turn. Input tokens, cost and time to first token all grow each turn, and eventually the window overflows. Fixes: trim old messages to a token budget, summarise older turns, or retrieve only relevant pieces instead of resending everything.</details>
 
 <div data-teach data-prompt="Explain to someone, or to a mirror, why a chatbot gets slower and pricier as the chat grows, and two ways to fix it."></div>
+<hr class="sec-sep">
 <h2>12 · Spaced revision</h2>
 <div class="scroll"><table>
 <tr><th>When</th><th>Do this (active recall)</th></tr>

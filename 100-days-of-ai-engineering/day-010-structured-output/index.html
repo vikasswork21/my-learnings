@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Don’t just ask for JSON. Describe the shape as a schema (a Pydantic model) and use structured-output support, so the model has to return that shape.</li><li>Validate every answer before it reaches the rest of your app. Valid is not the same as correct: a perfectly formatted answer can still hold a wrong value.</li><li>Generate, check, decide: when validation fails, retry with the error, ask the model to fix it, or reject with a clear error. Cap the number of tries.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Redraw Day 9’s API call flow (build messages, send, model reads the list, read the response, append the reply) and recite SUA and TST. Then peek. Struggling first is the point.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Your code needs <mark>data</mark>, not a paragraph. So you describe the data you want as a <mark>schema</mark> (fields, types, required, allowed values) and ask the model to fill it in. Then you <mark>validate</mark> what comes back, because a model can still miss a field or break a rule. And since a correctly shaped answer can still be wrong, you also decide what to do with <mark>valid but wrong</mark> and with <mark>failed</mark> answers.</div>
 <div class="scroll"><table>
@@ -25,6 +27,7 @@
 <tr><td>Generate, check, decide: retry with the error, ask the model to fix it, or reject.</td><td>How many tries I would allow, and why: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: from schema to a decision">
 <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
@@ -36,6 +39,39 @@
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Decide</text><text x="165" y="418" text-anchor="middle" font-size="12">use it, retry with the error, or reject</text>
 </svg>
 
+<div class="svg-lab" id="lab-pydantic">
+  <div class="svg-lab-head"><b>🔁 Interactive Motion: Pydantic Validation &amp; Retry Loop</b><span class="pill pill-pat">Generate · Check · Decide</span></div>
+  <div class="svg-lab-ctl" id="py-ctl">
+    <button class="on" data-pm="pass1">Pass on Try 1 ✓</button>
+    <button data-pm="retry2">Fix on Try 2 (Retry w/ Error)</button>
+    <button data-pm="reject">Max Retries Exceeded ✗</button>
+    <button data-pm="wrong">Valid but Wrong (840 ≠ 480)</button>
+  </div>
+  <svg viewBox="0 0 540 190" role="img" aria-label="Animated Pydantic validation and retry loop">
+    <defs><marker id="mpy" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="20" width="136" height="68" rx="10" class="s1"/>
+    <text x="80" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="py-l-h">LLM Output (Try 1)</text>
+    <text x="80" y="64" text-anchor="middle" font-size="10.5" id="py-l-s">amount: 480.0</text>
+    <path d="M150 54H200" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mpy)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M150,54 L200,54"/></circle>
+    <rect x="204" y="20" width="144" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="276" y="44" text-anchor="middle" font-size="11.5" font-weight="700">Pydantic Validator</text>
+    <text x="276" y="64" text-anchor="middle" font-size="10" id="py-v-s">type · range · Literal</text>
+    <path d="M350 54H390" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mpy)"/>
+    <circle r="4" fill="var(--anab)" id="py-ok-dot"><animateMotion dur="1.4s" repeatCount="indefinite" path="M350,54 L390,54"/></circle>
+    <rect x="394" y="20" width="134" height="68" rx="10" class="s3" id="py-r-box"/>
+    <text x="461" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="py-r-h">ACCEPTED ✓</text>
+    <text x="461" y="64" text-anchor="middle" font-size="10.5" id="py-r-s">Receipt(480.0)</text>
+    <path d="M276 90V145H80V92" stroke="var(--warnb)" stroke-width="2" fill="none" class="svg-flow" id="py-err-path" opacity="0.2" marker-end="url(#mpy)"/>
+    <circle r="4.5" fill="var(--warnb)" id="py-err-dot" opacity="0"><animateMotion dur="2s" repeatCount="indefinite" path="M276,90 L276,145 L80,145 L80,92"/></circle>
+    <rect x="118" y="132" width="180" height="24" rx="10" class="s5" id="py-err-badge" opacity="0.25"/>
+    <text x="208" y="148" text-anchor="middle" font-size="10" font-weight="700" id="py-err-lbl">ValidationError → Retry Loop</text>
+    <text x="14" y="178" font-size="10.5" fill="var(--mut)" id="py-sub">Cap retries (e.g. max 2–3) so broken outputs don’t loop forever and burn tokens.</text>
+  </svg>
+  <div class="svg-lab-note" id="py-note">✅ <b>Pass on Try 1:</b> Every field matches the Pydantic schema, so your app receives a typed <code>Receipt</code> object.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>A schema = a form with boxes.</b> “Tell us about yourself” in free text gives you essays. A form with a name box, a date box in dd/mm/yyyy and an amount box gives the clerk something to process automatically. The schema is the form; the model fills it in.</div>
@@ -43,6 +79,7 @@
 <div class="box ana"><b>Generate, check, decide = a drive-through order.</b> If your order isn’t on the menu, the cashier asks you to repeat it once or twice (retry with the error). If it still isn’t on the menu, they say “sorry, we don’t have that” (reject), instead of asking forever.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Schema</b><br>A description of the data you expect: the fields, their types, which are required and which values are allowed.</div>
@@ -55,6 +92,7 @@
 <div class="box def"><b>Valid but wrong</b><br>An answer that passes every rule but holds an incorrect value, such as a well-formed amount that is the wrong number.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: valid is not the same as correct</h2>
 <div class="demo" id="vd"><p class="mut"><b>Receipt:</b> “Paid ₹480 at Paradise Biryani on 12 Nov 2026 for lunch.” <br>Schema: <code>merchant</code> text, <code>paid_on</code> a date like 2026-11-12, <code>amount</code> a number above 0, <code>category</code> one of food, travel, shopping, other. Pick one of five model replies and see how it fares.</p>
 <div class="ctl" id="vb"><button data-r="A">Reply A</button><button data-r="B">Reply B</button><button data-r="C">Reply C</button><button data-r="D">Reply D</button><button data-r="E">Reply E</button></div>
@@ -69,6 +107,7 @@ if(!ok)h+='<b>Verdict: invalid.</b> Retry with the error, ask the model to fix i
 else{const bad=Object.keys(T).filter(f=>r[f]!==T[f]);h+='<b>Check against the receipt</b><br>'+(bad.length?bad.map(f=>'<div>✗ '+f+' is '+r[f]+' but the receipt says '+T[f]+'</div>').join('')+'<b>Verdict: valid but wrong.</b> The schema cannot catch this.':'<div>✓ every field matches</div><b>Verdict: valid and correct.</b>')}
 o.innerHTML=h;seen.add(k);if(seen.size>=5)ML.award('valid-d10',5,'Valid vs correct')}})</script>
 
+<hr class="sec-sep">
 <h2>5 · The shape, the schema and the code</h2>
 <div class="scroll"><table>
 <tr><th>Approach</th><th>What you get</th><th>Risk</th></tr>
@@ -84,6 +123,33 @@ o.innerHTML=h;seen.add(k);if(seen.size>=5)ML.award('valid-d10',5,'Valid vs corre
 <tr><td>Allowed values</td><td><code>Literal["food", "travel", "shopping", "other"]</code></td><td>Stops invented categories like “lunch”</td></tr>
 <tr><td>Nested list</td><td><code>items: list[Item]</code></td><td>Line items with their own fields</td></tr>
 </table></div>
+
+<div class="svg-lab" id="lab-json-modes">
+  <div class="svg-lab-head"><b>🧱 Interactive Motion: Prompt JSON vs. JSON Mode vs. Schema</b><span class="pill pill-space">Reliability</span></div>
+  <div class="svg-lab-ctl" id="jm-ctl">
+    <button class="on" data-jm="0">1. “Reply in JSON”</button>
+    <button data-jm="1">2. JSON Mode</button>
+    <button data-jm="2">3. Pydantic Schema ✓</button>
+  </div>
+  <svg viewBox="0 0 540 130" role="img" aria-label="Comparison of prompt JSON, JSON mode, and Pydantic structured output">
+    <defs><marker id="mjm" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="20" width="150" height="76" rx="10" class="s1"/>
+    <text x="85" y="44" text-anchor="middle" font-size="11" font-weight="700" id="jm-1-h">PROMPT REQUEST</text>
+    <text x="85" y="64" text-anchor="middle" font-size="10.5" id="jm-1-s">“Please return JSON”</text>
+    <path d="M162 58H196" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mjm)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M162,58 L196,58"/></circle>
+    <rect x="200" y="20" width="150" height="76" rx="10" class="s2 svg-pulse"/>
+    <text x="275" y="44" text-anchor="middle" font-size="11" font-weight="700">MODEL OUTPUT</text>
+    <text x="275" y="62" text-anchor="middle" font-size="10" id="jm-2-1">“Sure! Here’s JSON:</text>
+    <text x="275" y="77" text-anchor="middle" font-size="10" id="jm-2-2">{total: 480}”</text>
+    <path d="M352 58H386" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mjm)"/>
+    <circle r="4" fill="var(--anab)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M352,58 L386,58"/></circle>
+    <rect x="390" y="20" width="140" height="76" rx="10" class="s5" id="jm-3-box"/>
+    <text x="460" y="44" text-anchor="middle" font-size="11" font-weight="700" id="jm-3-h">json.loads() CRASH</text>
+    <text x="460" y="64" text-anchor="middle" font-size="10.5" id="jm-3-s">Extra prose breaks parser</text>
+  </svg>
+  <div class="svg-lab-note" id="jm-note"><b>Ask politely:</b> Works 90% of the time, then crashes production when the model adds “Sure! Here is your JSON:”.</div>
+</div>
 <p class="mut">The shape of the code. Exact method names and error types depend on the library and its version, but the idea is the same everywhere:</p>
 <pre><code>from datetime import date
 from typing import Literal
@@ -101,6 +167,7 @@ try:
 except ValidationError as err:
     ...   # retry with the error, ask the model to fix it, or reject</code></pre>
 
+<hr class="sec-sep">
 <h2>⚡ Try it live: generate, check, decide</h2>
 <div class="demo" id="gd"><p class="mut">Pick how the model behaves and how many attempts you allow. Then see what your app does. (Scripted, for illustration.)</p>
 <div class="ctl" id="gs"><button data-s="2">Model fixes it on try 2</button><button data-s="3">Model fixes it on try 3</button><button data-s="99">Model never fixes it</button></div>
@@ -116,6 +183,7 @@ ML.$('#gs').onclick=e=>{const s=e.target.dataset.s;if(!s)return;sc=+s;run()};
 ML.$('#gm').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mx=+m;run()};
 run()})</script>
 
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why not just ask for JSON in the prompt?</b><br>The model predicts likely text. It may add a friendly sentence, drop a field or rename one. That works most of the time, and “most of the time” still crashes production. Structured output makes the shape part of the call instead of a polite request.</div>
@@ -126,6 +194,7 @@ run()})</script>
 </div>
 <div class="box warn"><b>Pitfalls:</b> trusting output because it looks well formatted · parsing with string slicing or regex · no cap on retries · treating a validation error as a crash · making every field optional so everything passes · not logging the failures.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym 1: SGCD</b> → “<b>S</b>ome <b>G</b>ood <b>C</b>hai <b>D</b>aily” = <b>S</b>chema, <b>G</b>enerate, <b>C</b>heck, <b>D</b>ecide.<br><b>Acronym 2: TRA</b> → “<b>T</b>ea, <b>R</b>usk, <b>A</b>lmonds” = what a validator checks: <b>T</b>ype, <b>R</b>ange, <b>A</b>llowed values.</div>
 <div class="box ana" data-palace data-e="📝,🗣️,✅,🤨,🔁"><b>Memory palace: an Irani café near Charminar, 5 stops.</b>
@@ -135,12 +204,14 @@ run()})</script>
 <li><b>Corner table:</b> a neatly written order for “chicken biryani” arrives, but the customer wanted veg and shakes their head. <i>(Valid but wrong)</i></li>
 <li><b>Exit:</b> a bounced order comes back twice with a sticky note, then a sign says “sorry, not on the menu”. <i>(Retry, then reject)</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Ten messy receipts (15 min)</h2>
 <p>Write 10 short, messy receipt texts: mix date styles (12/11/26, 12 Nov, yesterday), currency symbols, a missing date, a typo in the merchant name and one with two amounts. Define a <code>Receipt</code> schema with name, date, amount and category. Run all 10 through a structured-output call, then count how many come back valid and how many are valid but wrong. Fill in:</p>
 <div class="scroll"><table><tr><th>Receipt</th><th>Valid?</th><th>Correct?</th><th>What went wrong</th></tr>
 <tr><td>1</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>…</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>Totals</td><td>valid: __ / 10</td><td>correct: __ / 10</td><td>valid but wrong: __</td></tr></table></div>
 <p>Then answer in one line: which failures would a retry fix, and which need a reject or a person?</p>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: the worst burst of retries</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
@@ -238,17 +309,57 @@ for n in range(0, 7):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use structured-output support instead of asking for JSON in the prompt?","o":["It makes the model smarter","The shape is part of the call, so your code gets data in the schema you defined","It removes the need for any validation","It is always cheaper"],"a":1,"e":"Asking politely can fail. A schema makes the shape part of the request, and you still validate the result."},{"q":"A reply passes every rule, but the amount is the wrong number. What does that show?","o":["The schema is broken","Valid does not mean correct","Pydantic failed to run","The model can never be used"],"a":1,"e":"Validation checks the shape, not the truth. Check against the source, add consistency checks and run evals."},{"q":"A reply fails validation because of the date format. What is a sensible next step?","o":["Send the error back and retry, with a cap on attempts","Retry forever until it works","Ignore the error and use it anyway","Crash the app"],"a":0,"e":"Feeding the error back often fixes format problems. Cap the tries, then reject clearly."},{"q":"Which choice limits a category field to a fixed list of values?","o":["A fixed list of allowed values (an enum or Literal)","A plain string","An optional string","A list of numbers"],"a":0,"e":"An enum or Literal makes the validator reject invented values like lunch."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Your extraction feature passes validation on every receipt, but finance keeps finding wrong amounts. Explain how that can happen and what you would add, in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Validation only checks the shape: the type, the range and the allowed values. A number like 840 passes even when the receipt says 480, so the data can be valid but wrong. To catch it I would compare against the source, check that the line items add up to the total, spot-check a sample by hand and run an eval set of receipts with known answers. For answers that fail validation I would retry with the error a couple of times, then reject with a clear error and log it.</details>
 <div data-teach data-prompt="Explain to someone, or to a mirror, how you get reliable structured data from a model, why a valid answer can still be wrong, and what you do when validation fails."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Schema first, then structured output: the shape is part of the call (SGCD).</li><li>Validate type, range and allowed values (TRA), and remember valid is not correct.</li><li>Generate, check, decide: retry with the error, with a cap, then reject clearly.</li></ol></div>
 <p class="mut">Tomorrow (Day 11, Thu 31 Dec): tool and function calling by hand. DSA: sliding window (variable), longest unique substring.</p>
 <div class="nav"><a href="../day-009-llm-api-basics/">← Day 9</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const pyData={
+    pass1:{lh:'LLM Output (Try 1)',ls:'amount: 480.0',vs:'type · range · Literal',rc:'s3',rh:'ACCEPTED ✓',rs:'Receipt(480.0)',ep:'0.2',ed:'0',eb:'0.25',okd:'1',n:'✅ <b>Pass on Try 1:</b> Every field matches the Pydantic schema, so your app receives a typed <code>Receipt</code> object.'},
+    retry2:{lh:'LLM Output (Try 1→2)',ls:'“480” → fixed 480.0',vs:'Error fed back!',rc:'s3',rh:'FIXED ON TRY 2 ✓',rs:'Receipt(480.0)',ep:'1',ed:'1',eb:'1',okd:'1',n:'🔁 <b>Retry &amp; Repair:</b> Try 1 failed validation; sending the <code>ValidationError</code> back let the model fix it on Try 2.'},
+    reject:{lh:'LLM Output (Try 3/3)',ls:'category: “lunch”',vs:'Literal check failed',rc:'s5',rh:'REJECTED ✗',rs:'Raise clear error',ep:'1',ed:'1',eb:'1',okd:'0.2',n:'🛑 <b>Capped Retries:</b> After 3 failed attempts, stop retrying and return a clear error (or route to human review).'},
+    wrong:{lh:'LLM Output (Try 1)',ls:'amount: 840.0 (float)',vs:'Schema: ✓ PASS',rc:'s5',rh:'VALID BUT WRONG ⚠️',rs:'Receipt says ₹480!',ep:'0.2',ed:'0',eb:'0.25',okd:'1',n:'⚠️ <b>Valid ≠ Correct:</b> <code>840.0</code> is a valid positive float, so Pydantic passes it — only source/eval checks catch the wrong number!'}
+  };
+  ML.$('#py-ctl').addEventListener('click',e=>{
+    const m=e.target.dataset.pm; if(!m)return;
+    ML.$$('#py-ctl button').forEach(b=>b.classList.toggle('on',b.dataset.pm===m));
+    const d=pyData[m];
+    ML.$('#py-l-h').textContent=d.lh; ML.$('#py-l-s').textContent=d.ls; ML.$('#py-v-s').textContent=d.vs;
+    ML.$('#py-r-box').setAttribute('class',d.rc); ML.$('#py-r-h').textContent=d.rh; ML.$('#py-r-s').textContent=d.rs;
+    ML.$('#py-err-path').setAttribute('opacity',d.ep); ML.$('#py-err-dot').setAttribute('opacity',d.ed);
+    ML.$('#py-err-badge').setAttribute('opacity',d.eb); ML.$('#py-ok-dot').setAttribute('opacity',d.okd);
+    ML.$('#py-note').innerHTML=d.n;
+    ML.award('d10-py',2,'Explored validation loop');
+  });
+
+  const jmData=[
+    ['PROMPT REQUEST','“Please return JSON”','“Sure! Here’s JSON:','{total: 480}”','s5','json.loads() CRASH','Extra prose breaks parser','<b>Ask politely:</b> Works ~90% of the time, then crashes production when the model adds conversational filler.'],
+    ['JSON MODE','guarantee valid JSON','{"total": "₹480",',' "cat": "lunch"}','s4','WRONG SHAPE ⚠️','Valid JSON, wrong keys','<b>JSON mode:</b> Guarantees syntax, not your field names, types, or allowed enum values.'],
+    ['PYDANTIC SCHEMA','with_structured_output','{"amount": 480.0,',' "category": "food"}','s3','TYPED OBJECT ✓','Receipt(amount=480.0)','✅ <b>Structured output:</b> Constrains the output to your Pydantic schema, then you validate before use.']
+  ];
+  ML.$('#jm-ctl').addEventListener('click',e=>{
+    const i=e.target.dataset.jm; if(i===undefined)return;
+    ML.$$('#jm-ctl button').forEach(b=>b.classList.toggle('on',b.dataset.jm===i));
+    const d=jmData[+i];
+    ML.$('#jm-1-h').textContent=d[0]; ML.$('#jm-1-s').textContent=d[1];
+    ML.$('#jm-2-1').textContent=d[2]; ML.$('#jm-2-2').textContent=d[3];
+    ML.$('#jm-3-box').setAttribute('class',d[4]); ML.$('#jm-3-h').textContent=d[5]; ML.$('#jm-3-s').textContent=d[6];
+    ML.$('#jm-note').innerHTML=d[7];
+    ML.award('d10-jm',2,'Compared JSON reliability');
+  });
+});
+</script>
 </main></body></html>

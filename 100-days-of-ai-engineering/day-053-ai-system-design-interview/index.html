@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Never jump straight into drawing boxes: spend the first <mark>5 minutes clarifying</mark> scale (QPS), latency SLA (TTFT &amp; p95), accuracy bar, and compliance (PII/ACLs).</li><li>Do quick <mark>back-of-the-envelope math</mark> (peak QPS, tokens/day, monthly API/GPU cost, vector index RAM) so every architectural choice has numbers behind it.</li><li>Cover the <mark>full production loop</mark>: Gateway (DLP + Cache + Router) → Retrieval/Agent + Circuit Breaker → Streaming SSE/WebRTC → Evals + Flywheel.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 52’s <b>ORCB</b> acronym and explain why a 5-turn agent costs much more than 5× a single call. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">In a 45-minute AI System Design interview, interviewers test whether you think like a <mark>production engineer</mark>, not just a prompt writer. Follow the <mark>5-phase clock</mark>: (1) Clarify &amp; SLAs (0–5m), (2) Envelope Math (5–10m), (3) High-Level Architecture (10–22m), (4) Deep Dives on 2 bottlenecks (22–38m), and (5) Evals, Security &amp; Flywheel (38–45m).</div>
 <div class="scroll"><table>
@@ -25,23 +27,77 @@
 <tr><td>10–45m: Boxes + Deep Dives</td><td>Gateway/DLP + Cache + Hybrid RAG/Agent + Breaker + Online Evals: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-sd-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: 30-Second Envelope Math (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="sd-pred">
+    <span class="mut" style="align-self:center">2M vectors × 1536 dims × 4 bytes (float32). Predict raw vector RAM before HNSW index overhead:</span>
+    <button data-p="a">~120 MB</button>
+    <button data-p="b">~12 GB (2M × 6 KB)</button>
+    <button data-p="c">~1.2 TB</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated back-of-the-envelope QPS and vector RAM sizing">
+    <defs><marker id="m53s" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="142" height="68" rx="10" class="s1"/><text x="83" y="38" text-anchor="middle" font-size="12" font-weight="700" id="sd-req-t">864k req / day</text><text x="83" y="58" text-anchor="middle" font-size="10.5" fill="var(--mut)">÷ 86,400 sec/day</text>
+    <path d="M157 48H210" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m53s)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M157,48 L210,48"/></circle>
+    <rect x="214" y="14" width="136" height="68" rx="10" class="s2 svg-pulse" id="sd-qps-b"/><text x="282" y="38" text-anchor="middle" font-size="12" font-weight="700" id="sd-qps-t">10 Avg QPS</text><text x="282" y="58" text-anchor="middle" font-size="10.5" id="sd-qps-s">steady baseline</text>
+    <path d="M353 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m53s)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s3" id="sd-ram-b"/><text x="467" y="38" text-anchor="middle" font-size="12" font-weight="700">~12 GB RAM</text><text x="467" y="58" text-anchor="middle" font-size="10.5">+HNSW ≈ 18 GB</text>
+    <text x="16" y="118" font-size="11.5" font-weight="700">Gateway Capacity &amp; Monthly Token Spend (at $2 / 1M tokens, 2k tok/req):</text>
+    <rect x="16" y="130" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="130" width="220" height="24" rx="6" class="s3 svg-bar" id="sd-bar"/>
+    <text x="26" y="146" font-size="11" font-weight="700" id="sd-bar-lbl">10 QPS (avg) · ~51.8B tokens/mo · $103.7k/mo raw (cache + route cuts 70%)</text>
+    <text x="16" y="182" font-size="11" fill="var(--mut)" id="sd-sub">Anchor: 86,400 s/day ≈ 10⁵ s; 1536d × 4B ≈ 6 KB/vector. Always size for 5× peak QPS!</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-pk="avg">Average QPS (1×)</button>
+    <button data-pk="peak">Peak Traffic (5× Spike)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Daily Reqs <input type="range" id="sd-vol" min="1" max="20" value="8" style="width:90px"> <b id="sd-vol-n">864k</b></label>
+  </div>
+  <div class="svg-lab-note" id="sd-note">Predict the vector RAM above, then toggle <b>Average QPS</b> vs <b>Peak Traffic (5×)</b> and slide Daily Reqs.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: 45-minute AI System Design interview blueprint">
+<div class="svg-lab" id="lab-cmadf">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall: 45-Min CMADF Blueprint</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Phase CMADF</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="cmadf-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="cmadf-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Clarify and Math to Architecture and Deep Dives to Flywheel">
+      <defs><marker id="m53m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="12.5" font-weight="700">0–10m: Scope</text><text x="73" y="68" text-anchor="middle" font-size="10.5">SLAs + envelope math</text>
+      <path d="M136 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m53m)"/>
+      <rect x="176" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="12.5" font-weight="700">10–38m: Build</text><text x="233" y="67" text-anchor="middle" font-size="10.5">Map + 2 deep dives</text>
+      <path d="M292 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m53m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s5"/><text x="390" y="49" text-anchor="middle" font-size="12.5" font-weight="700">38–45m: Loop</text><text x="390" y="68" text-anchor="middle" font-size="10.5">Evals + red team</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Phase CMADF</b> to zoom into each timed interview phase.</p>
+  </div>
+<svg data-steps id="cmadf-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: 45-minute AI System Design interview blueprint">
 <defs><marker id="a53" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a53)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify SLAs &amp; Compliance</text><text x="165" y="58" text-anchor="middle" font-size="12">QPS · TTFT · p95 · PII · ACLs</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Back-of-the-Envelope Math</text><text x="165" y="148" text-anchor="middle" font-size="12">peak QPS · token $/mo · vector RAM</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ End-to-End Architecture</text><text x="165" y="238" text-anchor="middle" font-size="12">DLP → Cache → RAG/Agent → Breaker</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ 2 Deep Dives + Trade-offs</text><text x="165" y="328" text-anchor="middle" font-size="12">tail latency, chunking/ACLs, or vLLM</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Evals, Red Team &amp; Flywheel</text><text x="165" y="418" text-anchor="middle" font-size="12">CI gates + 5% online judge + DR</text>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify SLAs &amp; Compliance</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">QPS · TTFT · p95 · PII · ACLs</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Back-of-the-Envelope Math</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">peak QPS · token $/mo · vector RAM</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ End-to-End Architecture</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">DLP → Cache → RAG/Agent → Breaker</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ 2 Deep Dives + Trade-offs</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">tail latency, chunking/ACLs, or vLLM</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Evals, Red Team &amp; Flywheel</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">CI gates + 5% online judge + DR</text></g>
 </svg>
+  <div class="svg-lab-note" id="cmadf-note">Click any phase ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>System design interview = an architect’s blueprint review, not interior decorating.</b> Before picking paint colors (which LLM prompt), an architect asks how many people live there (QPS), checks earthquake codes (PII/ACLs), calculates steel load (envelope math), and draws plumbing + fire exits (fallbacks &amp; DR).</div>
 <div class="box ana"><b>Two deep dives = zooming in with a microscope after showing the map.</b> Show the full end-to-end map in 12 minutes so the interviewer sees the whole system, then ask which 2 hotspots they want to zoom into.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Back-of-the-envelope math</b><br>Rough 30-second sizing: <code>1M vectors × 1536 dims × 4 bytes ≈ 6 GB RAM</code>; <code>86,400 sec/day ≈ 10⁵ sec</code> so <code>100k req/day ≈ 1 avg QPS</code> (×5 peak).</div>
@@ -63,6 +119,7 @@ class SystemSizing(BaseModel):
         monthly_cost = (self.daily_requests * 30 * self.avg_tokens_per_req / 1_000_000) * self.price_per_1m_tokens
         return {"avg_qps": round(avg_qps, 2), "peak_qps": round(avg_qps * self.peak_multiplier, 2), "monthly_usd": round(monthly_cost, 2)}</code></pre>
 
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why spend the first 5 minutes asking clarifying questions instead of drawing?</b><br>A 10 QPS internal tool needs a totally different architecture than a 1,000 QPS HIPAA-regulated voice agent. Clarifying avoids solving the wrong problem!</div>
@@ -74,6 +131,21 @@ class SystemSizing(BaseModel):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Drawing boxes silently for 20 minutes without checking in · Saying “use a vector DB” without discussing chunking, ACLs, or hybrid search · Skipping cost, latency, and failure-handling trade-offs.</div>
 
+<div class="svg-lab" id="lab-sd-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Prompt → Gateway → Deep Dive → Closed Loop</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. User Prompt</button>
+    <button data-f="1">2. Gateway + DLP</button>
+    <button data-f="2">3. Hybrid RAG + Breaker</button>
+    <button data-f="3">4. Evals + Flywheel</button>
+  </div>
+  <svg viewBox="0 0 500 125" role="img" aria-label="Progressive system design diagram from user prompt to closed-loop production">
+    <g id="sdf-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="sdf-note">Step 1: Start with concrete SLAs — <b>“Enterprise RAG Copilot: TTFT &lt; 400ms, 50 peak QPS, strict tenant ACLs.”</b></div>
+</div>
+
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — CMADF:</b> <i>Ace any AI System Design interview with CMADF.</i><br><b>C</b>larify SLAs · <b>M</b>ath (QPS/RAM/\$) · <b>A</b>rchitecture map · <b>D</b>eep-dive trade-offs · <b>F</b>lywheel, Evals &amp; Security.</div>
 <div class="box ana" data-palace data-e="❓,🧮,🗺️,🔬,🔁"><b>Memory palace: five stops in an interview room</b>
@@ -83,6 +155,7 @@ class SystemSizing(BaseModel):
 <li><b>Zoom lens:</b> Debates 2 trade-offs with numbers — <i>Deep Dives</i>.</li>
 <li><b>Quality loop:</b> Closes with CI evals, red-teaming &amp; flywheel — <i>Flywheel &amp; Evals</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Practice 30-second envelope math for an enterprise RAG assistant with <b>432,000 requests/day</b> and <b>500,000 vectors (1536 dims, float32)</b>:</p>
 <div class="scroll"><table>
@@ -92,6 +165,7 @@ class SystemSizing(BaseModel):
 <tr><td>Raw Vector RAM</td><td>500,000 × 1536 × 4 bytes</td><td>________ GB</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: LRU Cache)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -186,17 +260,84 @@ def simulate_lru(capacity, ops):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What should you do in the first 5 minutes of an AI System Design interview?","o":["Draw boxes immediately","Clarify scale (QPS), latency SLAs (TTFT/p95), accuracy bar, and PII/ACL rules","Write Python code","Pick a CSS framework"],"a":1,"e":"Clarifying constraints prevents designing the wrong architecture."},{"q":"Roughly how much RAM do 1 million 1536-dim float32 vectors take?","o":["~60 MB","~6 GB (1M × 1536 × 4 bytes)","~600 GB","~6 KB"],"a":1,"e":"1536 × 4 bytes ≈ 6 KB per vector; × 1M ≈ 6 GB before index overhead."},{"q":"Why reserve the last 5 minutes for Evals, Security & Flywheel?","o":["It proves you know how to keep quality high and safe after launch","It fills leftover time","Interviewers dislike architecture diagrams","It replaces envelope math"],"a":0,"e":"Senior engineers design the full closed-loop production lifecycle."},{"q":"Which Python data structure gives O(1) get, O(1) move_to_end, and O(1) LRU eviction?","o":["list","collections.OrderedDict","set","heapq"],"a":1,"e":"OrderedDict combines a hash map with a doubly linked list."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Deliver a 45-second overview of how you structure any 45-minute AI System Design interview.</b></p>
 <details><summary>Model answer</summary>I follow a 5-phase clock: spend 5 minutes clarifying QPS, TTFT/p95 SLAs, and PII/ACL constraints; 5 minutes on back-of-the-envelope QPS, token cost, and vector RAM math; 12 minutes drawing the end-to-end architecture (DLP gateway, cache/router, hybrid RAG or agent with circuit breakers); 16 minutes deep-diving two bottlenecks with concrete trade-offs; and 7 minutes closing the loop with CI evals, red teaming, and the online feedback flywheel.</details>
 <div data-teach data-prompt="Walk through the CMADF 5-phase interview clock on a whiteboard problem like 'Design a multi-tenant enterprise RAG copilot.'"></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Clarify SLAs &amp; compliance before drawing boxes.</li><li>Anchor every choice with quick QPS, RAM, and token-$ math.</li><li>Close every design with failure modes, evals, security, and the data flywheel.</li></ol></div>
 <p class="mut">Tomorrow (Day 54, Fri 12 Feb): Week 8 Recap + Project 7: Production-Hardened Capstone Architecture. DSA: Topological Sort (Kahn’s Algorithm).</p>
-<div class="nav"><a href="../day-052-ai-economics-build-vs-buy/">← Day 52</a><span class="mut">Next day coming soon</span></div>
+<div class="nav"><a href="../day-052-ai-economics-build-vs-buy/">← Day 52</a><a href="../day-054-project-production-capstone/">Next: Day 54 →</a></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const sd=ML.$('#lab-sd-pred');if(!sd)return;
+  let pk='avg',vEl=ML.$('#sd-vol');
+  const updSd=()=>{
+    const k=+vEl.value*108;ML.$('#sd-vol-n').textContent=k>=1000?(k/1000).toFixed(1)+'M':k+'k';
+    ML.$('#sd-req-t').textContent=(k>=1000?(k/1000).toFixed(2)+'M':k+'k')+' req / day';
+    const avgQ=+(k*1000/86400).toFixed(1),effQ=pk==='peak'?+(avgQ*5).toFixed(1):avgQ;
+    ML.$('#sd-qps-b').setAttribute('class',(pk==='peak'?'s4':'s2')+' svg-pulse');
+    ML.$('#sd-qps-t').textContent=effQ+(pk==='peak'?' Peak QPS':' Avg QPS');
+    ML.$('#sd-qps-s').textContent=pk==='peak'?'5× burst spike':'steady baseline';
+    const spend=((k*1000*30*2000)/1e6)*2;
+    const w=Math.min(508,Math.max(70,Math.round((effQ/125)*508)));
+    ML.$('#sd-bar').setAttribute('width',w);ML.$('#sd-bar').setAttribute('class','svg-bar '+(effQ>50?'s5':'s3'));
+    ML.$('#sd-bar-lbl').textContent=effQ+' QPS · ~$'+Math.round(spend/1000)+'k/mo raw (cache+route cuts 70%)';
+  };
+  sd.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.pk;
+    if(p){
+      ML.$$('#sd-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#sd-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> 1536 × 4 bytes ≈ 6 KB per vector; 2M × 6 KB ≈ <b>12 GB</b> (plus ~1.5× HNSW graph overhead ≈ 18 GB).':'❌ <b>Not quite!</b> 1536 dims × 4 bytes = 6 KB/vector, so 2M vectors ≈ <b>12 GB</b>.';
+      ML.award('d53-pred',2,'Nailed envelope math');
+    }
+    if(m){pk=m;ML.$$('#lab-sd-pred [data-pk]').forEach(b=>b.classList.toggle('on',b.dataset.pk===m));updSd();}
+  });
+  vEl.oninput=updSd;
+
+  const cNote=ML.$('#cmadf-note'),cSvg=ML.$('#cmadf-svg'),cMac=ML.$('#cmadf-macro');
+  const cInfo={
+    1:'<b>① Clarify SLAs (0–5m):</b> Ask DAU, peak QPS, TTFT/p95 latency, accuracy bar, and PII/ACL rules before drawing.',
+    2:'<b>② Envelope Math (5–10m):</b> Compute avg/peak QPS, monthly token $, and vector RAM (6 KB/1536d vector).',
+    3:'<b>③ Architecture (10–22m):</b> Draw DLP Gateway → Cache/Router → Hybrid RAG/Agent → Circuit Breaker → SSE stream.',
+    4:'<b>④ 2 Deep Dives (22–38m):</b> Zoom into 2 bottlenecks (e.g., pre-RAG ACLs + reranking vs. vLLM autoscaling) with numbers.',
+    5:'<b>⑤ Evals &amp; Flywheel (38–45m):</b> Close with CI eval gates, red-team ASR, OTEL traces, and 5% async online judge.'
+  };
+  ML.$('#lab-cmadf').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-cmadf [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));cSvg.style.display=z==='zoom'?'block':'none';cMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='cmadf-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#cmadf-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      cNote.textContent=on?'Memory test ON: tap each “???” box ①–⑤ to recall and reveal!':'Labels visible. Tap any phase ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#cmadf-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');cNote.innerHTML=cInfo[nd.dataset.step];}
+  });
+
+  const fStage=ML.$('#sdf-stage'),fNote=ML.$('#sdf-note');
+  const fViews=[
+    `<rect x="35" y="30" width="430" height="64" rx="10" class="s1"/><text x="250" y="57" text-anchor="middle" font-size="13.5" font-weight="700">“Enterprise RAG Copilot: TTFT &lt; 400ms, 50 Peak QPS”</text><text x="250" y="78" text-anchor="middle" font-size="11.5" fill="var(--mut)">Must enforce tenant ACLs &amp; redact PII before LLM</text>`,
+    `<g><rect x="20" y="32" width="120" height="60" rx="8" class="s1"/><text x="80" y="66" text-anchor="middle" font-size="12" font-weight="700">User + JWT</text><path d="M144 62H192" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="196" y="26" width="140" height="72" rx="9" class="s2 svg-pulse"/><text x="266" y="56" text-anchor="middle" font-size="12" font-weight="700">DLP + 429 Guard</text><text x="266" y="76" text-anchor="middle" font-size="10.5">scrub PII · LRU cache</text><path d="M340 62H380" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="384" y="32" width="98" height="60" rx="8" class="s3"/><text x="433" y="66" text-anchor="middle" font-size="12" font-weight="700">Router</text></g>`,
+    `<g><rect x="18" y="26" width="136" height="72" rx="9" class="s3"/><text x="86" y="56" text-anchor="middle" font-size="12" font-weight="700">Hybrid RAG + ACL</text><text x="86" y="76" text-anchor="middle" font-size="10.5">BM25 + dense + rerank</text><path d="M158 62H198" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="202" y="26" width="138" height="72" rx="9" class="s4 svg-pulse"/><text x="271" y="56" text-anchor="middle" font-size="12" font-weight="700">Circuit Breaker</text><text x="271" y="76" text-anchor="middle" font-size="10.5">primary → backup region</text><path d="M344 62H380" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="384" y="26" width="100" height="72" rx="9" class="s1"/><text x="434" y="66" text-anchor="middle" font-size="12" font-weight="700">SSE Stream</text></g>`,
+    `<g><rect x="20" y="26" width="142" height="72" rx="9" class="s1"/><text x="91" y="56" text-anchor="middle" font-size="12" font-weight="700">OTEL + Cost Ledger</text><text x="91" y="76" text-anchor="middle" font-size="10.5">$/req + TTFT p95</text><path d="M166 62H206" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="210" y="26" width="138" height="72" rx="9" class="s5 svg-pulse"/><text x="279" y="56" text-anchor="middle" font-size="12" font-weight="700">5% Online Judge</text><text x="279" y="76" text-anchor="middle" font-size="10.5">active learning + drift</text><path d="M352 62H384" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="388" y="26" width="96" height="72" rx="9" class="s3"/><text x="436" y="56" text-anchor="middle" font-size="12" font-weight="700">Golden CI</text><text x="436" y="76" text-anchor="middle" font-size="10.5">red-team gate</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Start with concrete SLAs — <b>“Enterprise RAG Copilot: TTFT &lt; 400ms, 50 peak QPS, strict tenant ACLs.”</b>',
+    'Step 2: Add ingress defenses — DLP scrubs PII, Semaphore/429 protects workers, LRU/prefix cache cuts latency &amp; cost.',
+    'Step 3: Deep-dive retrieval &amp; resilience — pre-filter tenant ACLs before vector search, and wrap LLM calls in a multi-region breaker.',
+    'Step 4: Close the production loop — OTEL + cost ledger + 5% async judge feed failures back into Golden CI.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-sd-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-sd-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)};setFade(0);
+});
+</script>
 </main></body></html>

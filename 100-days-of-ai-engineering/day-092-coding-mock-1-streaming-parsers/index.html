@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>In real AI interviews, <mark>streaming chunk parsers</mark> (SSE lines split across TCP packets, nested JSON/tags) are among the most common practical coding prompts.</li><li>Never assume 1 network chunk == 1 complete line: maintain a <mark>carryover string buffer</mark> and split on <code>"\n"</code>, keeping the trailing incomplete fragment!</li><li>For <mark>nested structures</mark> (<code>3[a2[c]]</code>, nested XML/JSON), push <code>(prev_state, count)</code> onto a <mark>Stack</mark> whenever entering a nested frame.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 91’s <b>AIMR</b> acronym and list your 5 STAR story themes. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Practical AI coding rounds test whether you can write clean, defensive Python for real infrastructure tasks—like parsing <mark>split SSE/NDJSON streams</mark>, extracting <mark>nested tool tags</mark>, and avoiding quadratic <code>+=</code> string concatenation inside loops.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>Multi-digit repeat count <code>12[a]</code> fails if reading 1 char.</td><td>Accumulate <code>k = k * 10 + int(ch)</code>: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-sse-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Split SSE Chunks &amp; EOF Flush (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="sse92-pred">
+    <span class="mut" style="align-self:center">Chunk 1 = <code>data: {"tok":</code> · Chunk 2 = <code>"hi"}\ndata: [DONE]</code> (no trailing <code>\n</code>). Naive <code>chunk.splitlines()</code> runs. Predict:</span>
+    <button data-p="a">Parses everything cleanly</button>
+    <button data-p="b">Breaks split JSON AND drops [DONE] on EOF</button>
+    <button data-p="c">Doubles the tokens</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated SSE chunk buffer and EOF flush diagram">
+    <defs><marker id="ms92" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="182" height="68" rx="10" class="s1"/>
+    <text x="103" y="35" text-anchor="middle" font-size="12" font-weight="700" id="sse92-c-title">CHUNK 1 ARRIVES</text>
+    <text x="103" y="54" text-anchor="middle" font-size="11" id="sse92-c-l1">data: {"tok":</text>
+    <text x="103" y="70" text-anchor="middle" font-size="10" fill="var(--mut)" id="sse92-c-l2">Split mid-JSON (no \n)</text>
+    <path d="M196 48H246" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms92)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M196,48 L246,48"/></circle>
+    <rect x="250" y="14" width="142" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="321" y="36" text-anchor="middle" font-size="12" font-weight="700" id="sse92-b-title">No Buffer</text>
+    <text x="321" y="56" text-anchor="middle" font-size="10.5" id="sse92-b-val">emits half-JSON!</text>
+    <path d="M394 48H426" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ms92)"/>
+    <rect x="430" y="14" width="98" height="68" rx="10" class="s5" id="sse92-out-box"/>
+    <text x="479" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="sse92-out-t">JSONError</text>
+    <text x="479" y="60" text-anchor="middle" font-size="10" id="sse92-out-s">parse crash</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Carryover Buffer Fill &amp; Flush Progress:</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="170" height="24" rx="6" class="s5 svg-bar" id="sse92-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="sse92-bar-lbl">Step 1: Naive parser emits broken line immediately</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="sse92-sub">TCP packets split anywhere. Always hold incomplete tail in buf and flush remaining buf on EOF.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="naive">Naive (chunk.splitlines())</button>
+    <button data-mode="buf">Carryover Buffer + EOF Flush ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Stream Step <input type="range" id="sse92-step" min="1" max="3" value="1" style="width:90px"> <b id="sse92-step-n">1/3</b></label>
+  </div>
+  <div class="svg-lab-note" id="sse92-note">Make a prediction above, or toggle <b>Naive</b> vs. <b>Carryover Buffer</b> and scrub Stream Step 1 → 3.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Practical Streaming Parser and Stack Interview Pattern">
+<div class="svg-lab" id="lab-parse-recall">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Parser</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="parse-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="parse-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Chunked Stream to Carryover Buffer and Stack to Clean Output">
+      <defs><marker id="mm92" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Raw Chunks</text><text x="72" y="68" text-anchor="middle" font-size="11">TCP / SSE / nested</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm92)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">Buffer + Stack</text><text x="231" y="67" text-anchor="middle" font-size="10.5">tail + (prev, k)</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm92)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">O(n) Output</text><text x="389" y="68" text-anchor="middle" font-size="11">"".join + EOF flush</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Parser</b> above to zoom into all 5 stages.</p>
+  </div>
+<svg data-steps id="parse-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Practical Streaming Parser and Stack Interview Pattern">
 <defs><marker id="a92" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a92)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify Chunk Boundaries</text><text x="165" y="58" text-anchor="middle" font-size="12">partial lines? multi-digit ints? empty?</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Maintain Carryover Buffer</text><text x="165" y="148" text-anchor="middle" font-size="12">split complete lines · keep incomplete tail</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Stack for Nested Frames</text><text x="165" y="238" text-anchor="middle" font-size="12">save (prev_buf, count) on '['</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Join Parts in O(n)</text><text x="165" y="328" text-anchor="middle" font-size="12">"".join(list) avoids O(n²) copies</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Flush Tail on EOF</text><text x="165" y="418" text-anchor="middle" font-size="12">never drop the final un-newlined event</text>
+<circle r="4" fill="var(--anab)"><animateMotion dur="3s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Clarify Chunk Boundaries</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">partial lines? multi-digit ints? empty?</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Maintain Carryover Buffer</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">split complete lines · keep incomplete tail</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Stack for Nested Frames</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">save (prev_buf, count) on '['</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Join Parts in O(n)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">"".join(list) avoids O(n²) copies</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Flush Tail on EOF</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">never drop the final un-newlined event</text></g>
 </svg>
+  <div class="svg-lab-note" id="parse-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Carryover buffer = reading a ticker tape through a narrow window.</b> Sometimes a sentence gets cut right in the middle of a word at the edge of the window—you hold onto that half-word until the next chunk arrives to complete it!</div>
 <div class="box ana"><b>Stack on nested brackets = saving your place in a nested Russian doll.</b> When you open a smaller doll (<code>[</code>), you set your outer string and repeat count aside on the stack, finish the inner doll, then multiply and glue it back!</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions &amp; streaming chunk parser</h2>
 <div class="grid">
 <div class="box def"><b>Carryover Line Buffer</b><br>Accumulating incoming chunks and emitting only lines terminated by <code>\n</code>, retaining the incomplete suffix for the next chunk (and flushing on EOF).</div>
@@ -60,6 +124,21 @@ def iter_complete_lines(chunks):
     if buf:
         yield buf</code></pre>
 
+<div class="svg-lab" id="lab-str-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Nested String → Frame Stack → O(n) Join</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Raw "3[a2[c]]"</button>
+    <button data-f="1">2. Push on '['</button>
+    <button data-f="2">3. Pop &amp; Multiply on ']'</button>
+    <button data-f="3">4. O(n) "".join()</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading for nested frame stack decoding">
+    <g id="fade92-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="fade92-note">Step 1: Nested input <code>"3[a2[c]]"</code> arrives character-by-character.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does <code>buf.split("\n")</code> + <code>buf = lines.pop()</code> handle arbitrary chunk splits cleanly?</b><br>Even if one line is split across 5 tiny chunks—or 3 lines arrive in 1 chunk—<code>lines[:-1]</code> are guaranteed complete and <code>lines[-1]</code> holds the exact partial tail!</div>
@@ -71,6 +150,7 @@ def iter_complete_lines(chunks):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Assuming 1 chunk == 1 complete JSON/SSE line · Assuming repeat counts are single digits (<code>0–9</code>) · Dropping the trailing buffer at EOF.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — BNSF:</b> <i>Ace streaming parser mocks with BNSF.</i><br><b>B</b>uffer carryover tail · <b>N</b>ested stack frames · <b>S</b>tring <code>"".join()</code> · <b>F</b>lush on EOF.</div>
 <div class="box ana" data-palace data-e="🎞️,🪆,🔢,🧵,🚿"><b>Memory palace: five stops at a telegraph office</b>
@@ -80,6 +160,7 @@ def iter_complete_lines(chunks):
 <li><b>Glue strip:</b> Joins list parts in O(n) — <i><code>"".join()</code></i>.</li>
 <li><b>End-of-tape bell:</b> Flushes final line at EOF — <i>EOF flush</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Trace <code>iter_complete_lines(["{\"a\":", "1}\n{\"b\":2}"])</code>:</p>
 <div class="scroll"><table>
@@ -89,6 +170,7 @@ def iter_complete_lines(chunks):
 <tr><td>EOF flush</td><td>________</td><td><code>""</code></td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Decode String)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -176,17 +258,109 @@ assert decode_string("") == "", "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must a streaming SSE/NDJSON parser keep a carryover buffer?","o":["Network chunks can split a single line across reads or bundle multiple lines into one chunk","Python strings cannot contain newlines","JSON requires 2 chunks","To disable UTF-8"],"a":0,"e":"TCP packet boundaries do not align with newline boundaries."},{"q":"What happens if you forget to flush the remaining buffer at EOF?","o":["The final line without a trailing newline is silently dropped","Python raises SyntaxError","The stream loops forever","It doubles output"],"a":0,"e":"Always yield any non-empty trailing buffer when the stream closes."},{"q":"How do you parse multi-digit counts like '12[a]' character by character?","o":["k = k * 10 + int(ch)","k = int(ch)","len(ch)","ord(ch)"],"a":0,"e":"Shifting by 10 accumulates multi-digit integers cleanly."},{"q":"Why use list.append() + ''.join() for large string building?","o":["Repeated += on immutable strings copies O(n²) bytes, whereas join() is O(n)","join() sorts characters","append() works on ints","Python forbids +="],"a":0,"e":"Linear-time joining avoids quadratic string-copy overhead."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how to parse an arbitrary-chunked SSE/NDJSON stream safely and how a Frame Stack handles nested tokens. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Append each incoming chunk to a carryover buffer, split on <code>"\n"</code>, pop and retain the incomplete trailing fragment for the next chunk, yield all complete non-empty lines, and flush any remaining buffer at EOF. For nested patterns like <code>3[a2[c]]</code>, push <code>(outer_chars, count)</code> onto a stack on <code>"["</code> and multiply/merge back on <code>"]"</code>.</details>
 <div data-teach data-prompt="Explain to a peer why buf.split('\n') + buf = lines.pop() + EOF flush is a bulletproof streaming line parser."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Keep a carryover tail buffer on chunked streams and flush at EOF.</li><li>Use a frame stack <code>(prev, count)</code> for nested delimiters.</li><li>Accumulate multi-digit ints (<code>k*10 + d</code>) and join strings in O(n).</li></ol></div>
 <p class="mut">Tomorrow (Day 93, Tue 23 Mar): Live Coding Mock 2 — Rate Limiters, Caches &amp; Async Concurrency. DSA: Time-Based Key-Value Store.</p>
 <div class="nav"><a href="../day-091-behavioral-star-stories/">← Day 91</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  // 1. Predict-First SSE Chunk Buffer
+  let sseMode='naive';
+  const stepEl=ML.$('#sse92-step');
+  const upd92=()=>{
+    const s=+stepEl.value; ML.$('#sse92-step-n').textContent=s+'/3';
+    const bar=ML.$('#sse92-bar');
+    if(sseMode==='naive'){
+      const data=[
+        ['CHUNK 1 ARRIVES','data: {"tok":','Split mid-JSON (no \\n)','No Buffer','emits half-JSON!','s5','JSONError','parse crash',170,'Step 1 (Naive): emits incomplete JSON immediately → crash'],
+        ['CHUNK 2 ARRIVES','"hi"}\\ndata: [DONE]','No trailing \\n on [DONE]','No Buffer','emits [DONE]','s5','Partial!','missed state',340,'Step 2 (Naive): {"tok": already crashed; [DONE] handled inconsistently'],
+        ['EOF REACHED','(stream closed)','no EOF flush needed?','Empty','tail lost if un-flushed','s5','Dropped!','lost final msg',508,'Step 3 (Naive): trailing un-newlined line is dropped or corrupted']
+      ][s-1];
+      ML.$('#sse92-c-title').textContent=data[0]; ML.$('#sse92-c-l1').textContent=data[1]; ML.$('#sse92-c-l2').textContent=data[2];
+      ML.$('#sse92-b-title').textContent=data[3]; ML.$('#sse92-b-val').textContent=data[4];
+      ML.$('#sse92-out-box').setAttribute('class',data[5]); ML.$('#sse92-out-t').textContent=data[6]; ML.$('#sse92-out-s').textContent=data[7];
+      bar.setAttribute('width',data[8]); bar.setAttribute('class','svg-bar s5'); ML.$('#sse92-bar-lbl').textContent=data[9];
+    }else{
+      const data=[
+        ['CHUNK 1 ARRIVES','data: {"tok":','No \\n yet','Carryover buf','holds "data: {\\"tok\\":"','s4','Waiting...','0 lines emitted',170,'Step 1 (Buffered): holds incomplete fragment safely in buf'],
+        ['CHUNK 2 ARRIVES','"hi"}\\ndata: [DONE]','1st line complete!','buf = lines.pop()','keeps "data: [DONE]"','s3','{"tok":"hi"}','valid JSON ✓',340,'Step 2 (Buffered): joins Chunk1+Chunk2 → emits valid JSON; keeps [DONE]'],
+        ['EOF REACHED','(stream closed)','if buf: yield buf','EOF Flush ✓','buf → ""','s3','data: [DONE]','flushed cleanly ✓',508,'Step 3 (Buffered): EOF flush emits final "data: [DONE]" cleanly']
+      ][s-1];
+      ML.$('#sse92-c-title').textContent=data[0]; ML.$('#sse92-c-l1').textContent=data[1]; ML.$('#sse92-c-l2').textContent=data[2];
+      ML.$('#sse92-b-title').textContent=data[3]; ML.$('#sse92-b-val').textContent=data[4];
+      ML.$('#sse92-out-box').setAttribute('class',data[5]); ML.$('#sse92-out-t').textContent=data[6]; ML.$('#sse92-out-s').textContent=data[7];
+      bar.setAttribute('width',data[8]); bar.setAttribute('class','svg-bar s3'); ML.$('#sse92-bar-lbl').textContent=data[9];
+    }
+  };
+  ML.$('#lab-sse-pred').addEventListener('click',e=>{
+    const p=e.target.dataset.p, m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#sse92-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#sse92-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without a carryover buffer, split JSON breaks; without an EOF flush, un-newlined <code>[DONE]</code> is lost.':'❌ <b>Not quite!</b> Chunk boundaries are arbitrary — click <b>Carryover Buffer + EOF Flush</b> and scrub steps 1–3.';
+      ML.award('d92-pred',2,'Predicted SSE chunk split');
+    }
+    if(m){
+      sseMode=m; ML.$$('#lab-sse-pred [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); upd92();
+    }
+  });
+  stepEl.oninput=upd92;
+
+  // 2. Zoom-In Schema & Active Recall
+  const pNote=ML.$('#parse-note'), pSvg=ML.$('#parse-svg'), pMacro=ML.$('#parse-macro');
+  const pInfo={
+    1:'<b>① Clarify Boundaries:</b> Ask about partial lines, multi-digit counts (<code>12[a]</code>), and empty chunks.',
+    2:'<b>② Carryover Buffer:</b> <code>buf += chunk; lines = buf.split("\\n"); buf = lines.pop()</code>.',
+    3:'<b>③ Frame Stack:</b> On <code>[</code>, push <code>(cur, k)</code> to stack and reset <code>cur = [], k = 0</code>.',
+    4:'<b>④ O(n) Join:</b> Append chars to a <code>list</code> and join once with <code>"".join(cur)</code>.',
+    5:'<b>⑤ EOF Flush:</b> After loop ends, <code>if buf: yield buf</code> so the final event is never lost.'
+  };
+  ML.$('#lab-parse-recall').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-parse-recall [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      pSvg.style.display=z==='zoom'?'block':'none'; pMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='parse-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#parse-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      pNote.textContent=on?'Memory test ON: tap each “???” box to recall its parser stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#parse-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); pNote.innerHTML=pInfo[nd.dataset.step];
+    }
+  });
+
+  // 3. Concreteness Fading: Decode String Stack
+  const fStage=ML.$('#fade92-stage'), fNote=ML.$('#fade92-note');
+  const fViews=[
+    `<rect x="45" y="34" width="410" height="58" rx="10" class="s1"/><text x="250" y="68" text-anchor="middle" font-size="16" font-weight="700">Input: “3[a2[c]]”</text>`,
+    `<g><rect x="20" y="24" width="190" height="80" rx="8" class="s2"/><text x="115" y="52" text-anchor="middle" font-size="12" font-weight="700">Stack (outer → inner)</text><text x="115" y="74" text-anchor="middle" font-size="11">[( [], 3 ), ( ['a'], 2 )]</text><path d="M214 64H256" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="260" y="24" width="220" height="80" rx="8" class="s4 svg-pulse"/><text x="370" y="52" text-anchor="middle" font-size="12" font-weight="700">Active Frame</text><text x="370" y="74" text-anchor="middle" font-size="11">cur = ['c'] · k = 0</text></g>`,
+    `<g><rect x="20" y="24" width="210" height="80" rx="8" class="s3"/><text x="125" y="50" text-anchor="middle" font-size="12" font-weight="700">Pop 1: (['a'], 2)</text><text x="125" y="72" text-anchor="middle" font-size="11">['a'] + ['c']*2 → ['a','c','c']</text><path d="M234 64H266" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="270" y="24" width="210" height="80" rx="8" class="s3 svg-pulse"/><text x="375" y="50" text-anchor="middle" font-size="12" font-weight="700">Pop 2: ([], 3)</text><text x="375" y="72" text-anchor="middle" font-size="11">[] + ['a','c','c']*3</text></g>`,
+    `<g><rect x="45" y="34" width="410" height="58" rx="10" class="s3"/><text x="250" y="68" text-anchor="middle" font-size="15" font-weight="700">"".join(cur) → “accaccacc” (O(n) ✓)</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Nested input <code>"3[a2[c]]"</code> arrives character-by-character.',
+    'Step 2: Each <code>[</code> saves <code>(cur, k)</code> on the stack and starts a fresh inner frame.',
+    'Step 3: Each <code>]</code> pops <code>prev, count</code> and merges <code>prev + cur * count</code>.',
+    'Step 4: Joining the final list once with <code>"".join(cur)</code> runs in linear <code>O(n)</code> time.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-str-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-str-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+});
+</script>
 </main></body></html>

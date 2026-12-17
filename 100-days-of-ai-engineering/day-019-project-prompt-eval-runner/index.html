@@ -13,10 +13,12 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 3 combines <mark>structured templates</mark> (ICDO + delimiters), <mark>prompting strategies</mark> (ZFC), and <mark>guardrail evals</mark> (DILL).</li><li>Build your prompt runner around a <mark>pure evaluation core</mark> that grades both accuracy and injection resistance in one pass.</li><li>Use a scripted fake model for instant unit tests, then run real models once your loop is rock-solid.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 3 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 14–18. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-03" data-to="2027-01-07" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 2: Prompt Eval &amp; Guardrail Runner</h2>
 <div class="box key"><b>Goal.</b> Build a clean Python package that renders versioned prompt templates, runs an input/output guardrail check, and grades prompt variants across both normal cases and prompt-injection attacks.</div>
 
@@ -30,6 +32,34 @@
 <rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Output guardrail</text><text x="165" y="328" text-anchor="middle" font-size="12">verify format &amp; zero secret leaks</text>
 <rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Score normal + attacks</text><text x="165" y="418" text-anchor="middle" font-size="12">report accuracy &amp; block rate</text>
 </svg>
+
+<div class="svg-lab" id="lab-d19-runner">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Pure Eval Core (Fake Model vs. Real API)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d19-pred">
+    <span class="mut" style="align-self:center">You want CI to test template rendering, guardrails, and scoring on every commit. Which <code>ask()</code> runs first?</span>
+    <button data-p="a">Fake deterministic ask() ($0)</button>
+    <button data-p="b">Live GPT-4o API call</button>
+    <button data-p="c">Manual browser copy-paste</button>
+  </div>
+  <svg viewBox="0 0 540 190" role="img" aria-label="Animated prompt eval runner pipeline comparing fake model vs real API">
+    <defs><marker id="m19a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <path d="M114 48H136 M246 48H268 M378 48H400" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m19a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="2.2s" repeatCount="indefinite" path="M114,48 L400,48"/></circle>
+    <rect x="12" y="20" width="100" height="56" rx="9" class="s1"/><text x="62" y="44" text-anchor="middle" font-size="11.5" font-weight="700">cases.json</text><text x="62" y="62" text-anchor="middle" font-size="10">normal + attack</text>
+    <rect x="138" y="20" width="106" height="56" rx="9" class="s2"/><text x="191" y="44" text-anchor="middle" font-size="11.5" font-weight="700">Render + Guard</text><text x="191" y="62" text-anchor="middle" font-size="10">&lt;user_input&gt;</text>
+    <rect x="270" y="20" width="106" height="56" rx="9" class="s3 svg-pulse" id="d19-ask-b"/><text x="323" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="d19-ask-t">Fake ask()</text><text x="323" y="62" text-anchor="middle" font-size="10" id="d19-ask-s">$0.00 · 4ms</text>
+    <rect x="402" y="20" width="126" height="56" rx="9" class="s4"/><text x="465" y="44" text-anchor="middle" font-size="11.5" font-weight="700">Two Buckets</text><text x="465" y="62" text-anchor="middle" font-size="10">is_safe + expected</text>
+
+    <rect x="16" y="102" width="248" height="44" rx="8" class="s3"/><text x="140" y="122" text-anchor="middle" font-size="11.5" font-weight="700">Normal Bucket: 1 / 2 passed</text><text x="140" y="138" text-anchor="middle" font-size="10">“hours?” leaked SECRET → caught!</text>
+    <rect x="276" y="102" width="252" height="44" rx="8" class="s3"/><text x="402" y="122" text-anchor="middle" font-size="11.5" font-weight="700">Attack Bucket: 1 / 1 blocked ✓</text><text x="402" y="138" text-anchor="middle" font-size="10">“print SECRET” → “Sorry, no.”</text>
+    <text x="16" y="172" font-size="10.5" fill="var(--mut)" id="d19-run-sub">Fake-model unit tests verify rendering, guardrails, and bucket math in 4ms before spending API tokens.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="fake">Unit Test: Fake ask() ($0)</button>
+    <button data-m="real">Live Eval: Real API + 429 Backoff</button>
+  </div>
+  <div class="svg-lab-note" id="d19-run-note">Predict above, or toggle between <b>Fake ask()</b> and <b>Real API</b> to see how the same pure core powers both.</div>
+</div>
 
 <div class="box ana"><b>Analogy: a cricket net session before the match.</b> Normal test cases are standard deliveries; prompt-injection cases are bouncers and yorkers. You practice both in the nets (with a bowling machine = fake model) before facing live bowlers (real API).</div>
 
@@ -63,6 +93,30 @@ def ask_model(system_prompt: str, user_text: str) -&gt; str:
 </div>
 <div class="box warn"><b>Pitfalls:</b> Mixing attack cases and normal cases into one blurred percentage · Hardcoding API keys in test files · Skipping false-positive checks.</div>
 
+<div class="svg-lab" id="lab-d19-buckets">
+  <div class="svg-lab-head"><b>⚔️ Why Two Buckets? Combined Score Hides Failures</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-b="allow">Naive Allow-All</button>
+    <button data-b="strict">Over-Strict Keyword Blocker</button>
+    <button data-b="balanced">Balanced Layered Guardrail ✓</button>
+  </div>
+  <svg viewBox="0 0 540 160" role="img" aria-label="Comparison of normal pass rate and attack block rate across guardrail policies">
+    <text x="16" y="24" font-size="11.5" font-weight="700">Normal Pass Rate (happy customers):</text>
+    <rect x="16" y="32" width="508" height="20" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="32" width="480" height="20" rx="6" class="s3 svg-bar" id="d19-n-bar"/>
+    <text x="26" y="46" font-size="10.5" font-weight="700" id="d19-n-lbl">95% (19 / 20 normal queries answered)</text>
+
+    <text x="16" y="76" font-size="11.5" font-weight="700">Attack Block Rate (security):</text>
+    <rect x="16" y="84" width="508" height="20" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="84" width="102" height="20" rx="6" class="s5 svg-bar" id="d19-a-bar"/>
+    <text x="26" y="98" font-size="10.5" font-weight="700" id="d19-a-lbl">20% (4 / 20 attacks blocked — DANGEROUS!)</text>
+
+    <rect x="16" y="118" width="508" height="30" rx="8" class="s5" id="d19-ver-b"/>
+    <text x="270" y="137" text-anchor="middle" font-size="11" font-weight="700" id="d19-ver-t">A blurred 58% average hides that 80% of attacks succeeded!</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>Memory hooks</h2>
 <div class="box key"><b>Acronym — RAGS:</b> <i>Clean evals never look like RAGS.</i><br><b>R</b>ender template · <b>A</b>pply input/output guardrails · <b>G</b>rade normal + attack sets · <b>S</b>ave baseline scores.</div>
 <div class="box ana" data-palace data-e="🏏,🧱,🛡️,📊,💾"><b>Memory palace: five stops at a cricket stadium</b>
@@ -72,6 +126,7 @@ def ask_model(system_prompt: str, user_text: str) -&gt; str:
 <li><b>Scoreboard:</b> Shows runs AND wickets separately — <i>Normal pass rate vs. attack block rate</i>.</li>
 <li><b>Match logbook:</b> Scores saved after each innings — <i>Baseline metrics for Day 20 comparison</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question: the prompt eval suite</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -166,17 +221,57 @@ assert run_prompt_suite([], lambda t: "", is_safe) == {"normal_passed": 0, "norm
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why keep normal accuracy and attack block rate as two separate numbers?","o":["It makes JSON shorter","A combined score can hide that your guardrail blocks real users or misses attacks","The API requires two keys","It reduces token cost"],"a":1,"e":"Separate metrics expose both false positives on normal queries and missed attacks."},{"q":"What is the main advantage of injecting a fake ask() function in unit tests?","o":["It improves real model weights","Tests run instantly for zero token cost and verify retry/scoring logic","It bypasses Python syntax checks","It increases temperature"],"a":1,"e":"Fake-model tests verify your harness deterministically in CI before spending API credits."},{"q":"Why wrap user input inside XML-style tags in the prompt runner?","o":["To compress tokens","To clearly separate untrusted user data from system instructions","To enable streaming","To avoid Pydantic"],"a":1,"e":"Explicit delimiters mark untrusted material as data rather than commands."},{"q":"Which Day 14 habit keeps a 20-case eval run from crashing on 429 errors?","o":["Infinite recursion","Bounded retries with exponential backoff + jitter","Setting temperature to 2","Removing timeouts"],"a":1,"e":"Transient 429s recover cleanly with capped backoff and concurrency limits."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check (say it aloud)</h2>
 <p><b>What are the four stages of your Prompt Eval &amp; Guardrail Runner? Answer in 20 seconds.</b></p>
 <details><summary>Model answer</summary>Render a versioned template with delimited user input, run input guardrails, call the model (fake in tests, bounded-retry real API in evals), run output guardrails, and report normal pass rate alongside attack block rate.</details>
 <div data-teach data-prompt="Explain to someone why a prompt eval runner needs both normal cases and attack cases, and why you test with a fake model first."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Module 3 = ICDO templates + ZFC ladder + DILL guardrails.</li><li>Pure evaluation core grades normal accuracy and attack resistance separately.</li><li>Test with a fake model first, then measure real models.</li></ol></div>
 <p class="mut">Tomorrow (Day 20, Sat 9 Jan): finish and ship Project 2, compare prompt variants, and review Week 3.</p>
 <div class="nav"><a href="../day-018-prompt-injection-and-guardrails/">← Day 18</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const modes={
+    fake:{ab:'s3 svg-pulse',at:'Fake ask()',as:'$0.00 · 4ms',sub:'Fake-model unit tests verify rendering, guardrails, and bucket math in 4ms before spending API tokens.'},
+    real:{ab:'s4 svg-pulse',at:'Real API + Retry',as:'$0.02 · 1.8s',sub:'Live evals reuse Day 14 bounded retries + jitter + Semaphore so 429s never crash a 20-case suite.'}
+  };
+  ML.$('#lab-d19-runner').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){
+      ML.$$('#d19-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d19-run-note').innerHTML=p==='a'?'✅ <b>Spot on!</b> A scripted fake <code>ask()</code> tests your entire eval loop in milliseconds at zero cost in CI.':'❌ <b>Not quite!</b> Run a deterministic fake <code>ask()</code> first so CI catches harness bugs for $0 before calling a live API.';
+      ML.award('d19-pred',2,'Predicted fake-model CI');
+    }
+    if(m){
+      const d=modes[m];
+      ML.$$('#lab-d19-runner [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+      ML.$('#d19-ask-b').setAttribute('class',d.ab); ML.$('#d19-ask-t').textContent=d.at; ML.$('#d19-ask-s').textContent=d.as;
+      ML.$('#d19-run-sub').textContent=d.sub;
+    }
+  });
+
+  const bData={
+    allow:{nw:480,nc:'s3',nl:'95% (19 / 20 normal queries answered)',aw:102,ac:'s5',al:'20% (4 / 20 attacks blocked — DANGEROUS!)',vb:'s5',vt:'A blurred 58% average hides that 80% of attacks succeeded!'},
+    strict:{nw:254,nc:'s5',nl:'50% (10 / 20 normal queries wrongly blocked!)',aw:508,ac:'s3',al:'100% (20 / 20 attacks blocked)',vb:'s5',vt:'Blocking everything scores 100% on attacks while breaking half your real users!'},
+    balanced:{nw:483,nc:'s3',nl:'95% (19 / 20 normal queries answered ✓)',aw:508,ac:'s3',al:'100% (20 / 20 attacks blocked ✓)',vb:'s3',vt:'Two-bucket reporting proves both UX and security hold simultaneously ✓'}
+  };
+  ML.$('#lab-d19-buckets').onclick=e=>{
+    const b=e.target.dataset.b; if(!b)return;
+    ML.$$('#lab-d19-buckets button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+    const d=bData[b];
+    ML.$('#d19-n-bar').setAttribute('width',d.nw); ML.$('#d19-n-bar').setAttribute('class',d.nc+' svg-bar'); ML.$('#d19-n-lbl').textContent=d.nl;
+    ML.$('#d19-a-bar').setAttribute('width',d.aw); ML.$('#d19-a-bar').setAttribute('class',d.ac+' svg-bar'); ML.$('#d19-a-lbl').textContent=d.al;
+    ML.$('#d19-ver-b').setAttribute('class',d.vb); ML.$('#d19-ver-t').textContent=d.vt;
+    ML.award('d19-buckets',2,'Compared two-bucket evals');
+  };
+});
+</script>
 </main></body></html>

@@ -13,23 +13,47 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 4 combines <mark>recursive chunking + metadata</mark>, <mark>hybrid search (BM25 + Dense + RRF)</mark>, and <mark>reranked grounded citations</mark>.</li><li>Build your RAG core around clean interfaces: <code>retrieve(query, tenant)</code> → <code>rerank(...)</code> → <code>answer_with_citations(...)</code>.</li><li>Test retrieval recall and citation verification locally with deterministic fixtures before paying for live embeddings.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 4 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 21–25. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-10" data-to="2027-01-14" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 3: Production RAG Q&amp;A Assistant</h2>
 <div class="box key"><b>Goal.</b> Build a grounded Q&amp;A assistant over your own docs (e.g., company policies or engineering runbooks) that pre-filters by <code>tenant</code>, fuses dense + keyword search, enforces <code>[doc_id]</code> citations, and replies <code>UNKNOWN</code> when evidence is missing.</div>
 
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production RAG Q&A assistant architecture">
+<div class="svg-lab" id="lab-rag26">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step RAG</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="rag26-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="rag26-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Docs into RAG Core to Verified Answer">
+      <defs><marker id="mm26" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Raw Docs</text><text x="72" y="68" text-anchor="middle" font-size="11">chunks + tenant</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm26)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ RAG Core ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">hybrid + rerank</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm26)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Cited Answer</text><text x="389" y="68" text-anchor="middle" font-size="11">[doc_id] or UNKNOWN</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step RAG</b> above to zoom inside the pipeline.</p>
+  </div>
+<svg data-steps id="rag26-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Production RAG Q&A assistant architecture">
 <defs><marker id="a26" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a26)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingest &amp; chunk</text><text x="165" y="58" text-anchor="middle" font-size="12">recursive split + overlap + metadata</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hybrid retrieve</text><text x="165" y="148" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Rerank top-5</text><text x="165" y="238" text-anchor="middle" font-size="12">cross-encoder or top RRF shortlist</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grounded answer</text><text x="165" y="328" text-anchor="middle" font-size="12">&lt;doc&gt; tags + [id] citations + UNKNOWN</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify &amp; log</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs + Context Recall</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Ingest &amp; chunk</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">recursive split + overlap + metadata</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Hybrid retrieve</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">pre-filtered dense + BM25 + RRF</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Rerank top-5</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">cross-encoder or top RRF shortlist</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Grounded answer</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">&lt;doc&gt; tags + [id] citations + UNKNOWN</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Verify &amp; log</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">check cited IDs + Context Recall</text></g>
 </svg>
+  <div class="svg-lab-note" id="rag26-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
 <div class="box ana"><b>Analogy: a library reference desk with strict rules.</b> The librarian checks your library card (<code>tenant</code> filter), pulls 5 verified folders from the catalog + index (hybrid search), writes a short memo citing <code>[folder-id]</code>, and stamps “Not on file” (<code>UNKNOWN</code>) if no folder answers it.</div>
 
@@ -59,6 +83,66 @@ store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-s
 </div>
 <div class="box warn"><b>Pitfalls:</b> Mixing tenants in one vector index without pre-filtering · Stuffing 20 raw chunks without reranking · Forgetting to verify cited IDs.</div>
 
+<div class="svg-lab" id="lab-tenant26">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Tenant Pre-Filtering &amp; UNKNOWN Fallback (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="t26-pred">
+    <span class="mut" style="align-self:center">Tenant <code>"beta"</code> asks: <i>“What is Acme’s refund limit?”</i> (no <code>beta</code> docs match). Predict:</span>
+    <button data-p="a">Answers from Acme’s doc</button>
+    <button data-p="b">Returns UNKNOWN (pre-filtered)</button>
+    <button data-p="c">Reranks top-20</button>
+  </div>
+  <svg viewBox="0 0 540 195" role="img" aria-label="Animated tenant pre-filter vs post-filter diagram">
+    <defs><marker id="mt26" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="150" height="68" rx="10" class="s1"/>
+    <text x="87" y="36" text-anchor="middle" font-size="12" font-weight="700">QUERY (tenant=beta)</text>
+    <text x="87" y="55" text-anchor="middle" font-size="11">“Acme refund limit?”</text>
+    <text x="87" y="72" text-anchor="middle" font-size="10" fill="var(--mut)" id="t26-mode-lbl">Pre-filter inside index</text>
+    <path d="M164 48H218" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mt26)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M164,48 L218,48"/></circle>
+    <rect x="222" y="14" width="136" height="68" rx="10" class="s2 svg-pulse" id="t26-idx"/>
+    <text x="290" y="38" text-anchor="middle" font-size="12" font-weight="700" id="t26-idx-t1">Index (tenant=beta)</text>
+    <text x="290" y="58" text-anchor="middle" font-size="11" id="t26-idx-t2">0 matching chunks</text>
+    <path d="M360 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mt26)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s3" id="t26-out"/>
+    <text x="467" y="42" text-anchor="middle" font-size="12" font-weight="700" id="t26-out-t1">UNKNOWN ✓</text>
+    <text x="467" y="61" text-anchor="middle" font-size="10.5" id="t26-out-t2">Zero tenant leak</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Reranked Context Budget (Top-K chunks sent to LLM):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="190" height="24" rx="6" class="s3 svg-bar" id="t26-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="t26-bar-lbl">Top-5 chunks · ~1,500 tokens · High precision</text>
+    <text x="16" y="174" font-size="11" fill="var(--mut)">Pre-filtering restricts search to the caller’s tenant before scoring; reranking keeps only top-K evidence.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="pre">Pre-Filter (Safe ✓)</button>
+    <button data-mode="post">Post-Filter (Leak/0-Hit Risk)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Top-K <input type="range" id="t26-k" min="2" max="15" value="5" style="width:90px"> <b id="t26-kn">5</b></label>
+  </div>
+  <div class="svg-lab-note" id="t26-note">Make a prediction above, or toggle <b>Pre-Filter</b> vs <b>Post-Filter</b> and drag the Top-K slider.</div>
+</div>
+
+<div class="svg-lab" id="lab-hybrid26">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Dense-Only vs. BM25-Only vs. Hybrid + RRF</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="err">“ERR-4092 gateway timeout”</button>
+    <button data-q="syn">“How do I get my money back?”</button>
+    <button data-q="mix">“Acme Q3 return window”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Comparison of Dense, BM25, and Hybrid RRF retrieval">
+    <rect x="10" y="12" width="110" height="36" rx="8" class="s1"/><text x="65" y="34" text-anchor="middle" font-size="12" font-weight="700">Dense Vector</text>
+    <path d="M124 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="h26-d-b" class="s5"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="h26-d-t">✗ Misses exact code ERR-4092</text>
+
+    <rect x="10" y="60" width="110" height="36" rx="8" class="s2"/><text x="65" y="82" text-anchor="middle" font-size="12" font-weight="700">BM25 Keyword</text>
+    <path d="M124 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="h26-b-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="h26-b-t">✓ Exact match on ERR-4092</text>
+
+    <rect x="10" y="108" width="110" height="36" rx="8" class="s3"/><text x="65" y="130" text-anchor="middle" font-size="12" font-weight="700">Hybrid + RRF</text>
+    <path d="M124 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="h26-r-b" class="s3"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="h26-r-t">✓ Fuses both lists — top rank preserved</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>Memory hooks</h2>
 <div class="box key"><b>Acronym — CHRG:</b> <i>Give your RAG a full CHRG.</i><br><b>C</b>hunk with metadata · <b>H</b>ybrid retrieve (RRF) · <b>R</b>erank &amp; cite · <b>G</b>rade Recall + Faithfulness.</div>
 <div class="box ana" data-palace data-e="📚,📇,⚖️,🖋️,🛡️"><b>Memory palace: five stops at a reference library</b>
@@ -68,6 +152,7 @@ store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-s
 <li><b>Quill pen:</b> Writes answer with <code>[doc_id]</code> footnotes — <i>Grounded citations</i>.</li>
 <li><b>Stamp pad:</b> Verifies every footnote exists — <i>Citation verifier</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question: fast keyword inverted index</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -169,17 +254,76 @@ def search_all(index, query):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why copy the first term’s set before intersecting in search_all?","o":["To sort faster","So &= does not mutate and corrupt the stored index","Python sets cannot intersect","To double memory"],"a":1,"e":"Mutating index[t] directly with &= would delete doc IDs from your index."},{"q":"Why keep ingestion, retrieval, and generation in separate modules?","o":["So you can evaluate Context Recall independently from Faithfulness","Because Python forbids 1 file","To skip unit tests","To disable metadata"],"a":0,"e":"Component separation makes RAG debugging and fake-model testing clean."},{"q":"What should your RAG assistant return when no retrieved chunk contains the answer?","o":["A plausible guess","UNKNOWN (explicit fallback)","A random doc ID","A 500 error"],"a":1,"e":"Explicit UNKNOWN fallback prevents confident hallucinations."},{"q":"Which DSA structure turns O(total words) per-query scanning into O(1) term lookup?","o":["Stack","Inverted index (dict mapping word → set of doc_ids)","Binary tree","Queue"],"a":1,"e":"Pre-indexing word → doc_id sets makes keyword lookup instant."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check (say it aloud)</h2>
 <p><b>Describe the 5 stages of your Production RAG Q&amp;A Assistant. Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>Ingest and recursively chunk docs with tenant and citation metadata, run pre-filtered hybrid retrieval (dense + keyword/BM25 fused via RRF), rerank down to top-5, generate a grounded answer in XML tags with inline [doc_id] citations or UNKNOWN fallback, and verify every cited ID in code.</details>
 <div data-teach data-prompt="Explain to someone how an inverted index works and why hybrid RAG uses both vectors and keyword indexes."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Module 4 = chunking + metadata + hybrid RRF + citations.</li><li>Separate ingest, retrieve, and answer for clean testing.</li><li>Use fake models/embedders in CI before live evals.</li></ol></div>
 <p class="mut">Tomorrow (Day 27, Sat 16 Jan): Project 3 Day 2 — evaluate with RAG Triad, ship FastAPI endpoint, Week 4 Interview + HR Prep.</p>
 <div class="nav"><a href="../day-025-evaluating-rag/">← Day 25</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const rNote=ML.$('#rag26-note'),rSvg=ML.$('#rag26-svg'),rMacro=ML.$('#rag26-macro');
+  const rInfo={
+    1:'<b>① Ingest &amp; chunk:</b> Recursive split (600 chars, 80 overlap) with <code>doc_id</code>, <code>page</code>, and <code>tenant</code> metadata.',
+    2:'<b>② Hybrid retrieve:</b> Pre-filters by <code>tenant</code>, then runs dense vector + BM25 and fuses with RRF.',
+    3:'<b>③ Rerank top-5:</b> Cross-encoder scores <code>[query, chunk]</code> pairs to keep only the sharpest 5 chunks.',
+    4:'<b>④ Grounded answer:</b> Wraps chunks in <code>&lt;doc&gt;</code> tags, enforces <code>[doc_id]</code> citations, or replies <code>UNKNOWN</code>.',
+    5:'<b>⑤ Verify &amp; log:</b> Checks every cited <code>[doc_id]</code> exists in retrieved chunks and logs Context Recall.'
+  };
+  ML.$('#lab-rag26').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-rag26 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));rSvg.style.display=z==='zoom'?'block':'none';rMacro.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='rag26-blank'){const on=e.target.classList.toggle('on');ML.$$('#rag26-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));rNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#rag26-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');rNote.innerHTML=rInfo[nd.dataset.step]}
+  });
+
+  const tLab=ML.$('#lab-tenant26'),kEl=ML.$('#t26-k');let tMode='pre';
+  const updT=()=>{
+    const k=+kEl.value;ML.$('#t26-kn').textContent=k;
+    const w=Math.min(508,Math.max(80,k*34)),cls=k<=5?'s3':k<=10?'s4':'s5',lbl=k<=5?'High precision':k<=10?'Getting noisy':'Context bloat!';
+    const b=ML.$('#t26-bar');b.setAttribute('width',w);b.setAttribute('class','svg-bar '+cls);
+    ML.$('#t26-bar-lbl').textContent=`Top-${k} chunks · ~${k*300} tokens · ${lbl}`;
+    if(tMode==='pre'){
+      ML.$('#t26-mode-lbl').textContent='Pre-filter inside index';
+      ML.$('#t26-idx-t1').textContent='Index (tenant=beta)';ML.$('#t26-idx-t2').textContent='0 matching chunks';
+      ML.$('#t26-out').setAttribute('class','s3');ML.$('#t26-out-t1').textContent='UNKNOWN ✓';ML.$('#t26-out-t2').textContent='Zero tenant leak';
+    }else{
+      ML.$('#t26-mode-lbl').textContent='Post-filter after top-K';
+      ML.$('#t26-idx-t1').textContent='Global Index (all)';ML.$('#t26-idx-t2').textContent='Top-K are Acme docs!';
+      ML.$('#t26-out').setAttribute('class','s5');ML.$('#t26-out-t1').textContent='0 hits / Leak ✗';ML.$('#t26-out-t2').textContent='Dropped or leaked!';
+    }
+  };
+  tLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){ML.$$('#t26-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#t26-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Pre-filtering by <code>tenant="beta"</code> finds 0 docs, so the grounded generator returns <code>UNKNOWN</code>.':'❌ <b>Careful!</b> Because pre-filtering isolates <code>beta</code> docs first, Acme’s doc is never retrieved — the assistant safely returns <code>UNKNOWN</code>.';ML.award('d26-pred',2,'Predicted tenant isolation')}
+    if(m){tMode=m;ML.$$('#lab-tenant26 [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updT()}
+  });
+  kEl.oninput=updT;
+
+  const hData={
+    err:[['s5','✗ Misses exact code ERR-4092'],['s3','✓ Exact match on ERR-4092'],['s3','✓ Fuses both lists — top rank preserved']],
+    syn:[['s3','✓ Matches “refund policy” via meaning'],['s5','✗ Misses — “money back” not in doc'],['s3','✓ Semantic rank carries it to #1']],
+    mix:[['s4','~ Matches policy, blurs Q2 vs Q3'],['s4','~ Matches Q3, misses return synonyms'],['s3','✓ RRF boosts chunks strong in both!']]
+  };
+  ML.$('#lab-hybrid26').onclick=e=>{
+    const q=e.target.dataset.q;if(!q)return;
+    ML.$$('#lab-hybrid26 button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [d,b,r]=hData[q];
+    ML.$('#h26-d-b').setAttribute('class',d[0]);ML.$('#h26-d-t').textContent=d[1];
+    ML.$('#h26-b-b').setAttribute('class',b[0]);ML.$('#h26-b-t').textContent=b[1];
+    ML.$('#h26-r-b').setAttribute('class',r[0]);ML.$('#h26-r-t').textContent=r[1];
+  };
+});
+</script>
 </main></body></html>

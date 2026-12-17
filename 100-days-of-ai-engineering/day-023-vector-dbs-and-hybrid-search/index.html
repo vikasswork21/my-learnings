@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Exact vector search scans every chunk (<b>O(n)</b>); <mark>HNSW</mark> builds a layered shortcut graph for fast approximate nearest neighbors in milliseconds.</li><li><mark>Hybrid search</mark> runs both <b>dense embeddings</b> (synonyms/meaning) and <b>BM25</b> (exact codes, names, SKUs).</li><li><mark>Reciprocal Rank Fusion (RRF)</mark> merges both ranked lists by rank position (<code>1 / (k + r)</code>)—no fragile score normalization needed.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 22’s <b>RAMP</b> acronym and explain why post-filtering fails on multi-tenant vector search. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Scanning 5 million vectors one by one is too slow, so vector databases use <mark>ANN indexes like HNSW</mark> to jump straight to nearby neighborhoods. Because dense vectors miss exact codes and BM25 misses synonyms, <mark>hybrid search + RRF</mark> merges both lists so the best chunks always surface.</div>
 <div class="scroll"><table>
@@ -25,23 +27,90 @@
 <tr><td>RRF merges ranks using 1 / (60 + rank), avoiding raw score scale mismatch.</td><td>Why we can’t just add raw BM25 (0–25) and cosine (0–1): ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-rrf">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Raw Score Sum vs. RRF (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="rrf-pred">
+    <span class="mut" style="align-self:center">Doc A has BM25=24.0, Cosine=0.10. Doc B has BM25=8.0, Cosine=0.92. If you sum raw scores (BM25 + Cosine), which retriever dominates?</span>
+    <button data-p="a">Both contribute 50/50</button>
+    <button data-p="b">BM25 drowns out Cosine</button>
+    <button data-p="c">Cosine drowns out BM25</button>
+  </div>
+  <svg viewBox="0 0 540 220" role="img" aria-label="Animated comparison of raw score addition vs Reciprocal Rank Fusion">
+    <defs><marker id="mrrf" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="160" height="68" rx="10" class="s1"/>
+    <text x="92" y="36" text-anchor="middle" font-size="11.5" font-weight="700">BM25 List (0–30+)</text>
+    <text x="92" y="55" text-anchor="middle" font-size="11">#1 Doc A (24.0)</text>
+    <text x="92" y="72" text-anchor="middle" font-size="11">#2 Doc B (8.0)</text>
+    <path d="M174 48H222" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mrrf)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M174,48 L222,48"/></circle>
+    <rect x="226" y="14" width="140" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="296" y="36" text-anchor="middle" font-size="11.5" font-weight="700">Dense List (0–1)</text>
+    <text x="296" y="55" text-anchor="middle" font-size="11">#1 Doc B (0.92)</text>
+    <text x="296" y="72" text-anchor="middle" font-size="11">#5 Doc A (0.10)</text>
+    <path d="M368 48H406" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mrrf)"/>
+    <rect x="410" y="14" width="118" height="68" rx="10" class="s5" id="rrf-wbox"/>
+    <text x="469" y="42" text-anchor="middle" font-size="12.5" font-weight="700" id="rrf-win">Winner: Doc A</text>
+    <text x="469" y="64" text-anchor="middle" font-size="10.5" id="rrf-wsub">BM25 scale bias!</text>
+    <text x="16" y="112" font-size="11.5" font-weight="700">Combined Score Comparison (Doc A vs. Doc B):</text>
+    <text x="16" y="136" font-size="11" font-weight="700">Doc A</text>
+    <rect x="70" y="122" width="450" height="18" rx="5" fill="var(--bg)"/>
+    <rect x="70" y="122" width="410" height="18" rx="5" class="s5 svg-bar" id="rrf-ba"/>
+    <text x="80" y="135" font-size="10.5" font-weight="700" id="rrf-la">24.10 (Raw Sum)</text>
+    <text x="16" y="164" font-size="11" font-weight="700">Doc B</text>
+    <rect x="70" y="150" width="450" height="18" rx="5" fill="var(--bg)"/>
+    <rect x="70" y="150" width="152" height="18" rx="5" class="s4 svg-bar" id="rrf-bb"/>
+    <text x="80" y="163" font-size="10.5" font-weight="700" id="rrf-lb">8.92 (Raw Sum)</text>
+    <text x="16" y="196" font-size="11" fill="var(--mut)" id="rrf-sub">Raw BM25 (0–30+) completely swamps cosine (0–1). Switch to RRF to use scale-free ranks!</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-rm="raw">Raw Sum (BM25 + Cosine ✗)</button>
+    <button data-rm="rrf">RRF: 1/(k + rank) ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">k <input type="range" id="rrf-k" min="10" max="100" step="10" value="60" style="width:85px"> <b id="rrf-kn">60</b></label>
+  </div>
+  <div class="svg-lab-note" id="rrf-note">Make a prediction above, then toggle <b>RRF</b> to see Doc B (top-2 in both lists) win fairly!</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: hybrid search with dense HNSW, BM25, and RRF">
+<div class="svg-lab" id="lab-d23-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Hybrid</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d23-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d23-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Query into HNSW plus BM25 with RRF to Top-K">
+      <defs><marker id="md23" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="115" height="62" rx="10" class="s1"/><text x="69" y="49" text-anchor="middle" font-size="13" font-weight="700">Query</text><text x="69" y="68" text-anchor="middle" font-size="11">+ pre-filter</text>
+      <path d="M129 53H167" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md23)"/>
+      <rect x="171" y="16" width="122" height="74" rx="12" class="s4 svg-pulse"/><text x="232" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[HNSW + BM25]</text><text x="232" y="67" text-anchor="middle" font-size="10.5">fuse via RRF</text>
+      <path d="M295 53H330" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md23)"/>
+      <rect x="334" y="22" width="114" height="62" rx="10" class="s5"/><text x="391" y="49" text-anchor="middle" font-size="13" font-weight="700">Top-K</text><text x="391" y="68" text-anchor="middle" font-size="11">→ reranker</text>
+    </svg>
+  </div>
+<svg data-steps id="d23-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: hybrid search with dense HNSW, BM25, and RRF">
 <defs><marker id="a23" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a23)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User query arrives</text><text x="165" y="58" text-anchor="middle" font-size="12">apply metadata pre-filter first</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Dense search (HNSW)</text><text x="165" y="148" text-anchor="middle" font-size="12">top-k by semantic meaning</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sparse search (BM25)</text><text x="165" y="238" text-anchor="middle" font-size="12">top-k by exact words &amp; IDs</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fuse with RRF</text><text x="165" y="328" text-anchor="middle" font-size="12">score += 1 / (60 + rank)</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return top-k candidates</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for reranking (Day 24)</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① User query arrives</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">apply metadata pre-filter first</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Dense search (HNSW)</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">top-k by semantic meaning</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Sparse search (BM25)</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">top-k by exact words &amp; IDs</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Fuse with RRF</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">score += 1 / (60 + rank)</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Return top-k candidates</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">ready for reranking (Day 24)</text></g>
 </svg>
+  <div class="svg-lab-note" id="d23-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>HNSW = express highways + local streets.</b> To travel across Hyderabad fast, you don’t drive through every neighborhood lane (exact scan). You take the Outer Ring Road (top HNSW layer), exit onto main roads (middle layer), and turn into the exact street (bottom layer).</div>
 <div class="box ana"><b>RRF = combining two cricket selectors’ rankings.</b> Selector A scores players out of 100; Selector B scores out of 10. Adding raw scores is unfair—so you convert both to rank order (1st, 2nd, 3rd) and combine ranks with <code>1 / (60 + rank)</code>.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>ANN (Approximate Nearest Neighbor)</b><br>Index algorithms (like HNSW or IVF) that trade a tiny bit of recall (~98–99%) for 50–100× faster search.</div>
@@ -60,6 +129,93 @@ store = Chroma.from_texts(
 )
 hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code></pre>
 
+<div class="svg-lab" id="lab-d23-contrast">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Dense-Only vs. BM25-Only vs. Hybrid RRF</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="code">“ERR-4092 gateway timeout”</button>
+    <button data-q="para">“Can I get my money back?”</button>
+    <button data-q="both">“Refund for order ERR-4092”</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side-by-side comparison of Dense, BM25, and Hybrid RRF search">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="12" font-weight="700">Dense (HNSW)</text>
+    <path d="M134 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="c23-dn-b" class="s5"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="c23-dn-t">✗ Misses exact code “ERR-4092” in top-3</text>
+
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700">BM25 (Sparse)</text>
+    <path d="M134 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="c23-bm-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="c23-bm-t">✓ Exact token match ranks #1</text>
+
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s4"/><text x="70" y="130" text-anchor="middle" font-size="12" font-weight="700">Hybrid (RRF)</text>
+    <path d="M134 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="c23-hy-b" class="s3"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="c23-hy-t">✓ Surfaces exact doc #1 via BM25 rank</text>
+  </svg>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+  // Lab 1: Raw Sum vs RRF
+  let rrfMode='raw';
+  const kEl=ML.$('#rrf-k');
+  const updRrf=()=>{
+    const k=+kEl.value; ML.$('#rrf-kn').textContent=k;
+    const ba=ML.$('#rrf-ba'),bb=ML.$('#rrf-bb'),wbox=ML.$('#rrf-wbox');
+    if(rrfMode==='raw'){
+      wbox.setAttribute('class','s5'); ML.$('#rrf-win').textContent='Winner: Doc A'; ML.$('#rrf-wsub').textContent='BM25 scale bias!';
+      ba.setAttribute('width','410'); ba.setAttribute('class','svg-bar s5'); ML.$('#rrf-la').textContent='24.10 (Raw Sum)';
+      bb.setAttribute('width','152'); bb.setAttribute('class','svg-bar s4'); ML.$('#rrf-lb').textContent='8.92 (Raw Sum)';
+      ML.$('#rrf-sub').textContent='Raw BM25 (0–30+) completely swamps cosine (0–1). Switch to RRF to use scale-free ranks!';
+    }else{
+      const sA=(1/(k+1)+1/(k+5)), sB=(1/(k+2)+1/(k+1));
+      const maxS=Math.max(sA,sB);
+      wbox.setAttribute('class','s3'); ML.$('#rrf-win').textContent='Winner: Doc B'; ML.$('#rrf-wsub').textContent='Top-2 in both ✓';
+      ba.setAttribute('width',Math.round((sA/maxS)*380)); ba.setAttribute('class','svg-bar s4'); ML.$('#rrf-la').textContent=sA.toFixed(4)+` (ranks 1 & 5, k=${k})`;
+      bb.setAttribute('width',Math.round((sB/maxS)*380)); bb.setAttribute('class','svg-bar s3'); ML.$('#rrf-lb').textContent=sB.toFixed(4)+` (ranks 2 & 1, k=${k})`;
+      ML.$('#rrf-sub').textContent=`With RRF (k=${k}), Doc B wins because it ranked #2 in BM25 and #1 in Dense—no score normalization needed.`;
+    }
+  };
+  ML.$('#lab-rrf').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.rm;
+    if(p){
+      ML.$$('#rrf-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#rrf-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> BM25 (0–30+) dwarfs Cosine (0–1), so raw addition ignores semantic similarity. Toggle <b>RRF</b> to fix it.':'❌ <b>Not quite!</b> Because BM25 reaches 24.0 while Cosine tops out at 1.0, BM25 drowns out Cosine. Toggle <b>RRF</b> to see rank fusion.';
+      ML.award('d23-pred',2,'Predicted RRF scale bias');
+    }
+    if(m){rrfMode=m; ML.$$('#lab-rrf [data-rm]').forEach(b=>b.classList.toggle('on',b.dataset.rm===m)); updRrf();}
+  });
+  kEl.oninput=updRrf;
+
+  // Lab 2: Zoom-In Schema & Active Recall
+  const d23Note=ML.$('#d23-note'),d23Svg=ML.$('#d23-svg'),d23Mac=ML.$('#d23-macro');
+  const d23Info={
+    1:'<b>① Query + pre-filter:</b> Applies tenant/date filters before searching vectors or keywords.',
+    2:'<b>② Dense (HNSW):</b> Navigates the layered proximity graph in milliseconds for semantic matches.',
+    3:'<b>③ Sparse (BM25):</b> Scores exact rare tokens (error codes, SKUs, proper nouns).',
+    4:'<b>④ Fuse with RRF:</b> Adds <code>1 / (60 + rank)</code> from both lists—completely scale-free.',
+    5:'<b>⑤ Top-k candidates:</b> Returns the best ~30 chunks for cross-encoder reranking (Day 24).'
+  };
+  ML.$('#lab-d23-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d23-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d23Svg.style.display=z==='zoom'?'block':'none'; d23Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d23-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d23-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d23Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d23-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d23Note.innerHTML=d23Info[nd.dataset.step];}
+  });
+
+  // Lab 3: Contrastive Dense vs BM25 vs Hybrid
+  const c23Data={
+    code:[['s5','✗ Misses exact code “ERR-4092” in top-3'],['s3','✓ Exact token match ranks #1'],['s3','✓ Surfaces exact doc #1 via BM25 rank']],
+    para:[['s3','✓ Maps “money back” → “refund policy” #1'],['s5','✗ Zero keyword overlap → 0 hits'],['s3','✓ Surfaces refund policy #1 via Dense rank']],
+    both:[['s4','~ Finds refund docs, misses exact order ID'],['s4','~ Finds order ID, misses refund synonyms'],['s3','✓ Both lists agree → highest RRF score!']]
+  };
+  ML.$('#lab-d23-contrast').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-d23-contrast button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [dn,bm,hy]=c23Data[q];
+    ML.$('#c23-dn-b').setAttribute('class',dn[0]); ML.$('#c23-dn-t').textContent=dn[1];
+    ML.$('#c23-bm-b').setAttribute('class',bm[0]); ML.$('#c23-bm-t').textContent=bm[1];
+    ML.$('#c23-hy-b').setAttribute('class',hy[0]); ML.$('#c23-hy-t').textContent=hy[1];
+  };
+});</script>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why use HNSW instead of brute-force exact search?</b><br>Brute-force compares the query to every vector (O(n·d)), which stalls at millions of chunks. HNSW navigates a layered graph in roughly O(log n) hops.</div>
@@ -71,6 +227,7 @@ hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Adding raw BM25 and cosine scores directly · Skipping BM25 on code/SKU/legal datasets · Spinning up a separate vector DB for 5,000 docs when <code>pgvector</code> or in-memory search is plenty.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — HBR:</b> <i>Good search runs on HBR.</i><br><b>H</b>NSW highway graph · <b>B</b>M25 + Dense hybrid · <b>R</b>RF rank fusion (<code>1 / (60 + r)</code>).</div>
 <div class="box ana" data-palace data-e="🛣️,🔤,🧠,🏅,🗄️"><b>Memory palace: five stops on the Outer Ring Road</b>
@@ -80,6 +237,7 @@ hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code
 <li><b>Scoreboard judge:</b> Combines both lists by rank <code>1/(60+r)</code> — <i>RRF</i>.</li>
 <li><b>City archive:</b> Small town keeps everything in one Postgres ledger — <i>pgvector vs. dedicated vector DB</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>List 3 queries for your own docs: 1 conceptual, 1 exact-ID/error-code, and 1 mixed. Predict which retriever (Dense vs. BM25) ranks the right doc #1:</p>
 <div class="scroll"><table>
@@ -88,6 +246,7 @@ hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code
 <tr><td>Exact code (“ERR-4092”)</td><td>___</td><td>___</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: heaps / <code>heapq</code> top-K)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
@@ -175,14 +334,17 @@ def rrf_top_k(dense_ids, bm25_ids, k, c=60):
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why do vector databases use HNSW instead of brute-force exact search at scale?","o":["HNSW uses no memory","HNSW navigates a layered proximity graph for millisecond ANN search","Brute-force only works on integers","HNSW compresses text into 1 bit"],"a":1,"e":"Exact scans are O(n·d); HNSW finds ~99% accurate neighbors in roughly O(log n) hops."},{"q":"Why combine BM25 with dense embeddings?","o":["BM25 catches exact codes/SKUs while dense vectors catch synonyms and meaning","BM25 replaces the LLM","Dense vectors cannot rank documents","It eliminates chunking"],"a":0,"e":"Sparse + dense retrieval covers both exact terms and semantic paraphrasing."},{"q":"Why does RRF use 1 / (60 + rank) instead of adding raw BM25 and cosine scores?","o":["Cosine scores are negative only","Raw BM25 and cosine live on incompatible numeric scales","RRF makes vectors shorter","Python cannot add floats"],"a":1,"e":"Rank fusion avoids brittle score-normalization across different retrievers."},{"q":"What is the time complexity of finding top-K items using a bounded heap of size K?","o":["O(n²)","O(n log n)","O(n log k)","O(1)"],"a":2,"e":"Each push/pop on a heap of size k takes O(log k), giving O(n log k) total."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain how HNSW, hybrid search, and RRF work together in a production retriever. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>HNSW indexes dense vectors into a multi-layer proximity graph so we retrieve semantic matches in milliseconds instead of scanning millions of chunks. We run that alongside BM25 keyword search to catch exact IDs and rare terms, then merge both ranked lists using Reciprocal Rank Fusion (1 / (60 + rank)) so top candidates from either or both retrievers rise to the top.</details>
 <div data-teach data-prompt="Explain to someone why hybrid search beats dense-only search, and how RRF merges two incompatible score scales."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>HNSW trades ~1% recall for massive ANN speedups.</li><li>Hybrid search pairs dense meaning with BM25 exact terms.</li><li>RRF fuses ranks with <code>1 / (60 + rank)</code>.</li></ol></div>

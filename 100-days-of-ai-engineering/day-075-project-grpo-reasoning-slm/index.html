@@ -13,23 +13,75 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 11 spans <mark>Vision-Language RAG</mark>, <mark>Sandboxed Code Agents</mark>, <mark>Edge SLMs</mark>, <mark>Personalization</mark>, and <mark>Streaming UX</mark>.</li><li>Build and unit-test your <mark>verifiable reward functions</mark> (format reward + sandboxed execution/exact-match reward) in pure Python BEFORE launching <code>GRPOTrainer</code>.</li><li>Track <mark>pass@1 accuracy AND average thinking tokens</mark> on a held-out test split before vs. after GRPO training.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 11 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 70–74. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-02-28" data-to="2027-03-04" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 10: GRPO Reasoning SLM + Verifiable Reward Harness</h2>
 <div class="box key"><b>Goal.</b> Train a compact 1.5B–3B open-weights model (e.g., Qwen 2.5-1.5B/3B) on a verifiable domain (math word problems, SQL, or strict JSON logic) using <b>GRPO</b> with two programmatic reward functions: (1) valid <code>&lt;think&gt;...&lt;/think&gt;</code> + answer format, and (2) exact execution/test correctness.</div>
 
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 10 GRPO Reasoning SLM">
+<div class="svg-lab" id="lab-d75-loop">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall: GRPO Reasoning SLM Pipeline</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step DRGE</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d75-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d75-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Verifiable Prompts into GRPOTrainer LoRA to Reasoning Lift">
+      <defs><marker id="md75" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Prompts+Tests</text><text x="72" y="68" text-anchor="middle" font-size="11">unit-tested rewards</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md75)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ GRPO+LoRA ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">G=4..8 samples</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md75)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s3"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Pass@1 Lift</text><text x="389" y="68" text-anchor="middle" font-size="11">vs baseline eval</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step DRGE</b> above to zoom into all 5 Project 10 stages.</p>
+  </div>
+<svg data-steps id="d75-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 10 GRPO Reasoning SLM">
 <defs><marker id="a75" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a75)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate Verifiable Dataset</text><text x="165" y="58" text-anchor="middle" font-size="12">prompts + deterministic gold/tests</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Unit-Test Reward Functions</text><text x="165" y="148" text-anchor="middle" font-size="12">format_reward + correctness_reward</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Baseline pass@1 Eval</text><text x="165" y="238" text-anchor="middle" font-size="12">score untuned 1.5B/3B on holdout</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Run GRPOTrainer (LoRA)</text><text x="165" y="328" text-anchor="middle" font-size="12">G=4..8 samples · group-relative RL</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Re-Eval Accuracy &amp; Tokens</text><text x="165" y="418" text-anchor="middle" font-size="12">verify reasoning lift vs baseline</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Curate Verifiable Dataset</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">prompts + deterministic gold/tests</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Unit-Test Reward Functions</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">format_reward + correctness_reward</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Baseline pass@1 Eval</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">score untuned 1.5B/3B on holdout</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Run GRPOTrainer (LoRA)</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">G=4..8 samples · group-relative RL</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Re-Eval Accuracy &amp; Tokens</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">verify reasoning lift vs baseline</text></g>
 </svg>
+  <div class="svg-lab-note" id="d75-loop-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+
+<div class="svg-lab" id="lab-d75-grpo">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Group-Relative Advantage in GRPO (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d75-pctl">
+    <span class="mut" style="align-self:center">To save VRAM, you set <code>num_generations=1</code> in GRPOTrainer. Predict what happens to group-relative advantage (<code>r - mean(r)</code>):</span>
+    <button data-p="a">Trains 4× faster</button>
+    <button data-p="b">Always 0.0 — zero learning signal!</button>
+    <button data-p="c">Doubles reward</button>
+  </div>
+  <svg viewBox="0 0 520 165" role="img" aria-label="Comparison of num_generations=1 vs num_generations=4 in GRPO">
+    <text x="16" y="24" font-size="11.5" font-weight="700" id="d75-g-title">Group of G=4 Completions for 1 Prompt (mean = 0.50):</text>
+    <g id="d75-g-bars">
+      <text x="16" y="54" font-size="11.5" font-weight="700">Sample 1 (format only)</text>
+      <rect x="180" y="40" width="100" height="20" rx="5" class="s4 svg-bar"/><text x="290" y="54" font-size="11">r=0.5 · adv=0.0</text>
+      <text x="16" y="84" font-size="11.5" font-weight="700">Sample 2 (wrong)</text>
+      <rect x="180" y="70" width="8" height="20" rx="5" class="s5 svg-bar"/><text x="198" y="84" font-size="11">r=0.0 · adv=-0.5 ↓</text>
+      <text x="16" y="114" font-size="11.5" font-weight="700">Sample 3 (&lt;think&gt; + exact ✓)</text>
+      <rect x="180" y="100" width="240" height="20" rx="5" class="s3 svg-bar"/><text x="430" y="114" font-size="11" font-weight="700">r=1.5 · adv=+1.0 ↑</text>
+      <text x="16" y="144" font-size="11.5" font-weight="700">Sample 4 (wrong)</text>
+      <rect x="180" y="130" width="8" height="20" rx="5" class="s5 svg-bar"/><text x="198" y="144" font-size="11">r=0.0 · adv=-0.5 ↓</text>
+    </g>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-g="1">num_generations = 1 (Broken ✗)</button>
+    <button class="on" data-g="4">num_generations = 4 (GRPO ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="d75-grpo-note">Make a prediction above, or toggle between <code>G=1</code> and <code>G=4</code> to see how GRPO ranks trajectories.</div>
+</div>
 
 <div class="box ana"><b>Analogy: coaching an athlete with a stopwatch and rulebook.</b> You don’t hire a subjective panel of judges—every sprint has an exact stopwatch (<code>correctness_reward</code>) and lane-staying rule (<code>format_reward</code>), and each runner compares against the group’s average!</div>
 
@@ -66,6 +118,25 @@ def exact_answer_reward(completions, gold, **kwargs):
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Reward bugs returning constant 0.0 · Running GRPO with <code>num_generations=1</code> (zero group variance!) · Skipping baseline eval before training.</div>
 
+<div class="svg-lab" id="lab-d75-rew">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Buggy Regex vs. Dual Reward vs. Length Gaming</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-w="dual">Format (0.5) + Exact (1.0) ✓</button>
+    <button data-w="bug">Untested Regex Bug (0.0)</button>
+    <button data-w="babble">No KL / Length Cap (Babble)</button>
+  </div>
+  <svg viewBox="0 0 520 145" role="img" aria-label="Comparison of GRPO reward harness configurations">
+    <rect x="10" y="12" width="145" height="36" rx="8" class="s1"/><text x="82" y="34" text-anchor="middle" font-size="12" font-weight="700">Reward Signal</text>
+    <rect x="168" y="12" width="342" height="36" rx="8" class="s3" id="d75-rs-b"/><text x="339" y="34" text-anchor="middle" font-size="11.5" id="d75-rs-t">✓ Dense format + crisp exact-match gradient</text>
+
+    <rect x="10" y="56" width="145" height="36" rx="8" class="s2"/><text x="82" y="78" text-anchor="middle" font-size="12" font-weight="700">Thinking Tokens</text>
+    <rect x="168" y="56" width="342" height="36" rx="8" class="s3" id="d75-tk-b"/><text x="339" y="78" text-anchor="middle" font-size="11.5" id="d75-tk-t">✓ Concise &lt;think&gt; steps (~180–260 tokens)</text>
+
+    <rect x="10" y="100" width="145" height="36" rx="8" class="s4"/><text x="82" y="122" text-anchor="middle" font-size="12" font-weight="700">Holdout pass@1</text>
+    <rect x="168" y="100" width="342" height="36" rx="8" class="s3" id="d75-ev-b"/><text x="339" y="122" text-anchor="middle" font-size="11.5" id="d75-ev-t">✓ Clear lift over untuned 1.5B/3B baseline</text>
+  </svg>
+</div>
+
 <h3>Memory hooks</h3>
 <div class="box key"><b>Acronym — DRGE:</b> <i>Build Project 10 cleanly with DRGE.</i><br><b>D</b>ataset (verifiable) · <b>R</b>ewards unit-tested · <b>G</b>RPO + LoRA · <b>E</b>val pass@1 delta.</div>
 <div class="box ana" data-palace data-e="📋,🧪,📏,🔄,🏆"><b>Memory palace: five stops at a training track</b>
@@ -75,6 +146,7 @@ def exact_answer_reward(completions, gold, **kwargs):
 <li><b>Group heats:</b> 4–8 attempts per prompt + LoRA — <i>GRPOTrainer</i>.</li>
 <li><b>Finish tape:</b> Post-GRPO accuracy &amp; token report — <i>Verified lift</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question (with today’s DSA: Coin Change DP)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
@@ -154,17 +226,53 @@ assert min_coins([1, 3, 4], 6) == 2, "3+3 beats greedy 4+1+1"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why unit-test GRPO reward functions in pure Python BEFORE GPU training?","o":["A silent regex/scoring bug returning 0.0 wastes hours of GPU training","Python requires it to import trl","It skips tokenization","It disables LoRA"],"a":0,"e":"Verifying rewards on sample completions prevents wasted RL runs."},{"q":"Why include a partial format_reward alongside exact_answer_reward?","o":["It teaches the model <think>...</think><answer>...</answer> structure even when early answers miss","It removes the KL penalty","It replaces evaluation","It halves batch size"],"a":0,"e":"Dense format signal guides early exploration."},{"q":"Why is num_generations >= 4 required in GRPO?","o":["GRPO needs multiple samples per prompt to compute group-relative variance/advantages","num_generations=1 is faster and better","TRL crashes at 4","To disable LoRA"],"a":0,"e":"With 1 sample, reward minus group mean is always 0."},{"q":"Why does Coin Change iterate amount x FORWARDS instead of backwards?","o":["Forward iteration allows unlimited reuse of the same coin","Backward iteration is O(n²)","Python range requires it","To forbid coin reuse"],"a":0,"e":"0/1 Knapsack iterates backwards (at most once); Coin Change iterates forwards (unlimited)."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check</h2>
 <p><b>Walk through Project 10 from verifiable reward unit tests to GRPO training and holdout evaluation. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>First curate 300 verifiable training prompts and 100 holdout test prompts, then unit-test both <code>format_reward</code> and <code>exact_answer_reward</code> in pure Python. Measure untuned baseline <code>pass@1</code>, run <code>trl.GRPOTrainer</code> with LoRA and <code>num_generations=4..8</code>, and compare post-GRPO accuracy and average thinking tokens on the holdout set.</details>
 <div data-teach data-prompt="Explain to a peer why unit-testing reward functions and tracking both pass@1 and token length matter in GRPO."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Unit-test verifiable reward functions before launching GRPO.</li><li>Use <code>num_generations >= 4</code> + LoRA to fit GRPO on a single GPU.</li><li>Compare baseline vs. post-GRPO <code>pass@1</code> and completion length.</li></ol></div>
 <p class="mut">Tomorrow (Day 76, Sat 6 Mar): Project 10 Day 2 — Ship GRPO Reasoning SLM + Week 11 Interview Prep (5 Technical + 1 HR).</p>
 <div class="nav"><a href="../day-074-ai-product-ux-streaming-citations/">← Day 74</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const sInfo={
+    1:'<b>① Verifiable Dataset:</b> 300+ train prompts + 100 holdout prompts with deterministic answers or unit tests.',
+    2:'<b>② Unit-Test Rewards:</b> Test <code>format_reward</code> and <code>exact_answer_reward</code> in pure Python before GPU training.',
+    3:'<b>③ Baseline Eval:</b> Measure untuned 1.5B/3B <code>pass@1</code> on holdout so you can prove GRPO lift.',
+    4:'<b>④ GRPOTrainer + LoRA:</b> Sample 4–8 completions per prompt and update weights using group-relative advantages.',
+    5:'<b>⑤ Re-Eval:</b> Track both holdout <code>pass@1</code> and average thinking tokens.'
+  };
+  ML.$('#lab-d75-loop').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d75-loop [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));ML.$('#d75-svg').style.display=z==='zoom'?'block':'none';ML.$('#d75-macro').style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d75-blank'){const on=e.target.classList.toggle('on');ML.$$('#d75-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));ML.$('#d75-loop-note').textContent=on?'Memory test ON: tap each “???” box to recall and reveal its step!':'Labels visible. Click any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#d75-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');ML.$('#d75-loop-note').innerHTML=sInfo[nd.dataset.step];}
+  });
+
+  const g4HTML=`<text x="16" y="54" font-size="11.5" font-weight="700">Sample 1 (format only)</text><rect x="180" y="40" width="100" height="20" rx="5" class="s4 svg-bar"/><text x="290" y="54" font-size="11">r=0.5 · adv=0.0</text><text x="16" y="84" font-size="11.5" font-weight="700">Sample 2 (wrong)</text><rect x="180" y="70" width="8" height="20" rx="5" class="s5 svg-bar"/><text x="198" y="84" font-size="11">r=0.0 · adv=-0.5 ↓</text><text x="16" y="114" font-size="11.5" font-weight="700">Sample 3 (&lt;think&gt; + exact ✓)</text><rect x="180" y="100" width="240" height="20" rx="5" class="s3 svg-bar"/><text x="430" y="114" font-size="11" font-weight="700">r=1.5 · adv=+1.0 ↑</text><text x="16" y="144" font-size="11.5" font-weight="700">Sample 4 (wrong)</text><rect x="180" y="130" width="8" height="20" rx="5" class="s5 svg-bar"/><text x="198" y="144" font-size="11">r=0.0 · adv=-0.5 ↓</text>`;
+  const g1HTML=`<text x="16" y="64" font-size="12" font-weight="700">Sample 1 (only sample)</text><rect x="180" y="48" width="240" height="24" rx="5" class="s5 svg-bar"/><text x="430" y="64" font-size="11.5" font-weight="700">r=1.5 · adv=0.0!</text><text x="16" y="108" font-size="11.5" fill="var(--mut)">mean(1.5) = 1.5 → advantage = r - mean = 0.0 (zero policy gradient!)</text>`;
+  ML.$('#lab-d75-grpo').addEventListener('click',e=>{
+    const p=e.target.dataset.p,g=e.target.dataset.g;
+    if(p){ML.$$('#d75-pctl button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');ML.$('#d75-grpo-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> With 1 sample, <code>reward - group_mean</code> is always <code>0.0</code>, so GRPO learns nothing.':'❌ <b>Not quite!</b> With <code>G=1</code>, the sample equals its own group mean, making advantage <code>0.0</code>.';ML.award('d75-pred',2,'Predicted GRPO group size');}
+    if(g){ML.$$('#lab-d75-grpo [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===g));ML.$('#d75-g-title').textContent=g==='1'?'Group of G=1 Completion (mean = 1.50):':'Group of G=4 Completions for 1 Prompt (mean = 0.50):';ML.$('#d75-g-bars').innerHTML=g==='1'?g1HTML:g4HTML;}
+  });
+
+  const wData={
+    dual:[['s3','✓ Dense format + crisp exact-match gradient'],['s3','✓ Concise <think> steps (~180–260 tokens)'],['s3','✓ Clear lift over untuned 1.5B/3B baseline']],
+    bug:[['s5','✗ Silent regex bug returns 0.0 for all samples'],['s4','~ Drifts randomly — hours of GPU wasted'],['s5','✗ Zero lift (or worse than baseline)']],
+    babble:[['s4','~ Model games length with filler reasoning'],['s5','✗ Bloats to max_completion_length (512+ tok)'],['s5','✗ Slow inference & truncated <answer> tags']]
+  };
+  ML.$('#lab-d75-rew').onclick=e=>{const w=e.target.dataset.w;if(!w)return;ML.$$('#lab-d75-rew button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));const [rs,tk,ev]=wData[w];ML.$('#d75-rs-b').setAttribute('class',rs[0]);ML.$('#d75-rs-t').textContent=rs[1];ML.$('#d75-tk-b').setAttribute('class',tk[0]);ML.$('#d75-tk-t').textContent=tk[1];ML.$('#d75-ev-b').setAttribute('class',ev[0]);ML.$('#d75-ev-t').textContent=ev[1];};
+});
+</script>
 </main></body></html>

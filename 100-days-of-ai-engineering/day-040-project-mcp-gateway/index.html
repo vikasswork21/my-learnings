@@ -13,23 +13,73 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 6 ties together <mark>MCP</mark> (standard tools/resources), <mark>Observability</mark> (spans + p95 + PII scrubbing), and <mark>Resilient Gateways</mark> (caching, rate limits, circuit breakers).</li><li>Keep your gateway’s <mark>circuit breaker + rate limiter</mark> in pure, unit-tested Python before wiring live LLM keys.</li><li>Dockerize with a slim multi-stage build, <code>/healthz</code>, and SSE streaming ready for tomorrow’s ship day.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Part A · Week 6 recap</h2>
 <p class="mut">Mixed quiz and flip cards from Days 35–39. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-24" data-to="2027-01-28" data-n="8"></div>
 
+<hr class="sec-sep">
 <h2>Part B · Project 5: MCP Server + Observable Gateway</h2>
 <div class="box key"><b>Goal.</b> Build a two-part production service: (1) a <code>FastMCP</code> server exposing 2 tools + 1 resource (logging to <code>stderr</code>), and (2) a FastAPI gateway with PII-scrubbed tracing spans, a sliding-window rate limiter, a circuit breaker with fallback, and SSE streaming.</div>
 
+<div class="svg-lab" id="lab-mcp-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Why MCP <code>stdio</code> Servers Must Log to <code>stderr</code> (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="mcp-pred">
+    <span class="mut" style="align-self:center">Your <code>FastMCP</code> server runs over <code>stdio</code> and someone adds <code>print("Debug: ok")</code> inside a tool. Predict:</span>
+    <button data-p="a">Prints cleanly in terminal</button>
+    <button data-p="b">JSON-RPC parser crashes — <code>stdout</code> pipe is corrupted</button>
+    <button data-p="c">Gateway auto-filters it</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Animated stdio MCP stdout JSON-RPC pipe vs stderr log stream">
+    <defs><marker id="m40" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="14" y="34" width="130" height="72" rx="10" class="s1"/><text x="79" y="64" text-anchor="middle" font-size="12.5" font-weight="700">FastMCP Server</text><text x="79" y="84" text-anchor="middle" font-size="10.5" id="mcp-srv-s">print("Debug: ok")</text>
+    <path d="M146 52H286" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m40)"/>
+    <text x="216" y="44" text-anchor="middle" font-size="10.5" font-weight="700">stdout (JSON-RPC)</text>
+    <path d="M146 92H286" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="4 4" opacity="0.35" id="mcp-err-p" marker-end="url(#m40)"/>
+    <text x="216" y="110" text-anchor="middle" font-size="10.5" fill="var(--mut)">stderr (Logs)</text>
+    <rect x="290" y="24" width="236" height="44" rx="8" class="s5 svg-pulse" id="mcp-out-b"/><text x="408" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="mcp-out-t">✗ JSON-RPC ParseError!</text><text x="408" y="60" text-anchor="middle" font-size="10" id="mcp-out-s">“Debug: ok” is not valid JSON</text>
+    <rect x="290" y="78" width="236" height="44" rx="8" class="s1" id="mcp-err-b"/><text x="408" y="98" text-anchor="middle" font-size="11.5" font-weight="700" id="mcp-err-t">stderr idle</text><text x="408" y="114" text-anchor="middle" font-size="10" id="mcp-err-s">Nothing sent to stderr</text>
+    <text x="16" y="148" font-size="11" fill="var(--mut)">Over <code>stdio</code>, <code>stdout</code> is strictly reserved for JSON-RPC frames; always route logs to <code>sys.stderr</code>.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="bad">print() to stdout (Crash ✗)</button>
+    <button data-mode="good">logging to sys.stderr (Clean ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="mcp-note">Make a prediction above, or toggle between <b>print() to stdout</b> and <b>logging to sys.stderr</b>.</div>
+</div>
+
 <h3>The picture to remember</h3>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Server + Observable Gateway architecture">
+<div class="svg-lab" id="lab-p5-zoom">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Project 5</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="p5-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="p5-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Gateway Entry to Resilience and Router to FastMCP and SSE">
+      <defs><marker id="mm40" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Gateway Entry</text><text x="72" y="68" text-anchor="middle" font-size="10.5">rate limit + scrub PII</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm40)"/>
+      <rect x="176" y="16" width="118" height="74" rx="12" class="s2 svg-pulse"/><text x="235" y="48" text-anchor="middle" font-size="12.5" font-weight="700">[ Resilience ]</text><text x="235" y="67" text-anchor="middle" font-size="10.5">cache · route · breaker</text>
+      <path d="M296 53H334" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm40)"/>
+      <rect x="338" y="22" width="110" height="62" rx="10" class="s4"/><text x="393" y="49" text-anchor="middle" font-size="12.5" font-weight="700">MCP + SSE</text><text x="393" y="68" text-anchor="middle" font-size="10.5">stderr + p95 spans</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Project 5</b> above to inspect each layer.</p>
+  </div>
+<svg data-steps id="p5-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: MCP Server + Observable Gateway architecture">
 <defs><marker id="a40" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a40)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① FastAPI Gateway entry</text><text x="165" y="58" text-anchor="middle" font-size="12">rate limit + scrub PII + root trace</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; model router</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix first · mini vs. frontier</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Circuit breaker + fallback</text><text x="165" y="238" text-anchor="middle" font-size="12">CLOSED → OPEN → backup provider</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ FastMCP tool/resource</text><text x="165" y="328" text-anchor="middle" font-size="12">JSON-RPC · logs strictly to stderr</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream SSE + export spans</text><text x="165" y="418" text-anchor="middle" font-size="12">track p95 latency &amp; token cost</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① FastAPI Gateway entry</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">rate limit + scrub PII + root trace</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache &amp; model router</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">static prefix first · mini vs. frontier</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Circuit breaker + fallback</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">CLOSED → OPEN → backup provider</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ FastMCP tool/resource</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">JSON-RPC · logs strictly to stderr</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Stream SSE + export spans</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">track p95 latency &amp; token cost</text></g>
 </svg>
+  <div class="svg-lab-note" id="p5-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
 <div class="box ana"><b>Analogy: an airport control tower + USB-C baggage scanner.</b> The gateway (control tower) meters arrivals (rate limit), diverts flights when Runway A is fogged in (circuit breaker + fallback), and logs every flight leg (spans), while the MCP server plugs in any standardized scanner over USB-C.</div>
 
@@ -54,6 +104,24 @@ def ping_order(order_id: str) -&gt; str:
     logging.info("Checking order %s", order_id)
     return f"{order_id}: ok"</code></pre>
 
+<div class="svg-lab" id="lab-p5-contrast">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: How Project 5 Handles 3 Production Scenarios</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="faq">FAQ Cache Hit</button>
+    <button data-q="outage">Primary 503 Outage</button>
+    <button data-q="burst">Noisy Tenant Burst</button>
+  </div>
+  <svg viewBox="0 0 520 120" role="img" aria-label="Contrastive scenarios across Project 5 gateway and MCP server">
+    <rect x="10" y="14" width="140" height="36" rx="8" class="s1"/><text x="80" y="36" text-anchor="middle" font-size="12" font-weight="700">Gateway Layers</text>
+    <path d="M154 32H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="14" width="302" height="36" rx="8" id="p5-g-b" class="s3"/><text x="359" y="36" text-anchor="middle" font-size="11.5" id="p5-g-t">✓ Rate limit OK → Semantic cache HIT (cos 0.96)</text>
+
+    <rect x="10" y="66" width="140" height="36" rx="8" class="s2"/><text x="80" y="88" text-anchor="middle" font-size="12" font-weight="700">MCP + Spans</text>
+    <path d="M154 84H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="66" width="302" height="36" rx="8" id="p5-m-b" class="s1"/><text x="359" y="88" text-anchor="middle" font-size="11.5" id="p5-m-t">LLM &amp; MCP skipped · PII-scrubbed span logs 18 ms</text>
+  </svg>
+</div>
+
 <h3>The “why?” ladder</h3>
 <div data-flash>
 <div class="box why"><b>Why keep resilience logic (rate limiter + circuit breaker) in a pure Python module?</b><br>You can unit-test exact failure counts, cooldown timers, and rate-limit bursts in milliseconds without running live HTTP servers.</div>
@@ -63,6 +131,7 @@ def ping_order(order_id: str) -&gt; str:
 </div>
 <div class="box warn"><b>Pitfalls:</b> Logging to <code>stdout</code> in <code>mcp_server.py</code> · Testing only breaker trip without recovery · Leaking raw user emails into spans.</div>
 
+<hr class="sec-sep">
 <h2>Memory hooks</h2>
 <div class="box key"><b>Acronym — MGRT:</b> <i>Ship Project 5 with MGRT.</i><br><b>M</b>CP (stderr logs!) · <b>G</b>ateway (rate limit + breaker) · <b>R</b>outing + cache · <b>T</b>racing (PII scrubbed).</div>
 <div class="box ana" data-palace data-e="🔌,🛂,⚡,📡,🐳"><b>Memory palace: five stops at a harbor tower</b>
@@ -72,6 +141,7 @@ def ping_order(order_id: str) -&gt; str:
 <li><b>Live radio:</b> Streams SSE tokens while logging spans — <i>SSE + Tracing</i>.</li>
 <li><b>Slim crate:</b> Ready for Docker tomorrow — <i>Day 41 ship prep</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>Coding question: Union-Find (Disjoint Set) cluster counter</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
@@ -160,17 +230,87 @@ assert count_connected_ds(0, []) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why log to stderr instead of stdout in a stdio FastMCP server?","o":["stderr is faster","stdout carries JSON-RPC protocol messages; stray prints corrupt it","Python forbids stdout","stderr encrypts logs"],"a":1,"e":"stdio transport uses stdout exclusively for JSON-RPC frames."},{"q":"Why keep rate-limiter and circuit-breaker logic in a pure Python module?","o":["So unit tests can verify exact failure thresholds and recovery in milliseconds","Because FastAPI cannot import classes","To skip typing","To disable tracing"],"a":0,"e":"Pure resilience modules are fast and deterministic to test in CI."},{"q":"Where is the cleanest place to scrub PII from traces in a multi-service setup?","o":["In the browser only","Inside the central gateway’s tracing middleware","Inside the database backup","Nowhere"],"a":1,"e":"Gateway middleware ensures every downstream span is scrubbed automatically."},{"q":"In Union-Find, what happens when an edge connects two nodes that already share the same root?","o":["The group count drops by 1","It is a redundant edge—group count stays unchanged","It raises ValueError","It resets parent"],"a":1,"e":"Only merging two distinct roots reduces the number of disconnected components."}]'></div>
 
+<hr class="sec-sep">
 <h2>Outcome check (say it aloud)</h2>
 <p><b>Describe your Project 5 architecture connecting FastMCP and an observable FastAPI gateway. Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>The FastAPI gateway enforces sliding-window rate limits, scrubs PII from root trace spans, routes requests with static prefixes first for prompt caching, and wraps providers in a circuit breaker with a backup fallback—while connecting to a FastMCP server (logging to stderr) for standardized tools and resources over JSON-RPC.</details>
 <div data-teach data-prompt="Explain to someone how Union-Find tracks connected components in nearly O(1) and how your Project 5 gateway protects LLM calls."></div>
 
+<hr class="sec-sep">
 <h2>Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Combine FastMCP (<code>stderr</code> logs!) with an observable, resilient FastAPI gateway.</li><li>Keep rate limiter &amp; circuit breaker pure and unit-tested.</li><li>Scrub PII at the gateway before exporting spans.</li></ol></div>
 <p class="mut">Tomorrow (Day 41, Sat 30 Jan): Project 5 Day 2 — Dockerize, load test, ship v0.1, and Week 6 Interview + HR Prep.</p>
 <div class="nav"><a href="../day-039-deploying-docker-sse-ci/">← Day 39</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const mcp=ML.$('#lab-mcp-predict');
+  const setMcp=m=>{
+    if(m==='bad'){
+      ML.$('#mcp-srv-s').textContent='print("Debug: ok")';
+      ML.$('#mcp-out-b').setAttribute('class','s5 svg-pulse'); ML.$('#mcp-out-t').textContent='✗ JSON-RPC ParseError!'; ML.$('#mcp-out-s').textContent='“Debug: ok” is not valid JSON';
+      ML.$('#mcp-err-p').setAttribute('opacity','0.35'); ML.$('#mcp-err-p').setAttribute('class','');
+      ML.$('#mcp-err-b').setAttribute('class','s1'); ML.$('#mcp-err-t').textContent='stderr idle'; ML.$('#mcp-err-s').textContent='Nothing sent to stderr';
+    }else{
+      ML.$('#mcp-srv-s').textContent='logging → sys.stderr';
+      ML.$('#mcp-out-b').setAttribute('class','s3'); ML.$('#mcp-out-t').textContent='✓ Clean JSON-RPC Frame'; ML.$('#mcp-out-s').textContent='{"jsonrpc":"2.0","result":"ok"}';
+      ML.$('#mcp-err-p').setAttribute('opacity','1'); ML.$('#mcp-err-p').setAttribute('class','svg-flow');
+      ML.$('#mcp-err-b').setAttribute('class','s2'); ML.$('#mcp-err-t').textContent='✓ Logs captured on stderr'; ML.$('#mcp-err-s').textContent='INFO: Checking order 42';
+    }
+  };
+  mcp.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#mcp-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#mcp-note').innerHTML=p==='b'?'✅ <b>Correct!</b> Over <code>stdio</code>, <code>stdout</code> carries JSON-RPC messages—any <code>print()</code> corrupts the protocol.':'❌ <b>Not quite!</b> <code>print()</code> writes to <code>stdout</code>, breaking the JSON-RPC parser. Always log to <code>sys.stderr</code>!';
+      ML.award('d40-pred',2,'Predicted MCP stdout trap');
+    }
+    if(m){ML.$$('#lab-mcp-predict [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); setMcp(m);}
+  });
+
+  const pNote=ML.$('#p5-note'),pSvg=ML.$('#p5-svg'),pMacro=ML.$('#p5-macro');
+  const sInfo={
+    1:'<b>① Gateway Entry:</b> Checks sliding-window rate limit, scrubs PII, and opens the root <code>trace_id</code>.',
+    2:'<b>② Cache &amp; Router:</b> Checks semantic cache first, then puts static prompt prefix before dynamic suffix.',
+    3:'<b>③ Breaker + Fallback:</b> Trips <code>OPEN</code> on 5xx spikes and fails over to backup provider in 0 ms.',
+    4:'<b>④ FastMCP Tool:</b> Executes standardized tools/resources over JSON-RPC with logs strictly on <code>stderr</code>.',
+    5:'<b>⑤ SSE + Spans:</b> Streams tokens via <code>text/event-stream</code> and exports p95/token spans.'
+  };
+  ML.$('#lab-p5-zoom').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-p5-zoom [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      pSvg.style.display=z==='zoom'?'block':'none'; pMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='p5-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#p5-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      pNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#p5-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); pNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const p5Data={
+    faq:[['s3','✓ Rate limit OK → Semantic cache HIT (cos 0.96)'],['s1','LLM & MCP skipped · PII-scrubbed span logs 18 ms']],
+    outage:[['s4','✓ Breaker OPEN → 0 ms failover to backup model'],['s3','FastMCP tool still runs · SSE streams smoothly']],
+    burst:[['s5','✗ Tenant exceeds deque limit → 429 Too Many Requests'],['s3','Other tenants & LLM quota stay completely protected']]
+  };
+  ML.$('#lab-p5-contrast').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-p5-contrast button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [g,m]=p5Data[q];
+    ML.$('#p5-g-b').setAttribute('class',g[0]); ML.$('#p5-g-t').textContent=g[1];
+    ML.$('#p5-m-b').setAttribute('class',m[0]); ML.$('#p5-m-t').textContent=m[1];
+  };
+});
+</script>
 </main></body></html>

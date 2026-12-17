@@ -13,28 +13,63 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Package your gateway in a <mark>multi-stage slim Dockerfile</mark> running as non-root with <code>/healthz</code> and runtime-injected secrets.</li><li>Run a <mark>concurrency load test</mark> (e.g., 20–50 concurrent requests) and record p50/p95 TTFT, rate-limit blocks, and breaker failovers in your README.</li><li>Wire <mark>GitHub Actions CI</mark> to run unit tests and regression evals on every push before tagging <code>v0.1</code>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 40’s <b>MGRT</b> acronym and explain why <code>mcp_server.py</code> logs only to <code>stderr</code>. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">A gateway isn’t production-ready until it runs cleanly inside a <mark>hardened container</mark>, survives <mark>burst load testing</mark> without leaking memory or crashing, and reports real <mark>p95 latency and failover metrics</mark> in its README.</div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: Dockerizing, load-testing, and shipping the MCP Gateway">
+<div class="svg-lab" id="lab-d41-flow">
+  <div class="svg-lab-head"><b>🧠 Interactive Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="d41-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="d41-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Dockerizing, load-testing, and shipping the MCP Gateway">
 <defs><marker id="a41" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a41)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Multi-stage Dockerfile</text><text x="165" y="58" text-anchor="middle" font-size="12">slim runtime + non-root + .dockerignore</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Verify /healthz &amp; /stream</text><text x="165" y="148" text-anchor="middle" font-size="12">SSE flushes immediately; no buffering</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Run burst load test</text><text x="165" y="238" text-anchor="middle" font-size="12">measure p50, p95 TTFT &amp; 429 behavior</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add GitHub Actions CI</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + eval gate on every PR</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 6</text>
+<circle r="4.5" fill="var(--defb)"><animateMotion dur="3.4s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Multi-stage Dockerfile</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">slim runtime + non-root + .dockerignore</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Verify /healthz &amp; /stream</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">SSE flushes immediately; no buffering</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Run burst load test</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">measure p50, p95 TTFT &amp; 429 behavior</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Add GitHub Actions CI</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">pytest + eval gate on every PR</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ README + tag v0.1</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">push, pin, and review Week 6</text></g>
 </svg>
+  <div class="svg-lab-note" id="d41-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Load testing = bridge weight test before opening day.</b> You don’t wait for Monday morning rush hour to find out the bridge sways—you drive 30 loaded trucks across it together (concurrent requests) and measure peak stress (p95 latency &amp; concurrency).</div>
 </div>
 
+<div class="svg-lab" id="lab-d41-load">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Burst Concurrency &amp; p95 TTFT Stress Test</b><span class="pill pill-time">Load Testing</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="naive">Naive Gateway (No Limiter)</button>
+    <button data-m="hardened">Limiter + Circuit Breaker ✓</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Concurrency <input type="range" id="d41-conc" min="5" max="50" step="5" value="10" style="width:95px"> <b id="d41-conc-n">10</b></label>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated burst concurrency load test on MCP Gateway">
+    <defs><marker id="md41l" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="16" width="125" height="64" rx="10" class="s1"/><text x="74" y="42" text-anchor="middle" font-size="12" font-weight="700">Burst Clients</text><text x="74" y="61" text-anchor="middle" font-size="11" id="d41-req-lbl">10 in-flight</text>
+    <path d="M140 48H202" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md41l)"/>
+    <circle r="4" fill="var(--defb)"><animateMotion dur="1.3s" repeatCount="indefinite" path="M140,48 L202,48"/></circle>
+    <rect x="206" y="16" width="142" height="64" rx="10" class="s2 svg-pulse" id="d41-gw-box"/><text x="277" y="42" text-anchor="middle" font-size="12" font-weight="700">MCP Gateway</text><text x="277" y="61" text-anchor="middle" font-size="10.5" id="d41-gw-sub">No rate limit</text>
+    <path d="M351 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md41l)"/>
+    <rect x="406" y="16" width="122" height="64" rx="10" class="s3" id="d41-res-box"/><text x="467" y="42" text-anchor="middle" font-size="11.5" font-weight="700" id="d41-res-t">200 OK</text><text x="467" y="61" text-anchor="middle" font-size="10.5" id="d41-res-s">p95: 380 ms</text>
+    <text x="16" y="112" font-size="11.5" font-weight="700">Measured p95 TTFT Latency:</text>
+    <rect x="16" y="124" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="124" width="110" height="24" rx="6" class="s3 svg-bar" id="d41-lat-bar"/>
+    <text x="26" y="140" font-size="11" font-weight="700" id="d41-lat-lbl">10 reqs: p50 180ms · p95 380ms (Healthy)</text>
+    <text x="16" y="170" font-size="11" fill="var(--mut)" id="d41-lat-sub">Drag Concurrency to 35+ to see upstream TPM saturation vs. 429 shedding + backup failover.</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
 <h2>4 · Build steps (tick as you go)</h2>
 <ul class="todo" data-todo style="list-style:none;padding-left:0">
 <li>Write multi-stage <code>Dockerfile</code> (<code>python:3.12-slim</code>, non-root <code>USER appuser</code>) + <code>.dockerignore</code> (25 min)</li>
@@ -44,6 +79,7 @@
 <li>Update README with Docker commands &amp; load-test table, tag <code>v0.1</code>, and do Week 6 Prep (25 min)</li>
 </ul>
 
+<hr class="sec-sep">
 <h2>5 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Peak concurrency</b><br>The maximum number of overlapping in-flight requests your service handles simultaneously at any instant.</div>
@@ -62,6 +98,31 @@ COPY . .
 USER appuser
 CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
 
+<div class="svg-lab" id="lab-d41-docker">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test (Predict First!): Naive vs. Hardened Docker Image</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="d41-pred">
+    <span class="mut" style="align-self:center">You run <code>docker build</code> with <code>USER root</code> and no <code>.dockerignore</code>. What ships in the image?</span>
+    <button data-p="a">Only Python wheels</button>
+    <button data-p="b">.env secrets + .git + root shell</button>
+    <button data-p="c">Auto-stripped by uvicorn</button>
+  </div>
+  <svg viewBox="0 0 540 155" role="img" aria-label="Contrastive comparison of Naive vs Hardened Docker build">
+    <rect x="12" y="14" width="165" height="44" rx="8" class="s5" id="d41-dk-b1"/><text x="94" y="40" text-anchor="middle" font-size="11.5" font-weight="700" id="d41-dk-t1">Single-stage + root</text>
+    <path d="M181 36H226" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="230" y="14" width="298" height="44" rx="8" class="s5" id="d41-dk-b2"/><text x="379" y="40" text-anchor="middle" font-size="11.5" id="d41-dk-t2">✗ 1.1 GB image · .env &amp; gcc baked inside</text>
+    <text x="14" y="84" font-size="11.5" font-weight="700">Final Image Size &amp; Attack Surface:</text>
+    <rect x="14" y="94" width="514" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="94" width="490" height="24" rx="6" class="s5 svg-bar" id="d41-dk-bar"/>
+    <text x="24" y="110" font-size="11" font-weight="700" id="d41-dk-lbl">1,100 MB · High Risk (root + .env)</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-dk="naive">Naive Single-Stage</button>
+    <button data-dk="hard">Multi-Stage + .dockerignore + appuser ✓</button>
+  </div>
+  <div class="svg-lab-note" id="d41-dk-note">Make a prediction above, then toggle between <b>Naive</b> and <b>Multi-Stage</b> to compare image size and security.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>6 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why verify SSE streaming inside the Docker container, not only with <code>uvicorn --reload</code>?</b><br>Containerized proxies or uvicorn worker settings can buffer chunks or time out idle streams differently than local dev mode.</div>
@@ -71,6 +132,7 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 </div>
 <div class="box warn"><b>Pitfalls:</b> Missing <code>.dockerignore</code> (copies <code>.env</code> into image!) · Running container as <code>root</code> · Skipping concurrency load tests.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — DBLC:</b> <i>Ship Project 5 cleanly with DBLC.</i><br><b>D</b>ocker slim + <code>.dockerignore</code> · <b>B</b>urst load test (p95) · <b>L</b>ive SSE + <code>/healthz</code> · <b>C</b>I gate + tag <code>v0.1</code>.</div>
 <div class="box ana" data-palace data-e="🐳,🙈,🌉,🤖,🏷️"><b>Memory palace: five stops at a launchpad</b>
@@ -80,6 +142,7 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 <li><b>Auto-inspector:</b> GitHub Actions checks every PR — <i>CI eval gate</i>.</li>
 <li><b>Launch stamp:</b> Tags <code>v0.1</code> live — <i>Shipped!</i></li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Weekend review (10 min)</h2>
 <p>Three lines in your notes: (1) What clicked in Module 6 (MCP, Observability, Gateways, Deploy)? (2) Which production or DSA pattern needs another rep? (3) One goal for Module 7 (Fine-Tuning, LoRA/QLoRA, DPO &amp; vLLM Serving).</p>
 <div class="scroll"><table>
@@ -111,6 +174,7 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 <div class="box ana"><b>🤝 Week 6 HR Question: “Tell me about a time you improved the reliability or performance of a system.”</b>
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> An LLM endpoint had unpredictable p95 latency spikes and 429 failures under burst traffic. <b>Task:</b> Cut cost and tail latency without sacrificing accuracy. <b>Action:</b> Instrumented span tracing to isolate the slowest calls, reordered prompts for static-prefix caching, added a sliding-window rate limiter + circuit breaker with a tested backup provider, and verified with a 30-request load test. <b>Result:</b> Cut p95 latency and eliminated cascading timeouts under burst load.</details></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question: peak concurrent requests (Sweep-Line)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
@@ -193,17 +257,112 @@ assert max_concurrent([]) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is a .dockerignore file critical before building an AI container?","o":["It speeds up Python imports","It stops .env secrets, .git history, and .venv from being copied into image layers","It disables SSE","It adds root permissions"],"a":1,"e":"Without .dockerignore, COPY . . can leak .env API keys into the Docker image."},{"q":"Why run a concurrency load test instead of testing 1 request at a time?","o":["1 request never uses tokens","Burst concurrency exposes p95 TTFT spikes, 429 limits, and worker pool exhaustion","Docker requires 30 requests","It skips /healthz"],"a":1,"e":"Real traffic arrives in bursts that stress TPM quotas and connection pools."},{"q":"In half-open [start, end) sweep-line intervals, which event runs first at an equal timestamp?","o":["+1 (start)","-1 (end)","Random order","Neither"],"a":1,"e":"An ending request frees its slot before a new request starting at the same timestamp."},{"q":"What belongs in Project 5’s README alongside setup commands?","o":["Only your name","Architecture flow, load-test p50/p95 table, and CI eval status","Raw API keys","Only a todo list"],"a":1,"e":"Measured p95 latency and architecture clarity show production engineering rigor."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>What did you ship in Project 5, and how did you verify it under load? Answer in 25 seconds.</b></p>
 <details><summary>Model answer</summary>I shipped a FastMCP server (stderr-safe) paired with a resilient FastAPI gateway inside a slim non-root multi-stage Docker image, protected by a sliding-window rate limiter, 3-state circuit breaker, PII-scrubbed tracing, and GitHub Actions CI—verified with a 30-request concurrency load test measuring p50/p95 TTFT.</details>
 <div data-teach data-prompt="Explain to someone how the sweep-line pattern finds peak concurrency and why .dockerignore matters for AI apps."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Slim non-root multi-stage Docker + <code>.dockerignore</code> + runtime secrets.</li><li>Load-test burst concurrency and publish p50/p95 TTFT in README.</li><li>Gate PRs with CI tests &amp; evals before tagging <code>v0.1</code>.</li></ol></div>
 <p class="mut">Tomorrow (Day 42, Sun 31 Jan): Module 7 opens — When to Fine-Tune vs. Prompt vs. RAG &amp; Synthetic Data Distillation. DSA: backtracking (subsets).</p>
 <div class="nav"><a href="../day-040-project-mcp-gateway/">← Day 40</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. 5-step flowchart active recall
+  const d41Note=ML.$('#d41-note');
+  const d41Info={
+    1:'<b>① Multi-stage Dockerfile:</b> Build wheels in <code>builder</code>, copy only <code>/install</code> to slim runtime as non-root <code>appuser</code>.',
+    2:'<b>② Verify /healthz &amp; /stream:</b> Confirm <code>/healthz</code> stays LLM-free and SSE flushes tokens immediately without proxy buffering.',
+    3:'<b>③ Run burst load test:</b> Fire 20–50 concurrent requests and record p50/p95 TTFT, 429s, and circuit-breaker failovers.',
+    4:'<b>④ Add GitHub Actions CI:</b> Block PR merges unless unit tests and regression eval gates pass.',
+    5:'<b>⑤ README + tag v0.1:</b> Document Docker run commands + load-test metrics table and tag <code>v0.1</code>.'
+  };
+  ML.$('#lab-d41-flow').addEventListener('click',e=>{
+    if(e.target.id==='d41-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#d41-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      d41Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#d41-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active');
+      d41Note.innerHTML=d41Info[nd.dataset.step];
+    }
+  });
+
+  // 2. Burst Concurrency Load Test
+  let loadMode='naive';
+  const concEl=ML.$('#d41-conc');
+  const updLoad=()=>{
+    const c=+concEl.value; ML.$('#d41-conc-n').textContent=c;
+    ML.$('#d41-req-lbl').textContent=c+' in-flight';
+    const bar=ML.$('#d41-lat-bar'),gwSub=ML.$('#d41-gw-sub'),resB=ML.$('#d41-res-box'),resT=ML.$('#d41-res-t'),resS=ML.$('#d41-res-s');
+    if(loadMode==='naive'){
+      gwSub.textContent='No rate limit';
+      if(c<=20){
+        bar.setAttribute('width',90+c*5); bar.setAttribute('class','svg-bar s3');
+        resB.setAttribute('class','s3'); resT.textContent='200 OK'; resS.textContent='p95: '+(300+c*12)+' ms';
+        ML.$('#d41-lat-lbl').textContent=c+' reqs: p50 180ms · p95 '+(300+c*12)+'ms (Healthy)';
+      }else if(c<=35){
+        bar.setAttribute('width',240+(c-20)*10); bar.setAttribute('class','svg-bar s4');
+        resB.setAttribute('class','s4'); resT.textContent='Queued'; resS.textContent='p95: '+(600+c*45)+' ms';
+        ML.$('#d41-lat-lbl').textContent=c+' reqs: p95 '+(600+c*45)+'ms (Upstream throttling!)';
+      }else{
+        bar.setAttribute('width',508); bar.setAttribute('class','svg-bar s5');
+        resB.setAttribute('class','s5'); resT.textContent='504 Timeout'; resS.textContent='p95: 10,000+ ms';
+        ML.$('#d41-lat-lbl').textContent=c+' reqs: Upstream 429 cascade → 504 timeouts!';
+      }
+    }else{
+      gwSub.textContent='Limiter + Breaker';
+      if(c<=25){
+        bar.setAttribute('width',85+c*4); bar.setAttribute('class','svg-bar s3');
+        resB.setAttribute('class','s3'); resT.textContent='200 OK'; resS.textContent='p95: '+(280+c*10)+' ms';
+        ML.$('#d41-lat-lbl').textContent=c+' reqs: p50 160ms · p95 '+(280+c*10)+'ms (Smooth)';
+      }else{
+        bar.setAttribute('width',260); bar.setAttribute('class','svg-bar s3');
+        resB.setAttribute('class','s4'); resT.textContent='429 + Backup'; resS.textContent='p95: 620 ms';
+        ML.$('#d41-lat-lbl').textContent=c+' reqs: Excess shed with 429 · Breaker fails over in 0ms!';
+      }
+    }
+  };
+  ML.$('#lab-d41-load').addEventListener('click',e=>{
+    const m=e.target.dataset.m; if(!m)return;
+    loadMode=m; ML.$$('#lab-d41-load [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); updLoad();
+  });
+  concEl.oninput=updLoad; updLoad();
+
+  // 3. Docker Predict-First + Contrastive
+  ML.$('#lab-d41-docker').addEventListener('click',e=>{
+    const p=e.target.dataset.p,dk=e.target.dataset.dk;
+    if(p){
+      ML.$$('#d41-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#d41-dk-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Without <code>.dockerignore</code>, <code>COPY . .</code> bakes <code>.env</code> and <code>.git</code> right into the image, and <code>USER root</code> gives attackers root access.':'❌ <b>Not quite!</b> Docker copies everything unless excluded by <code>.dockerignore</code>, so <code>.env</code> and <code>.git</code> ship inside a root container.';
+      ML.award('d41-pred',2,'Predicted Docker leak risk');
+    }
+    if(dk){
+      ML.$$('#lab-d41-docker [data-dk]').forEach(b=>b.classList.toggle('on',b.dataset.dk===dk));
+      if(dk==='naive'){
+        ML.$('#d41-dk-b1').setAttribute('class','s5'); ML.$('#d41-dk-t1').textContent='Single-stage + root';
+        ML.$('#d41-dk-b2').setAttribute('class','s5'); ML.$('#d41-dk-t2').textContent='✗ 1.1 GB image · .env & gcc baked inside';
+        ML.$('#d41-dk-bar').setAttribute('width',490); ML.$('#d41-dk-bar').setAttribute('class','svg-bar s5');
+        ML.$('#d41-dk-lbl').textContent='1,100 MB · High Risk (root + .env)';
+      }else{
+        ML.$('#d41-dk-b1').setAttribute('class','s3'); ML.$('#d41-dk-t1').textContent='Multi-stage + appuser';
+        ML.$('#d41-dk-b2').setAttribute('class','s3'); ML.$('#d41-dk-t2').textContent='✓ 185 MB slim · runtime secrets only';
+        ML.$('#d41-dk-bar').setAttribute('width',110); ML.$('#d41-dk-bar').setAttribute('class','svg-bar s3');
+        ML.$('#d41-dk-lbl').textContent='185 MB · Hardened (non-root, 0 secrets)';
+      }
+    }
+  });
+});
+</script>
 </main></body></html>

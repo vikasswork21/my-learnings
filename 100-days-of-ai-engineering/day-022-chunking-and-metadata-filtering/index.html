@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Chunk size</mark> trades precision for context: too large blurs the embedding; too small loses surrounding facts.</li><li>Use <mark>recursive splitting + overlap</mark> (e.g., 10–15% overlap on paragraph/sentence boundaries) so key facts aren’t sliced in half.</li><li>Attach <mark>metadata</mark> (<code>doc_id</code>, <code>tenant_id</code>, <code>date</code>, <code>page</code>) and filter <i>before</i> or <i>during</i> vector search for speed and access control.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 21’s <b>SCAN</b> acronym and explain why you cannot mix vectors from two different embedding models. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Embedding a 40-page PDF into one vector averages all its topics into mush. <mark>Chunking</mark> breaks documents into focused pieces (often 300–800 tokens) with a small <mark>overlap</mark> at boundaries, while <mark>metadata filtering</mark> narrows search to the right user, date, or product before scoring similarity.</div>
 <div class="scroll"><table>
@@ -25,23 +27,85 @@
 <tr><td>Metadata filter (tenant, date, access) narrows search safely.</td><td>Three metadata fields I must store with every chunk: ________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-postfilter">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Pre-Filter vs. Post-Filter (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="pf-pred">
+    <span class="mut" style="align-self:center">Tenant A asks for <b>top-3</b> chunks, but Tenant B owns the top-3 vector matches. With <b>Post-Filtering</b>, how many results does Tenant A get?</span>
+    <button data-p="a">3 results (auto-backfilled)</button>
+    <button data-p="b">0 results (all filtered out!)</button>
+    <button data-p="c">Tenant B’s chunks leak</button>
+  </div>
+  <svg viewBox="0 0 540 225" role="img" aria-label="Animated comparison of post-filtering vs pre-filtering in multi-tenant vector search">
+    <defs><marker id="mpf1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="135" height="72" rx="10" class="s1"/>
+    <text x="79" y="36" text-anchor="middle" font-size="12" font-weight="700">QUERY (Tenant A)</text>
+    <text x="79" y="56" text-anchor="middle" font-size="11">“refund policy”</text>
+    <text x="79" y="74" text-anchor="middle" font-size="10.5" id="pf-qsub">filter applied AFTER</text>
+    <path d="M150 50H202" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mpf1)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M150,50 L202,50"/></circle>
+    <rect x="206" y="14" width="165" height="72" rx="10" class="s2 svg-pulse" id="pf-mbox"/>
+    <text x="288" y="36" text-anchor="middle" font-size="12" font-weight="700" id="pf-mt">TOP-3 VECTOR HITS</text>
+    <text x="288" y="56" text-anchor="middle" font-size="10.5" id="pf-ml1">#1 Tenant B · #2 Tenant B</text>
+    <text x="288" y="74" text-anchor="middle" font-size="10.5" id="pf-ml2">#3 Tenant B (0.91–0.88)</text>
+    <path d="M374 50H412" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mpf1)"/>
+    <rect x="416" y="14" width="112" height="72" rx="10" class="s5" id="pf-rbox"/>
+    <text x="472" y="44" text-anchor="middle" font-size="13" font-weight="700" id="pf-res">0 / 3 hits</text>
+    <text x="472" y="66" text-anchor="middle" font-size="10.5" font-weight="700" id="pf-stat">EMPTY ✗</text>
+    <text x="16" y="118" font-size="11.5" font-weight="700">Tenant A Recall with Top-K = <tspan id="pf-k-svg">3</tspan>:</text>
+    <rect x="16" y="130" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="130" width="24" height="24" rx="6" class="s5 svg-bar" id="pf-bar"/>
+    <text x="26" y="146" font-size="11" font-weight="700" id="pf-bar-lbl">Post-Filter: 0 Tenant A chunks survived (top-3 belonged to Tenant B)</text>
+    <text x="16" y="180" font-size="11" fill="var(--mut)" id="pf-sub">Post-filtering searches all tenants first, then drops Tenant B—leaving Tenant A empty-handed.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-pm="post">Post-Filter (Buggy ✗)</button>
+    <button data-pm="pre">Pre-Filter (Safe ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Top-K <input type="range" id="pf-k" min="1" max="5" value="3" style="width:90px"> <b id="pf-kn">3</b></label>
+  </div>
+  <div class="svg-lab-note" id="pf-note">Make a prediction above, then toggle <b>Pre-Filter</b> or drag Top-K to see why pre-filtering inside the vector DB is mandatory.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: recursive chunking with overlap and metadata">
+<div class="svg-lab" id="lab-d22-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Chunking</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d22-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d22-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Raw Doc into Split and Tag to Filtered Index">
+      <defs><marker id="md22" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Raw Doc</text><text x="72" y="68" text-anchor="middle" font-size="11">50-page PDF</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md22)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s3 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Split+Tag ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">overlap + meta</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#md22)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Safe Index</text><text x="389" y="68" text-anchor="middle" font-size="11">tenant-isolated</text>
+    </svg>
+  </div>
+<svg data-steps id="d22-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: recursive chunking with overlap and metadata">
 <defs><marker id="a22" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a22)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Raw document + source info</text><text x="165" y="58" text-anchor="middle" font-size="12">PDF, Markdown, or HTML</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Split on natural boundaries</text><text x="165" y="148" text-anchor="middle" font-size="12">headings → paragraphs → sentences</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add 10–15% overlap</text><text x="165" y="238" text-anchor="middle" font-size="12">keeps boundary context intact</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attach metadata</text><text x="165" y="328" text-anchor="middle" font-size="12">tenant_id, doc_id, page, updated_at</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Filter + embed + store</text><text x="165" y="418" text-anchor="middle" font-size="12">enforces permissions &amp; freshness</text>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="2.8s" repeatCount="indefinite" path="M165,74 L165,368"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Raw document + source info</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">PDF, Markdown, or HTML</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Split on natural boundaries</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">headings → paragraphs → sentences</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Add 10–15% overlap</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">keeps boundary context intact</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Attach metadata</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">tenant_id, doc_id, page, updated_at</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Filter + embed + store</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">enforces permissions &amp; freshness</text></g>
 </svg>
+  <div class="svg-lab-note" id="d22-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>Chunking = slicing a textbook into index cards.</b> An entire chapter on one card is too blurry; one word per card makes no sense. A focused paragraph per card—with the last sentence repeated at the top of the next card (overlap)—keeps every idea readable.</div>
 <div class="box ana"><b>Metadata filtering = checking the file cabinet label first.</b> Before reading 10,000 HR folders, filter to <code>department="engineering"</code> and <code>year=2026</code> so you never accidentally show Intern A’s offer letter to Manager B.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>Fixed-size chunking</b><br>Splitting text every <i>N</i> characters/tokens regardless of sentence breaks—fast, but often cuts ideas mid-sentence.</div>
@@ -61,6 +125,98 @@ docs = splitter.create_documents(
     metadatas=[{"doc_id": "refund-v2", "tenant": "acme"}],
 )</code></pre>
 
+<div class="svg-lab" id="lab-d22-contrast">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Naive Fixed-Size vs. Recursive + Overlap</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-c="boundary">Boundary Fact (“30 days”)</button>
+    <button data-c="tiny">20-Token Micro-Chunks</button>
+    <button data-c="giant">5,000-Token Blob</button>
+  </div>
+  <svg viewBox="0 0 520 115" role="img" aria-label="Side-by-side comparison of fixed-size vs recursive chunking">
+    <rect x="10" y="12" width="145" height="38" rx="8" class="s1"/><text x="82" y="35" text-anchor="middle" font-size="12" font-weight="700">Fixed-Size (0%)</text>
+    <path d="M158 31H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="12" width="308" height="38" rx="8" id="c22-fix-b" class="s5"/><text x="356" y="35" text-anchor="middle" font-size="11.5" id="c22-fix-t">✗ Slices “within 30 | days” across two chunks</text>
+
+    <rect x="10" y="64" width="145" height="38" rx="8" class="s2"/><text x="82" y="87" text-anchor="middle" font-size="12" font-weight="700">Recursive + 15%</text>
+    <path d="M158 83H198" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="202" y="64" width="308" height="38" rx="8" id="c22-rec-b" class="s3"/><text x="356" y="87" text-anchor="middle" font-size="11.5" id="c22-rec-t">✓ Splits on “. ” + repeats rule in overlap</text>
+  </svg>
+  <div class="svg-lab-note" id="c22-note">Recursive splitting respects paragraph/sentence breaks first, and overlap protects facts near chunk edges.</div>
+</div>
+<script>addEventListener('DOMContentLoaded',()=>{
+  // Lab 1: Pre-filter vs Post-filter
+  let pfMode='post';
+  const kEl=ML.$('#pf-k');
+  const updPf=()=>{
+    const k=+kEl.value; ML.$('#pf-kn').textContent=k; ML.$('#pf-k-svg').textContent=k;
+    const b=ML.$('#pf-bar'),mbox=ML.$('#pf-mbox'),rbox=ML.$('#pf-rbox');
+    if(pfMode==='post'){
+      const hits=k<=3?0:k-3;
+      ML.$('#pf-qsub').textContent='filter applied AFTER';
+      mbox.setAttribute('class','s2 svg-pulse'); ML.$('#pf-mt').textContent=`TOP-${k} VECTOR HITS`;
+      ML.$('#pf-ml1').textContent=k>=2?'#1 Tenant B · #2 Tenant B':'#1 Tenant B (0.91)';
+      ML.$('#pf-ml2').textContent=k<=3?`#${k} Tenant B (no Tenant A)`:`#1–3 Tenant B · #4–${k} Tenant A`;
+      rbox.setAttribute('class',hits===0?'s5':'s4');
+      ML.$('#pf-res').textContent=`${hits} / ${k} hits`; ML.$('#pf-stat').textContent=hits===0?'EMPTY ✗':'TRUNCATED ~';
+      b.setAttribute('width',hits===0?24:Math.round((hits/k)*508)); b.setAttribute('class','svg-bar '+(hits===0?'s5':'s4'));
+      ML.$('#pf-bar-lbl').textContent=`Post-Filter: ${hits} Tenant A chunks survived out of ${k} requested`;
+      ML.$('#pf-sub').textContent='Post-filtering searches all tenants first, then drops Tenant B—returning 0 or too few results.';
+    }else{
+      ML.$('#pf-qsub').textContent='filter applied BEFORE';
+      mbox.setAttribute('class','s3 svg-pulse'); ML.$('#pf-mt').textContent=`TENANT A TOP-${k}`;
+      ML.$('#pf-ml1').textContent='Only Tenant A vectors scanned';
+      ML.$('#pf-ml2').textContent=`All ${k} hits belong to Tenant A`;
+      rbox.setAttribute('class','s3'); ML.$('#pf-res').textContent=`${k} / ${k} hits`; ML.$('#pf-stat').textContent='FULL ✓';
+      b.setAttribute('width','508'); b.setAttribute('class','svg-bar s3');
+      ML.$('#pf-bar-lbl').textContent=`Pre-Filter: ${k} of ${k} Tenant A chunks returned (100% tenant-safe)`;
+      ML.$('#pf-sub').textContent='Pre-filtering restricts the vector index to tenant_id="A" before ranking.';
+    }
+  };
+  ML.$('#lab-postfilter').addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.pm;
+    if(p){
+      ML.$$('#pf-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#pf-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> All 3 top hits belong to Tenant B, so post-filtering drops all 3 and returns <b>0 results</b>! Toggle <b>Pre-Filter</b> to fix it.':'❌ <b>Not quite!</b> Post-filtering drops Tenant B after top-3 is already picked, leaving <b>0 results</b>. Toggle <b>Pre-Filter</b> to see the fix.';
+      ML.award('d22-pred',2,'Predicted post-filter trap');
+    }
+    if(m){pfMode=m; ML.$$('#lab-postfilter [data-pm]').forEach(b=>b.classList.toggle('on',b.dataset.pm===m)); updPf();}
+  });
+  kEl.oninput=updPf;
+
+  // Lab 2: Zoom-In Schema & Active Recall
+  const d22Note=ML.$('#d22-note'),d22Svg=ML.$('#d22-svg'),d22Mac=ML.$('#d22-macro');
+  const d22Info={
+    1:'<b>① Raw document:</b> Ingests PDF, Markdown, or HTML along with source filename/URL.',
+    2:'<b>② Natural boundaries:</b> Recursive splitter tries headings → paragraphs → sentences before words.',
+    3:'<b>③ 10–15% overlap:</b> Repeats the tail of chunk N at the head of chunk N+1 so boundary facts survive.',
+    4:'<b>④ Attach metadata:</b> Stamps <code>tenant_id</code>, <code>doc_id</code>, and <code>page</code> for access control &amp; citations.',
+    5:'<b>⑤ Filter + embed:</b> Stores vectors + metadata so queries pre-filter safely.'
+  };
+  ML.$('#lab-d22-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d22-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); d22Svg.style.display=z==='zoom'?'block':'none'; d22Mac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d22-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d22-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); d22Note.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d22-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); d22Note.innerHTML=d22Info[nd.dataset.step];}
+  });
+
+  // Lab 3: Contrastive Chunking
+  const c22Data={
+    boundary:[['s5','✗ Slices “within 30 | days” across two chunks'],['s3','✓ Splits on “. ” + repeats rule in overlap'],'Recursive splitting respects paragraph/sentence breaks first, and overlap protects facts near chunk edges.'],
+    tiny:[['s5','✗ 20 tokens = fragments without subject or context'],['s4','~ Too small if chunk_size=20; aim for 300–800 tokens'],'Tiny chunks lose who/what the sentence is about—keep chunks around 300–800 tokens.'],
+    giant:[['s5','✗ 5,000 tokens = 10 topics averaged into vector mush'],['s3','✓ Focused 500-token chunks keep vectors sharp'],'Giant chunks dilute cosine similarity and waste LLM context budget.']
+  };
+  ML.$('#lab-d22-contrast').onclick=e=>{
+    const c=e.target.dataset.c; if(!c)return;
+    ML.$$('#lab-d22-contrast button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+    const [fix,rec,note]=c22Data[c];
+    ML.$('#c22-fix-b').setAttribute('class',fix[0]); ML.$('#c22-fix-t').textContent=fix[1];
+    ML.$('#c22-rec-b').setAttribute('class',rec[0]); ML.$('#c22-rec-t').textContent=rec[1];
+    ML.$('#c22-note').textContent=note;
+  };
+});</script>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does a 5,000-token chunk hurt retrieval quality?</b><br>A giant chunk mixes 10 unrelated topics into one averaged vector, diluting similarity—and wastes context budget when stuffed into the prompt.</div>
@@ -72,6 +228,7 @@ docs = splitter.create_documents(
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Splitting mid-sentence with naive character slices · Post-filtering instead of pre-filtering (returns 0 results + leaks) · Zero overlap on dense technical docs · Missing source IDs in metadata.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — RAMP:</b> <i>Good chunking gives your RAG a smooth RAMP.</i><br><b>R</b>ecursive boundaries · <b>A</b>dd 10–15% overlap · <b>M</b>etadata pre-filter · <b>P</b>reserve citations (<code>doc_id</code>, <code>page</code>).</div>
 <div class="box ana" data-palace data-e="📑,✂️,🔗,🏷️,🛡️"><b>Memory palace: five stops at a print shop</b>
@@ -81,6 +238,7 @@ docs = splitter.create_documents(
 <li><b>Colored sticker:</b> Stamps <code>tenant_id</code> and <code>page</code> on every card — <i>Metadata</i>.</li>
 <li><b>Locked drawer:</b> Only opens Tenant A’s drawer before searching — <i>Pre-filtering</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Split one 1,500-word article two ways: (1) naive 400-char slices, (2) recursive 800-char chunks with 100-char overlap. Inspect 3 chunk boundaries:</p>
 <div class="scroll"><table>
@@ -89,6 +247,7 @@ docs = splitter.create_documents(
 <tr><td>Recursive + overlap</td><td>___ / 3</td><td>________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: binary search on answer)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Master DSA Pattern)</span>
@@ -185,14 +344,17 @@ assert min_chunk_cap([], 2) == 0, "empty"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why add 10–15% overlap between chunks?","o":["To double database storage","So facts spanning a split boundary stay intact in at least one chunk","To make embeddings random","To skip metadata"],"a":1,"e":"Overlap prevents cutting a key sentence or rule across two disconnected chunks."},{"q":"Why prefer recursive splitting over fixed character splitting?","o":["It avoids cutting mid-sentence by splitting on paragraphs and sentences first","It removes all punctuation","It avoids using an embedding model","It encrypts metadata"],"a":0,"e":"Recursive splitting respects natural document boundaries whenever possible."},{"q":"What goes wrong with post-filtering (top-5 vector search first, then filter tenant_id)?","o":["Nothing","You can get 0 results if the top-5 belonged to other tenants","It makes vectors 2D","It skips cosine similarity"],"a":1,"e":"Always pre-filter or single-stage filter inside the vector DB."},{"q":"When should you use Binary Search on Answer?","o":["Only on unsorted linked lists","When finding the minimum/maximum valid capacity where feasibility is monotonic","When counting word frequencies","When reversing a string"],"a":1,"e":"If capacity mid works and anything larger also works, binary search finds the minimum in O(n log M)."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>How do you choose chunk size, overlap, and metadata filtering for a multi-tenant RAG app? Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Use a recursive splitter (~300–800 tokens) with 10–15% overlap on paragraph and sentence boundaries so ideas aren’t cut in half. Attach metadata like tenant_id, doc_id, and page to every chunk for citations, and always pre-filter on tenant_id inside the vector search so unauthorized docs never enter context and never cause 0-result post-filtering bugs.</details>
 <div data-teach data-prompt="Explain to someone why chunk size is a trade-off, why overlap helps, and why metadata pre-filtering matters."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Chunk size balances focused embeddings against sufficient context.</li><li>Recursive boundaries + 10–15% overlap keep sentences intact.</li><li>Metadata pre-filtering enforces access control and citations.</li></ol></div>

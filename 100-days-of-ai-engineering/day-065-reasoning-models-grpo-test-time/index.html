@@ -13,9 +13,11 @@
 
 <div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Test-time compute</mark> scales accuracy by letting the model spend extra thinking tokens (<code>&lt;think&gt;...&lt;/think&gt;</code>) to plan, verify, and backtrack before answering.</li><li><mark>GRPO (Group Relative Policy Optimization)</mark> samples <code>G</code> completions per prompt, scores them with a <mark>verifiable reward</mark> (unit tests, exact math, valid JSON), and normalizes rewards within the group—eliminating PPO’s huge critic model (~50% less VRAM!).</li><li>Reserve reasoning models for <mark>hard planning, code, and multi-step verification</mark>—using them on simple classification wastes latency and reasoning-token budget.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>0 · Warm-up (5 min)</h2>
 <div class="box why">Close everything. Recite Day 64’s <b>CATS</b> acronym and explain the difference between MCP and A2A. Then peek.</div>
 
+<hr class="sec-sep">
 <h2>1 · The gist</h2>
 <div class="box key">Instead of only making models bigger at pretraining, <mark>reasoning models</mark> (like DeepSeek-R1 and Gemini Thinking) learn via reinforcement learning with <mark>verifiable rewards (RLVR)</mark> to search and self-correct at inference time. <mark>GRPO</mark> makes this post-training practical on smaller GPUs by replacing PPO’s value critic with group-mean baselines.</div>
 <div class="scroll"><table>
@@ -25,23 +27,47 @@
 <tr><td>Thinking budget: cap max reasoning tokens to control latency &amp; cost.</td><td>One task where a fast non-reasoning model beats a reasoning model: ________</td></tr>
 </table></div>
 
+<hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
-<svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: GRPO post-training loop with verifiable rewards">
+<div class="svg-lab" id="lab-r1">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step GRPO</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="r1-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="r1-macro" style="display:none">
+    <svg viewBox="0 0 460 115" role="img" aria-label="Macro view: Sample Group G, Score Verifiably, Update Policy">
+      <defs><marker id="mm65" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="10" y="20" width="130" height="70" rx="10" class="s1 svg-pulse"/><text x="75" y="47" text-anchor="middle" font-size="12" font-weight="700">1. Sample G</text><text x="75" y="66" text-anchor="middle" font-size="10.5">8 traces / prompt</text>
+      <path d="M144 55H174" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm65)"/>
+      <rect x="178" y="20" width="130" height="70" rx="10" class="s2 svg-pulse"/><text x="243" y="47" text-anchor="middle" font-size="12" font-weight="700">2. Verify + Z-Score</text><text x="243" y="66" text-anchor="middle" font-size="10.5">no critic needed</text>
+      <path d="M312 55H342" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm65)"/>
+      <rect x="346" y="20" width="104" height="70" rx="10" class="s3 svg-pulse"/><text x="398" y="47" text-anchor="middle" font-size="12" font-weight="700">3. Update π</text><text x="398" y="66" text-anchor="middle" font-size="10.5">self-correction</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step GRPO</b> above to zoom into the full RLVR training loop.</p>
+  </div>
+<svg data-steps id="r1-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: GRPO post-training loop with verifiable rewards">
 <defs><marker id="a65" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
 <g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a65)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
-<rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Sample Group of G Outputs</text><text x="165" y="58" text-anchor="middle" font-size="12">e.g., G=8 reasoning traces per prompt</text>
-<rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Score with Verifiable Reward</text><text x="165" y="148" text-anchor="middle" font-size="12">code tests pass? exact answer? format?</text>
-<rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Compute Group Advantage</text><text x="165" y="238" text-anchor="middle" font-size="12">A_i = (r_i − mean(r)) / std(r)</text>
-<rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Update Policy + KL Penalty</text><text x="165" y="328" text-anchor="middle" font-size="12">boost above-average traces · no critic!</text>
-<rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Emergent Self-Correction</text><text x="165" y="418" text-anchor="middle" font-size="12">model learns to verify before answering</text>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Sample Group of G Outputs</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">e.g., G=8 reasoning traces per prompt</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Score with Verifiable Reward</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">code tests pass? exact answer? format?</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Compute Group Advantage</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">A_i = (r_i − mean(r)) / std(r)</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Update Policy + KL Penalty</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">boost above-average traces · no critic!</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Emergent Self-Correction</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">model learns to verify before answering</text></g>
 </svg>
+  <div class="svg-lab-note" id="r1-note">Tap any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
 
+<hr class="sec-sep">
 <h2>3 · Analogies</h2>
 <div class="grid">
 <div class="box ana"><b>PPO vs. GRPO = hiring an external judge vs. grading on a curve.</b> PPO trains a whole extra critic network to guess how good a partial answer is. GRPO simply asks the student to write 8 attempts, checks which ones pass the unit tests, and reinforces the attempts that beat the group’s own average!</div>
 <div class="box ana"><b>Test-time compute = scratch paper on an exam.</b> Asking for the answer in 0.1 seconds forces guessing; giving the model scratch paper (thinking tokens) lets it try a path, notice a mistake, and backtrack before writing the final answer.</div>
 </div>
 
+<hr class="sec-sep">
 <h2>4 · Definitions</h2>
 <div class="grid">
 <div class="box def"><b>GRPO (Group Relative Policy Optimization)</b><br>RL algorithm that estimates advantages by normalizing rewards across a group of <code>G</code> sampled completions for the same prompt, removing PPO’s value critic.</div>
@@ -62,6 +88,30 @@ def format_and_exact_reward(completions, answer, **kwargs):
 cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length=512)
 # trainer = GRPOTrainer(model="Qwen/Qwen2.5-3B-Instruct", reward_funcs=format_and_exact_reward, args=cfg, train_dataset=ds)</code></pre>
 
+<div class="svg-lab" id="lab-grpo">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: PPO vs. GRPO Advantage &amp; VRAM (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="grpo-pred">
+    <span class="mut" style="align-self:center">Rewards for <code>G=4</code> samples are <code>[1, 1, 0, 0]</code> (<code>mean=0.5, std=0.5</code>). Predict GRPO’s advantage <code>A_i</code> for a passing trace without a critic:</span>
+    <button data-p="a">+1.0 (boosted above group mean)</button>
+    <button data-p="b">0.0 (no update)</button>
+    <button data-p="c">−1.0 (penalized)</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Animated comparison of PPO 4-model VRAM vs GRPO critic-free VRAM">
+    <text x="14" y="24" font-size="12" font-weight="700">PPO (Policy + Ref + Reward + Trainable Critic):</text>
+    <rect x="14" y="34" width="512" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="34" width="490" height="24" rx="6" class="s5 svg-bar" id="grpo-ppo-b"/>
+    <text x="24" y="50" font-size="11" font-weight="700">4 Models in VRAM · Critic network doubles trainable weights</text>
+
+    <text x="14" y="88" font-size="12" font-weight="700">GRPO (Policy + Ref + Deterministic Verifier):</text>
+    <rect x="14" y="98" width="512" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="14" y="98" width="245" height="24" rx="6" class="s3 svg-bar" id="grpo-grpo-b"/>
+    <text x="24" y="114" font-size="11" font-weight="700" id="grpo-lbl">~50% Less VRAM ✓ · Group Z-Score A_i = (r_i − 0.5) / 0.5</text>
+    <text x="14" y="148" font-size="10.5" fill="var(--mut)">Verifiable rewards (pytest / exact math) eliminate both the learned reward model and the critic.</text>
+  </svg>
+  <div class="svg-lab-note" id="grpo-note">Predict the advantage above to unlock the calculation: <code>(1.0 − 0.5) / 0.5</code>.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>5 · The “why?” ladder</h2>
 <div data-flash>
 <div class="box why"><b>Why does GRPO save ~50% of RL training VRAM compared to PPO?</b><br>PPO maintains a separate trainable Value/Critic model of the same size as the policy; GRPO replaces it with a simple z-score over <code>G</code> sampled rewards.</div>
@@ -73,6 +123,7 @@ cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length
 
 <div class="box warn"><b>Pitfalls to watch for:</b> Running expensive reasoning models on trivial classification · Leaving thinking budgets uncapped (10× latency/cost spikes) · Using ambiguous non-verifiable rewards in GRPO.</div>
 
+<hr class="sec-sep">
 <h2>7 · Memory hooks</h2>
 <div class="box key"><b>Acronym — GVAB:</b> <i>Understand GRPO &amp; reasoning with GVAB.</i><br><b>G</b>roup of G completions · <b>V</b>erifiable rewards · <b>A</b>dvantage without critic · <b>B</b>udgeted test-time compute.</div>
 <div class="box ana" data-palace data-e="🎲,✅,📐,⚖️,⏱️"><b>Memory palace: five stops at a coding olympiad</b>
@@ -82,6 +133,7 @@ cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length
 <li><b>Empty chair:</b> No critic model needed — <i>50% VRAM saved</i>.</li>
 <li><b>Chess clock:</b> Caps thinking tokens per move — <i>Thinking budget</i>.</li></ol></div>
 
+<hr class="sec-sep">
 <h2>8 · Try it (15 min)</h2>
 <p>Compute the GRPO group advantage <code>(r - mean) / std</code> (where <code>mean = 0.5</code>, <code>std = 0.5</code>) for 4 sampled completions:</p>
 <div class="scroll"><table>
@@ -90,6 +142,29 @@ cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length
 <tr><td>Attempt 2 (failed tests)</td><td>0.0</td><td>________</td></tr>
 </table></div>
 
+<div class="svg-lab" id="lab-ttc">
+  <div class="svg-lab-head"><b>🎚️ Test-Time Compute: Thinking Budget vs. Latency &amp; Cost</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-b="0">0 tokens (Fast)</button>
+    <button data-b="1">512 tokens (Balanced)</button>
+    <button data-b="2">2,048 tokens (Deep)</button>
+    <button data-b="3">Uncapped (Risky)</button>
+  </div>
+  <svg viewBox="0 0 520 125" role="img" aria-label="Thinking budget vs latency and accuracy">
+    <defs><marker id="ms65" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="10" y="16" width="125" height="52" rx="9" class="s1"/><text x="72" y="38" text-anchor="middle" font-size="11.5" font-weight="700">Prompt</text><text x="72" y="55" text-anchor="middle" font-size="10">“Classify intent”</text>
+    <path d="M138 42H174" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#ms65)"/>
+    <rect x="178" y="16" width="170" height="52" rx="9" id="ttc-mid" class="s3 svg-pulse"/><text x="263" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="ttc-mid-t">&lt;think&gt; 0 tok &lt;/think&gt;</text><text x="263" y="55" text-anchor="middle" font-size="10" id="ttc-mid-s">direct answer</text>
+    <path d="M351 42H385" stroke="currentColor" stroke-width="2" class="svg-flow" marker-end="url(#ms65)"/>
+    <rect x="389" y="16" width="121" height="52" rx="9" id="ttc-out" class="s3"/><text x="449" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="ttc-out-t">200 ms ✓</text><text x="449" y="55" text-anchor="middle" font-size="10" id="ttc-out-s">Optimal for simple</text>
+    <rect x="10" y="84" width="500" height="22" rx="6" fill="var(--bg)"/>
+    <rect x="10" y="84" width="85" height="22" rx="6" class="s3 svg-bar" id="ttc-bar"/>
+    <text x="20" y="99" font-size="10.5" font-weight="700" id="ttc-bar-lbl">Billed tokens: 50 output · $0.0002</text>
+  </svg>
+  <div class="svg-lab-note" id="ttc-note">Use a fast router: 80% of simple tasks need <b>0 thinking tokens</b>; reserve deep budgets for hard planning &amp; debugging.</div>
+</div>
+
+<hr class="sec-sep">
 <h2>9 · Coding question (with today’s DSA: Evaluate Reverse Polish Notation)</h2>
 <div class="tuf-meta">
   <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
@@ -173,17 +248,62 @@ assert eval_rpn(["42"]) == 42, "single number"</script>
 </div>
 </details>
 
+<hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How does GRPO cut RL training memory compared to PPO?","o":["It drops the separate Value/Critic network and computes advantages from a group of G sampled rewards","It trains on 1 example only","It disables gradients","It uses CPU only"],"a":0,"e":"Group-relative normalization replaces the large trainable critic model."},{"q":"Why are verifiable rewards (unit tests, exact match) ideal for reasoning RL?","o":["They are deterministic and hard to reward-hack compared to subjective judges","They are slower than human labeling","They require no prompts","They remove tokenization"],"a":0,"e":"Objective pass/fail checks reward genuine problem-solving."},{"q":"Why cap thinking budgets or route simple queries away from reasoning models?","o":["Hidden thinking tokens still cost latency and money even when not shown to users","Reasoning models cannot output JSON","Thinking tokens are free","Non-reasoning models are always smarter"],"a":0,"e":"Reserve test-time compute for hard planning/coding/verification tasks."},{"q":"In Python, why use `int(a / b)` instead of `a // b` for RPN division?","o":["`int(a / b)` truncates toward zero, while `//` floors toward negative infinity","`//` fails on positive ints","`int()` is O(n²)","`/` returns a string"],"a":0,"e":"For negative quotients like -3/2, RPN expects -1 rather than -2."}]'></div>
 
+<hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
 <p><b>Explain test-time compute, verifiable rewards, and how GRPO trains reasoning models without a critic. Answer in 30 seconds.</b></p>
 <details><summary>Model answer</summary>Test-time compute trades extra inference thinking tokens for higher accuracy on hard problems. GRPO trains this behavior by sampling <code>G</code> completions per prompt, scoring them with deterministic verifiable rewards (like unit tests or exact math), and normalizing each score relative to the group mean—eliminating PPO’s separate critic model and cutting VRAM in half.</details>
 <div data-teach data-prompt="Explain to a peer why PPO needs a critic model, how GRPO removes it, and when to avoid using a reasoning model."></div>
 
+<hr class="sec-sep">
 <h2>11 · Spaced revision</h2>
 <div data-rev></div>
 <div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Test-time compute scales accuracy via budgeted thinking tokens.</li><li>GRPO uses group-normalized verifiable rewards with no critic model.</li><li>Route simple queries to fast models; reserve reasoning models for hard tasks.</li></ol></div>
 <p class="mut">Tomorrow (Day 66, Wed 24 Feb): Autonomous Browser &amp; Computer-Use Agents. DSA: Valid Parentheses Stack.</p>
 <div class="nav"><a href="../day-064-a2a-protocol-multi-agent-interop/">← Day 64</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const r1=ML.$('#lab-r1'),r1Note=ML.$('#r1-note'),r1Svg=ML.$('#r1-svg'),r1Mac=ML.$('#r1-macro');
+  const r1Info={
+    1:'<b>① Sample Group of G Outputs:</b> Generate <code>G</code> candidate reasoning traces (e.g., 8) for the same prompt.',
+    2:'<b>② Score with Verifiable Reward:</b> Run deterministic checks—unit tests, exact math, or schema validation.',
+    3:'<b>③ Compute Group Advantage:</b> Normalize rewards within the group: <code>A_i = (r_i − mean) / std</code>.',
+    4:'<b>④ Update Policy + KL Penalty:</b> Reinforce above-average traces without training a separate critic model.',
+    5:'<b>⑤ Emergent Self-Correction:</b> Over RL steps, the model learns to plan, check, and backtrack inside <code>&lt;think&gt;</code>.'
+  };
+  r1.addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-r1 [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));r1Svg.style.display=z==='zoom'?'block':'none';r1Mac.style.display=z==='macro'?'block':'none'}
+    if(e.target.id==='r1-blank'){const on=e.target.classList.toggle('on');ML.$$('#r1-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));r1Note.textContent=on?'Memory test ON: tap each “???” box to recall its step!':'Labels visible. Tap any box ①–⑤ to inspect.'}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#r1-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');r1Note.innerHTML=r1Info[nd.dataset.step]}
+  });
+
+  ML.$('#grpo-pred').onclick=e=>{
+    const p=e.target.dataset.p;if(!p)return;
+    ML.$$('#grpo-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+    ML.$('#grpo-note').innerHTML=p==='a'?'✅ <b>Spot on!</b> <code>A_i = (1.0 − 0.5) / 0.5 = +1.0</code>, while failing traces get <code>−1.0</code>—no critic network required!':'❌ <b>Not quite!</b> Plug into <code>(r_i − mean) / std</code>: <code>(1.0 − 0.5) / 0.5 = +1.0</code>.';
+    ML.award('d65-grpo',2,'Computed GRPO group advantage');
+  };
+
+  const ttcData=[
+    ['s3','<think> 0 tok </think>','direct answer','200 ms ✓','Optimal for simple',85,'Billed tokens: 50 output · $0.0002','Fast non-reasoning model wins on simple classification &amp; extraction.'],
+    ['s3','<think> 512 tok </think>','quick verification','1.4 s ✓','Good for code/SQL',190,'Billed tokens: 512 hidden + 80 out','Balanced budget: catches edge cases without blowing p95 latency.'],
+    ['s4','<think> 2,048 tok </think>','multi-path backtrack','5.2 s','Hard planning only',340,'Billed tokens: 2,048 hidden + 120 out','Deep test-time compute: great for complex debugging, wasteful on FAQs.'],
+    ['s5','<think> 12,000+ tok </think>','overthinking loop!','28 s ✗','10× cost spike!',500,'Billed tokens: 12,000+ hidden · $$$ spike','Pitfall: uncapped thinking budgets cause huge latency &amp; bill spikes!']
+  ];
+  ML.$('#lab-ttc').onclick=e=>{
+    const b=e.target.dataset.b;if(b===undefined)return;
+    ML.$$('#lab-ttc button').forEach(btn=>btn.classList.toggle('on',btn.dataset.b===b));
+    const [cls,mt,ms,ot,os,w,bl,nt]=ttcData[+b];
+    ML.$('#ttc-mid').setAttribute('class',cls+' svg-pulse');ML.$('#ttc-mid-t').textContent=mt;ML.$('#ttc-mid-s').textContent=ms;
+    ML.$('#ttc-out').setAttribute('class',cls);ML.$('#ttc-out-t').textContent=ot;ML.$('#ttc-out-s').textContent=os;
+    const bar=ML.$('#ttc-bar');bar.setAttribute('width',w);bar.setAttribute('class','svg-bar '+cls);
+    ML.$('#ttc-bar-lbl').textContent=bl;ML.$('#ttc-note').innerHTML=nt;
+  };
+});
+</script>
 </main></body></html>
