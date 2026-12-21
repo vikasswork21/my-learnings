@@ -136,7 +136,8 @@ $$('[data-revise]').forEach(async w=>{
 
 let pyP;const getPy=()=>pyP||(pyP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=()=>loadPyodide().then(res,rej);s.onerror=()=>rej(new Error('Could not load the Python runtime'));document.head.append(s)}));
 $$('[data-run]').forEach(w=>{
- const st=$('.starter',w).textContent.trim(),ts=$('.tests',w).textContent.trim(),key='run-'+P;
+ const stEl=$('.starter',w),tsEl=$('.tests',w);if(!stEl||!tsEl)return;
+ const st=stEl.textContent.trim(),ts=tsEl.textContent.trim(),key='run-'+P;
  w.insertAdjacentHTML('afterbegin','<b>🧪 Try it here (Python runs in your browser)</b><textarea class="code" spellcheck="false" rows="12"></textarea><div class="ctl"><button data-a="r">▶ Run my code</button><button data-a="x">Reset</button></div><pre class="out">Output appears here.</pre>');
  const ta=$('.code',w),out=$('.out',w);ta.value=S.notes[key]||st;ta.oninput=()=>{S.notes[key]=ta.value;save()};
  w.onclick=async e=>{const a=e.target.dataset.a;if(a==='x'){ta.value=st;S.notes[key]=st;save();out.textContent='Reset.'}if(a!=='r')return;
