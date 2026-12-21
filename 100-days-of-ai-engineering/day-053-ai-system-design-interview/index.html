@@ -178,82 +178,26 @@ class SystemSizing(BaseModel):
 <hr class="sec-sep">
 <h2>Coding Question · LC #1472 · Design Browser History</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1472 · Design Browser History" data-diff="Easy-Med" data-xp="20" data-pat="Linked Lists" data-pat-slug="linked-list"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1472 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/design-browser-history/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#linked-list">⚔️ More Linked Lists Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔗 Topic Masterclass: Linked Lists (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A chain of node objects where each node holds a value and a pointer (.next) to the next node. Unlike lists, nodes do not sit side by side in memory.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a treasure hunt: each clue only tells you where the next clue is hidden. To find clue #5, you must walk from clue #1.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: copying nodes into a Python list wastes O(n) extra memory. Smart way: carefully re-point .next links (using a dummy head!) in O(1) extra space.</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>reverse list, middle node, detect cycle, merge two sorted lists, remove nth from end, LRU cache</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>dummy = Node(0, head) · slow = fast = head · prev, cur = None, head · cur.next</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>prev, cur = None, head
-while cur:
-    nxt = cur.next
-    cur.next = prev
-    prev = cur
-    cur = nxt
-return prev</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>cur.next = prev
-cur = cur.next  # Lost rest of the list!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>nxt = cur.next  # Save next FIRST!
-cur.next = prev
-cur = nxt</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #1472 · Medium</span>
+  <span class="pill pill-pat">Linked Lists</span>
+  <span class="pill pill-time">Time: O(1)/op</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Design BrowserHistory(homepage) supporting visit(url) (clears forward history), back(steps), and forward(steps) — ALL in O(1) time.<br>
+  <b>Question.</b> Design BrowserHistory(homepage) supporting visit(url) (clears forward history), back(steps), and forward(steps) — ALL in O(1) time.<br>
   <b>Example 1:</b> <code>bh = BrowserHistory(&quot;a&quot;); bh.visit(&quot;b&quot;); bh.visit(&quot;c&quot;); bh.back(1) -&gt; &quot;b&quot;; bh.visit(&quot;d&quot;); bh.forward(2) -&gt; &quot;d&quot;</code> <span class="mut">(Moving a cursor index and tracking logical end `last` runs every operation in O(1).)</span><br>
   <b>Example 2:</b> <code>bh.back(10) -&gt; &quot;a&quot;</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: BrowserHistory visit(\&quot;d\&quot;) after back(1)&quot;, &quot;code&quot;: [&quot;self.cur += 1&quot;, &quot;if self.cur == len(self.hist): self.hist.append(url)&quot;, &quot;else: self.hist[self.cur] = url&quot;, &quot;self.last = self.cur&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;hist&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], &quot;cur&quot;: 1, &quot;last&quot;: 2}, &quot;note&quot;: &quot;Currently at \&quot;b\&quot; (index 1).&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;cur&quot;: 2, &quot;hist&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;d&quot;]}, &quot;note&quot;: &quot;Overwrite index 2 with \&quot;d\&quot;.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;last&quot;: 2}, &quot;note&quot;: &quot;Clamp logical end to 2 — forward wiped in O(1)!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-class BrowserHistory:
-    def __init__(self, homepage):
-        pass
-    def visit(self, url):
-        pass
-    def back(self, steps):
-        pass
-    def forward(self, steps):
-        pass
-</script><script type="text/plain" class="tests">
-bh = BrowserHistory("a")
-bh.visit("b"); bh.visit("c")
-assert bh.back(1) == "b"
-bh.visit("d")
-assert bh.forward(2) == "d"
-assert bh.back(10) == "a"
-assert bh.forward(1) == "b"
-</script></div>
-<div data-hints="[&quot;Store self.hist = [homepage], self.cur = 0, and self.last = 0.&quot;, &quot;On visit(url): increment cur, write url at hist[cur] (or append), and set last = cur.&quot;, &quot;back/forward just clamp self.cur to [0, self.last] in O(1)!&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/design-browser-history/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#linked-list">⚔️ More Linked Lists Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: History Cursor Design (O(1) Ops)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1)/op&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Cursor + Array&quot;}, &quot;summary&quot;: &quot;Move a single cursor index for back/forward and overwrite past `cur` on visit.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Visit \&quot;A\&quot;, \&quot;B\&quot;, \&quot;C\&quot;. Cursor sits at index 2 (\&quot;C\&quot;).&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;cur&quot;: 2}, &quot;extra&quot;: &quot;last = 2&quot;}, {&quot;caption&quot;: &quot;back(1): clamp cur = max(0, 2 - 1) = 1 (\&quot;B\&quot;) in O(1)!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;cur&quot;: 1}, &quot;extra&quot;: &quot;now at \&quot;B\&quot;&quot;}, {&quot;caption&quot;: &quot;visit(\&quot;D\&quot;): overwrite index 2 with \&quot;D\&quot; and set last = 2.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;D&quot;], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;cur&quot;: 2}, &quot;extra&quot;: &quot;forward \&quot;C\&quot; wiped&quot;}, {&quot;caption&quot;: &quot;forward(2): clamped at last=2 → stays on \&quot;D\&quot;!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;D&quot;], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;cur&quot;: 2}, &quot;extra&quot;: &quot;ANSWER = \&quot;D\&quot;&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Keep a history list plus current index `cur` and logical end `last`. Going back/forward is O(1) index clamping; visiting a new page simply sets `last = cur`.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n) visit</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Slice self.hist = self.hist[:self.cur + 1] on every visit.</p>
-    <pre><code>class BrowserHistory:
-    def __init__(self, homepage): self.h = [homepage]; self.i = 0
-    def visit(self, url):
-        self.h = self.h[:self.i + 1]; self.h.append(url); self.i += 1
-    def back(self, steps):
-        self.i = max(0, self.i - steps); return self.h[self.i]
-    def forward(self, steps):
-        self.i = min(len(self.h) - 1, self.i + steps); return self.h[self.i]</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Logical `last` pointer eliminates array slicing on visit().</p>
     <pre><code>class BrowserHistory:
     def __init__(self, homepage):
@@ -273,7 +217,7 @@ assert bh.forward(1) == "b"
         self.cur = min(self.last, self.cur + steps)
         return self.hist[self.cur]</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using len(self.hist) - 1 inside forward() after overwriting leaks stale pages past `self.last`!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using len(self.hist) - 1 inside forward() after overwriting leaks stale pages past `self.last`!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -198,79 +198,28 @@ def save_step_trace(run_dir: pathlib.Path, step: int, action: dict, error: str |
 <hr class="sec-sep">
 <h2>Coding Question · LC #295 · Find Median from Data Stream</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #295 · Find Median from Data Stream" data-diff="Medium" data-xp="25" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-warn">LC #295 · Hard</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
-h = []
-for x in nums:
-    heapq.heappush(h, x)
-    if len(h) &gt; k:
-        heapq.heappop(h)
-return h  # Top K largest!</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
-heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-warn">LC #295 · Hard</span>
+  <span class="pill pill-pat">Heaps &amp; Priority Queues</span>
+  <span class="pill pill-time">Time: O(log n)/add</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Design MedianFinder supporting add_num(num) and find_median() over a live stream of numbers using TWO heaps (max-heap for smaller half, min-heap for larger half).<br>
+  <b>Question.</b> Design MedianFinder supporting add_num(num) and find_median() over a live stream of numbers using TWO heaps (max-heap for smaller half, min-heap for larger half).<br>
   <b>Example 1:</b> <code>mf = MedianFinder(); mf.add_num(1); mf.add_num(2); mf.find_median() -&gt; 1.5; mf.add_num(3); mf.find_median() -&gt; 2.0</code> <span class="mut">(Keep len(lo) equal to len(hi) or len(hi) + 1 so median is always at the heap tops.)</span><br>
   <b>Example 2:</b> <code>mf.add_num(5) -&gt; 5.0</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: MedianFinder add(1), add(2), add(3)&quot;, &quot;code&quot;: [&quot;heapq.heappush(self.lo, -num)&quot;, &quot;heapq.heappush(self.hi, -heapq.heappop(self.lo))&quot;, &quot;if len(self.hi) &gt; len(self.lo):&quot;, &quot;    heapq.heappush(self.lo, -heapq.heappop(self.hi))&quot;, &quot;return -self.lo[0] if len(self.lo) &gt; len(self.hi) else (-self.lo[0] + self.hi[0]) / 2.0&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;num&quot;: 1, &quot;lo&quot;: &quot;[1]&quot;, &quot;hi&quot;: &quot;[]&quot;}, &quot;note&quot;: &quot;add(1) rebalanced to lo=[1].&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;num&quot;: 2, &quot;lo&quot;: &quot;[1]&quot;, &quot;hi&quot;: &quot;[2]&quot;, &quot;med&quot;: 1.5}, &quot;note&quot;: &quot;Even sizes → (1+2)/2 = 1.5.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;num&quot;: 3, &quot;lo&quot;: &quot;[2,1]&quot;, &quot;hi&quot;: &quot;[3]&quot;, &quot;med&quot;: 2.0}, &quot;note&quot;: &quot;Odd sizes → top(lo) = 2.0!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-import heapq
-
-class MedianFinder:
-    def __init__(self):
-        # self.lo = max-heap (negated), self.hi = min-heap
-        pass
-    def add_num(self, num):
-        pass
-    def find_median(self):
-        pass
-</script><script type="text/plain" class="tests">
-mf = MedianFinder()
-mf.add_num(1); mf.add_num(2); assert mf.find_median() == 1.5
-mf.add_num(3); assert mf.find_median() == 2.0
-mf.add_num(10); assert mf.find_median() == 2.5
-</script></div>
-<div data-hints="[&quot;Always push -num into max-heap `lo`, then move its largest (-heappop(lo)) into min-heap `hi` to preserve ordering.&quot;, &quot;If len(hi) &gt; len(lo), pop smallest from `hi` and push negated back into `lo`.&quot;, &quot;If len(lo) &gt; len(hi), return float(-lo[0]); else return (-lo[0] + hi[0]) / 2.0.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Running Median (Two Heaps)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)/add&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Two Heaps&quot;}, &quot;summary&quot;: &quot;Balance smaller half (max-heap lo) and larger half (min-heap hi) so median sits on top.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;add(5): push to max-heap lo = [5], hi = []. Median = 5.&quot;, &quot;items&quot;: [5, &quot;|&quot;], &quot;good&quot;: [0], &quot;extra&quot;: &quot;lo=[5] | hi=[] → med=5&quot;}, {&quot;caption&quot;: &quot;add(2): push to lo → rebalance! Move 5 to hi. lo=[2] | hi=[5].&quot;, &quot;items&quot;: [2, &quot;|&quot;, 5], &quot;active&quot;: [0, 2], &quot;extra&quot;: &quot;med = (2+5)/2 = 3.5&quot;}, {&quot;caption&quot;: &quot;add(8): 8 &gt; 2 → push to hi=[5,8], rebalance 5 to lo → [5,2] | [8].&quot;, &quot;items&quot;: [2, 5, &quot;|&quot;, 8], &quot;good&quot;: [1], &quot;extra&quot;: &quot;med = top(lo) = 5&quot;}, {&quot;caption&quot;: &quot;add(1): push to lo, rebalance → lo=[2,1] | hi=[5,8]. Median = 3.5!&quot;, &quot;items&quot;: [1, 2, &quot;|&quot;, 5, 8], &quot;good&quot;: [1, 3], &quot;extra&quot;: &quot;ANSWER = (2+5)/2 = 3.5&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Split the stream down the middle! Max-heap `lo` holds the smaller half (biggest at top); min-heap `hi` holds the larger half (smallest at top). Keep sizes equal (or `lo` +1 larger) → median is always at the tops!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)/add</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Sort the full stream on every find_median() call.</p>
-    <pre><code>class MedianFinder:
-    def __init__(self): self.arr = []
-    def add_num(self, num): self.arr.append(num)
-    def find_median(self):
-        s = sorted(self.arr); m = len(s) // 2
-        return float(s[m]) if len(s) % 2 else (s[m - 1] + s[m]) / 2.0</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log n)/add</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log n)/add</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Two balanced heaps maintain instant O(1) median access.</p>
     <pre><code>import heapq
-
 class MedianFinder:
     def __init__(self):
         self.lo = []                    # max-heap (negated smaller half)
@@ -285,7 +234,7 @@ class MedianFinder:
             return float(-self.lo[0])
         return (-self.lo[0] + self.hi[0]) / 2.0</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the push-to-lo → move-to-hi step breaks ordering when a huge number enters lo or a tiny number enters hi!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting the push-to-lo → move-to-hi step breaks ordering when a huge number enters lo or a tiny number enters hi!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

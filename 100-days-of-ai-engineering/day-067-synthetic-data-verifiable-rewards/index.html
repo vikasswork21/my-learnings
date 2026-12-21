@@ -191,75 +191,26 @@ def _is_valid_json(raw: str) -&gt; bool:
 <hr class="sec-sep">
 <h2>Coding Question · LC #22 · Generate Parentheses</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #22 · Generate Parentheses" data-diff="Medium" data-xp="20" data-pat="Recursion &amp; Backtracking" data-pat-slug="recursion-backtracking"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #22 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/generate-parentheses/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#recursion-backtracking">⚔️ More Recursion &amp; Backtracking Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔁 Topic Masterclass: Recursion &amp; Backtracking (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Explore all possible choices like a tree: CHOOSE an option, EXPLORE deeper with recursion, then UN-CHOOSE (pop) it to try the next option.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like solving a maze with chalk. Pick a tunnel, draw a line as you walk, and if you hit a dead end, step back to the fork, erase your last mark, and try another tunnel.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Avoid copying the whole path list on every call by mutating one path list and popping on return (saving a copy only when saving a final answer).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>generate all subsets, permutations, combinations, balanced parentheses, word search in grid, N-queens</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>path.append(choice) -&gt; backtrack(...) -&gt; path.pop() -&gt; res.append(path[:])</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>def backtrack(start, path):
-    res.append(path[:])  # save COPY!
-    for i in range(start, len(nums)):
-        path.append(nums[i])
-        backtrack(i + 1, path)
-        path.pop()  # undo choice</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>res.append(path)  # Saves reference; ends up empty!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>res.append(path[:])  # Always save a COPY!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #22 · Medium</span>
+  <span class="pill pill-pat">Recursion &amp; Backtracking</span>
+  <span class="pill pill-time">Time: O(4ⁿ/√n)</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given integer n pairs of parentheses, generate ALL combinations of well-formed balanced parentheses using backtracking.<br>
+  <b>Question.</b> Given integer n pairs of parentheses, generate ALL combinations of well-formed balanced parentheses using backtracking.<br>
   <b>Example 1:</b> <code>generate_parenthesis(2) -&gt; [&quot;(())&quot;, &quot;()()&quot;]</code> <span class="mut">(Two rules prune invalid strings: add &quot;(&quot; if open &lt; n; add &quot;)&quot; if close &lt; open.)</span><br>
   <b>Example 2:</b> <code>generate_parenthesis(1) -&gt; [&quot;()&quot;]</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: generate_parenthesis(2)&quot;, &quot;code&quot;: [&quot;if len(cur) == 2 * n: res.append(\&quot;\&quot;.join(cur)); return&quot;, &quot;if o &lt; n: cur.append(\&quot;(\&quot;); dfs(o + 1, c); cur.pop()&quot;, &quot;if c &lt; o: cur.append(\&quot;)\&quot;); dfs(o, c + 1); cur.pop()&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;cur&quot;: &quot;(&quot;, &quot;o&quot;: 1, &quot;c&quot;: 0}, &quot;note&quot;: &quot;Only \&quot;(\&quot; allowed at start.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;cur&quot;: &quot;((&quot;, &quot;o&quot;: 2, &quot;c&quot;: 0}, &quot;note&quot;: &quot;Hit o==n, now can only close.&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;res&quot;: &quot;[\&quot;(())\&quot;]&quot;}, &quot;note&quot;: &quot;Saved \&quot;(())\&quot;.&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;res&quot;: &quot;[\&quot;(())\&quot;, \&quot;()()\&quot;]&quot;}, &quot;note&quot;: &quot;Backtracked &amp; saved \&quot;()()\&quot;!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def generate_parenthesis(n):
-    # Backtrack with counts (opened, closed)
-    pass
-</script><script type="text/plain" class="tests">
-assert sorted(generate_parenthesis(3)) == sorted(["((()))","(()())","(())()","()(())","()()()"])
-assert sorted(generate_parenthesis(2)) == ["(())", "()()"]
-assert generate_parenthesis(1) == ["()"]
-</script></div>
-<div data-hints="[&quot;Track current path list `cur`, count `opened`, and count `closed`.&quot;, &quot;When len(cur) == 2 * n, append \&quot;\&quot;.join(cur) to res and return.&quot;, &quot;Branch 1: if opened &lt; n, append \&quot;(\&quot;, recurse, pop. Branch 2: if closed &lt; opened, append \&quot;)\&quot;, recurse, pop.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/generate-parentheses/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#recursion-backtracking">⚔️ More Recursion &amp; Backtracking Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Valid Parentheses Backtracking (n = 2)&quot;, &quot;mode&quot;: &quot;backtrack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(4ⁿ/√n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Backtracking + Prune&quot;}, &quot;summary&quot;: &quot;Rules: add \&quot;(\&quot; if open &lt; n; add \&quot;)\&quot; if close &lt; open.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start empty (open=0, close=0). Only \&quot;(\&quot; is allowed.&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;(&quot;, &quot;)&quot;, &quot;)&quot;], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;(&quot;], &quot;extra&quot;: &quot;open=1, close=0&quot;}, {&quot;caption&quot;: &quot;Choose \&quot;(\&quot; again → \&quot;((\&quot; (open=2==n, can only close now!).&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;(&quot;, &quot;)&quot;, &quot;)&quot;], &quot;active&quot;: [0, 1], &quot;stack&quot;: [&quot;(&quot;, &quot;(&quot;], &quot;extra&quot;: &quot;open=2, close=0&quot;}, {&quot;caption&quot;: &quot;Close twice → \&quot;(())\&quot;! Valid leaf saved.&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;(&quot;, &quot;)&quot;, &quot;)&quot;], &quot;good&quot;: [0, 1, 2, 3], &quot;stack&quot;: [&quot;(&quot;, &quot;(&quot;, &quot;)&quot;, &quot;)&quot;], &quot;extra&quot;: &quot;saved \&quot;(())\&quot;&quot;}, {&quot;caption&quot;: &quot;Backtrack to \&quot;(\&quot; and try \&quot;)\&quot; → \&quot;()()\&quot;, valid leaf saved!&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;)&quot;, &quot;(&quot;, &quot;)&quot;], &quot;good&quot;: [0, 1, 2, 3], &quot;stack&quot;: [&quot;(&quot;, &quot;)&quot;, &quot;(&quot;, &quot;)&quot;], &quot;extra&quot;: &quot;ANSWER = [\&quot;(())\&quot;,\&quot;()()\&quot;]&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Add &quot;(&quot; whenever `open &lt; n`. Add &quot;)&quot; whenever `close &lt; open`. These two invariants prune every invalid string before it is ever built!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·4ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Generate all 2^(2n) strings and keep only balanced ones.</p>
-    <pre><code>def generate_parenthesis(n):
-    res = []
-    def valid(s):
-        b = 0
-        for ch in s:
-            b += 1 if ch == &quot;(&quot; else -1
-            if b &lt; 0: return False
-        return b == 0
-    def gen(cur):
-        if len(cur) == 2 * n:
-            if valid(cur): res.append(cur)
-            return
-        gen(cur + &quot;(&quot;); gen(cur + &quot;)&quot;)
-    gen(&quot;&quot;)
-    return res</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(4ⁿ/√n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(4ⁿ/√n)</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Pruned backtracking emits only valid balanced sequences.</p>
     <pre><code>def generate_parenthesis(n):
     res, cur = [], []
@@ -273,7 +224,7 @@ assert generate_parenthesis(1) == ["()"]
     dfs(0, 0)
     return res</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `if c &lt; n` instead of `if c &lt; o` generates broken strings like &quot;)(&quot;!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using `if c &lt; n` instead of `if c &lt; o` generates broken strings like &quot;)(&quot;!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

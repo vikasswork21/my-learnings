@@ -172,69 +172,26 @@ def annual_tc(base: float, bonus_pct: float, equity_4yr: float, sign_on: float =
 <hr class="sec-sep">
 <h2>Coding Question · LC #121 · Best Time to Buy and Sell Stock</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #121 · Best Time to Buy and Sell Stock" data-diff="Easy" data-xp="15" data-pat="Greedy &amp; Intervals" data-pat-slug="greedy-intervals"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #121 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>📅 Topic Masterclass: Greedy &amp; Intervals (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Sort items smartly first (often by start or end time), then make the single best local choice at each step without looking back.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like packing meetings into a calendar. Always pick the meeting that finishes EARLIEST so your afternoon stays as free as possible for more meetings.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: trying every combination of intervals -&gt; O(2ⁿ). Smart way: sort once (O(n log n)) + one clean scan (O(n)).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>merge overlapping intervals, max non-overlapping meetings, min meeting rooms, stock profit, jump game</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>intervals.sort(key=lambda x: x[0]) · last_end = merged[-1][1] · if start &lt;= last_end: overlap!</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>intervals.sort(key=lambda x: x[0])
-merged = [intervals[0]]
-for s, e in intervals[1:]:
-    if s &lt;= merged[-1][1]:
-        merged[-1][1] = max(merged[-1][1], e)
-    else:
-        merged.append([s, e])
-return merged</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>merged[-1][1] = e  # Bug if new interval ends EARLIER!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>merged[-1][1] = max(merged[-1][1], e)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #121 · Easy</span>
+  <span class="pill pill-pat">Greedy &amp; Intervals</span>
+  <span class="pill pill-time">Time: O(n)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given daily stock prices `prices`, choose one day to buy and a LATER day to sell to maximize profit. Return 0 if no profit is possible.<br>
+  <b>Question.</b> Given daily stock prices `prices`, choose one day to buy and a LATER day to sell to maximize profit. Return 0 if no profit is possible.<br>
   <b>Example 1:</b> <code>max_profit([7, 1, 5, 3, 6, 4]) -&gt; 5</code> <span class="mut">(Buy on day 1 (price 1), sell on day 4 (price 6) → profit 5.)</span><br>
   <b>Example 2:</b> <code>max_profit([7, 6, 4, 3, 1]) -&gt; 0</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: max_profit([7, 1, 5, 3, 6])&quot;, &quot;code&quot;: [&quot;min_buy = float(\&quot;inf\&quot;); best = 0&quot;, &quot;for p in prices:&quot;, &quot;    if p &lt; min_buy: min_buy = p&quot;, &quot;    else: best = max(best, p - min_buy)&quot;, &quot;return best&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;p&quot;: 7, &quot;min_buy&quot;: 7, &quot;best&quot;: 0}, &quot;note&quot;: &quot;First price sets min_buy = 7.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;p&quot;: 1, &quot;min_buy&quot;: 1, &quot;best&quot;: 0}, &quot;note&quot;: &quot;Cheaper buy found: 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;p&quot;: 5, &quot;best&quot;: 4}, &quot;note&quot;: &quot;Sell at 5 → profit 4!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;p&quot;: 6, &quot;return&quot;: 5}, &quot;note&quot;: &quot;Sell at 6 → max profit 5!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def max_profit(prices):
-    # Track cheapest price seen so far and best (price - min_buy)
-    pass
-</script><script type="text/plain" class="tests">
-assert max_profit([7, 1, 5, 3, 6, 4]) == 5
-assert max_profit([7, 6, 4, 3, 1]) == 0
-assert max_profit([1, 2]) == 1
-assert max_profit([]) == 0
-</script></div>
-<div data-hints="[&quot;Keep min_buy = float(\&quot;inf\&quot;) and best = 0.&quot;, &quot;For each price p: update min_buy = min(min_buy, p).&quot;, &quot;Compute today’s profit p - min_buy and update best = max(best, p - min_buy).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Buy Low, Sell High (One Pass)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Greedy One-Pass&quot;}, &quot;summary&quot;: &quot;Carry forward the cheapest price seen so far and check today’s profit.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Prices [7, 1, 5, 3, 6]. Day 0: minBuy = 7, best = 0.&quot;, &quot;items&quot;: [7, 1, 5, 3, 6], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;extra&quot;: &quot;minBuy=7 · best=0&quot;}, {&quot;caption&quot;: &quot;Day 1 (1): new cheapest buy! Update minBuy = 1.&quot;, &quot;items&quot;: [7, 1, 5, 3, 6], &quot;good&quot;: [1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;extra&quot;: &quot;minBuy=1 · best=0&quot;}, {&quot;caption&quot;: &quot;Day 2 (5): profit = 5 - 1 = 4 → best = 4!&quot;, &quot;items&quot;: [7, 1, 5, 3, 6], &quot;good&quot;: [1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;extra&quot;: &quot;minBuy=1 · best=4&quot;}, {&quot;caption&quot;: &quot;Day 4 (6): profit = 6 - 1 = 5 → NEW MAX PROFIT = 5!&quot;, &quot;items&quot;: [7, 1, 5, 3, 6], &quot;good&quot;: [1, 4], &quot;pointers&quot;: {&quot;i&quot;: 4}, &quot;extra&quot;: &quot;ANSWER = 5&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If you sell today, the best day you could ever have bought is the cheapest day BEFORE today. Track `min_price` and update `best_profit` in one scan!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Check every (buy, sell) pair with buy &lt; sell.</p>
-    <pre><code>def max_profit(prices):
-    best = 0
-    for i in range(len(prices)):
-        for j in range(i + 1, len(prices)):
-            best = max(best, prices[j] - prices[i])
-    return best</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Single-pass greedy tracks the cheapest buy so far.</p>
     <pre><code>def max_profit(prices):
     min_buy = float(&quot;inf&quot;)
@@ -246,7 +203,7 @@ assert max_profit([]) == 0
             best = p - min_buy          # better profit if sold today
     return best</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `max(prices) - min(prices)` fails when the highest price appears BEFORE the lowest price (e.g. [7, 1, 5] -&gt; 6 instead of 4)!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using `max(prices) - min(prices)` fails when the highest price appears BEFORE the lowest price (e.g. [7, 1, 5] -&gt; 6 instead of 4)!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

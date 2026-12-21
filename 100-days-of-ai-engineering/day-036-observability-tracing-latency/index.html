@@ -205,75 +205,28 @@ with tracer.start_as_current_span("rag_request") as root:
 <hr class="sec-sep">
 <h2>Coding Question · LC #1438 · Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1438 · Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit" data-diff="Easy-Med" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1438 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
-for ch in text:
-    if ch in &quot;([{&quot;:
-        stack.append(ch)
-    elif not stack or not matches(stack.pop(), ch):
-        return False
-return len(stack) == 0</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #1438 · Medium</span>
+  <span class="pill pill-pat">Stacks, Queues &amp; Deques</span>
+  <span class="pill pill-time">Time: O(n)</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given nums and integer limit, return the length of the longest contiguous subarray where max(subarray) - min(subarray) &lt;= limit.<br>
+  <b>Question.</b> Given nums and integer limit, return the length of the longest contiguous subarray where max(subarray) - min(subarray) &lt;= limit.<br>
   <b>Example 1:</b> <code>longest_subarray([8, 2, 4, 7], 4) -&gt; 2</code> <span class="mut">([2, 4] and [4, 7] both have diff &lt;= 4 and length 2.)</span><br>
   <b>Example 2:</b> <code>longest_subarray([10, 1, 2, 4, 7, 2], 5) -&gt; 4</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: longest_subarray([8, 2, 4, 7], 4)&quot;, &quot;code&quot;: [&quot;while max_q and max_q[-1] &lt; x: max_q.pop()&quot;, &quot;while min_q and min_q[-1] &gt; x: min_q.pop()&quot;, &quot;max_q.append(x); min_q.append(x)&quot;, &quot;while max_q[0] - min_q[0] &gt; limit:&quot;, &quot;    if max_q[0] == nums[l]: max_q.popleft()&quot;, &quot;    if min_q[0] == nums[l]: min_q.popleft()&quot;, &quot;    l += 1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;r&quot;: 0, &quot;max_q&quot;: [8], &quot;min_q&quot;: [8], &quot;best&quot;: 1}, &quot;note&quot;: &quot;Window [8]: diff=0 &lt;= 4.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;r&quot;: 1, &quot;l&quot;: 1, &quot;max_q&quot;: [2], &quot;min_q&quot;: [2]}, &quot;note&quot;: &quot;8-2=6 &gt; 4 → evict 8, slide l to 1.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;r&quot;: 2, &quot;max_q&quot;: [4], &quot;min_q&quot;: [2, 4], &quot;best&quot;: 2}, &quot;note&quot;: &quot;Window [2, 4]: diff=2 &lt;= 4 → best=2!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;r&quot;: 3, &quot;l&quot;: 2, &quot;max_q&quot;: [7], &quot;min_q&quot;: [4, 7], &quot;best&quot;: 2}, &quot;note&quot;: &quot;7-2=5 &gt; 4 → evict 2; [4,7] has len 2.&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque
-
-def longest_subarray(nums, limit):
-    # Maintain decreasing max-deque and increasing min-deque
-    pass
-</script><script type="text/plain" class="tests">
-assert longest_subarray([8, 2, 4, 7], 4) == 2
-assert longest_subarray([10, 1, 2, 4, 7, 2], 5) == 4
-assert longest_subarray([4, 2, 2, 2, 4, 4, 2, 2], 0) == 3
-</script></div>
-<div data-hints="[&quot;Keep max_q (monotonically decreasing) and min_q (monotonically increasing).&quot;, &quot;As r expands: pop smaller values from max_q back, pop larger values from min_q back, append nums[r] to both.&quot;, &quot;While max_q[0] - min_q[0] &gt; limit, evict matching nums[l] from the fronts and increment l.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Monotonic Deque (Window Max, limit=4)&quot;, &quot;mode&quot;: &quot;queue&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Monotonic Deque&quot;}, &quot;summary&quot;: &quot;Pop smaller items from the back so the deque front always holds the window max.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at [8, 2, 4, 7], limit=4. Push 8.&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [0, 0], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;8&quot;], &quot;extra&quot;: &quot;max=8, min=8 · diff=0 ✓&quot;}, {&quot;caption&quot;: &quot;Expand to 2: max=8, min=2 → diff=6 &gt; 4! Shrink left past 8.&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [0, 1], &quot;bad&quot;: [0], &quot;stack&quot;: [&quot;8&quot;, &quot;2&quot;], &quot;extra&quot;: &quot;diff=6 &gt; 4 · evict 8&quot;}, {&quot;caption&quot;: &quot;Now window=[2, 4]: diff=2 ≤ 4! Deque front=4.&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [1, 2], &quot;good&quot;: [1, 2], &quot;stack&quot;: [&quot;4&quot;], &quot;extra&quot;: &quot;pop 2 (4&gt;2) · len=2 ✓&quot;}, {&quot;caption&quot;: &quot;Expand to 7: window=[2, 4, 7] → diff=5 &gt; 4! Evict 2, keep [4, 7].&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [2, 3], &quot;good&quot;: [2, 3], &quot;stack&quot;: [&quot;7&quot;], &quot;extra&quot;: &quot;diff=3 ≤ 4 · ANSWER len=2&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Keep one decreasing deque (front = window max) and one increasing deque (front = window min). Whenever max - min &gt; limit, shrink the left edge and pop expired fronts.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Expand each starting index tracking running min and max.</p>
-    <pre><code>def longest_subarray(nums, limit):
-    best = 0
-    for i in range(len(nums)):
-        lo = hi = nums[i]
-        for j in range(i, len(nums)):
-            lo = min(lo, nums[j]); hi = max(hi, nums[j])
-            if hi - lo &gt; limit: break
-            best = max(best, j - i + 1)
-    return best</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Twin monotonic deques track window max and min in O(1) amortized time.</p>
     <pre><code>from collections import deque
-
 def longest_subarray(nums, limit):
     max_q, min_q = deque(), deque()     # front = window max / min
     l = best = 0
@@ -288,7 +241,7 @@ def longest_subarray(nums, limit):
         best = max(best, r - l + 1)
     return best</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using strict `&lt;` instead of `&lt;=` when popping ties removes duplicate copies too early! Keep ties in the deque.</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using strict `&lt;` instead of `&lt;=` when popping ties removes duplicate copies too early! Keep ties in the deque.</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -191,78 +191,28 @@ supervisor = create_agent("openai:gpt-4o", tools=[ask_billing, ask_shipping])</c
 <hr class="sec-sep">
 <h2>Coding Question · LC #743 · Network Delay Time</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #743 · Network Delay Time" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #743 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/network-delay-time/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #743 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O((V+E) log V)</span>
+  <span class="pill pill-space">Space: O(V+E)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given directed weighted edges [u, v, w], n nodes (1..n), and start node k, return the time for all nodes to receive a signal sent from k (Dijkstra), or -1 if any node is unreachable.<br>
+  <b>Question.</b> Given directed weighted edges [u, v, w], n nodes (1..n), and start node k, return the time for all nodes to receive a signal sent from k (Dijkstra), or -1 if any node is unreachable.<br>
   <b>Example 1:</b> <code>network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2) -&gt; 2</code> <span class="mut">(Max shortest distance from node 2 is 2 (2 → 3 → 4).)</span><br>
   <b>Example 2:</b> <code>network_delay_time([[1,2,1]], 2, 2) -&gt; -1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2)&quot;, &quot;code&quot;: [&quot;pq = [(0, k)]; dist = {}&quot;, &quot;while pq:&quot;, &quot;    d, u = heapq.heappop(pq)&quot;, &quot;    if u in dist: continue&quot;, &quot;    dist[u] = d&quot;, &quot;    for v, w in g[u]: heapq.heappush(pq, (d + w, v))&quot;, &quot;return max(dist.values()) if len(dist) == n else -1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;d&quot;: 0, &quot;dist&quot;: &quot;{2:0}&quot;}, &quot;note&quot;: &quot;Settle start node 2 at 0.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;pq&quot;: &quot;[(1,1), (1,3)]&quot;}, &quot;note&quot;: &quot;Push neighbors 1 and 3 at dist 1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;dist&quot;: &quot;{2:0, 1:1, 3:1}&quot;}, &quot;note&quot;: &quot;Settle 1 and 3; push (2, 4).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;dist&quot;: &quot;{2:0, 1:1, 3:1, 4:2}&quot;}, &quot;note&quot;: &quot;Settle node 4 at dist 2.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;All 4 reached → max delay is 2!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-import heapq
-
-def network_delay_time(times, n, k):
-    # Run Dijkstra from k with a min-heap of (dist, node)
-    pass
-</script><script type="text/plain" class="tests">
-assert network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2) == 2
-assert network_delay_time([[1,2,1]], 2, 1) == 1
-assert network_delay_time([[1,2,1]], 2, 2) == -1
-</script></div>
-<div data-hints="[&quot;Build adjacency list g[u].append((v, w)).&quot;, &quot;Keep min-heap pq = [(0, k)] and dict dist = {} storing settled shortest distances.&quot;, &quot;Pop (d, u); if u in dist continue (skip stale entry). Set dist[u] = d and push (d + w, v) for neighbors.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/network-delay-time/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Dijkstra Shortest Path (Min-Heap)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O((V+E) log V)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Dijkstra + Heap&quot;}, &quot;summary&quot;: &quot;Pop the cheapest unsettled node from the heap and relax its outgoing edges.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at A (dist=0). Heap = [(0, A)].&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;sub&quot;: &quot;∞&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;sub&quot;: &quot;∞&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;stack&quot;: [&quot;(0,A)&quot;], &quot;extra&quot;: &quot;relax from A&quot;}, {&quot;caption&quot;: &quot;Pop A(0): push (1,C) and (4,B). C is cheaper so pop C next!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;sub&quot;: &quot;4&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;stack&quot;: [&quot;(1,C)&quot;, &quot;(4,B)&quot;], &quot;extra&quot;: &quot;settle A=0&quot;}, {&quot;caption&quot;: &quot;Pop C(1): path C→B gives 1+2=3 &lt; 4! Relax B to 3!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;3!&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;good&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;stack&quot;: [&quot;(3,B)&quot;, &quot;(4,B)&quot;], &quot;extra&quot;: &quot;relax B: 4 → 3&quot;}, {&quot;caption&quot;: &quot;Pop B(3): push (6,D). Skip stale (4,B).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;6&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;good&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;act&quot;, 3]], &quot;stack&quot;: [&quot;(6,D)&quot;], &quot;extra&quot;: &quot;settle B=3&quot;}, {&quot;caption&quot;: &quot;Pop D(6): all settled! Max delay across nodes = 6 (A→C→B→D).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;6&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;good&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;good&quot;, 3]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = 6&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Always expand the unsettled node with the smallest total distance so far. Because all edge weights are non-negative, the first time a node is popped from the heap its distance is permanently optimal.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V·E)</span><span class="pill pill-space">Space: O(V)</span></div>
-    <p>Bellman-Ford relaxes every edge n - 1 times.</p>
-    <pre><code>def network_delay_time(times, n, k):
-    dist = [float(&quot;inf&quot;)] * (n + 1)
-    dist[k] = 0
-    for _ in range(n - 1):
-        for u, v, w in times:
-            if dist[u] + w &lt; dist[v]:
-                dist[v] = dist[u] + w
-    ans = max(dist[1:])
-    return -1 if ans == float(&quot;inf&quot;) else ans</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O((V+E) log V)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O((V+E) log V)</span><span class="pill pill-space">Space: O(V+E)</span></div>
     <p>Dijkstra pops the closest unsettled node using a min-heap.</p>
     <pre><code>import heapq
-
 def network_delay_time(times, n, k):
     g = [[] for _ in range(n + 1)]
     for u, v, w in times:
@@ -279,7 +229,7 @@ def network_delay_time(times, n, k):
                 heapq.heappush(pq, (d + w, v))
     return max(dist.values()) if len(dist) == n else -1</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Marking nodes visited when PUSHING (instead of when POPPING) breaks Dijkstra because a shorter path can arrive later!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Marking nodes visited when PUSHING (instead of when POPPING) breaks Dijkstra because a shorter path can arrive later!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

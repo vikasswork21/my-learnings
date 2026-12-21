@@ -259,79 +259,28 @@ hits = store.similarity_search("ERR-4092", k=2, filter={"tenant": "acme"})</code
 <hr class="sec-sep">
 <h2>Coding Question · LC #703 · Kth Largest Element in a Stream</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #703 · Kth Largest Element in a Stream" data-diff="Easy" data-xp="15" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #703 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
-h = []
-for x in nums:
-    heapq.heappush(h, x)
-    if len(h) &gt; k:
-        heapq.heappop(h)
-return h  # Top K largest!</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
-heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #703 · Easy</span>
+  <span class="pill pill-pat">Heaps &amp; Priority Queues</span>
+  <span class="pill pill-time">Time: O(log k)/add</span>
+  <span class="pill pill-space">Space: O(k)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Design KthLargest(k, nums) with an add(val) method that inserts val into the stream and returns the kth largest element seen so far.<br>
+  <b>Question.</b> Design KthLargest(k, nums) with an add(val) method that inserts val into the stream and returns the kth largest element seen so far.<br>
   <b>Example 1:</b> <code>kl = KthLargest(3, [4,5,8,2]); kl.add(3) -&gt; 4; kl.add(9) -&gt; 5</code> <span class="mut">(Keep only the 3 largest values in a min-heap so heap[0] is the 3rd largest.)</span><br>
   <b>Example 2:</b> <code>kl = KthLargest(1, []); kl.add(7) -&gt; 7</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: KthLargest(3, [4,5,8,2]).add(9)&quot;, &quot;code&quot;: [&quot;heapq.heappush(self.h, val)&quot;, &quot;if len(self.h) &gt; self.k:&quot;, &quot;    heapq.heappop(self.h)&quot;, &quot;return self.h[0]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;h&quot;: [4, 5, 8, 9]}, &quot;note&quot;: &quot;Init kept [4,5,8]; push 9.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;len&quot;: 4, &quot;k&quot;: 3}, &quot;note&quot;: &quot;Size 4 exceeds k=3.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;popped&quot;: 4, &quot;h&quot;: [5, 8, 9]}, &quot;note&quot;: &quot;Pop smallest of top-4 (4).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;return&quot;: 5}, &quot;note&quot;: &quot;Root 5 is the new 3rd largest!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-import heapq
-
-class KthLargest:
-    def __init__(self, k, nums):
-        pass
-    def add(self, val):
-        pass
-</script><script type="text/plain" class="tests">
-kl = KthLargest(3, [4, 5, 8, 2])
-assert kl.add(3) == 4
-assert kl.add(5) == 5
-assert kl.add(10) == 5
-assert kl.add(9) == 8
-assert kl.add(4) == 8
-</script></div>
-<div data-hints="[&quot;Store self.k = k and heapify nums into self.h.&quot;, &quot;Trim self.h with while len(self.h) &gt; k: heapq.heappop(self.h).&quot;, &quot;On add(val): push val, pop once if len &gt; k, then return self.h[0].&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Size-K Min-Heap (k = 3)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log k)/add&quot;, &quot;space&quot;: &quot;O(k)&quot;, &quot;approach&quot;: &quot;Min-Heap (Top-K)&quot;}, &quot;summary&quot;: &quot;Keep only the K best items; the root is always the Kth-largest cutoff.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Init heap with [4, 5, 8]. Smallest of top-3 sits at root: 4.&quot;, &quot;items&quot;: [4, 5, 8], &quot;active&quot;: [0], &quot;extra&quot;: &quot;k=3 · root = 4&quot;}, {&quot;caption&quot;: &quot;Stream adds 2: 2 &lt; root (4) → ignore immediately!&quot;, &quot;items&quot;: [4, 5, 8], &quot;bad&quot;: [0], &quot;extra&quot;: &quot;add(2) → too small, skip&quot;}, {&quot;caption&quot;: &quot;Stream adds 9: 9 &gt; root (4) → pop 4, push 9 → heap becomes [5, 8, 9].&quot;, &quot;items&quot;: [5, 8, 9], &quot;active&quot;: [0, 2], &quot;extra&quot;: &quot;add(9) → evict 4 · kth = 5&quot;}, {&quot;caption&quot;: &quot;Stream adds 10: pop 5, push 10 → heap becomes [8, 9, 10].&quot;, &quot;items&quot;: [8, 9, 10], &quot;good&quot;: [0], &quot;extra&quot;: &quot;add(10) → kth = 8&quot;}, {&quot;caption&quot;: &quot;Kth largest is always heap[0] in O(1) time → 8!&quot;, &quot;items&quot;: [8, 9, 10], &quot;good&quot;: [0], &quot;extra&quot;: &quot;ANSWER = 8&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> You only care about the K biggest scores seen so far. Keep them in a min-heap of size K so the weakest of the top-K sits right at index 0 for O(1) comparison.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)/add</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Append and re-sort the full stream on every add().</p>
-    <pre><code>class KthLargest:
-    def __init__(self, k, nums):
-        self.k = k; self.arr = list(nums)
-    def add(self, val):
-        self.arr.append(val)
-        self.arr.sort()
-        return self.arr[-self.k]</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log k)/add</span><span class="pill pill-space">Space: O(k)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log k)/add</span><span class="pill pill-space">Space: O(k)</span></div>
     <p>Size-k min-heap evicts anything weaker than the top-k cutoff.</p>
     <pre><code>import heapq
-
 class KthLargest:
     def __init__(self, k, nums):
         self.k = k
@@ -345,7 +294,7 @@ class KthLargest:
             heapq.heappop(self.h)
         return self.h[0]                # kth largest sits right at root</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using a max-heap forces you to keep all N elements forever. A min-heap of size K automatically discards weak values!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using a max-heap forces you to keep all N elements forever. A min-heap of size K automatically discards weak values!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

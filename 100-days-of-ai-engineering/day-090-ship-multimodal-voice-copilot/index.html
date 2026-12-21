@@ -199,65 +199,26 @@ def percentile(values: list[float], p: float = 0.95) -&gt; float:
 <hr class="sec-sep">
 <h2>Coding Question · LC #46 · Permutations</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #46 · Permutations" data-diff="Medium" data-xp="20" data-pat="Recursion &amp; Backtracking" data-pat-slug="recursion-backtracking"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #46 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/permutations/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#recursion-backtracking">⚔️ More Recursion &amp; Backtracking Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔁 Topic Masterclass: Recursion &amp; Backtracking (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Explore all possible choices like a tree: CHOOSE an option, EXPLORE deeper with recursion, then UN-CHOOSE (pop) it to try the next option.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like solving a maze with chalk. Pick a tunnel, draw a line as you walk, and if you hit a dead end, step back to the fork, erase your last mark, and try another tunnel.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Avoid copying the whole path list on every call by mutating one path list and popping on return (saving a copy only when saving a final answer).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>generate all subsets, permutations, combinations, balanced parentheses, word search in grid, N-queens</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>path.append(choice) -&gt; backtrack(...) -&gt; path.pop() -&gt; res.append(path[:])</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>def backtrack(start, path):
-    res.append(path[:])  # save COPY!
-    for i in range(start, len(nums)):
-        path.append(nums[i])
-        backtrack(i + 1, path)
-        path.pop()  # undo choice</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>res.append(path)  # Saves reference; ends up empty!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>res.append(path[:])  # Always save a COPY!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #46 · Medium</span>
+  <span class="pill pill-pat">Recursion &amp; Backtracking</span>
+  <span class="pill pill-time">Time: O(n·n!)</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a list of distinct integers `nums`, return ALL possible permutations (orderings) using backtracking.<br>
+  <b>Question.</b> Given a list of distinct integers `nums`, return ALL possible permutations (orderings) using backtracking.<br>
   <b>Example 1:</b> <code>permute([1, 2]) -&gt; [[1, 2], [2, 1]]</code> <span class="mut">(Track used elements; choose → recurse → undo.)</span><br>
   <b>Example 2:</b> <code>permute([1]) -&gt; [[1]]</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: permute([1, 2, 3])&quot;, &quot;code&quot;: [&quot;if len(path) == len(nums): res.append(path[:]); return&quot;, &quot;for x in nums:&quot;, &quot;    if x in used: continue&quot;, &quot;    used.add(x); path.append(x)&quot;, &quot;    dfs()&quot;, &quot;    path.pop(); used.remove(x)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;path&quot;: [1], &quot;used&quot;: &quot;{1}&quot;}, &quot;note&quot;: &quot;Pick 1.&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;path&quot;: [1, 2, 3], &quot;res&quot;: &quot;[[1,2,3]]&quot;}, &quot;note&quot;: &quot;Reached len 3 → save [1,2,3]!&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;path&quot;: [1], &quot;used&quot;: &quot;{1}&quot;}, &quot;note&quot;: &quot;Undo 3 and 2 → try 3 next!&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;path&quot;: [1, 3, 2], &quot;res&quot;: &quot;[[1,2,3],[1,3,2]]&quot;}, &quot;note&quot;: &quot;Saved [1,3,2]!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def permute(nums):
-    # Backtrack tracking path and used set
-    pass
-</script><script type="text/plain" class="tests">
-p = permute([1, 2, 3])
-assert len(p) == 6 and sorted(p) == sorted([[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]])
-assert permute([1]) == [[1]]
-</script></div>
-<div data-hints="[&quot;Keep res = [], path = [], and used = set().&quot;, &quot;When len(path) == len(nums), save res.append(path[:]) and return.&quot;, &quot;Try every x not in used: add to used &amp; path, recurse, then pop path and remove from used.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/permutations/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#recursion-backtracking">⚔️ More Recursion &amp; Backtracking Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Backtracking Permutations ([1, 2, 3])&quot;, &quot;mode&quot;: &quot;backtrack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·n!)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Backtracking&quot;}, &quot;summary&quot;: &quot;Track used elements: choose → recurse → undo (pop + mark unused).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start empty path []. Pick 1 → mark 1 used.&quot;, &quot;items&quot;: [1, 2, 3], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;1&quot;], &quot;extra&quot;: &quot;used = {1}&quot;}, {&quot;caption&quot;: &quot;Pick 2, then pick 3 → full leaf [1, 2, 3] saved!&quot;, &quot;items&quot;: [1, 2, 3], &quot;good&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;1&quot;, &quot;2&quot;, &quot;3&quot;], &quot;extra&quot;: &quot;save [1,2,3]&quot;}, {&quot;caption&quot;: &quot;Backtrack: pop 3, pop 2. Pick 3 instead → then 2 → [1, 3, 2]!&quot;, &quot;items&quot;: [1, 2, 3], &quot;good&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;1&quot;, &quot;3&quot;, &quot;2&quot;], &quot;extra&quot;: &quot;save [1,3,2]&quot;}, {&quot;caption&quot;: &quot;Repeat starting with 2 and 3 → all 3! = 6 permutations found!&quot;, &quot;items&quot;: [1, 2, 3], &quot;good&quot;: [0, 1, 2], &quot;stack&quot;: [], &quot;extra&quot;: &quot;DONE · 6 permutations&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Unlike subsets (order doesn’t matter), permutations track a `used` set so every unused number gets a turn in every slot.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·n!)</span><span class="pill pill-space">Space: O(n·n!)</span></div>
-    <p>Insert each new element into every slot of existing permutations.</p>
-    <pre><code>def permute(nums):
-    res = [[]]
-    for x in nums:
-        res = [p[:i] + [x] + p[i:] for p in res for i in range(len(p) + 1)]
-    return res</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·n!)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n·n!)</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Backtracking generates all n! orderings using a single working path + used set.</p>
     <pre><code>def permute(nums):
     res, path, used = [], [], set()
@@ -272,7 +233,7 @@ assert permute([1]) == [[1]]
     dfs()
     return res</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting `used.remove(x)` on backtrack leaves the set permanently full after the very first branch!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting `used.remove(x)` on backtrack leaves the set permanently full after the very first branch!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

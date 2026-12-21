@@ -210,66 +210,26 @@ print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.
 <hr class="sec-sep">
 <h2>Coding Question · LC #875 · Koko Eating Bananas</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #875 · Koko Eating Bananas" data-diff="Easy-Med" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #875 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
-while lo &lt;= hi:
-    mid = (lo + hi) // 2
-    if nums[mid] == target: return mid
-    if nums[mid] &lt; target: lo = mid + 1
-    else: hi = mid - 1
-return -1</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #875 · Medium</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(n log M)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Koko has banana piles and h hours before the guards return. Each hour she eats up to k bananas from one pile. Return the minimum integer eating speed k so all piles are finished within h hours.<br>
+  <b>Question.</b> Koko has banana piles and h hours before the guards return. Each hour she eats up to k bananas from one pile. Return the minimum integer eating speed k so all piles are finished within h hours.<br>
   <b>Example 1:</b> <code>min_eating_speed([3, 6, 7, 11], 8) -&gt; 4</code> <span class="mut">(At k=4: ceil(3/4)+ceil(6/4)+ceil(7/4)+ceil(11/4) = 1+2+2+3 = 8 hours.)</span><br>
   <b>Example 2:</b> <code>min_eating_speed([30, 11, 23, 4, 20], 5) -&gt; 30</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: min_eating_speed([3, 6, 7, 11], 8)&quot;, &quot;code&quot;: [&quot;lo, hi = 1, max(piles)&quot;, &quot;while lo &lt; hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    hrs = sum((p + mid - 1) // mid for p in piles)&quot;, &quot;    if hrs &lt;= h: hi = mid&quot;, &quot;    else: lo = mid + 1&quot;, &quot;return lo&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 6, &quot;hrs&quot;: 6, &quot;hi&quot;: 6}, &quot;note&quot;: &quot;k=6 takes 6h &lt;= 8 → try slower.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;mid&quot;: 3, &quot;hrs&quot;: 10, &quot;lo&quot;: 4}, &quot;note&quot;: &quot;k=3 takes 10h &gt; 8 → too slow!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 5, &quot;hrs&quot;: 8, &quot;hi&quot;: 5}, &quot;note&quot;: &quot;k=5 takes 8h &lt;= 8 → try 4.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 4}, &quot;note&quot;: &quot;k=4 takes 8h → minimum speed is 4!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def min_eating_speed(piles, h):
-    # Binary search k in [1, max(piles)]
-    pass
-</script><script type="text/plain" class="tests">
-assert min_eating_speed([3, 6, 7, 11], 8) == 4
-assert min_eating_speed([30, 11, 23, 4, 20], 5) == 30
-assert min_eating_speed([30, 11, 23, 4, 20], 6) == 23
-</script></div>
-<div data-hints="[&quot;Speed k lies between lo = 1 and hi = max(piles).&quot;, &quot;Integer ceil division is (p + k - 1) // k (avoids float rounding bugs!).&quot;, &quot;If sum((p + mid - 1) // mid for p in piles) &lt;= h, try slower (hi = mid); else lo = mid + 1.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Min Serving Rate (BS on Answer)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log M)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;BS on Answer&quot;}, &quot;summary&quot;: &quot;Binary-search the smallest rate k where sum(ceil(p/k)) &lt;= h.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Piles=[3, 6, 7, 11], budget h=8 hrs. Rates span [1..11].&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;window&quot;: [0, 5], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 2, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;test k = 4&quot;}, {&quot;caption&quot;: &quot;At k=4: 1+2+2+3 = 8 hrs ≤ 8! Feasible — try slower!&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;good&quot;: [2, 3, 4, 5], &quot;pointers&quot;: {&quot;mid&quot;: 2, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;k=4 takes 8h (✓)&quot;}, {&quot;caption&quot;: &quot;Test k=2: 2+3+4+6 = 15 hrs &gt; 8 (✗). Too slow!&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;bad&quot;: [0, 1], &quot;good&quot;: [2, 3, 4, 5], &quot;pointers&quot;: {&quot;lo&quot;: 1, &quot;mid&quot;: 1, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;k=2 takes 15h (✗)&quot;}, {&quot;caption&quot;: &quot;k=3 takes 1+2+3+4=10h (✗). Smallest working rate is k=4!&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;bad&quot;: [0, 1], &quot;good&quot;: [2], &quot;extra&quot;: &quot;ANSWER = 4&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If speed k finishes within h hours, every speed &gt; k also finishes. Binary-search [1, max(piles)] for the smallest speed that passes the check.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·M)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Try k = 1, 2, 3, ... one by one.</p>
-    <pre><code>def min_eating_speed(piles, h):
-    k = 1
-    while sum((p + k - 1) // k for p in piles) &gt; h:
-        k += 1
-    return k</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log M)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n log M)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Binary search speed k over [1, max(piles)].</p>
     <pre><code>def min_eating_speed(piles, h):
     lo, hi = 1, max(piles)
@@ -283,7 +243,7 @@ assert min_eating_speed([30, 11, 23, 4, 20], 6) == 23
             lo = mid + 1                # too slow -&gt; increase k
     return lo</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using lo = 0 triggers ZeroDivisionError on `p // mid`!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using lo = 0 triggers ZeroDivisionError on `p // mid`!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

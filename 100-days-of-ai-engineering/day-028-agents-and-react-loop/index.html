@@ -188,80 +188,26 @@ print(result["messages"][-1].content)</code></pre>
 <hr class="sec-sep">
 <h2>Coding Question · LC #207 · Course Schedule</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #207 · Course Schedule" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #207 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/course-schedule/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #207 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V+E)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given num_courses (0..n-1) and prerequisite pairs [course, prereq], return True if it is possible to finish all courses (i.e. the dependency graph has NO cycle).<br>
+  <b>Question.</b> Given num_courses (0..n-1) and prerequisite pairs [course, prereq], return True if it is possible to finish all courses (i.e. the dependency graph has NO cycle).<br>
   <b>Example 1:</b> <code>can_finish(2, [[1, 0]]) -&gt; True</code> <span class="mut">(Take 0 first, then 1 — no cycle.)</span><br>
   <b>Example 2:</b> <code>can_finish(2, [[1, 0], [0, 1]]) -&gt; False</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: can_finish(3, [[0,1],[1,2],[2,0]])&quot;, &quot;code&quot;: [&quot;state = [0] * n&quot;, &quot;def dfs(u):&quot;, &quot;    if state[u] == 1: return False&quot;, &quot;    if state[u] == 2: return True&quot;, &quot;    state[u] = 1&quot;, &quot;    for v in g[u]:&quot;, &quot;        if not dfs(v): return False&quot;, &quot;    state[u] = 2; return True&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;state&quot;: [1, 0, 0]}, &quot;note&quot;: &quot;Start DFS at 0 → mark visiting (1).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;state&quot;: [1, 0, 1]}, &quot;note&quot;: &quot;Follow 0→2 → mark visiting (1).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 1, &quot;state&quot;: [1, 1, 1]}, &quot;note&quot;: &quot;Follow 2→1 → mark visiting (1).&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;state[0]&quot;: 1, &quot;return&quot;: false}, &quot;note&quot;: &quot;1→0 hits ACTIVE node 0! CYCLE!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def can_finish(num_courses, prerequisites):
-    # Use 3-color DFS (0=unvisited, 1=visiting, 2=safe) to detect cycles
-    pass
-</script><script type="text/plain" class="tests">
-assert can_finish(2, [[1, 0]]) is True
-assert can_finish(2, [[1, 0], [0, 1]]) is False
-assert can_finish(4, [[1,0],[2,1],[3,2]]) is True
-assert can_finish(3, [[0,1],[1,2],[2,0]]) is False
-</script></div>
-<div data-hints="[&quot;Build directed graph g[prereq].append(course).&quot;, &quot;Track state = [0] * num_courses: 0 = unvisited, 1 = on active path, 2 = verified safe.&quot;, &quot;If DFS sees state[u] == 1, return False (cycle!). When all neighbors finish safely, set state[u] = 2.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/course-schedule/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Directed Cycle Detection (3-Color DFS)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;DFS 3-State&quot;}, &quot;summary&quot;: &quot;If DFS hits a node marked \&quot;visiting\&quot; on the current path, you found a cycle!&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Check agent dependency graph A → B → C → A for loops.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;A&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;active path = {A}&quot;}, {&quot;caption&quot;: &quot;Step A → B: mark B as visiting (amber).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;A&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;active path = {A, B}&quot;}, {&quot;caption&quot;: &quot;Step B → C: mark C as visiting (amber).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;act&quot;], [&quot;C&quot;, &quot;A&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;active path = {A, B, C}&quot;}, {&quot;caption&quot;: &quot;Edge C → A hits A while A is STILL active! CYCLE DETECTED!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;LOOP!&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;A&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;ANSWER = False (cycle!)&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Use 3-color DFS (unvisited, visiting-now, safe). If you ever follow an edge back to a node currently on your active recursion stack, a cycle exists!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
-    <p>Kahn’s in-degree BFS counts how many courses can be taken without cycles.</p>
-    <pre><code>from collections import deque
-
-def can_finish(num_courses, prerequisites):
-    g = [[] for _ in range(num_courses)]
-    indeg = [0] * num_courses
-    for c, p in prerequisites:
-        g[p].append(c); indeg[c] += 1
-    q = deque(i for i in range(num_courses) if indeg[i] == 0)
-    done = 0
-    while q:
-        u = q.popleft(); done += 1
-        for v in g[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0: q.append(v)
-    return done == num_courses</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
     <p>3-color DFS detects back-edges immediately and memoizes safe nodes.</p>
     <pre><code>def can_finish(num_courses, prerequisites):
     g = [[] for _ in range(num_courses)]
@@ -278,7 +224,7 @@ def can_finish(num_courses, prerequisites):
         return True
     return all(dfs(i) for i in range(num_courses))</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using a single boolean `visited` set confuses harmless diamond DAGs (A→B→D, A→C→D) with real cycles! You need 3 states.</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using a single boolean `visited` set confuses harmless diamond DAGs (A→B→D, A→C→D) with real cycles! You need 3 states.</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -177,81 +177,26 @@ def verify_webhook(secret: bytes, body: bytes, sig: str) -&gt; bool:
 <hr class="sec-sep">
 <h2>Coding Question · LC #232 · Implement Queue using Stacks</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #232 · Implement Queue using Stacks" data-diff="Easy" data-xp="15" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #232 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/implement-queue-using-stacks/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
-for ch in text:
-    if ch in &quot;([{&quot;:
-        stack.append(ch)
-    elif not stack or not matches(stack.pop(), ch):
-        return False
-return len(stack) == 0</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #232 · Easy</span>
+  <span class="pill pill-pat">Stacks, Queues &amp; Deques</span>
+  <span class="pill pill-time">Time: O(1) amort.</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Implement a FIFO queue MyQueue using ONLY two stacks (Python lists using append/pop/[-1]), supporting push(x), pop(), peek(), and empty() in amortized O(1) time.<br>
+  <b>Question.</b> Implement a FIFO queue MyQueue using ONLY two stacks (Python lists using append/pop/[-1]), supporting push(x), pop(), peek(), and empty() in amortized O(1) time.<br>
   <b>Example 1:</b> <code>q = MyQueue(); q.push(1); q.push(2); q.peek() -&gt; 1; q.pop() -&gt; 1; q.empty() -&gt; False</code> <span class="mut">(Pour inbox stack into outbox stack ONLY when outbox is empty.)</span><br>
   <b>Example 2:</b> <code>q.pop() -&gt; 2; q.empty() -&gt; True</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: MyQueue push(1), push(2), pop(), pop()&quot;, &quot;code&quot;: [&quot;def _pour(self):&quot;, &quot;    if not self.outbox:&quot;, &quot;        while self.inbox: self.outbox.append(self.inbox.pop())&quot;, &quot;def pop(self): self._pour(); return self.outbox.pop()&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;inbox&quot;: [1, 2], &quot;outbox&quot;: []}, &quot;note&quot;: &quot;Two pushes into inbox.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;inbox&quot;: [], &quot;outbox&quot;: [2, 1]}, &quot;note&quot;: &quot;Pour reverses order → 1 sits on top!&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;return&quot;: 1, &quot;outbox&quot;: [2]}, &quot;note&quot;: &quot;pop() returns 1 (true FIFO!).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;return&quot;: 2, &quot;outbox&quot;: []}, &quot;note&quot;: &quot;Next pop() returns 2 in O(1)!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-class MyQueue:
-    def __init__(self):
-        self.inbox = []
-        self.outbox = []
-    def push(self, x):
-        pass
-    def pop(self):
-        pass
-    def peek(self):
-        pass
-    def empty(self):
-        pass
-</script><script type="text/plain" class="tests">
-q = MyQueue()
-q.push(1); q.push(2)
-assert q.peek() == 1 and q.pop() == 1
-q.push(3)
-assert q.pop() == 2 and q.pop() == 3 and q.empty() is True
-</script></div>
-<div data-hints="[&quot;push(x) always appends straight to self.inbox in O(1).&quot;, &quot;Write helper _pour(): if not self.outbox, pop everything from inbox and append to outbox.&quot;, &quot;peek() and pop() both call _pour() first, then read/pop self.outbox[-1]!&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/implement-queue-using-stacks/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: FIFO Queue from Two Stacks&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1) amort.&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Two Stacks&quot;}, &quot;summary&quot;: &quot;Push to inbox; pour inbox → outbox only when outbox is empty.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;push(1), push(2), push(3) → all enter inbox stack.&quot;, &quot;items&quot;: [&quot;push 1&quot;, &quot;push 2&quot;, &quot;push 3&quot;, &quot;pop&quot;], &quot;active&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;1&quot;, &quot;2&quot;, &quot;3&quot;], &quot;extra&quot;: &quot;inbox=[1,2,3] · out=[]&quot;}, {&quot;caption&quot;: &quot;pop() requested! outbox empty → pour inbox backward into outbox.&quot;, &quot;items&quot;: [&quot;push 1&quot;, &quot;push 2&quot;, &quot;push 3&quot;, &quot;pop&quot;], &quot;active&quot;: [3], &quot;stack&quot;: [&quot;3&quot;, &quot;2&quot;, &quot;1&quot;], &quot;extra&quot;: &quot;outbox=[3,2,1] (1 on top!)&quot;}, {&quot;caption&quot;: &quot;Pop top of outbox → returns 1 (oldest item, true FIFO!).&quot;, &quot;items&quot;: [&quot;push 1&quot;, &quot;push 2&quot;, &quot;push 3&quot;, &quot;pop&quot;], &quot;good&quot;: [0, 3], &quot;stack&quot;: [&quot;3&quot;, &quot;2&quot;], &quot;extra&quot;: &quot;ANSWER = 1&quot;}, {&quot;caption&quot;: &quot;Next pop() reads 2 straight from outbox in O(1)!&quot;, &quot;items&quot;: [&quot;push 1&quot;, &quot;push 2&quot;, &quot;push 3&quot;, &quot;pop&quot;], &quot;good&quot;: [1], &quot;stack&quot;: [&quot;3&quot;], &quot;extra&quot;: &quot;next out = 2&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Reversing a stack twice restores original arrival order! Lazy transfer means every element moves from `inbox` to `outbox` at most ONCE across its lifetime.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)/push</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Shuffle all elements back and forth on every single push().</p>
-    <pre><code>class MyQueue:
-    def __init__(self): self.a = []; self.b = []
-    def push(self, x):
-        while self.a: self.b.append(self.a.pop())
-        self.a.append(x)
-        while self.b: self.a.append(self.b.pop())
-    def pop(self): return self.a.pop()
-    def peek(self): return self.a[-1]
-    def empty(self): return not self.a</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1) amort.</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(1) amort.</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Lazy transfer pours inbox→outbox at most once per item.</p>
     <pre><code>class MyQueue:
     def __init__(self):
@@ -269,7 +214,7 @@ assert q.pop() == 2 and q.pop() == 3 and q.empty() is True
     def empty(self):
         return not self.inbox and not self.outbox</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Pouring from inbox into a NON-empty outbox puts newer elements right on top of older ones and breaks FIFO order!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Pouring from inbox into a NON-empty outbox puts newer elements right on top of older ones and breaks FIFO order!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -187,69 +187,26 @@ CMD ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8000"]</code></pr
 <hr class="sec-sep">
 <h2>Coding Question · LC #1094 · Car Pooling</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1094 · Car Pooling" data-diff="Easy-Med" data-xp="20" data-pat="Greedy &amp; Intervals" data-pat-slug="greedy-intervals"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1094 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/car-pooling/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>📅 Topic Masterclass: Greedy &amp; Intervals (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Sort items smartly first (often by start or end time), then make the single best local choice at each step without looking back.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like packing meetings into a calendar. Always pick the meeting that finishes EARLIEST so your afternoon stays as free as possible for more meetings.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: trying every combination of intervals -&gt; O(2ⁿ). Smart way: sort once (O(n log n)) + one clean scan (O(n)).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>merge overlapping intervals, max non-overlapping meetings, min meeting rooms, stock profit, jump game</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>intervals.sort(key=lambda x: x[0]) · last_end = merged[-1][1] · if start &lt;= last_end: overlap!</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>intervals.sort(key=lambda x: x[0])
-merged = [intervals[0]]
-for s, e in intervals[1:]:
-    if s &lt;= merged[-1][1]:
-        merged[-1][1] = max(merged[-1][1], e)
-    else:
-        merged.append([s, e])
-return merged</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>merged[-1][1] = e  # Bug if new interval ends EARLIER!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>merged[-1][1] = max(merged[-1][1], e)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #1094 · Medium</span>
+  <span class="pill pill-pat">Greedy &amp; Intervals</span>
+  <span class="pill pill-time">Time: O(n log n)</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a car with integer capacity and trips [num_passengers, from_km, to_km], return True if it is possible to pick up and drop off every passenger without exceeding capacity.<br>
+  <b>Question.</b> Given a car with integer capacity and trips [num_passengers, from_km, to_km], return True if it is possible to pick up and drop off every passenger without exceeding capacity.<br>
   <b>Example 1:</b> <code>car_pooling([[2, 1, 5], [3, 3, 7]], 4) -&gt; False</code> <span class="mut">(Between km 3 and 5, 2 + 3 = 5 passengers exceed capacity 4.)</span><br>
   <b>Example 2:</b> <code>car_pooling([[2, 1, 5], [3, 5, 7]], 3) -&gt; True</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: car_pooling([[2,1,5],[3,5,7]], 3)&quot;, &quot;code&quot;: [&quot;events = []&quot;, &quot;for p, s, e in trips: events += [(s, p), (e, -p)]&quot;, &quot;cur = 0&quot;, &quot;for _, delta in sorted(events):&quot;, &quot;    cur += delta&quot;, &quot;    if cur &gt; capacity: return False&quot;, &quot;return True&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;loc&quot;: 1, &quot;delta&quot;: 2, &quot;cur&quot;: 2}, &quot;note&quot;: &quot;Stop 1: pick up 2 → cur = 2 &lt;= 3.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;loc&quot;: 5, &quot;delta&quot;: -2, &quot;cur&quot;: 0}, &quot;note&quot;: &quot;Stop 5: drop off 2 FIRST → cur = 0!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;loc&quot;: 5, &quot;delta&quot;: 3, &quot;cur&quot;: 3}, &quot;note&quot;: &quot;Stop 5: pick up 3 → cur = 3 &lt;= 3.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Never exceeded capacity 3!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def car_pooling(trips, capacity):
-    # Sweep-line events: (location, delta_passengers)
-    pass
-</script><script type="text/plain" class="tests">
-assert car_pooling([[2,1,5],[3,3,7]], 4) is False
-assert car_pooling([[2,1,5],[3,3,7]], 5) is True
-assert car_pooling([[2,1,5],[3,5,7]], 3) is True
-</script></div>
-<div data-hints="[&quot;Turn each trip [p, start, end] into two events: (start, +p) and (end, -p).&quot;, &quot;Sort events! Python sorts ties by delta ascending so drop-offs (-p) happen BEFORE pickups (+p) at the same stop.&quot;, &quot;Sweep events accumulating cur += delta; return False immediately if cur &gt; capacity.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/car-pooling/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Sweep-Line Concurrent Load&quot;, &quot;mode&quot;: &quot;intervals&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Sweep Line&quot;}, &quot;summary&quot;: &quot;Track +1 at each start edge and -1 at each end edge to find peak concurrency.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Active requests: [1,5], [2,6], [4,8], [7,9]. Start active = 0.&quot;, &quot;items&quot;: [[1, 5], [2, 6], [4, 8], [7, 9]], &quot;active&quot;: [0], &quot;extra&quot;: &quot;t=1: +1 → active=1&quot;}, {&quot;caption&quot;: &quot;At t=2, second request starts → active=2 (peak=2).&quot;, &quot;items&quot;: [[1, 5], [2, 6], [4, 8], [7, 9]], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;t=2: +1 → active=2&quot;}, {&quot;caption&quot;: &quot;At t=4, third starts → PEAK concurrency hits 3!&quot;, &quot;items&quot;: [[1, 5], [2, 6], [4, 8], [7, 9]], &quot;good&quot;: [0, 1, 2], &quot;extra&quot;: &quot;t=4: +1 → PEAK=3!&quot;}, {&quot;caption&quot;: &quot;At t=5 &amp; 6, two end → active drops back down to 1.&quot;, &quot;items&quot;: [[1, 5], [2, 6], [4, 8], [7, 9]], &quot;active&quot;: [2], &quot;extra&quot;: &quot;t=6: active=1 · peak=3&quot;}, {&quot;caption&quot;: &quot;At t=7, fourth starts (active=2). Peak concurrency = 3!&quot;, &quot;items&quot;: [[1, 5], [2, 6], [4, 8], [7, 9]], &quot;good&quot;: [0, 1, 2], &quot;extra&quot;: &quot;ANSWER = peak 3&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Each request adds +load at start and -load at end. Sweep events in sorted time order (or use a difference array) and track the peak active load!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·R)</span><span class="pill pill-space">Space: O(R)</span></div>
-    <p>Increment occupancy for every single integer kilometer along each trip.</p>
-    <pre><code>def car_pooling(trips, capacity):
-    road = {}
-    for p, s, e in trips:
-        for km in range(s, e):
-            road[km] = road.get(km, 0) + p
-            if road[km] &gt; capacity: return False
-    return True</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Sweep sorted (+p at start, -p at end) events.</p>
     <pre><code>def car_pooling(trips, capacity):
     events = []
@@ -263,7 +220,7 @@ assert car_pooling([[2,1,5],[3,5,7]], 3) is True
             return False
     return True</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Sorting pickups before drop-offs at the same location wrongly fails [[2,1,5],[3,5,7]] with capacity 3!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Sorting pickups before drop-offs at the same location wrongly fails [[2,1,5],[3,5,7]] with capacity 3!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

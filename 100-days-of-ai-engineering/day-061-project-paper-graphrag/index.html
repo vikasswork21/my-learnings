@@ -152,76 +152,26 @@ assert torch.allclose(my_sdpa(q, k, v), F.scaled_dot_product_attention(q, k, v),
 <hr class="sec-sep">
 <h2>Coding Question · LC #1319 · Number of Operations to Make Network Connected</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1319 · Number of Operations to Make Network Connected" data-diff="Medium" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1319 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #1319 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given n computers (0..n-1) and undirected cables `connections`, return the minimum number of cables to move so all computers are connected — or -1 if fewer than n - 1 cables exist.<br>
+  <b>Question.</b> Given n computers (0..n-1) and undirected cables `connections`, return the minimum number of cables to move so all computers are connected — or -1 if fewer than n - 1 cables exist.<br>
   <b>Example 1:</b> <code>make_connected(4, [[0,1],[0,2],[1,2]]) -&gt; 1</code> <span class="mut">(Two components ({0,1,2} and {3}) need 1 rewired redundant cable.)</span><br>
   <b>Example 2:</b> <code>make_connected(6, [[0,1],[0,2],[0,3],[1,2]]) -&gt; -1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: make_connected(4, [[0,1],[0,2],[1,2]])&quot;, &quot;code&quot;: [&quot;if len(connections) &lt; n - 1: return -1&quot;, &quot;comps = n&quot;, &quot;for u, v in connections:&quot;, &quot;    if union(u, v): comps -= 1&quot;, &quot;return comps - 1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;comps&quot;: 4, &quot;edges&quot;: 3}, &quot;note&quot;: &quot;3 &gt;= 4 - 1 so enough cables exist.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;edge&quot;: [0, 1], &quot;comps&quot;: 3}, &quot;note&quot;: &quot;Merge 0 and 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;edge&quot;: [0, 2], &quot;comps&quot;: 2}, &quot;note&quot;: &quot;Merge 0 and 2.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;edge&quot;: [1, 2], &quot;skip&quot;: &quot;cycle&quot;, &quot;return&quot;: 1}, &quot;note&quot;: &quot;(1,2) is extra! Need 2 - 1 = 1 move.&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def make_connected(n, connections):
-    # If len(connections) < n - 1 return -1; else return components - 1
-    pass
-</script><script type="text/plain" class="tests">
-assert make_connected(4, [[0,1],[0,2],[1,2]]) == 1
-assert make_connected(6, [[0,1],[0,2],[0,3],[1,2],[1,3]]) == 2
-assert make_connected(6, [[0,1],[0,2],[0,3],[1,2]]) == -1
-</script></div>
-<div data-hints="[&quot;Connecting n nodes requires at least n - 1 total edges; return -1 immediately if len(connections) &lt; n - 1.&quot;, &quot;Use Union-Find starting with comps = n.&quot;, &quot;Each successful union(u, v) merges two groups (comps -= 1). Return comps - 1!&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Cycle Edge &amp; Component Rewiring&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;DSU / DFS&quot;}, &quot;summary&quot;: &quot;Spot redundant cycle edges and count disconnected components to reconnect.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;4 nodes: triangle {0,1,2} plus isolated node 3.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;], [&quot;1&quot;, &quot;2&quot;], [&quot;0&quot;, &quot;2&quot;]], &quot;extra&quot;: &quot;need 1 cable to connect&quot;}, {&quot;caption&quot;: &quot;Edge (0,2) closes a triangle → EXTRA cycle edge!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;0&quot;, &quot;2&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;extra = 1 · components = 2&quot;}, {&quot;caption&quot;: &quot;Rewire extra edge (0,2) to link node 2 → node 3.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;1 cluster · connected!&quot;}, {&quot;caption&quot;: &quot;Minimum operations = components - 1 = 1!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;ANSWER = 1&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> To connect C components you need C - 1 bridges. Any edge connecting two already-linked nodes is a redundant cycle edge you can safely rewire!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
-    <p>DFS counts connected components after checking edge count.</p>
-    <pre><code>def make_connected(n, connections):
-    if len(connections) &lt; n - 1: return -1
-    g = [[] for _ in range(n)]
-    for u, v in connections: g[u].append(v); g[v].append(u)
-    seen = set(); comps = 0
-    def dfs(u):
-        seen.add(u)
-        for v in g[u]:
-            if v not in seen: dfs(v)
-    for i in range(n):
-        if i not in seen: comps += 1; dfs(i)
-    return comps - 1</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V + E·α(V))</span><span class="pill pill-space">Space: O(V)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(V + E·α(V))</span><span class="pill pill-space">Space: O(V)</span></div>
     <p>Union-Find counts components cleanly without building an adjacency list.</p>
     <pre><code>def make_connected(n, connections):
     if len(connections) &lt; n - 1:        # impossible without n-1 edges
@@ -238,7 +188,7 @@ assert make_connected(6, [[0,1],[0,2],[0,3],[1,2]]) == -1
             parent[ru] = rv; comps -= 1 # merged two components
     return comps - 1</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the early `len(connections) &lt; n - 1` guard returns a positive count even when there are NOT enough cables!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting the early `len(connections) &lt; n - 1` guard returns a positive count even when there are NOT enough cables!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -246,75 +246,28 @@ show('z');
 <hr class="sec-sep">
 <h2>Coding Question · LC #933 · Number of Recent Calls</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #933 · Number of Recent Calls" data-diff="Easy" data-xp="15" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #933 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-recent-calls/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
-for ch in text:
-    if ch in &quot;([{&quot;:
-        stack.append(ch)
-    elif not stack or not matches(stack.pop(), ch):
-        return False
-return len(stack) == 0</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #933 · Easy</span>
+  <span class="pill pill-pat">Stacks, Queues &amp; Deques</span>
+  <span class="pill pill-time">Time: O(1) amort.</span>
+  <span class="pill pill-space">Space: O(w)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Implement RecentCounter with ping(t) that adds a request at timestamp t (strictly increasing) and returns the count of requests in the inclusive window [t - 3000, t].<br>
+  <b>Question.</b> Implement RecentCounter with ping(t) that adds a request at timestamp t (strictly increasing) and returns the count of requests in the inclusive window [t - 3000, t].<br>
   <b>Example 1:</b> <code>rc = RecentCounter(); [rc.ping(t) for t in [1, 100, 3001, 3002]] -&gt; [1, 2, 3, 3]</code> <span class="mut">(At t=3002, timestamp 1 falls below 3002 - 3000 = 2 and is evicted.)</span><br>
   <b>Example 2:</b> <code>rc = RecentCounter(); [rc.ping(10), rc.ping(4000)] -&gt; [1, 1]</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: RecentCounter.ping(3002)&quot;, &quot;code&quot;: [&quot;self.q.append(t)&quot;, &quot;while self.q[0] &lt; t - 3000:&quot;, &quot;    self.q.popleft()&quot;, &quot;return len(self.q)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;t&quot;: 3002, &quot;q&quot;: [1, 100, 3001, 3002]}, &quot;note&quot;: &quot;Enqueue new ping 3002 at the back.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;cutoff&quot;: 2, &quot;front&quot;: 1}, &quot;note&quot;: &quot;1 &lt; 2 → expired!&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;q&quot;: [100, 3001, 3002]}, &quot;note&quot;: &quot;popleft() removes 1 in O(1).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;return&quot;: 3}, &quot;note&quot;: &quot;100 &gt;= 2 so stop. Return 3!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque
-
-class RecentCounter:
-    def __init__(self):
-        pass
-    def ping(self, t):
-        pass
-</script><script type="text/plain" class="tests">
-rc = RecentCounter()
-assert [rc.ping(t) for t in [1, 100, 3001, 3002]] == [1, 2, 3, 3]
-rc2 = RecentCounter()
-assert [rc2.ping(10), rc2.ping(4000)] == [1, 1]
-</script></div>
-<div data-hints="[&quot;Use self.q = deque() so popping expired timestamps from the left is O(1).&quot;, &quot;Append t to the right side of the queue.&quot;, &quot;While self.q[0] &lt; t - 3000, popleft() to drop stale events, then return len(self.q).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-recent-calls/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: FIFO Queue Window&quot;, &quot;mode&quot;: &quot;queue&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1) amort.&quot;, &quot;space&quot;: &quot;O(w)&quot;, &quot;approach&quot;: &quot;Queue / Deque&quot;}, &quot;summary&quot;: &quot;Enqueue at the back and evict anything older than t - 3000 from the front.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;ping(1): enqueue 1. Window is [-2999, 1]. Queue size = 1.&quot;, &quot;items&quot;: [1, 100, 3001, 3002], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;1&quot;], &quot;extra&quot;: &quot;window [−2999, 1] · count=1&quot;}, {&quot;caption&quot;: &quot;ping(100): enqueue 100. 1 is still fresh. Queue size = 2.&quot;, &quot;items&quot;: [1, 100, 3001, 3002], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;1&quot;, &quot;100&quot;], &quot;extra&quot;: &quot;window [−2899, 100] · count=2&quot;}, {&quot;caption&quot;: &quot;ping(3001): enqueue 3001. 1 is still ≥ 1 so it stays! Size = 3.&quot;, &quot;items&quot;: [1, 100, 3001, 3002], &quot;good&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;1&quot;, &quot;100&quot;, &quot;3001&quot;], &quot;extra&quot;: &quot;window [1, 3001] · count=3&quot;}, {&quot;caption&quot;: &quot;ping(3002): enqueue 3002. Front item 1 &lt; 2 → evict 1!&quot;, &quot;items&quot;: [1, 100, 3001, 3002], &quot;bad&quot;: [0], &quot;active&quot;: [3], &quot;stack&quot;: [&quot;100&quot;, &quot;3001&quot;, &quot;3002&quot;], &quot;extra&quot;: &quot;evict 1 · window [2, 3002]&quot;}, {&quot;caption&quot;: &quot;Front is now 100 ≥ 2. Return queue length = 3!&quot;, &quot;items&quot;: [1, 100, 3001, 3002], &quot;good&quot;: [1, 2, 3], &quot;stack&quot;: [&quot;100&quot;, &quot;3001&quot;, &quot;3002&quot;], &quot;extra&quot;: &quot;ANSWER = 3&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Timestamps arrive in order, so expired events are always at the front of the queue. Push new arrivals to the back and pop expired items from the front.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)/ping</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Keep every historical ping and count those inside [t - 3000, t].</p>
-    <pre><code>class RecentCounter:
-    def __init__(self):
-        self.log = []
-    def ping(self, t):
-        self.log.append(t)
-        return sum(1 for x in self.log if x &gt;= t - 3000)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1) amort.</span><span class="pill pill-space">Space: O(W)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(1) amort.</span><span class="pill pill-space">Space: O(W)</span></div>
     <p>FIFO deque adds new pings at the back and evicts expired pings from the front.</p>
     <pre><code>from collections import deque
-
 class RecentCounter:
     def __init__(self):
         self.q = deque()                # holds only active window timestamps
@@ -324,7 +277,7 @@ class RecentCounter:
             self.q.popleft()
         return len(self.q)</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using &lt;= instead of &lt; evicts exact boundary pings like t = 1 when current time is 3001 (the window [t-3000, t] is inclusive!).</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using &lt;= instead of &lt; evicts exact boundary pings like t = 1 when current time is 3001 (the window [t-3000, t] is inclusive!).</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

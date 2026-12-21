@@ -207,77 +207,28 @@ uvicorn app:app --reload      # API docs at /docs
 <hr class="sec-sep">
 <h2>Coding Question · LC #1046 · Last Stone Weight</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1046 · Last Stone Weight" data-diff="Easy" data-xp="15" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1046 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/last-stone-weight/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
-h = []
-for x in nums:
-    heapq.heappush(h, x)
-    if len(h) &gt; k:
-        heapq.heappop(h)
-return h  # Top K largest!</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
-heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #1046 · Easy</span>
+  <span class="pill pill-pat">Heaps &amp; Priority Queues</span>
+  <span class="pill pill-time">Time: O(n log n)</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a list of positive stone weights, repeatedly smash the two heaviest stones x and y together: if x == y both are destroyed; otherwise a stone of weight |x - y| stays. Return the last remaining stone weight (or 0 if none remain).<br>
+  <b>Question.</b> Given a list of positive stone weights, repeatedly smash the two heaviest stones x and y together: if x == y both are destroyed; otherwise a stone of weight |x - y| stays. Return the last remaining stone weight (or 0 if none remain).<br>
   <b>Example 1:</b> <code>last_stone_weight([2, 7, 4, 1, 8, 1]) -&gt; 1</code> <span class="mut">(8 vs 7 → 1, 4 vs 2 → 2, 2 vs 1 → 1, 1 vs 1 → 0, leaving [1].)</span><br>
   <b>Example 2:</b> <code>last_stone_weight([4, 4]) -&gt; 0</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: last_stone_weight([8, 7, 4, 2, 1])&quot;, &quot;code&quot;: [&quot;h = [-s for s in stones]&quot;, &quot;heapq.heapify(h)&quot;, &quot;while len(h) &gt; 1:&quot;, &quot;    y = -heapq.heappop(h)&quot;, &quot;    x = -heapq.heappop(h)&quot;, &quot;    if y &gt; x: heapq.heappush(h, -(y - x))&quot;, &quot;return -h[0] if h else 0&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;heap&quot;: [8, 7, 4, 2, 1]}, &quot;note&quot;: &quot;Heapify stores largest weight at top via negation.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 8, &quot;x&quot;: 7, &quot;push&quot;: 1, &quot;heap&quot;: [4, 2, 1, 1]}, &quot;note&quot;: &quot;Smash 8 and 7 → remainder 1 pushed back.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 4, &quot;x&quot;: 2, &quot;push&quot;: 2, &quot;heap&quot;: [2, 1, 1]}, &quot;note&quot;: &quot;Smash 4 and 2 → remainder 2 pushed back.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 2, &quot;x&quot;: 1, &quot;push&quot;: 1, &quot;heap&quot;: [1, 1]}, &quot;note&quot;: &quot;Smash 2 and 1 → remainder 1 pushed back.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 1, &quot;x&quot;: 1, &quot;heap&quot;: []}, &quot;note&quot;: &quot;Smash 1 and 1 → both destroyed!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 0}, &quot;note&quot;: &quot;Heap is empty → return 0.&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-import heapq
-
-def last_stone_weight(stones):
-    # Python heapq is a min-heap — negate weights to simulate a max-heap
-    pass
-</script><script type="text/plain" class="tests">
-assert last_stone_weight([2, 7, 4, 1, 8, 1]) == 1
-assert last_stone_weight([4, 4]) == 0
-assert last_stone_weight([9]) == 9
-assert last_stone_weight([8, 7, 4, 2, 1]) == 0
-</script></div>
-<div data-hints="[&quot;Turn stones into a max-heap by negating every value: h = [-s for s in stones]; heapq.heapify(h).&quot;, &quot;While len(h) &gt; 1, pop the two heaviest: y = -heapq.heappop(h) and x = -heapq.heappop(h).&quot;, &quot;If y != x, push -(y - x) back onto h. At the end return -h[0] if h else 0.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/last-stone-weight/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Heap Extraction (Max via Negated Min-Heap)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Binary Heap&quot;}, &quot;summary&quot;: &quot;Always pop the top two priorities in O(log n) and push any remainder back.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Heap stores items with the top priority at index 0: [8, 7, 4, 2, 1].&quot;, &quot;items&quot;: [8, 7, 4, 2, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;Round 1: top two = 8, 7&quot;}, {&quot;caption&quot;: &quot;Smash 8 and 7 → remainder 1 pushed back into heap.&quot;, &quot;items&quot;: [4, 2, 1, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push |8 - 7| = 1&quot;}, {&quot;caption&quot;: &quot;Round 2: pop 4 and 2 → remainder 2 pushed back.&quot;, &quot;items&quot;: [2, 1, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push |4 - 2| = 2&quot;}, {&quot;caption&quot;: &quot;Round 3: pop 2 and 1 → remainder 1 pushed back.&quot;, &quot;items&quot;: [1, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push |2 - 1| = 1&quot;}, {&quot;caption&quot;: &quot;Round 4: pop 1 and 1 → both destroyed! Heap is empty → return 0.&quot;, &quot;items&quot;: [0], &quot;good&quot;: [0], &quot;extra&quot;: &quot;DONE → return 0&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> A heap always keeps the smallest (or negated largest) item at the top. Popping twice and pushing the leftover beats re-sorting the whole list every round.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n² log n)</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Re-sort the entire list after every single smash round.</p>
-    <pre><code>def last_stone_weight(stones):
-    arr = list(stones)
-    while len(arr) &gt; 1:
-        arr.sort()
-        y = arr.pop()
-        x = arr.pop()
-        if y &gt; x:
-            arr.append(y - x)
-    return arr[0] if arr else 0</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Negate values in heapq to pop the two heaviest stones in O(log n) per round.</p>
     <pre><code>import heapq
-
 def last_stone_weight(stones):
     h = [-s for s in stones]            # negate for max-heap behavior
     heapq.heapify(h)                    # O(n) heap build
@@ -288,7 +239,7 @@ def last_stone_weight(stones):
             heapq.heappush(h, -(y - x)) # push leftover negated
     return -h[0] if h else 0</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to negate back when returning (-h[0]) or forgetting the empty-heap guard (if h else 0)!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to negate back when returning (-h[0]) or forgetting the empty-heap guard (if h else 0)!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

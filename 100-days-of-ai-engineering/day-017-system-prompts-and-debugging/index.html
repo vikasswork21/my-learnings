@@ -208,80 +208,28 @@ show('fluff');
 <hr class="sec-sep">
 <h2>Coding Question · LC #1971 · Find if Path Exists in Graph</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1971 · Find if Path Exists in Graph" data-diff="Easy" data-xp="15" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1971 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-if-path-exists-in-graph/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #1971 · Easy</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V+E)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given n vertices (0 to n-1), an undirected edge list edges, source, and destination, return True if a valid path exists from source to destination using BFS.<br>
+  <b>Question.</b> Given n vertices (0 to n-1), an undirected edge list edges, source, and destination, return True if a valid path exists from source to destination using BFS.<br>
   <b>Example 1:</b> <code>valid_path(3, [[0,1],[1,2],[2,0]], 0, 2) -&gt; True</code> <span class="mut">(BFS starts at 0 and reaches 2 directly or via 1.)</span><br>
   <b>Example 2:</b> <code>valid_path(6, [[0,1],[0,2],[3,5],[5,4],[4,3]], 0, 5) -&gt; False</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: valid_path(4, [[0,1],[0,2],[2,3]], 0, 3)&quot;, &quot;code&quot;: [&quot;q = deque([source]); seen = {source}&quot;, &quot;while q:&quot;, &quot;    u = q.popleft()&quot;, &quot;    if u == destination: return True&quot;, &quot;    for v in g[u]:&quot;, &quot;        if v not in seen:&quot;, &quot;            seen.add(v); q.append(v)&quot;, &quot;return False&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;q&quot;: [0], &quot;seen&quot;: &quot;{0}&quot;}, &quot;note&quot;: &quot;Start BFS at source node 0.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;q&quot;: [1, 2], &quot;seen&quot;: &quot;{0,1,2}&quot;}, &quot;note&quot;: &quot;Expand 0 → push neighbors 1 and 2.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;u&quot;: 1, &quot;q&quot;: [2]}, &quot;note&quot;: &quot;Pop 1: no new neighbors.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;q&quot;: [3], &quot;seen&quot;: &quot;{0,1,2,3}&quot;}, &quot;note&quot;: &quot;Pop 2 → discover destination 3!&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;u&quot;: 3, &quot;return&quot;: true}, &quot;note&quot;: &quot;Pop 3 == destination → return True!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque
-
-def valid_path(n, edges, source, destination):
-    # Build adjacency list, then run BFS with a visited set
-    pass
-</script><script type="text/plain" class="tests">
-assert valid_path(3, [[0,1],[1,2],[2,0]], 0, 2) is True
-assert valid_path(6, [[0,1],[0,2],[3,5],[5,4],[4,3]], 0, 5) is False
-assert valid_path(1, [], 0, 0) is True
-assert valid_path(5, [[0,1],[0,2],[1,3],[2,4],[3,4]], 0, 4) is True
-</script></div>
-<div data-hints="[&quot;Build an undirected adjacency list g = [[] for _ in range(n)]: add both u→v and v→u.&quot;, &quot;Start q = deque([source]) and visited = {source}.&quot;, &quot;Pop u; if u == destination return True. Push every unvisited neighbor and mark it visited immediately when pushing.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-if-path-exists-in-graph/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: BFS Layer-by-Layer Exploration&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;BFS + Visited&quot;}, &quot;summary&quot;: &quot;Queue ripples outward ring by ring — the first time you touch target is shortest!&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start BFS at node A (target = E). Enqueue A and mark visited.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 50}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 155, &quot;y&quot;: 130}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 245, &quot;y&quot;: 50}, {&quot;id&quot;: &quot;E&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;], [&quot;B&quot;, &quot;D&quot;], [&quot;C&quot;, &quot;E&quot;], [&quot;D&quot;, &quot;E&quot;]], &quot;stack&quot;: [&quot;A&quot;], &quot;extra&quot;: &quot;visited = {A}&quot;}, {&quot;caption&quot;: &quot;Pop A: discover 1-hop neighbors B and C, push both.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 50, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 155, &quot;y&quot;: 130, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 245, &quot;y&quot;: 50}, {&quot;id&quot;: &quot;E&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;D&quot;], [&quot;C&quot;, &quot;E&quot;], [&quot;D&quot;, &quot;E&quot;]], &quot;stack&quot;: [&quot;B&quot;, &quot;C&quot;], &quot;extra&quot;: &quot;visited = {A,B,C}&quot;}, {&quot;caption&quot;: &quot;Pop B: discover 2-hop neighbor D, push D.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 50, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 155, &quot;y&quot;: 130, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 245, &quot;y&quot;: 50, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=2&quot;}, {&quot;id&quot;: &quot;E&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;seen&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;D&quot;, &quot;act&quot;], [&quot;C&quot;, &quot;E&quot;], [&quot;D&quot;, &quot;E&quot;]], &quot;stack&quot;: [&quot;C&quot;, &quot;D&quot;], &quot;extra&quot;: &quot;visited = {A,B,C,D}&quot;}, {&quot;caption&quot;: &quot;Pop C: neighbor E IS the target! Found in 2 hops!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 50, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 155, &quot;y&quot;: 130, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 245, &quot;y&quot;: 50, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=2&quot;}, {&quot;id&quot;: &quot;E&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=2&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;D&quot;], [&quot;C&quot;, &quot;E&quot;, &quot;good&quot;], [&quot;D&quot;, &quot;E&quot;]], &quot;stack&quot;: [&quot;D&quot;, &quot;E&quot;], &quot;extra&quot;: &quot;ANSWER = True (2 hops)&quot;}, {&quot;caption&quot;: &quot;Shortest path A → C → E confirmed in O(V + E) time!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 50, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 155, &quot;y&quot;: 130, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 245, &quot;y&quot;: 50, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;E&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=2&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;D&quot;], [&quot;C&quot;, &quot;E&quot;, &quot;good&quot;], [&quot;D&quot;, &quot;E&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;DONE · path length 2&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> BFS radiates outward like ripples in a pond: visit all 1-hop neighbors first, then 2-hop neighbors, marking each node visited so you never loop forever.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
-    <p>DFS recursion from source with a visited set (can hit recursion depth on huge graphs).</p>
-    <pre><code>def valid_path(n, edges, source, destination):
-    g = [[] for _ in range(n)]
-    for u, v in edges:
-        g[u].append(v); g[v].append(u)
-    seen = set()
-    def dfs(u):
-        if u == destination: return True
-        seen.add(u)
-        return any(dfs(v) for v in g[u] if v not in seen)
-    return dfs(source)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
     <p>Iterative BFS with a deque and visited set avoids stack overflow and finds shortest hops first.</p>
     <pre><code>from collections import deque
-
 def valid_path(n, edges, source, destination):
     g = [[] for _ in range(n)]          # adjacency list
     for u, v in edges:
@@ -298,7 +246,7 @@ def valid_path(n, edges, source, destination):
                 q.append(v)
     return False</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the visited set on undirected graphs causes infinite loops bouncing back and forth across a single edge!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting the visited set on undirected graphs causes infinite loops bouncing back and forth across a single edge!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

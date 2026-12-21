@@ -219,61 +219,26 @@ assert "paris" in reply and "lyon" not in reply</code></pre>
 <hr class="sec-sep">
 <h2>Coding Question · LC #242 · Valid Anagram</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #242 · Valid Anagram" data-diff="Easy" data-xp="15" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #242 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/valid-anagram/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
-for item in items:
-    counts[item] = counts.get(item, 0) + 1
-# Now look up any item in O(1)!</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #242 · Easy</span>
+  <span class="pill pill-pat">Hashing &amp; Frequency Maps</span>
+  <span class="pill pill-time">Time: O(n)</span>
+  <span class="pill pill-space">Space: O(k)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given two strings s and t, return True if t is an anagram of s (same characters with exact same frequencies) and False otherwise.<br>
+  <b>Question.</b> Given two strings s and t, return True if t is an anagram of s (same characters with exact same frequencies) and False otherwise.<br>
   <b>Example 1:</b> <code>is_anagram(&quot;anagram&quot;, &quot;nagaram&quot;) -&gt; True</code> <span class="mut">(Both strings have identical letter counts.)</span><br>
   <b>Example 2:</b> <code>is_anagram(&quot;rat&quot;, &quot;car&quot;) -&gt; False</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: is_anagram(\&quot;cat\&quot;, \&quot;tac\&quot;)&quot;, &quot;code&quot;: [&quot;if len(s) != len(t): return False&quot;, &quot;counts = {}&quot;, &quot;for ch in s: counts[ch] = counts.get(ch, 0) + 1&quot;, &quot;for ch in t:&quot;, &quot;    counts[ch] = counts.get(ch, 0) - 1&quot;, &quot;    if counts[ch] &lt; 0: return False&quot;, &quot;return True&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;counts&quot;: {&quot;c&quot;: 1, &quot;a&quot;: 1, &quot;t&quot;: 1}}, &quot;note&quot;: &quot;Counted every character in \&quot;cat\&quot;.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;t&quot;, &quot;counts&quot;: {&quot;c&quot;: 1, &quot;a&quot;: 1, &quot;t&quot;: 0}}, &quot;note&quot;: &quot;Subtract \&quot;t\&quot; → 0 (balanced).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;a&quot;, &quot;counts&quot;: {&quot;c&quot;: 1, &quot;a&quot;: 0, &quot;t&quot;: 0}}, &quot;note&quot;: &quot;Subtract \&quot;a\&quot; → 0 (balanced).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;c&quot;, &quot;counts&quot;: {&quot;c&quot;: 0, &quot;a&quot;: 0, &quot;t&quot;: 0}}, &quot;note&quot;: &quot;Subtract \&quot;c\&quot; → 0 (all balanced!).&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Never dropped below 0 → return True!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def is_anagram(s, t):
-    # Check lengths first, then balance character counts with a dict
-    pass
-</script><script type="text/plain" class="tests">
-assert is_anagram("anagram", "nagaram") is True
-assert is_anagram("cat", "tac") is True
-assert is_anagram("rat", "car") is False
-assert is_anagram("a", "ab") is False
-</script></div>
-<div data-hints="[&quot;If len(s) != len(t), return False right away.&quot;, &quot;Count every character of s up (+1) inside a dictionary.&quot;, &quot;Loop over t subtracting 1 per character — if any count hits below 0 (or missing), return False.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/valid-anagram/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Character Count Balance (Valid Anagram)&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(k)&quot;, &quot;approach&quot;: &quot;Frequency Map&quot;}, &quot;summary&quot;: &quot;Count up for s, count down for t — anagrams balance every bucket back to 0.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Compare s=\&quot;cat\&quot; and t=\&quot;tac\&quot;. First tally s into the map.&quot;, &quot;items&quot;: [&quot;c&quot;, &quot;a&quot;, &quot;t&quot;], &quot;active&quot;: [0, 1, 2], &quot;map&quot;: {}, &quot;extra&quot;: &quot;Phase 1: count s&quot;}, {&quot;caption&quot;: &quot;After scanning s=\&quot;cat\&quot;: every letter has count 1.&quot;, &quot;items&quot;: [&quot;c&quot;, &quot;a&quot;, &quot;t&quot;], &quot;good&quot;: [0, 1, 2], &quot;map&quot;: {&quot;c&quot;: 1, &quot;a&quot;: 1, &quot;t&quot;: 1}, &quot;extra&quot;: &quot;Phase 2: subtract t&quot;}, {&quot;caption&quot;: &quot;Subtract \&quot;t\&quot; → map[t] drops from 1 to 0.&quot;, &quot;items&quot;: [&quot;t&quot;, &quot;a&quot;, &quot;c&quot;], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;j&quot;: 0}, &quot;map&quot;: {&quot;c&quot;: 1, &quot;a&quot;: 1, &quot;t&quot;: 0}, &quot;extra&quot;: &quot;t balanced&quot;}, {&quot;caption&quot;: &quot;Subtract \&quot;a\&quot; → map[a] drops from 1 to 0.&quot;, &quot;items&quot;: [&quot;t&quot;, &quot;a&quot;, &quot;c&quot;], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;j&quot;: 1}, &quot;map&quot;: {&quot;c&quot;: 1, &quot;a&quot;: 0, &quot;t&quot;: 0}, &quot;extra&quot;: &quot;a balanced&quot;}, {&quot;caption&quot;: &quot;Subtract \&quot;c\&quot; → all counts are 0! Valid anagram = True.&quot;, &quot;items&quot;: [&quot;t&quot;, &quot;a&quot;, &quot;c&quot;], &quot;good&quot;: [0, 1, 2], &quot;pointers&quot;: {&quot;j&quot;: 2}, &quot;map&quot;: {&quot;c&quot;: 0, &quot;a&quot;: 0, &quot;t&quot;: 0}, &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Two strings are anagrams iff every character has the exact same frequency. Increment counts for string s, decrement for string t, and check all hit zero.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Sort both strings alphabetically and compare.</p>
-    <pre><code>def is_anagram(s, t):
-    return sorted(s) == sorted(t)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(k)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(k)</span></div>
     <p>Count up for s and count down for t in O(n) linear time.</p>
     <pre><code>def is_anagram(s, t):
     if len(s) != len(t):                # quick length guard
@@ -287,7 +252,7 @@ assert is_anagram("a", "ab") is False
             return False
     return True</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the len(s) != len(t) check before the single-pass subtract loop can wrongly return True for &quot;ab&quot; vs &quot;a&quot;!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting the len(s) != len(t) check before the single-pass subtract loop can wrongly return True for &quot;ab&quot; vs &quot;a&quot;!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

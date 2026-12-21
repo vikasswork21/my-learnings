@@ -172,72 +172,26 @@ class LoRALinear(nn.Module):
 <hr class="sec-sep">
 <h2>Coding Question · LC #72 · Edit Distance</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #72 · Edit Distance" data-diff="Medium" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #72 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/edit-distance/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
-dp[0], dp[1] = 1, 1
-for i in range(2, n + 1):
-    dp[i] = dp[i - 1] + dp[i - 2]
-return dp[n]</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
-return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
-return dp[n]  # Slot n exists cleanly</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #72 · Medium</span>
+  <span class="pill pill-pat">Dynamic Programming (DP)</span>
+  <span class="pill pill-time">Time: O(m·n)</span>
+  <span class="pill pill-space">Space: O(m·n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given two strings word1 and word2, return the minimum number of operations (insert, delete, or replace one character) required to convert word1 into word2.<br>
+  <b>Question.</b> Given two strings word1 and word2, return the minimum number of operations (insert, delete, or replace one character) required to convert word1 into word2.<br>
   <b>Example 1:</b> <code>min_distance(&quot;horse&quot;, &quot;ros&quot;) -&gt; 3</code> <span class="mut">(horse → rorse → rose → ros (3 edits).)</span><br>
   <b>Example 2:</b> <code>min_distance(&quot;ab&quot;, &quot;ac&quot;) -&gt; 1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: min_distance(\&quot;ab\&quot;, \&quot;ac\&quot;)&quot;, &quot;code&quot;: [&quot;if word1[i-1] == word2[j-1]: dp[i][j] = dp[i-1][j-1]&quot;, &quot;else: dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;j&quot;: 1, &quot;dp[1][1]&quot;: 0}, &quot;note&quot;: &quot;\&quot;a\&quot; == \&quot;a\&quot; → free (cost 0).&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;j&quot;: 2, &quot;dp[1][2]&quot;: 1}, &quot;note&quot;: &quot;\&quot;a\&quot; → \&quot;ac\&quot;: insert c (cost 1).&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;j&quot;: 2, &quot;dp[2][2]&quot;: 1}, &quot;note&quot;: &quot;\&quot;ab\&quot; → \&quot;ac\&quot;: replace b→c (cost 1)!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def min_distance(word1, word2):
-    # 2D DP: match copies diag; mismatch = 1 + min(insert, delete, replace)
-    pass
-</script><script type="text/plain" class="tests">
-assert min_distance("horse", "ros") == 3
-assert min_distance("intention", "execution") == 5
-assert min_distance("ab", "ac") == 1
-assert min_distance("", "abc") == 3
-</script></div>
-<div data-hints="[&quot;Base cases: dp[i][0] = i (delete all) and dp[0][j] = j (insert all).&quot;, &quot;If word1[i-1] == word2[j-1], copy dp[i-1][j-1] for free!&quot;, &quot;Else take 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/edit-distance/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Edit Distance DP Row (\&quot;ab\&quot; → \&quot;ac\&quot;)&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(m·n)&quot;, &quot;space&quot;: &quot;O(m·n)&quot;, &quot;approach&quot;: &quot;2D DP&quot;}, &quot;summary&quot;: &quot;Equal chars are free (diagonal); mismatches cost 1 + min(left, up, diag).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Base row \&quot;\&quot; → \&quot;\&quot;, \&quot;a\&quot;, \&quot;ab\&quot;: needs 0, 1, 2 insertions.&quot;, &quot;items&quot;: [0, 1, 2], &quot;active&quot;: [0, 1, 2], &quot;extra&quot;: &quot;row \&quot;\&quot; vs \&quot;ab\&quot;&quot;}, {&quot;caption&quot;: &quot;Char \&quot;a\&quot; matches \&quot;a\&quot; → copy diagonal 0! (\&quot;a\&quot;→\&quot;ab\&quot; = 1).&quot;, &quot;items&quot;: [1, 0, 1], &quot;good&quot;: [1], &quot;extra&quot;: &quot;row \&quot;a\&quot; vs \&quot;ab\&quot;&quot;}, {&quot;caption&quot;: &quot;Char \&quot;c\&quot; vs \&quot;a\&quot;: 1 + min(2, 0, 1) = 1.&quot;, &quot;items&quot;: [2, 1, 1], &quot;active&quot;: [1], &quot;extra&quot;: &quot;c ≠ a → replace&quot;}, {&quot;caption&quot;: &quot;Char \&quot;c\&quot; vs \&quot;b\&quot;: 1 + min(1, 1, 0) = 1! Return 1 edit!&quot;, &quot;items&quot;: [2, 1, 1], &quot;good&quot;: [2], &quot;extra&quot;: &quot;ANSWER = 1 (replace b→c)&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If chars match, copy diagonal cost for free. Otherwise pay 1 + min(insert=left, delete=up, replace=diagonal).</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(3^(m+n))</span><span class="pill pill-space">Space: O(m+n)</span></div>
-    <p>Recursive 3-way edit branching (exponential without memoization).</p>
-    <pre><code>def min_distance(word1, word2):
-    memo = {}
-    def f(i, j):
-        if (i, j) in memo: return memo[(i, j)]
-        if i == 0: return j
-        if j == 0: return i
-        if word1[i-1] == word2[j-1]: return f(i-1, j-1)
-        memo[(i, j)] = 1 + min(f(i-1, j), f(i, j-1), f(i-1, j-1))
-        return memo[(i, j)]
-    return f(len(word1), len(word2))</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(m·n)</span><span class="pill pill-space">Space: O(m·n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(m·n)</span><span class="pill pill-space">Space: O(m·n)</span></div>
     <p>Bottom-up 2D Edit Distance table.</p>
     <pre><code>def min_distance(word1, word2):
     m, n = len(word1), len(word2)
@@ -252,7 +206,7 @@ assert min_distance("", "abc") == 3
                 dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
     return dp[m][n]</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to initialize the first row and first column leaves 0s everywhere instead of insert/delete base costs!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to initialize the first row and first column leaves 0s everywhere instead of insert/delete base costs!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

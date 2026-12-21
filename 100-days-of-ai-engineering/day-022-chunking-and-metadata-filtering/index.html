@@ -260,73 +260,26 @@ docs = splitter.create_documents(
 <hr class="sec-sep">
 <h2>Coding Question · LC #1011 · Capacity To Ship Packages Within D Days</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1011 · Capacity To Ship Packages Within D Days" data-diff="Easy-Med" data-xp="15" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1011 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
-while lo &lt;= hi:
-    mid = (lo + hi) // 2
-    if nums[mid] == target: return mid
-    if nums[mid] &lt; target: lo = mid + 1
-    else: hi = mid - 1
-return -1</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #1011 · Medium</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(n log S)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given package weights in conveyor order and integer days, return the least ship weight capacity that lets all packages ship within `days` days (packages cannot be reordered).<br>
+  <b>Question.</b> Given package weights in conveyor order and integer days, return the least ship weight capacity that lets all packages ship within `days` days (packages cannot be reordered).<br>
   <b>Example 1:</b> <code>ship_within_days([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5) -&gt; 15</code> <span class="mut">(With capacity 15: [1..5], [6,7], [8], [9], [10] takes exactly 5 days.)</span><br>
   <b>Example 2:</b> <code>ship_within_days([3, 2, 2, 4, 1, 4], 3) -&gt; 6</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: ship_within_days([3,2,2,4,1,4], 3)&quot;, &quot;code&quot;: [&quot;lo, hi = max(weights), sum(weights)&quot;, &quot;while lo &lt; hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    if can_ship(mid): hi = mid&quot;, &quot;    else: lo = mid + 1&quot;, &quot;return lo&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;lo&quot;: 4, &quot;hi&quot;: 16}, &quot;note&quot;: &quot;Answer lies between heaviest box (4) and total (16).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 10, &quot;days&quot;: 2, &quot;hi&quot;: 10}, &quot;note&quot;: &quot;cap=10 fits in 2 days &lt;= 3 → try smaller.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 7, &quot;days&quot;: 3, &quot;hi&quot;: 7}, &quot;note&quot;: &quot;cap=7 fits in 3 days &lt;= 3 → try smaller.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 5, &quot;days&quot;: 4, &quot;lo&quot;: 6}, &quot;note&quot;: &quot;cap=5 needs 4 days &gt; 3 → move lo up to 6.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 6}, &quot;note&quot;: &quot;cap=6 packs [3,2],[2,4],[1,4] in 3 days!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def ship_within_days(weights, days):
-    # Binary search capacity in [max(weights), sum(weights)]
-    pass
-</script><script type="text/plain" class="tests">
-assert ship_within_days([1,2,3,4,5,6,7,8,9,10], 5) == 15
-assert ship_within_days([3,2,2,4,1,4], 3) == 6
-assert ship_within_days([1,2,3,1,1], 4) == 3
-</script></div>
-<div data-hints="[&quot;The minimum possible capacity is max(weights); the max ever needed is sum(weights).&quot;, &quot;Write a helper can_ship(cap) that greedily packs weights in order and checks if days_used &lt;= days.&quot;, &quot;Binary search [lo, hi]: if can_ship(mid) is True, set hi = mid; else lo = mid + 1.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Binary Search on Answer&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log S)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;BS on Answer&quot;}, &quot;summary&quot;: &quot;Binary-search the monotonic False→True boundary of feasible capacities.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Weights=[3,2,2,4,1,4], D=3 days. Candidate capacities span [4..16].&quot;, &quot;items&quot;: [4, 6, 8, 10, 12, 16], &quot;window&quot;: [0, 5], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 2, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;test cap = 8&quot;}, {&quot;caption&quot;: &quot;Greedy pack with cap=8: [3,2,2] | [4,1] | [4] → 3 days! Feasible (✓).&quot;, &quot;items&quot;: [4, 6, 8, 10, 12, 16], &quot;good&quot;: [2, 3, 4, 5], &quot;pointers&quot;: {&quot;mid&quot;: 2, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;cap=8 works → try smaller&quot;}, {&quot;caption&quot;: &quot;Search lower half [4..6]. Test mid cap=6: needs 4 days &gt; 3 (✗).&quot;, &quot;items&quot;: [4, 6, 8, 10, 12, 16], &quot;bad&quot;: [0, 1], &quot;good&quot;: [2, 3, 4, 5], &quot;pointers&quot;: {&quot;lo&quot;: 1, &quot;mid&quot;: 1, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;cap=6 fails → move right&quot;}, {&quot;caption&quot;: &quot;First feasible capacity is 8 (cap=7 also needs 4 days). Return 8!&quot;, &quot;items&quot;: [4, 6, 8, 10, 12, 16], &quot;bad&quot;: [0, 1], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;ans&quot;: 2}, &quot;extra&quot;: &quot;ANSWER = 8&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If chunk size C works, every size &gt; C also works (monotonic True/False!). Binary-search the smallest C where the greedy packer stays within D days.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·S)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Test every capacity starting from max(weights) until one fits within `days`.</p>
-    <pre><code>def ship_within_days(weights, days):
-    def can_ship(cap):
-        used, cur = 1, 0
-        for w in weights:
-            if cur + w &gt; cap:
-                used += 1; cur = 0
-            cur += w
-        return used &lt;= days
-    cap = max(weights)
-    while not can_ship(cap):
-        cap += 1
-    return cap</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log S)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n log S)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Binary-search the monotonic False→True capacity boundary.</p>
     <pre><code>def ship_within_days(weights, days):
     def can_ship(cap):
@@ -345,7 +298,7 @@ assert ship_within_days([1,2,3,1,1], 4) == 3
             lo = mid + 1                # too small → need larger capacity
     return lo</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Starting lo = 0 or lo = 1 fails inside can_ship when a single package is heavier than cap!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Starting lo = 0 or lo = 1 fails inside can_ship when a single package is heavier than cap!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

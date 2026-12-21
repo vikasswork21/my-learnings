@@ -170,79 +170,28 @@ async def stream_events():
 <hr class="sec-sep">
 <h2>Coding Question · LC #621 · Task Scheduler</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #621 · Task Scheduler" data-diff="Medium" data-xp="20" data-pat="Greedy &amp; Intervals" data-pat-slug="greedy-intervals"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #621 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/task-scheduler/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>📅 Topic Masterclass: Greedy &amp; Intervals (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Sort items smartly first (often by start or end time), then make the single best local choice at each step without looking back.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like packing meetings into a calendar. Always pick the meeting that finishes EARLIEST so your afternoon stays as free as possible for more meetings.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: trying every combination of intervals -&gt; O(2ⁿ). Smart way: sort once (O(n log n)) + one clean scan (O(n)).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>merge overlapping intervals, max non-overlapping meetings, min meeting rooms, stock profit, jump game</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>intervals.sort(key=lambda x: x[0]) · last_end = merged[-1][1] · if start &lt;= last_end: overlap!</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>intervals.sort(key=lambda x: x[0])
-merged = [intervals[0]]
-for s, e in intervals[1:]:
-    if s &lt;= merged[-1][1]:
-        merged[-1][1] = max(merged[-1][1], e)
-    else:
-        merged.append([s, e])
-return merged</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>merged[-1][1] = e  # Bug if new interval ends EARLIER!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>merged[-1][1] = max(merged[-1][1], e)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #621 · Medium</span>
+  <span class="pill pill-pat">Greedy &amp; Intervals</span>
+  <span class="pill pill-time">Time: O(n)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a list of CPU task labels (e.g. [&quot;A&quot;,&quot;A&quot;,&quot;B&quot;]) and cooldown interval n between two identical tasks, return the minimum CPU intervals required to finish all tasks.<br>
+  <b>Question.</b> Given a list of CPU task labels (e.g. [&quot;A&quot;,&quot;A&quot;,&quot;B&quot;]) and cooldown interval n between two identical tasks, return the minimum CPU intervals required to finish all tasks.<br>
   <b>Example 1:</b> <code>least_interval([&quot;A&quot;,&quot;A&quot;,&quot;A&quot;,&quot;B&quot;,&quot;B&quot;,&quot;B&quot;], 2) -&gt; 8</code> <span class="mut">(A → B → idle → A → B → idle → A → B takes 8 ticks.)</span><br>
   <b>Example 2:</b> <code>least_interval([&quot;A&quot;,&quot;A&quot;,&quot;A&quot;,&quot;B&quot;,&quot;B&quot;,&quot;B&quot;], 0) -&gt; 6</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: least_interval([\&quot;A\&quot;,\&quot;A\&quot;,\&quot;A\&quot;,\&quot;B\&quot;,\&quot;B\&quot;], 2)&quot;, &quot;code&quot;: [&quot;counts = Counter(tasks)&quot;, &quot;max_f = max(counts.values())&quot;, &quot;ties = sum(1 for v in counts.values() if v == max_f)&quot;, &quot;frames = (max_f - 1) * (n + 1) + ties&quot;, &quot;return max(len(tasks), frames)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;counts&quot;: &quot;{A:3, B:2}&quot;, &quot;max_f&quot;: 3}, &quot;note&quot;: &quot;A appears most often (3×).&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;ties&quot;: 1}, &quot;note&quot;: &quot;Only A has freq 3.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;frames&quot;: &quot;(3-1)*(2+1)+1 = 7&quot;}, &quot;note&quot;: &quot;A _ _ A _ _ A = 7 ticks.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: 7}, &quot;note&quot;: &quot;max(5, 7) = 7 ticks!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def least_interval(tasks, n):
-    # Max-frequency frame formula OR greedy max-heap + cooldown queue
-    pass
-</script><script type="text/plain" class="tests">
-assert least_interval(["A","A","A","B","B","B"], 2) == 8
-assert least_interval(["A","A","A","B","B","B"], 0) == 6
-assert least_interval(["A","A","A","B","B"], 2) == 7
-</script></div>
-<div data-hints="[&quot;The most frequent task (freq = max_f) sets the minimum frame count: (max_f - 1) full cycles of length (n + 1).&quot;, &quot;Add `ties` = how many distinct tasks also have frequency == max_f to the final cycle.&quot;, &quot;Return max(len(tasks), (max_f - 1) * (n + 1) + ties)!&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/task-scheduler/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Cooldown Task Scheduler (n = 2)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Greedy + Heap&quot;}, &quot;summary&quot;: &quot;Pick the most frequent ready task first to avoid idle slots at the end.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Tasks A:3, B:2, cooldown n=2. Schedule A at t=1 (ready again t=4).&quot;, &quot;items&quot;: [&quot;A&quot;], &quot;active&quot;: [0], &quot;extra&quot;: &quot;t=1 · left A:2, B:2&quot;}, {&quot;caption&quot;: &quot;t=2: A cooling down → pick B! (B ready again t=5).&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;], &quot;active&quot;: [1], &quot;extra&quot;: &quot;t=2 · left A:2, B:1&quot;}, {&quot;caption&quot;: &quot;t=3: both cooling → IDLE slot required.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;_&quot;], &quot;bad&quot;: [2], &quot;extra&quot;: &quot;t=3 · idle&quot;}, {&quot;caption&quot;: &quot;t=4: A ready! Schedule A, B, idle, A → total 7 ticks!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;_&quot;, &quot;A&quot;, &quot;B&quot;, &quot;_&quot;, &quot;A&quot;], &quot;good&quot;: [0, 1, 3, 4, 6], &quot;extra&quot;: &quot;ANSWER = 7 ticks&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Running the highest-remaining-frequency task minimizes idle gaps later. Pair a max-heap (ready tasks) with a cooldown queue `(ready_time, count)`.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(T)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Simulate every CPU tick using a max-heap + cooldown deque.</p>
-    <pre><code>import heapq
-from collections import Counter, deque
-
-def least_interval(tasks, n):
-    pq = [-c for c in Counter(tasks).values()]; heapq.heapify(pq)
-    cool = deque(); t = 0
-    while pq or cool:
-        t += 1
-        if pq:
-            left = heapq.heappop(pq) + 1
-            if left: cool.append((t + n, left))
-        if cool and cool[0][0] == t:
-            heapq.heappush(pq, cool.popleft()[1])
-    return t</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(T)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(T)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Greedy frame formula computes the exact optimal schedule length in O(1) extra space.</p>
     <pre><code>from collections import Counter
-
 def least_interval(tasks, n):
     counts = Counter(tasks)
     max_f = max(counts.values())        # bottleneck task frequency
@@ -250,7 +199,7 @@ def least_interval(tasks, n):
     # (max_f - 1) blocks of size (n + 1), plus final row of tied tasks
     return max(len(tasks), (max_f - 1) * (n + 1) + ties)</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting `max(len(tasks), frames)` returns too small a number when there are plenty of distinct tasks to eliminate all idle slots!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting `max(len(tasks), frames)` returns too small a number when there are plenty of distinct tasks to eliminate all idle slots!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

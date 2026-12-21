@@ -190,82 +190,28 @@ print(result)  # {'counter': 6}</code></pre>
 <hr class="sec-sep">
 <h2>Coding Question · LC #210 · Course Schedule II</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #210 · Course Schedule II" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #210 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/course-schedule-ii/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #210 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V+E)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given num_courses and prerequisites [course, prereq], return a valid ordering to finish all courses (Kahn’s Topological Sort), or [] if a cycle makes it impossible.<br>
+  <b>Question.</b> Given num_courses and prerequisites [course, prereq], return a valid ordering to finish all courses (Kahn’s Topological Sort), or [] if a cycle makes it impossible.<br>
   <b>Example 1:</b> <code>find_order(4, [[1,0],[2,0],[3,1],[3,2]]) -&gt; [0, 1, 2, 3]</code> <span class="mut">(0 unlocks 1 and 2; once both finish, 3 unlocks.)</span><br>
   <b>Example 2:</b> <code>find_order(2, [[1,0],[0,1]]) -&gt; []</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: find_order(4, [[1,0],[2,0],[3,1],[3,2]])&quot;, &quot;code&quot;: [&quot;q = deque([i for i in range(n) if indeg[i] == 0])&quot;, &quot;order = []&quot;, &quot;while q:&quot;, &quot;    u = q.popleft(); order.append(u)&quot;, &quot;    for v in g[u]:&quot;, &quot;        indeg[v] -= 1&quot;, &quot;        if indeg[v] == 0: q.append(v)&quot;, &quot;return order if len(order) == n else []&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;q&quot;: [0], &quot;indeg&quot;: [0, 1, 1, 2]}, &quot;note&quot;: &quot;Only course 0 has 0 prereqs.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;order&quot;: [0], &quot;q&quot;: [1, 2]}, &quot;note&quot;: &quot;Finish 0 → unlock 1 and 2.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;u&quot;: 1, &quot;order&quot;: [0, 1], &quot;indeg&quot;: [0, 0, 0, 1]}, &quot;note&quot;: &quot;Finish 1 → course 3 still needs 2.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;order&quot;: [0, 1, 2], &quot;q&quot;: [3]}, &quot;note&quot;: &quot;Finish 2 → unlock course 3!&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;return&quot;: [0, 1, 2, 3]}, &quot;note&quot;: &quot;All 4 scheduled cleanly!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque
-
-def find_order(num_courses, prerequisites):
-    # Kahn's BFS: enqueue all 0-indegree nodes, pop & decrement neighbors
-    pass
-</script><script type="text/plain" class="tests">
-ord1 = find_order(4, [[1,0],[2,0],[3,1],[3,2]])
-assert len(ord1) == 4 and ord1[0] == 0 and ord1[-1] == 3
-assert find_order(2, [[1,0],[0,1]]) == []
-assert find_order(1, []) == [0]
-</script></div>
-<div data-hints="[&quot;Count indeg[course] += 1 and store edge g[prereq].append(course).&quot;, &quot;Initialize q = deque([i for i in range(n) if indeg[i] == 0]).&quot;, &quot;Pop u, append to order, decrement indeg[v] for each neighbor v, push v when indeg[v] == 0. Return order if len == n else [].&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/course-schedule-ii/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Kahn’s Topological Sort&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Kahn BFS&quot;}, &quot;summary&quot;: &quot;Enqueue all 0-indegree nodes; decrement neighbors as each task completes.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Initial in-degrees: A=0, B=1, C=1, D=2. Ready queue = [A].&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;in:0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 170, &quot;y&quot;: 48, &quot;sub&quot;: &quot;in:1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 170, &quot;y&quot;: 132, &quot;sub&quot;: &quot;in:1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;sub&quot;: &quot;in:2&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;], [&quot;B&quot;, &quot;D&quot;], [&quot;C&quot;, &quot;D&quot;]], &quot;stack&quot;: [&quot;A&quot;], &quot;extra&quot;: &quot;order = []&quot;}, {&quot;caption&quot;: &quot;Pop A → unlock B (in:0) and C (in:0)! Push both.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;done&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 170, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;in:0&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 170, &quot;y&quot;: 132, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;in:0&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;sub&quot;: &quot;in:2&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;D&quot;], [&quot;C&quot;, &quot;D&quot;]], &quot;stack&quot;: [&quot;B&quot;, &quot;C&quot;], &quot;extra&quot;: &quot;order = [A]&quot;}, {&quot;caption&quot;: &quot;Pop B → D’s in-degree drops 2→1 (not ready yet).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;done&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 170, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;done&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 170, &quot;y&quot;: 132, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;in:0&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;sub&quot;: &quot;in:1&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;C&quot;], [&quot;B&quot;, &quot;D&quot;, &quot;act&quot;], [&quot;C&quot;, &quot;D&quot;]], &quot;stack&quot;: [&quot;C&quot;], &quot;extra&quot;: &quot;order = [A, B]&quot;}, {&quot;caption&quot;: &quot;Pop C → D drops 1→0! Enqueue D.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;done&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 170, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;done&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 170, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;done&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;in:0&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;D&quot;, &quot;act&quot;], [&quot;C&quot;, &quot;D&quot;, &quot;act&quot;]], &quot;stack&quot;: [&quot;D&quot;], &quot;extra&quot;: &quot;order = [A, B, C]&quot;}, {&quot;caption&quot;: &quot;Pop D → all 4 tasks scheduled with zero cycles!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 170, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 170, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;D&quot;, &quot;good&quot;], [&quot;C&quot;, &quot;D&quot;, &quot;good&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = [A, B, C, D]&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Any task with 0 remaining prerequisites is ready to run now. Pop it, emit it to the order, and subtract 1 from every neighbor’s prerequisite count.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V² + E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
-    <p>Scan every node each round to find one with indegree 0.</p>
-    <pre><code>def find_order(num_courses, prerequisites):
-    g = [[] for _ in range(num_courses)]
-    indeg = [0] * num_courses
-    for c, p in prerequisites:
-        g[p].append(c); indeg[c] += 1
-    order = []; used = set()
-    for _ in range(num_courses):
-        nxt = next((i for i in range(num_courses) if indeg[i] == 0 and i not in used), None)
-        if nxt is None: return []
-        used.add(nxt); order.append(nxt)
-        for v in g[nxt]: indeg[v] -= 1
-    return order</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
     <p>Kahn’s BFS emits tasks in valid topological order using a queue.</p>
     <pre><code>from collections import deque
-
 def find_order(num_courses, prerequisites):
     g = [[] for _ in range(num_courses)]
     indeg = [0] * num_courses
@@ -283,7 +229,7 @@ def find_order(num_courses, prerequisites):
                 q.append(v)
     return order if len(order) == num_courses else []</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to check len(order) == num_courses at the end returns a partial list instead of [] when a cycle exists!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to check len(order) == num_courses at the end returns a partial list instead of [] when a cycle exists!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

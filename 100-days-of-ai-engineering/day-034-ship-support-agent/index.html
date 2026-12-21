@@ -200,71 +200,26 @@ def approve(thread_id: str, approved: bool):
 <hr class="sec-sep">
 <h2>Coding Question · LC #416 · Partition Equal Subset Sum</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #416 · Partition Equal Subset Sum" data-diff="Easy-Med" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #416 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/partition-equal-subset-sum/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
-dp[0], dp[1] = 1, 1
-for i in range(2, n + 1):
-    dp[i] = dp[i - 1] + dp[i - 2]
-return dp[n]</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
-return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
-return dp[n]  # Slot n exists cleanly</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #416 · Medium</span>
+  <span class="pill pill-pat">Dynamic Programming (DP)</span>
+  <span class="pill pill-time">Time: O(n·T)</span>
+  <span class="pill pill-space">Space: O(T)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a list of positive integers nums, return True if you can split nums into two subsets that have the exact same sum (0/1 Knapsack subset sum).<br>
+  <b>Question.</b> Given a list of positive integers nums, return True if you can split nums into two subsets that have the exact same sum (0/1 Knapsack subset sum).<br>
   <b>Example 1:</b> <code>can_partition([1, 5, 11, 5]) -&gt; True</code> <span class="mut">([1, 5, 5] and [11] both sum to 11.)</span><br>
   <b>Example 2:</b> <code>can_partition([1, 2, 3, 5]) -&gt; False</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: can_partition([2, 3, 5])&quot;, &quot;code&quot;: [&quot;target = sum(nums) // 2&quot;, &quot;dp = {0}&quot;, &quot;for x in nums:&quot;, &quot;    dp |= {s + x for s in dp}&quot;, &quot;    if target in dp: return True&quot;, &quot;return False&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;target&quot;: 5, &quot;dp&quot;: &quot;{0}&quot;}, &quot;note&quot;: &quot;Start with sum 0 reachable.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;dp&quot;: &quot;{0, 2}&quot;}, &quot;note&quot;: &quot;Add 2 → reachable {0, 2}.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 3, &quot;dp&quot;: &quot;{0, 2, 3, 5}&quot;}, &quot;note&quot;: &quot;Add 3 → 5 is NOW reachable!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Target 5 found → return True!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def can_partition(nums):
-    # If total is odd -> False. Otherwise check subset sum == total // 2
-    pass
-</script><script type="text/plain" class="tests">
-assert can_partition([1, 5, 11, 5]) is True
-assert can_partition([2, 3, 5]) is True
-assert can_partition([1, 2, 3, 5]) is False
-assert can_partition([2, 2]) is True
-</script></div>
-<div data-hints="[&quot;If sum(nums) is odd, an equal split is impossible — return False immediately.&quot;, &quot;Track a set of reachable sums starting with reachable = {0}.&quot;, &quot;For each x in nums, add {s + x for s in reachable} (using a copy so x is used once!).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/partition-equal-subset-sum/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: 0/1 Knapsack Reachable Sums&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·T)&quot;, &quot;space&quot;: &quot;O(T)&quot;, &quot;approach&quot;: &quot;0/1 Knapsack DP&quot;}, &quot;summary&quot;: &quot;Update dp[s] |= dp[s - x] backwards so each item is picked at most once.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Items=[2, 3, 5], target T=5. Only sum 0 is reachable initially.&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;], &quot;good&quot;: [0], &quot;extra&quot;: &quot;before items&quot;}, {&quot;caption&quot;: &quot;Process item 2: sum 2 becomes reachable!&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;T&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;], &quot;good&quot;: [0, 2], &quot;extra&quot;: &quot;item = 2&quot;}, {&quot;caption&quot;: &quot;Process item 3: sums 3 (0+3) and 5 (2+3) become reachable!&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;T&quot;, &quot;T&quot;, &quot;F&quot;, &quot;T&quot;], &quot;good&quot;: [0, 2, 3, 5], &quot;extra&quot;: &quot;item = 3 → HIT T=5!&quot;}, {&quot;caption&quot;: &quot;dp[5] is True → subset {2, 3} hits target 5 exactly!&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;T&quot;, &quot;T&quot;, &quot;F&quot;, &quot;T&quot;], &quot;good&quot;: [5], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Track which sums are reachable using a boolean DP table. For each item x, update backwards from target down to x so each item is used at most once!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Try include/skip recursively for every element.</p>
-    <pre><code>def can_partition(nums):
-    total = sum(nums)
-    if total % 2: return False
-    target = total // 2
-    def dfs(i, cur):
-        if cur == target: return True
-        if i == len(nums) or cur &gt; target: return False
-        return dfs(i + 1, cur + nums[i]) or dfs(i + 1, cur)
-    return dfs(0, 0)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·T)</span><span class="pill pill-space">Space: O(T)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n·T)</span><span class="pill pill-space">Space: O(T)</span></div>
     <p>0/1 Knapsack set DP merges duplicate reachable sums cleanly.</p>
     <pre><code>def can_partition(nums):
     total = sum(nums)
@@ -278,7 +233,7 @@ assert can_partition([2, 2]) is True
             return True
     return False</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> In a 1D boolean array, looping forward `for s in range(x, target+1)` reuses the same item multiple times! Always loop backwards (or build a snapshot set).</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> In a 1D boolean array, looping forward `for s in range(x, target+1)` reuses the same item multiple times! Always loop backwards (or build a snapshot set).</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

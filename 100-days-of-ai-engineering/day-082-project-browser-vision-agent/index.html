@@ -156,81 +156,28 @@ def check_url_allowed(url: str) -&gt; None:
 <hr class="sec-sep">
 <h2>Coding Question · LC #127 · Word Ladder</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #127 · Word Ladder" data-diff="Medium" data-xp="25" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-warn">LC #127 · Hard</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/word-ladder/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-warn">LC #127 · Hard</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(N·L²)</span>
+  <span class="pill pill-space">Space: O(N·L)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given `begin_word`, `end_word`, and `word_list`, return the number of words in the shortest transformation sequence changing ONE letter at a time (every intermediate word must be in word_list), or 0 if impossible.<br>
+  <b>Question.</b> Given `begin_word`, `end_word`, and `word_list`, return the number of words in the shortest transformation sequence changing ONE letter at a time (every intermediate word must be in word_list), or 0 if impossible.<br>
   <b>Example 1:</b> <code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;]) -&gt; 5</code> <span class="mut">(hit → hot → dot → dog → cog has 5 words.)</span><br>
   <b>Example 2:</b> <code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;]) -&gt; 0</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: ladder_length(\&quot;hit\&quot;, \&quot;cog\&quot;, [...])&quot;, &quot;code&quot;: [&quot;q = deque([(begin_word, 1)]); seen = {begin_word}&quot;, &quot;while q:&quot;, &quot;    w, d = q.popleft()&quot;, &quot;    if w == end_word: return d&quot;, &quot;    for i in range(len(w)):&quot;, &quot;        pat = w[:i] + \&quot;*\&quot; + w[i+1:]&quot;, &quot;        for nb in buckets[pat]:&quot;, &quot;            if nb not in seen: seen.add(nb); q.append((nb, d + 1))&quot;, &quot;        buckets[pat] = []&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;q&quot;: &quot;[(\&quot;hit\&quot;, 1)]&quot;}, &quot;note&quot;: &quot;Start BFS at \&quot;hit\&quot; depth 1.&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;w&quot;: &quot;hit&quot;, &quot;pat&quot;: &quot;h*t&quot;, &quot;nb&quot;: &quot;hot&quot;, &quot;d&quot;: 2}, &quot;note&quot;: &quot;Match wildcard h*t → enqueue \&quot;hot\&quot; (2).&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;w&quot;: &quot;hot&quot;, &quot;nbs&quot;: &quot;dot,lot&quot;, &quot;d&quot;: 3}, &quot;note&quot;: &quot;Enqueue \&quot;dot\&quot; and \&quot;lot\&quot; (3).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;w&quot;: &quot;cog&quot;, &quot;return&quot;: 5}, &quot;note&quot;: &quot;Reached \&quot;cog\&quot; via dot→dog→cog = 5!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque, defaultdict
-
-def ladder_length(begin_word, end_word, word_list):
-    # Wildcard pattern buckets (h*t) + BFS shortest path
-    pass
-</script><script type="text/plain" class="tests">
-assert ladder_length("hit", "cog", ["hot","dot","dog","lot","log","cog"]) == 5
-assert ladder_length("hit", "cog", ["hot","dot","dog","lot","log"]) == 0
-assert ladder_length("a", "c", ["a","b","c"]) == 2
-</script></div>
-<div data-hints="[&quot;If end_word not in word_list, return 0 immediately.&quot;, &quot;Bucket every word under wildcard patterns like \&quot;h*t\&quot;, \&quot;*ot\&quot;, \&quot;ho*\&quot; in a defaultdict(list).&quot;, &quot;Run BFS from (begin_word, 1). For each popped word, generate its patterns and enqueue unvisited neighbors (clear the bucket afterward so you never rescan it!).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/word-ladder/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Word Ladder BFS (hit → cog)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(N·L²)&quot;, &quot;space&quot;: &quot;O(N·L)&quot;, &quot;approach&quot;: &quot;Pattern BFS&quot;}, &quot;summary&quot;: &quot;Bucket words by wildcard patterns (h*t) to generate 1-letter neighbors fast.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Step 1: enqueue \&quot;hit\&quot; (len=1). Wildcards: *it, h*t, hi*.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;], [&quot;hot&quot;, &quot;dot&quot;], [&quot;hot&quot;, &quot;lot&quot;], [&quot;dot&quot;, &quot;dog&quot;], [&quot;dog&quot;, &quot;cog&quot;]], &quot;stack&quot;: [&quot;hit&quot;], &quot;extra&quot;: &quot;depth = 1&quot;}, {&quot;caption&quot;: &quot;Step 2: h*t connects \&quot;hit\&quot; → \&quot;hot\&quot; (len=2).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;, &quot;act&quot;], [&quot;hot&quot;, &quot;dot&quot;], [&quot;hot&quot;, &quot;lot&quot;], [&quot;dot&quot;, &quot;dog&quot;], [&quot;dog&quot;, &quot;cog&quot;]], &quot;stack&quot;: [&quot;hot&quot;], &quot;extra&quot;: &quot;depth = 2&quot;}, {&quot;caption&quot;: &quot;Step 3: \&quot;hot\&quot; discovers \&quot;dot\&quot; and \&quot;lot\&quot; (len=3).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;, &quot;good&quot;], [&quot;hot&quot;, &quot;dot&quot;, &quot;act&quot;], [&quot;hot&quot;, &quot;lot&quot;, &quot;act&quot;], [&quot;dot&quot;, &quot;dog&quot;], [&quot;dog&quot;, &quot;cog&quot;]], &quot;stack&quot;: [&quot;dot&quot;, &quot;lot&quot;], &quot;extra&quot;: &quot;depth = 3&quot;}, {&quot;caption&quot;: &quot;Step 4-5: \&quot;dot\&quot; → \&quot;dog\&quot; (4) → \&quot;cog\&quot; (5)! Shortest ladder = 5!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;4&quot;}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;5&quot;}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;, &quot;good&quot;], [&quot;hot&quot;, &quot;dot&quot;, &quot;good&quot;], [&quot;hot&quot;, &quot;lot&quot;], [&quot;dot&quot;, &quot;dog&quot;, &quot;good&quot;], [&quot;dog&quot;, &quot;cog&quot;, &quot;good&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = 5&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Each word is a node; edges connect words differing by 1 letter (bucketed by wildcard pattern like `h*t`). Run standard BFS from `beginWord` — first reach guarantees shortest ladder!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(N²·L)</span><span class="pill pill-space">Space: O(N)</span></div>
-    <p>BFS scanning every remaining word to count differing characters.</p>
-    <pre><code>from collections import deque
-def ladder_length(begin_word, end_word, word_list):
-    words = set(word_list)
-    if end_word not in words: return 0
-    q = deque([(begin_word, 1)])
-    while q:
-        w, d = q.popleft()
-        if w == end_word: return d
-        for nb in list(words):
-            if sum(a != b for a, b in zip(w, nb)) == 1:
-                words.remove(nb); q.append((nb, d + 1))
-    return 0</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(N·L²)</span><span class="pill pill-space">Space: O(N·L)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(N·L²)</span><span class="pill pill-space">Space: O(N·L)</span></div>
     <p>Wildcard pattern buckets generate 1-letter neighbors without comparing all word pairs.</p>
     <pre><code>from collections import deque, defaultdict
-
 def ladder_length(begin_word, end_word, word_list):
     if end_word not in word_list: return 0
     buckets = defaultdict(list)
@@ -250,7 +197,7 @@ def ladder_length(begin_word, end_word, word_list):
             buckets[pat] = []           # prevent redundant rescans
     return 0</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Clearing buckets[pat] = [] after expanding a pattern keeps total edge traversals linear instead of quadratic!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Clearing buckets[pat] = [] after expanding a pattern keeps total edge traversals linear instead of quadratic!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

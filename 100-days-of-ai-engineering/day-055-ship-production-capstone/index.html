@@ -196,74 +196,26 @@ def test_primary_outage_fails_over():
 <hr class="sec-sep">
 <h2>Coding Question · LC #787 · Cheapest Flights Within K Stops</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #787 · Cheapest Flights Within K Stops" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #787 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #787 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(K·E)</span>
+  <span class="pill pill-space">Space: O(V)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given n cities, directed flights [from, to, price], src, dst, and max stops k, return the cheapest price from src to dst with AT MOST k intermediate stops (or -1 if unreachable).<br>
+  <b>Question.</b> Given n cities, directed flights [from, to, price], src, dst, and max stops k, return the cheapest price from src to dst with AT MOST k intermediate stops (or -1 if unreachable).<br>
   <b>Example 1:</b> <code>find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1) -&gt; 200</code> <span class="mut">(0 → 1 → 2 uses 1 stop and costs 200, beating direct flight 500.)</span><br>
   <b>Example 2:</b> <code>find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 0) -&gt; 500</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1)&quot;, &quot;code&quot;: [&quot;dist = [inf] * n; dist[src] = 0&quot;, &quot;for _ in range(k + 1):&quot;, &quot;    nxt = dist[:]&quot;, &quot;    for u, v, w in flights:&quot;, &quot;        if dist[u] + w &lt; nxt[v]: nxt[v] = dist[u] + w&quot;, &quot;    dist = nxt&quot;, &quot;return -1 if dist[dst] == inf else dist[dst]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;dist&quot;: [0, &quot;inf&quot;, &quot;inf&quot;]}, &quot;note&quot;: &quot;Start at city 0.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;round&quot;: 1, &quot;dist&quot;: [0, 100, 500]}, &quot;note&quot;: &quot;After 1 flight: 1=100, 2=500.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;round&quot;: 2, &quot;dist&quot;: [0, 100, 200]}, &quot;note&quot;: &quot;After 2 flights (1 stop): 2 drops to 200!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 200}, &quot;note&quot;: &quot;Cheapest valid route = 200!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def find_cheapest_price(n, flights, src, dst, k):
-    # Relax all edges k + 1 rounds using a snapshot copy (Bellman-Ford)
-    pass
-</script><script type="text/plain" class="tests">
-assert find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1) == 200
-assert find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 0) == 500
-assert find_cheapest_price(2, [[0,1,50]], 1, 0, 0) == -1
-</script></div>
-<div data-hints="[&quot;At most k stops means at most k + 1 flight edges.&quot;, &quot;Initialize dist = [float(\&quot;inf\&quot;)] * n with dist[src] = 0.&quot;, &quot;Each round copy nxt = dist[:] so you never chain two flights in a single round, then relax every edge.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Bounded-Hop Shortest Path (K = 1)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(K·E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;Bellman-Ford / BFS&quot;}, &quot;summary&quot;: &quot;Relax edges one hop round at a time so routes never exceed K stops.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at src=A (cost 0). Goal=C with at most K=1 stop (2 edges).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;sub&quot;: &quot;∞&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 500]], &quot;extra&quot;: &quot;round 0 (0 stops)&quot;}, {&quot;caption&quot;: &quot;Round 1 (1 edge): B=100, C=500.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;100&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;500&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;act&quot;, 500]], &quot;extra&quot;: &quot;direct C = 500&quot;}, {&quot;caption&quot;: &quot;Round 2 (1 stop): A→B→C costs 100+100 = 200 &lt; 500!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;100&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;200!&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 500]], &quot;extra&quot;: &quot;relax C: 500 → 200&quot;}, {&quot;caption&quot;: &quot;Budget K=1 exhausted. Cheapest valid route = 200!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;100&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;200&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 500]], &quot;extra&quot;: &quot;ANSWER = 200&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Relax all edges up to K+1 rounds using a snapshot copy of the previous distances so each round strictly adds at most 1 extra flight/hop.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(E^(k+1))</span><span class="pill pill-space">Space: O(k)</span></div>
-    <p>Recursive DFS limited by remaining stops.</p>
-    <pre><code>def find_cheapest_price(n, flights, src, dst, k):
-    g = [[] for _ in range(n)]
-    for u, v, w in flights: g[u].append((v, w))
-    best = [float(&quot;inf&quot;)]
-    def dfs(u, stops, cost):
-        if u == dst: best[0] = min(best[0], cost); return
-        if stops &lt; 0 or cost &gt;= best[0]: return
-        for v, w in g[u]: dfs(v, stops - 1, cost + w)
-    dfs(src, k, 0)
-    return -1 if best[0] == float(&quot;inf&quot;) else best[0]</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(K·E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(K·E)</span><span class="pill pill-space">Space: O(V)</span></div>
     <p>Snapshot Bellman-Ford runs exactly k + 1 relaxation rounds.</p>
     <pre><code>def find_cheapest_price(n, flights, src, dst, k):
     INF = float(&quot;inf&quot;)
@@ -277,7 +229,7 @@ assert find_cheapest_price(2, [[0,1,50]], 1, 0, 0) == -1
         dist = nxt
     return -1 if dist[dst] == INF else dist[dst]</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Updating dist[v] directly instead of snapshot nxt[v] cheats the stop limit by chaining multiple flights in one round!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Updating dist[v] directly instead of snapshot nxt[v] cheats the stop limit by chaining multiple flights in one round!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

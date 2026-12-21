@@ -139,64 +139,26 @@ def ask_model(system_prompt: str, user_text: str) -&gt; str:
 <hr class="sec-sep">
 <h2>Coding Question · LC #387 · First Unique Character in a String</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #387 · First Unique Character in a String" data-diff="Easy" data-xp="15" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #387 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/first-unique-character-in-a-string/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
-for item in items:
-    counts[item] = counts.get(item, 0) + 1
-# Now look up any item in O(1)!</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #387 · Easy</span>
+  <span class="pill pill-pat">Hashing &amp; Frequency Maps</span>
+  <span class="pill pill-time">Time: O(n)</span>
+  <span class="pill pill-space">Space: O(k)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a string s, find the first non-repeating character and return its index. If every character repeats, return -1.<br>
+  <b>Question.</b> Given a string s, find the first non-repeating character and return its index. If every character repeats, return -1.<br>
   <b>Example 1:</b> <code>first_uniq_char(&quot;aabcb&quot;) -&gt; 3</code> <span class="mut">(&quot;c&quot; at index 3 appears only once; &quot;a&quot; and &quot;b&quot; repeat.)</span><br>
   <b>Example 2:</b> <code>first_uniq_char(&quot;aabb&quot;) -&gt; -1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: first_uniq_char(\&quot;aabcb\&quot;)&quot;, &quot;code&quot;: [&quot;counts = {}&quot;, &quot;for ch in s: counts[ch] = counts.get(ch, 0) + 1&quot;, &quot;for i, ch in enumerate(s):&quot;, &quot;    if counts[ch] == 1: return i&quot;, &quot;return -1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;counts&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 2, &quot;c&quot;: 1}}, &quot;note&quot;: &quot;Pass 1 finished counting every character.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;ch&quot;: &quot;a&quot;, &quot;count&quot;: 2}, &quot;note&quot;: &quot;a repeats → skip.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;ch&quot;: &quot;b&quot;, &quot;count&quot;: 2}, &quot;note&quot;: &quot;b repeats → skip.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 3, &quot;ch&quot;: &quot;c&quot;, &quot;return&quot;: 3}, &quot;note&quot;: &quot;c has count 1 → return index 3!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def first_uniq_char(s):
-    # Pass 1: count chars. Pass 2: return first index with count 1
-    pass
-</script><script type="text/plain" class="tests">
-assert first_uniq_char("aabcb") == 3
-assert first_uniq_char("leetcode") == 0
-assert first_uniq_char("loveleetcode") == 2
-assert first_uniq_char("aabb") == -1
-</script></div>
-<div data-hints="[&quot;First loop builds counts = {} mapping each character to its total count.&quot;, &quot;Second loop walks enumerate(s) in original order.&quot;, &quot;The first index i where counts[ch] == 1 is the answer; otherwise return -1.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/first-unique-character-in-a-string/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Two-Pass Frequency Filter&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(k)&quot;, &quot;approach&quot;: &quot;Hash Map&quot;}, &quot;summary&quot;: &quot;Count all items in pass 1; grab the first item with count == 1 in pass 2.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Pass 1: tally every character in \&quot;aabcb\&quot;.&quot;, &quot;items&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;b&quot;], &quot;active&quot;: [0, 1, 2, 3, 4], &quot;map&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 2, &quot;c&quot;: 1}, &quot;extra&quot;: &quot;Pass 1 complete&quot;}, {&quot;caption&quot;: &quot;Pass 2, i=0 (\&quot;a\&quot;): count is 2 (&gt; 1) → skip.&quot;, &quot;items&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;b&quot;], &quot;bad&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 2, &quot;c&quot;: 1}, &quot;extra&quot;: &quot;count[a] = 2&quot;}, {&quot;caption&quot;: &quot;Pass 2, i=1 (\&quot;a\&quot;): count is 2 → skip.&quot;, &quot;items&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;b&quot;], &quot;bad&quot;: [0, 1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;map&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 2, &quot;c&quot;: 1}, &quot;extra&quot;: &quot;count[a] = 2&quot;}, {&quot;caption&quot;: &quot;Pass 2, i=2 (\&quot;b\&quot;): count is 2 → skip.&quot;, &quot;items&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;b&quot;], &quot;bad&quot;: [0, 1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;map&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 2, &quot;c&quot;: 1}, &quot;extra&quot;: &quot;count[b] = 2&quot;}, {&quot;caption&quot;: &quot;Pass 2, i=3 (\&quot;c\&quot;): count is 1! Return index 3!&quot;, &quot;items&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;b&quot;], &quot;good&quot;: [3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;map&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 2, &quot;c&quot;: 1}, &quot;extra&quot;: &quot;ANSWER = 3 (\&quot;c\&quot;)&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Pass 1 counts every character. Pass 2 checks characters in original order and returns the first index whose count is exactly 1.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Call s.count(ch) for every character in the string.</p>
-    <pre><code>def first_uniq_char(s):
-    for i, ch in enumerate(s):
-        if s.count(ch) == 1:
-            return i
-    return -1</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(k)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(k)</span></div>
     <p>Two linear passes using a frequency dictionary.</p>
     <pre><code>def first_uniq_char(s):
     counts = {}                         # char -&gt; total frequency
@@ -207,7 +169,7 @@ assert first_uniq_char("aabb") == -1
             return i
     return -1</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using s.count(ch) inside a loop looks short, but quietly rescans the entire string on every step (O(n²))!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using s.count(ch) inside a loop looks short, but quietly rescans the entire string on every step (O(n²))!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -187,63 +187,26 @@ resp = client.models.generate_content(
 <hr class="sec-sep">
 <h2>Coding Question · LC #74 · Search a 2D Matrix</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #74 · Search a 2D Matrix" data-diff="Medium" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #74 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
-while lo &lt;= hi:
-    mid = (lo + hi) // 2
-    if nums[mid] == target: return mid
-    if nums[mid] &lt; target: lo = mid + 1
-    else: hi = mid - 1
-return -1</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #74 · Medium</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(log(m·n))</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given an m×n matrix where every row is sorted and the first item of each row is greater than the last item of the previous row, return True if target exists in O(log(m·n)) time.<br>
+  <b>Question.</b> Given an m×n matrix where every row is sorted and the first item of each row is greater than the last item of the previous row, return True if target exists in O(log(m·n)) time.<br>
   <b>Example 1:</b> <code>search_matrix([[1,3,7],[10,16,20]], 16) -&gt; True</code> <span class="mut">(Virtual flat index 4 maps to row 4//3 = 1, col 4%3 = 1 → value 16.)</span><br>
   <b>Example 2:</b> <code>search_matrix([[1,3,7],[10,16,20]], 13) -&gt; False</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: search_matrix([[1,3,7],[10,16,20]], 16)&quot;, &quot;code&quot;: [&quot;lo, hi = 0, R * C - 1&quot;, &quot;while lo &lt;= hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    val = matrix[mid // C][mid % C]&quot;, &quot;    if val == target: return True&quot;, &quot;    elif val &lt; target: lo = mid + 1&quot;, &quot;    else: hi = mid - 1&quot;, &quot;return False&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 2, &quot;pos&quot;: &quot;(0,2)&quot;, &quot;val&quot;: 7}, &quot;note&quot;: &quot;7 &lt; 16 → move lo to 3.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 4, &quot;pos&quot;: &quot;(1,1)&quot;, &quot;val&quot;: 16}, &quot;note&quot;: &quot;val == 16 → HIT!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Found in 2 comparisons!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def search_matrix(matrix, target):
-    # Map flat index mid -> (mid // cols, mid % cols)
-    pass
-</script><script type="text/plain" class="tests">
-assert search_matrix([[1,3,7],[10,16,20]], 16) is True
-assert search_matrix([[1,3,7],[10,16,20]], 13) is False
-assert search_matrix([[1]], 1) is True
-</script></div>
-<div data-hints="[&quot;Let R = len(matrix), C = len(matrix[0]). Search lo = 0, hi = R * C - 1.&quot;, &quot;Convert mid to coordinates: val = matrix[mid // C][mid % C].&quot;, &quot;Standard binary search: val == target → True, val &lt; target → lo = mid + 1, else hi = mid - 1.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Virtual 1D Binary Search (target=16)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log(m·n))&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;2D Binary Search&quot;}, &quot;summary&quot;: &quot;Flatten indices virtually via row = mid // C, col = mid % C.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;2×3 sorted matrix viewed as flat [1, 3, 7, 10, 16, 20].&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;window&quot;: [0, 5], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 2, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;mid=2 → (0,2)=7&quot;}, {&quot;caption&quot;: &quot;7 &lt; 16 → discard left half! Move lo = 3.&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;bad&quot;: [0, 1, 2], &quot;window&quot;: [3, 5], &quot;pointers&quot;: {&quot;lo&quot;: 3, &quot;mid&quot;: 4, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;mid=4 → (1,1)=16&quot;}, {&quot;caption&quot;: &quot;row=4//3=1, col=4%3=1 → value 16 == target!&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;good&quot;: [4], &quot;pointers&quot;: {&quot;ans&quot;: 4}, &quot;extra&quot;: &quot;HIT at (1, 1)!&quot;}, {&quot;caption&quot;: &quot;Found target 16 in just 2 comparisons!&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;good&quot;: [4], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Index `mid` maps directly to row = mid // cols and col = mid % cols. Run ordinary binary search from 0 to m*n - 1 without copying the matrix!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(R·C)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Scan every cell in nested loops.</p>
-    <pre><code>def search_matrix(matrix, target):
-    return any(target in row for row in matrix)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log(R·C))</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log(R·C))</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Virtual 1D binary search using integer div/mod avoids flattening memory.</p>
     <pre><code>def search_matrix(matrix, target):
     R, C = len(matrix), len(matrix[0])
@@ -256,7 +219,7 @@ assert search_matrix([[1]], 1) is True
         else: hi = mid - 1
     return False</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Dividing/modding by R (rows) instead of C (columns) reads completely wrong cells on non-square matrices!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Dividing/modding by R (rows) instead of C (columns) reads completely wrong cells on non-square matrices!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -170,66 +170,26 @@ def vector_ram_gb(num_vectors: int, dims: int, bytes_per_dim: float, hnsw_overhe
 <hr class="sec-sep">
 <h2>Coding Question · LC #33 · Search in Rotated Sorted Array</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #33 · Search in Rotated Sorted Array" data-diff="Medium" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #33 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
-while lo &lt;= hi:
-    mid = (lo + hi) // 2
-    if nums[mid] == target: return mid
-    if nums[mid] &lt; target: lo = mid + 1
-    else: hi = mid - 1
-return -1</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #33 · Medium</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(log n)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a sorted list of distinct integers that was rotated at an unknown pivot (e.g. [4,5,6,7,0,1,2]), return the index of `target` in O(log n) time, or -1 if absent.<br>
+  <b>Question.</b> Given a sorted list of distinct integers that was rotated at an unknown pivot (e.g. [4,5,6,7,0,1,2]), return the index of `target` in O(log n) time, or -1 if absent.<br>
   <b>Example 1:</b> <code>search([4,5,6,7,0,1,2], 0) -&gt; 4</code> <span class="mut">(One half of [lo..mid..hi] is always sorted; test whether target falls inside it.)</span><br>
   <b>Example 2:</b> <code>search([4,5,6,7,0,1,2], 3) -&gt; -1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: search([4,5,6,7,0,1,2], 0)&quot;, &quot;code&quot;: [&quot;if nums[mid] == target: return mid&quot;, &quot;if nums[lo] &lt;= nums[mid]:&quot;, &quot;    if nums[lo] &lt;= target &lt; nums[mid]: hi = mid - 1&quot;, &quot;    else: lo = mid + 1&quot;, &quot;else:&quot;, &quot;    if nums[mid] &lt; target &lt;= nums[hi]: lo = mid + 1&quot;, &quot;    else: hi = mid - 1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 3, &quot;hi&quot;: 6}, &quot;note&quot;: &quot;Left [4..7] sorted, 0 not inside → lo=4.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;lo&quot;: 4, &quot;mid&quot;: 5, &quot;hi&quot;: 6}, &quot;note&quot;: &quot;Right [1..2] sorted, 0 &lt; 1 → hi=4.&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;mid&quot;: 4, &quot;return&quot;: 4}, &quot;note&quot;: &quot;nums[4] == 0 → return 4!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def search(nums, target):
-    # Identify the sorted half, then check if target lies inside it
-    pass
-</script><script type="text/plain" class="tests">
-assert search([4,5,6,7,0,1,2], 0) == 4
-assert search([4,5,6,7,0,1,2], 3) == -1
-assert search([1], 0) == -1
-assert search([3, 1], 1) == 1
-</script></div>
-<div data-hints="[&quot;At mid = (lo + hi) // 2, check if nums[lo] &lt;= nums[mid] (left half is sorted).&quot;, &quot;If left half is sorted and nums[lo] &lt;= target &lt; nums[mid], go left (hi = mid - 1); else go right (lo = mid + 1).&quot;, &quot;Otherwise right half is sorted: if nums[mid] &lt; target &lt;= nums[hi], go right; else go left.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Rotated Binary Search (target = 0)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Binary Search&quot;}, &quot;summary&quot;: &quot;Spot which half is sorted, then check if target lies inside its [min, max] bounds.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Array [4,5,6,7,0,1,2], target=0. lo=0, mid=3 (7), hi=6.&quot;, &quot;items&quot;: [4, 5, 6, 7, 0, 1, 2], &quot;window&quot;: [0, 3], &quot;active&quot;: [3], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 3, &quot;hi&quot;: 6}, &quot;extra&quot;: &quot;left [4..7] is sorted&quot;}, {&quot;caption&quot;: &quot;Is 0 inside [4..7]? NO → discard left half! lo = 4.&quot;, &quot;items&quot;: [4, 5, 6, 7, 0, 1, 2], &quot;bad&quot;: [0, 1, 2, 3], &quot;window&quot;: [4, 6], &quot;pointers&quot;: {&quot;lo&quot;: 4, &quot;mid&quot;: 5, &quot;hi&quot;: 6}, &quot;extra&quot;: &quot;mid=5 (val 1)&quot;}, {&quot;caption&quot;: &quot;Right [1..2] is sorted; 0 &lt; 1 → search left! hi = 4.&quot;, &quot;items&quot;: [4, 5, 6, 7, 0, 1, 2], &quot;bad&quot;: [0, 1, 2, 3, 5, 6], &quot;good&quot;: [4], &quot;pointers&quot;: {&quot;lo&quot;: 4, &quot;hi&quot;: 4}, &quot;extra&quot;: &quot;nums[4] == 0!&quot;}, {&quot;caption&quot;: &quot;Target 0 found at index 4 in O(log n)!&quot;, &quot;items&quot;: [4, 5, 6, 7, 0, 1, 2], &quot;good&quot;: [4], &quot;extra&quot;: &quot;ANSWER = index 4&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Even after rotation, splitting at `mid` guarantees at least one side (left OR right) is sorted. Test whether `target` falls within that sorted range to discard the other half!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Linear scan checking every index.</p>
-    <pre><code>def search(nums, target):
-    for i, x in enumerate(nums):
-        if x == target: return i
-    return -1</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Modified binary search discards the wrong half by inspecting whichever side is sorted.</p>
     <pre><code>def search(nums, target):
     lo, hi = 0, len(nums) - 1
@@ -244,7 +204,7 @@ assert search([3, 1], 1) == 1
             else: hi = mid - 1
     return -1</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `&lt;` instead of `&lt;=` in `nums[lo] &lt;= nums[mid]` fails on 2-element rotated lists like [3, 1] when lo == mid!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using `&lt;` instead of `&lt;=` in `nums[lo] &lt;= nums[mid]` fails on 2-element rotated lists like [3, 1] when lo == mid!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

@@ -185,74 +185,26 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
 <hr class="sec-sep">
 <h2>Coding Question · LC #981 · Time Based Key-Value Store</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #981 · Time Based Key-Value Store" data-diff="Medium" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #981 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/time-based-key-value-store/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
-while lo &lt;= hi:
-    mid = (lo + hi) // 2
-    if nums[mid] == target: return mid
-    if nums[mid] &lt; target: lo = mid + 1
-    else: hi = mid - 1
-return -1</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #981 · Medium</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(log n)/get</span>
+  <span class="pill pill-space">Space: O(n)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Design a TimeMap supporting set(key, value, timestamp) (timestamps strictly increasing per key) and get(key, timestamp) returning the value with the largest saved timestamp &lt;= query (or &quot;&quot;).<br>
+  <b>Question.</b> Design a TimeMap supporting set(key, value, timestamp) (timestamps strictly increasing per key) and get(key, timestamp) returning the value with the largest saved timestamp &lt;= query (or &quot;&quot;).<br>
   <b>Example 1:</b> <code>tm = TimeMap(); tm.set(&quot;m&quot;, &quot;v1&quot;, 1); tm.set(&quot;m&quot;, &quot;v2&quot;, 4); tm.get(&quot;m&quot;, 5) -&gt; &quot;v2&quot;</code> <span class="mut">(4 is the largest saved timestamp &lt;= 5.)</span><br>
   <b>Example 2:</b> <code>tm.get(&quot;m&quot;, 0) -&gt; &quot;&quot;</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: TimeMap.get(\&quot;m\&quot;, 5) on [(1,v1),(4,v2),(8,v3)]&quot;, &quot;code&quot;: [&quot;lo, hi, ans = 0, len(arr) - 1, \&quot;\&quot;&quot;, &quot;while lo &lt;= hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    if arr[mid][0] &lt;= timestamp: ans = arr[mid][1]; lo = mid + 1&quot;, &quot;    else: hi = mid - 1&quot;, &quot;return ans&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 1, &quot;t&quot;: 4, &quot;ans&quot;: &quot;v2&quot;, &quot;lo&quot;: 2}, &quot;note&quot;: &quot;4 &lt;= 5 → save \&quot;v2\&quot; and try newer!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 2, &quot;t&quot;: 8, &quot;hi&quot;: 1}, &quot;note&quot;: &quot;8 &gt; 5 → go left.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: &quot;v2&quot;}, &quot;note&quot;: &quot;Loop ends → return \&quot;v2\&quot;!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-class TimeMap:
-    def __init__(self):
-        self.store = {}
-    def set(self, key, value, timestamp):
-        pass
-    def get(self, key, timestamp):
-        pass
-</script><script type="text/plain" class="tests">
-tm = TimeMap()
-tm.set("m", "v1", 1); tm.set("m", "v2", 4); tm.set("m", "v3", 8)
-assert tm.get("m", 5) == "v2" and tm.get("m", 4) == "v2"
-assert tm.get("m", 0) == "" and tm.get("missing", 5) == ""
-</script></div>
-<div data-hints="[&quot;Since timestamps arrive strictly increasing, set() just appends (timestamp, value) to self.store[key] in O(1).&quot;, &quot;In get(key, timestamp), binary-search arr = self.store.get(key, []).&quot;, &quot;Whenever arr[mid][0] &lt;= timestamp, save ans = arr[mid][1] and search right (lo = mid + 1).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/time-based-key-value-store/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Versioned KV Binary Search (get t=5)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)/get&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Map + BS&quot;}, &quot;summary&quot;: &quot;Find the rightmost saved timestamp &lt;= query timestamp.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Key \&quot;m\&quot; versions at timestamps [1, 4, 8, 12]. Query t = 5.&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;window&quot;: [0, 3], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 1, &quot;hi&quot;: 3}, &quot;extra&quot;: &quot;t=4 ≤ 5 (save v2!)&quot;}, {&quot;caption&quot;: &quot;Save candidate v2 and search right half [2..3] for newer ≤ 5.&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;good&quot;: [1], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 2, &quot;mid&quot;: 2, &quot;hi&quot;: 3}, &quot;extra&quot;: &quot;t=8 &gt; 5 → go left&quot;}, {&quot;caption&quot;: &quot;Range exhausted! Best saved candidate is timestamp 4 → \&quot;v2\&quot;.&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;good&quot;: [1], &quot;extra&quot;: &quot;ANSWER = \&quot;v2\&quot;&quot;}, {&quot;caption&quot;: &quot;Every historical query resolves in O(log n) without copying state!&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;good&quot;: [1], &quot;extra&quot;: &quot;DONE · O(log n)&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Timestamps arrive in strictly increasing order, so append `(t, val)` in O(1) to `store[key]`. On `get(key, t)`, binary-search the largest saved timestamp `&lt;= t`!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)/get</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Scan backward through saved versions linearly.</p>
-    <pre><code>class TimeMap:
-    def __init__(self): self.store = {}
-    def set(self, key, value, timestamp):
-        self.store.setdefault(key, []).append((timestamp, value))
-    def get(self, key, timestamp):
-        for t, v in reversed(self.store.get(key, [])):
-            if t &lt;= timestamp: return v
-        return &quot;&quot;</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log n)/get</span><span class="pill pill-space">Space: O(n)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log n)/get</span><span class="pill pill-space">Space: O(n)</span></div>
     <p>Binary search rightmost timestamp &lt;= query in O(log n).</p>
     <pre><code>class TimeMap:
     def __init__(self):
@@ -271,7 +223,7 @@ assert tm.get("m", 0) == "" and tm.get("missing", 5) == ""
                 hi = mid - 1
         return ans</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to handle keys that were never set (or timestamps older than the first version) returns None instead of &quot;&quot;!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to handle keys that were never set (or timestamps older than the first version) returns None instead of &quot;&quot;!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

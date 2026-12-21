@@ -178,70 +178,28 @@ MILESTONE = {
 <hr class="sec-sep">
 <h2>Coding Question · LC #23 · Merge k Sorted Lists</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #23 · Merge k Sorted Lists" data-diff="Medium" data-xp="25" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-warn">LC #23 · Hard</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
-h = []
-for x in nums:
-    heapq.heappush(h, x)
-    if len(h) &gt; k:
-        heapq.heappop(h)
-return h  # Top K largest!</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
-heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-warn">LC #23 · Hard</span>
+  <span class="pill pill-pat">Heaps &amp; Priority Queues</span>
+  <span class="pill pill-time">Time: O(N log K)</span>
+  <span class="pill pill-space">Space: O(K)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Day 100 Finale! Given k sorted lists of integers `lists`, merge them into one single sorted list in O(N log k) time using a min-heap (k-way merge).<br>
+  <b>Question.</b> Day 100 Finale! Given k sorted lists of integers `lists`, merge them into one single sorted list in O(N log k) time using a min-heap (k-way merge).<br>
   <b>Example 1:</b> <code>merge_k_lists([[1, 4, 5], [1, 3, 4], [2, 6]]) -&gt; [1, 1, 2, 3, 4, 4, 5, 6]</code> <span class="mut">(Keep only the current head of each non-empty list inside a size-k min-heap.)</span><br>
   <b>Example 2:</b> <code>merge_k_lists([[], []]) -&gt; []</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: merge_k_lists([[1,4], [1,3], [2,6]])&quot;, &quot;code&quot;: [&quot;pq = [(arr[0], i, 0) for i, arr in enumerate(lists) if arr]&quot;, &quot;heapq.heapify(pq); out = []&quot;, &quot;while pq:&quot;, &quot;    val, i, j = heapq.heappop(pq)&quot;, &quot;    out.append(val)&quot;, &quot;    if j + 1 &lt; len(lists[i]): heapq.heappush(pq, (lists[i][j + 1], i, j + 1))&quot;, &quot;return out&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;pq&quot;: &quot;[(1,0,0),(1,1,0),(2,2,0)]&quot;}, &quot;note&quot;: &quot;Seeded all 3 sorted heads.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;pop&quot;: 1, &quot;push&quot;: 4, &quot;out&quot;: [1]}, &quot;note&quot;: &quot;Popped 1 from L0 → push 4.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;pop&quot;: 1, &quot;push&quot;: 3, &quot;out&quot;: [1, 1]}, &quot;note&quot;: &quot;Popped 1 from L1 → push 3.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;pop&quot;: 2, &quot;push&quot;: 6, &quot;out&quot;: [1, 1, 2]}, &quot;note&quot;: &quot;Popped 2 from L2 → push 6.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: [1, 1, 2, 3, 4, 6]}, &quot;note&quot;: &quot;Day 100 complete! O(N log k) merge!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-import heapq
-
-def merge_k_lists(lists):
-    # Push (val, list_idx, item_idx) for each non-empty list head
-    pass
-</script><script type="text/plain" class="tests">
-assert merge_k_lists([[1,4,5],[1,3,4],[2,6]]) == [1,1,2,3,4,4,5,6]
-assert merge_k_lists([[], []]) == []
-assert merge_k_lists([]) == []
-assert merge_k_lists([[5]]) == [5]
-</script></div>
-<div data-hints="[&quot;Seed the min-heap with (arr[0], i, 0) for every non-empty list `arr` at index `i`.&quot;, &quot;Pop the smallest tuple (val, i, j) and append val to `out`.&quot;, &quot;If j + 1 &lt; len(lists[i]), push (lists[i][j + 1], i, j + 1) onto the heap!&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Day 100 Finale — Merge K Sorted Lists&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(N log K)&quot;, &quot;space&quot;: &quot;O(K)&quot;, &quot;approach&quot;: &quot;Min-Heap (K-Way)&quot;}, &quot;summary&quot;: &quot;Always pop the smallest current head across K lists and push its successor.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;3 sorted lists: [1,4], [1,3], [2,6]. Push all 3 heads into heap.&quot;, &quot;items&quot;: [1, 1, 2], &quot;active&quot;: [0], &quot;extra&quot;: &quot;out = []&quot;}, {&quot;caption&quot;: &quot;Pop 1 (from L1) → push L1 next (4). Heap = [1, 2, 4].&quot;, &quot;items&quot;: [1, 2, 4], &quot;active&quot;: [0], &quot;extra&quot;: &quot;out = [1]&quot;}, {&quot;caption&quot;: &quot;Pop 1 (from L2) → push L2 next (3). Heap = [2, 3, 4].&quot;, &quot;items&quot;: [2, 3, 4], &quot;active&quot;: [0], &quot;extra&quot;: &quot;out = [1, 1]&quot;}, {&quot;caption&quot;: &quot;Pop 2 → push 6. Continue popping min: 3, 4, 6!&quot;, &quot;items&quot;: [3, 4, 6], &quot;good&quot;: [0, 1, 2], &quot;extra&quot;: &quot;out = [1, 1, 2, 3, 4, 6]&quot;}, {&quot;caption&quot;: &quot;Congrats on Day 100! Full sorted merge in O(N log K)!&quot;, &quot;items&quot;: [1, 1, 2, 3, 4, 6], &quot;good&quot;: [0, 1, 2, 3, 4, 5], &quot;extra&quot;: &quot;DAY 100 COMPLETE&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Put the head of every sorted list into a min-heap of size K. Repeatedly pop the globally smallest node, append it to your merged output, and push that list’s next node!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(N log N)</span><span class="pill pill-space">Space: O(N)</span></div>
-    <p>Flatten every list together and sort from scratch.</p>
-    <pre><code>def merge_k_lists(lists):
-    return sorted(x for arr in lists for x in arr)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(N log k)</span><span class="pill pill-space">Space: O(k)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(N log k)</span><span class="pill pill-space">Space: O(k)</span></div>
     <p>Size-k min-heap pulls the next global minimum across all k sorted streams.</p>
     <pre><code>import heapq
-
 def merge_k_lists(lists):
     pq = [(arr[0], i, 0) for i, arr in enumerate(lists) if arr]
     heapq.heapify(pq)
@@ -253,7 +211,7 @@ def merge_k_lists(lists):
             heapq.heappush(pq, (lists[i][j + 1], i, j + 1))
     return out</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting `if arr` when seeding the heap crashes with IndexError on inputs containing empty lists like [[], [1, 2]]!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting `if arr` when seeding the heap crashes with IndexError on inputs containing empty lists like [[], [1, 2]]!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

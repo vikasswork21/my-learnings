@@ -180,64 +180,26 @@ def should_rollback(canary: dict, baseline: dict) -&gt; bool:
 <hr class="sec-sep">
 <h2>Coding Question · LC #278 · First Bad Version</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #278 · First Bad Version" data-diff="Easy" data-xp="15" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #278 · Easy</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/first-bad-version/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
-while lo &lt;= hi:
-    mid = (lo + hi) // 2
-    if nums[mid] == target: return mid
-    if nums[mid] &lt; target: lo = mid + 1
-    else: hi = mid - 1
-return -1</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-easy">LC #278 · Easy</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(log n)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given versions 1..n and an API callback `is_bad_version(v)` that switches from False to True once (and stays True forever), return the FIRST bad version in O(log n) API calls.<br>
+  <b>Question.</b> Given versions 1..n and an API callback `is_bad_version(v)` that switches from False to True once (and stays True forever), return the FIRST bad version in O(log n) API calls.<br>
   <b>Example 1:</b> <code>first_bad_version(6, lambda v: v &gt;= 4) -&gt; 4</code> <span class="mut">(Versions 1..3 return False; 4..6 return True → first True is 4.)</span><br>
   <b>Example 2:</b> <code>first_bad_version(1, lambda v: True) -&gt; 1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: first_bad_version(6, v &gt;= 4)&quot;, &quot;code&quot;: [&quot;lo, hi = 1, n&quot;, &quot;while lo &lt; hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    if is_bad_version(mid): hi = mid&quot;, &quot;    else: lo = mid + 1&quot;, &quot;return lo&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;lo&quot;: 1, &quot;mid&quot;: 3, &quot;hi&quot;: 6}, &quot;note&quot;: &quot;v3 is Good → move lo to 4.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;lo&quot;: 4, &quot;mid&quot;: 5, &quot;hi&quot;: 6}, &quot;note&quot;: &quot;v5 is Bad → keep hi = 5.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;lo&quot;: 4, &quot;mid&quot;: 4, &quot;hi&quot;: 4}, &quot;note&quot;: &quot;v4 is Bad → keep hi = 4.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 4}, &quot;note&quot;: &quot;lo == hi == 4 → return 4!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def first_bad_version(n, is_bad_version):
-    # Binary search leftmost True in [1, n]
-    pass
-</script><script type="text/plain" class="tests">
-assert first_bad_version(6, lambda v: v >= 4) == 4
-assert first_bad_version(5, lambda v: v >= 5) == 5
-assert first_bad_version(1, lambda v: True) == 1
-</script></div>
-<div data-hints="[&quot;Search lo = 1, hi = n with `while lo &lt; hi:`.&quot;, &quot;If is_bad_version(mid) is True, mid could be the FIRST bad — keep it: hi = mid.&quot;, &quot;Otherwise mid is good — discard everything &lt;= mid: lo = mid + 1.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/first-bad-version/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: First Bad Version (Leftmost True)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Binary Search&quot;}, &quot;summary&quot;: &quot;When mid is Bad, keep it (hi = mid); when Good, discard left (lo = mid + 1).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Versions 1..6: [G, G, G, B, B, B]. Start lo=0, hi=5.&quot;, &quot;items&quot;: [&quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;], &quot;window&quot;: [0, 5], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 2, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;v3 is Good → go right&quot;}, {&quot;caption&quot;: &quot;lo=3, hi=5 → test mid=4 (v5 = Bad!). Could be earlier → hi=4.&quot;, &quot;items&quot;: [&quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;], &quot;bad&quot;: [0, 1, 2], &quot;active&quot;: [4], &quot;pointers&quot;: {&quot;lo&quot;: 3, &quot;mid&quot;: 4, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;v5 is Bad → keep left&quot;}, {&quot;caption&quot;: &quot;lo=3, hi=4 → test mid=3 (v4 = Bad!). Set hi=3.&quot;, &quot;items&quot;: [&quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;], &quot;good&quot;: [3], &quot;pointers&quot;: {&quot;lo&quot;: 3, &quot;hi&quot;: 3}, &quot;extra&quot;: &quot;v4 is Bad!&quot;}, {&quot;caption&quot;: &quot;lo == hi == 3 → FIRST bad version is v4!&quot;, &quot;items&quot;: [&quot;G&quot;, &quot;G&quot;, &quot;G&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;], &quot;good&quot;: [3], &quot;extra&quot;: &quot;ANSWER = version 4&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Once a version turns bad, every later version is bad too (`F, F, F, T, T`). Binary-search for the leftmost `True`!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Call is_bad_version sequentially from 1 to n.</p>
-    <pre><code>def first_bad_version(n, is_bad_version):
-    for v in range(1, n + 1):
-        if is_bad_version(v): return v</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Leftmost-True binary search minimizes API calls.</p>
     <pre><code>def first_bad_version(n, is_bad_version):
     lo, hi = 1, n
@@ -249,7 +211,7 @@ assert first_bad_version(1, lambda v: True) == 1
             lo = mid + 1                # strictly after mid
     return lo</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Setting `hi = mid - 1` when mid is bad skips over the exact answer when mid IS the very first bad version!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Setting `hi = mid - 1` when mid is bad skips over the exact answer when mid IS the very first bad version!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

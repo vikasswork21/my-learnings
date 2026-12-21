@@ -156,71 +156,26 @@ dpo_args = DPOConfig(output_dir="./dpo-out", beta=0.1, per_device_train_batch_si
 <hr class="sec-sep">
 <h2>Coding Question · LC #435 · Non-overlapping Intervals</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #435 · Non-overlapping Intervals" data-diff="Easy-Med" data-xp="20" data-pat="Greedy &amp; Intervals" data-pat-slug="greedy-intervals"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #435 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>📅 Topic Masterclass: Greedy &amp; Intervals (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Sort items smartly first (often by start or end time), then make the single best local choice at each step without looking back.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like packing meetings into a calendar. Always pick the meeting that finishes EARLIEST so your afternoon stays as free as possible for more meetings.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: trying every combination of intervals -&gt; O(2ⁿ). Smart way: sort once (O(n log n)) + one clean scan (O(n)).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>merge overlapping intervals, max non-overlapping meetings, min meeting rooms, stock profit, jump game</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>intervals.sort(key=lambda x: x[0]) · last_end = merged[-1][1] · if start &lt;= last_end: overlap!</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>intervals.sort(key=lambda x: x[0])
-merged = [intervals[0]]
-for s, e in intervals[1:]:
-    if s &lt;= merged[-1][1]:
-        merged[-1][1] = max(merged[-1][1], e)
-    else:
-        merged.append([s, e])
-return merged</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>merged[-1][1] = e  # Bug if new interval ends EARLIER!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>merged[-1][1] = max(merged[-1][1], e)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #435 · Medium</span>
+  <span class="pill pill-pat">Greedy &amp; Intervals</span>
+  <span class="pill pill-time">Time: O(n log n)</span>
+  <span class="pill pill-space">Space: O(1)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a list of intervals [[start, end], ...], return the minimum number of intervals you must remove so the rest do NOT overlap (touching endpoints like [1,2] and [2,3] are allowed).<br>
+  <b>Question.</b> Given a list of intervals [[start, end], ...], return the minimum number of intervals you must remove so the rest do NOT overlap (touching endpoints like [1,2] and [2,3] are allowed).<br>
   <b>Example 1:</b> <code>erase_overlap_intervals([[1,2],[2,3],[3,4],[1,3]]) -&gt; 1</code> <span class="mut">(Remove [1,3] and keep [1,2], [2,3], [3,4].)</span><br>
   <b>Example 2:</b> <code>erase_overlap_intervals([[1,2],[1,2],[1,2]]) -&gt; 2</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: erase_overlap_intervals([[1,2],[1,3],[2,3],[3,4]])&quot;, &quot;code&quot;: [&quot;intervals.sort(key=lambda x: x[1])&quot;, &quot;last_end = float(\&quot;-inf\&quot;); removed = 0&quot;, &quot;for s, e in intervals:&quot;, &quot;    if s &lt; last_end: removed += 1&quot;, &quot;    else: last_end = e&quot;, &quot;return removed&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;iv&quot;: [1, 2], &quot;last_end&quot;: 2, &quot;removed&quot;: 0}, &quot;note&quot;: &quot;Keep [1, 2] (finishes earliest).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;iv&quot;: [1, 3], &quot;removed&quot;: 1}, &quot;note&quot;: &quot;1 &lt; 2 → overlap! Drop [1, 3].&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;iv&quot;: [2, 3], &quot;last_end&quot;: 3, &quot;removed&quot;: 1}, &quot;note&quot;: &quot;2 &gt;= 2 → keep [2, 3].&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;iv&quot;: [3, 4], &quot;last_end&quot;: 4, &quot;removed&quot;: 1}, &quot;note&quot;: &quot;3 &gt;= 3 → keep [3, 4]. Return 1!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def erase_overlap_intervals(intervals):
-    # Sort by END time and greedily keep earliest-finishing intervals
-    pass
-</script><script type="text/plain" class="tests">
-assert erase_overlap_intervals([[1,2],[2,3],[3,4],[1,3]]) == 1
-assert erase_overlap_intervals([[1,2],[1,2],[1,2]]) == 2
-assert erase_overlap_intervals([[1,2],[2,3]]) == 0
-</script></div>
-<div data-hints="[&quot;Sort intervals by end time: intervals.sort(key=lambda iv: iv[1]).&quot;, &quot;Track last_end = float(\&quot;-inf\&quot;) and removed = 0.&quot;, &quot;If s &lt; last_end, it overlaps — increment removed; else keep it and set last_end = e.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Greedy Interval Scheduling (Sort by End)&quot;, &quot;mode&quot;: &quot;intervals&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Greedy (End Time)&quot;}, &quot;summary&quot;: &quot;Always keep the interval that finishes earliest to maximize future space.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Sorted by end time: [1,2], [1,3], [2,4], [3,5]. Keep [1,2].&quot;, &quot;items&quot;: [[1, 2], [1, 3], [2, 4], [3, 5]], &quot;good&quot;: [0], &quot;extra&quot;: &quot;last_end = 2 · removed = 0&quot;}, {&quot;caption&quot;: &quot;[1,3] starts at 1 &lt; 2 → OVERLAP! Drop [1,3].&quot;, &quot;items&quot;: [[1, 2], [1, 3], [2, 4], [3, 5]], &quot;good&quot;: [0], &quot;extra&quot;: &quot;drop [1,3] · removed = 1&quot;}, {&quot;caption&quot;: &quot;[2,4] starts at 2 ≥ 2 → NO overlap! Keep [2,4].&quot;, &quot;items&quot;: [[1, 2], [2, 4], [3, 5]], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;last_end = 4 · removed = 1&quot;}, {&quot;caption&quot;: &quot;[3,5] starts at 3 &lt; 4 → OVERLAP! Drop [3,5]. Answer = 2 kept / 2 removed.&quot;, &quot;items&quot;: [[1, 2], [2, 4]], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;ANSWER: keep 2, remove 2&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Finishing earlier leaves maximum room for remaining jobs. Keep any interval whose start &gt;= last_end; drop (count as removed) any overlapping interval.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
-    <p>Try keeping/skipping each interval recursively (exponential on large input).</p>
-    <pre><code>def erase_overlap_intervals(intervals):
-    ivs = sorted(intervals)
-    def best(i, end):
-        if i == len(ivs): return 0
-        s, e = ivs[i]
-        skip = best(i + 1, end)
-        take = 1 + best(i + 1, e) if s &gt;= end else 0
-        return max(skip, take)
-    return len(ivs) - best(0, float(&quot;-inf&quot;))</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(1)</span></div>
     <p>Greedy interval scheduling: always keep the interval that ends earliest.</p>
     <pre><code>def erase_overlap_intervals(intervals):
     intervals = sorted(intervals, key=lambda x: x[1])
@@ -233,7 +188,7 @@ assert erase_overlap_intervals([[1,2],[2,3]]) == 0
             last_end = e                # keep earliest-finishing interval
     return removed</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Sorting by start time fails on [[1, 100], [2, 3], [4, 5]] — [1, 100] hogs the entire timeline!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Sorting by start time fails on [[1, 100], [2, 3], [4, 5]] — [1, 100] hogs the entire timeline!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

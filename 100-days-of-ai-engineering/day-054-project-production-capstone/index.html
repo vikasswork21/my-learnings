@@ -167,78 +167,28 @@ async def chat(prompt: str):
 <hr class="sec-sep">
 <h2>Coding Question · LC #802 · Find Eventual Safe States</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #802 · Find Eventual Safe States" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #802 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-eventual-safe-states/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #802 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V+E)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a directed graph as adjacency list `graph` (where graph[i] lists outgoing edges from node i), return a sorted list of all safe nodes — nodes from which every path ends at a terminal node (no cycles).<br>
+  <b>Question.</b> Given a directed graph as adjacency list `graph` (where graph[i] lists outgoing edges from node i), return a sorted list of all safe nodes — nodes from which every path ends at a terminal node (no cycles).<br>
   <b>Example 1:</b> <code>eventual_safe_nodes([[1,2],[2,3],[5],[0],[5],[],[]]) -&gt; [2, 4, 5, 6]</code> <span class="mut">(Nodes 0, 1, 3 can enter cycle 0→1→3→0; all others always reach terminal 5 or 6.)</span><br>
   <b>Example 2:</b> <code>eventual_safe_nodes([[],[0]]) -&gt; [0, 1]</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: eventual_safe_nodes([[1,2],[0],[]])&quot;, &quot;code&quot;: [&quot;q = deque(i for i in range(n) if outdeg[i] == 0)&quot;, &quot;safe = []&quot;, &quot;while q:&quot;, &quot;    v = q.popleft(); safe.append(v)&quot;, &quot;    for u in rev[v]:&quot;, &quot;        outdeg[u] -= 1&quot;, &quot;        if outdeg[u] == 0: q.append(u)&quot;, &quot;return sorted(safe)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;outdeg&quot;: [2, 1, 0], &quot;q&quot;: [2]}, &quot;note&quot;: &quot;Node 2 is terminal (safe!).&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;v&quot;: 2, &quot;outdeg&quot;: [1, 1, 0]}, &quot;note&quot;: &quot;Peel 2 → node 0 drops to outdeg 1 (still reaches cycle).&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;return&quot;: [2]}, &quot;note&quot;: &quot;Cycle 0↔1 stuck → only [2] is safe!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque
-
-def eventual_safe_nodes(graph):
-    # Reverse edges and peel terminal nodes using Kahn's topological sort
-    pass
-</script><script type="text/plain" class="tests">
-assert eventual_safe_nodes([[1,2],[2,3],[5],[0],[5],[],[]]) == [2, 4, 5, 6]
-assert eventual_safe_nodes([[],[0]]) == [0, 1]
-assert eventual_safe_nodes([[1],[0]]) == []
-</script></div>
-<div data-hints="[&quot;Build reversed graph rev[v].append(u) and track outdeg[u] = len(graph[u]).&quot;, &quot;Enqueue every terminal node (outdeg == 0).&quot;, &quot;Pop safe node v; for each predecessor u in rev[v], decrement outdeg[u] and enqueue u if outdeg[u] == 0.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-eventual-safe-states/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Safe DAG Nodes (Reverse Topo)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Topo Sort&quot;}, &quot;summary&quot;: &quot;Terminal nodes are safe; peel inward toward any node that only points to safe nodes.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Node D has out-degree 0 (safe!). Nodes B↔C form a loop.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;B&quot;]], &quot;stack&quot;: [&quot;D&quot;], &quot;extra&quot;: &quot;safe = {D}&quot;}, {&quot;caption&quot;: &quot;Peel D: A still has edge to B (not safe yet).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;out:1&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;B&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;queue empty!&quot;}, {&quot;caption&quot;: &quot;B and C wait on each other forever — neither reaches out-degree 0.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;risk&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;loop&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;loop&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;B&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;cycle traps A,B,C&quot;}, {&quot;caption&quot;: &quot;Only node D is guaranteed safe → return [D]!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;B&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;ANSWER = [D]&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Reverse all edges! Terminal nodes now have in-degree 0. Run Kahn’s BFS to peel off every node whose paths all safely terminate.</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V)</span></div>
-    <p>3-color DFS marks nodes safe only when every outgoing branch is safe.</p>
-    <pre><code>def eventual_safe_nodes(graph):
-    n = len(graph); state = [0] * n
-    def safe(u):
-        if state[u]: return state[u] == 2
-        state[u] = 1
-        if all(safe(v) for v in graph[u]):
-            state[u] = 2; return True
-        return False
-    return [i for i in range(n) if safe(i)]</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
     <p>Reverse-edge Kahn’s BFS peels off every guaranteed-terminating node cleanly.</p>
     <pre><code>from collections import deque
-
 def eventual_safe_nodes(graph):
     n = len(graph)
     rev = [[] for _ in range(n)]
@@ -257,7 +207,7 @@ def eventual_safe_nodes(graph):
             if outdeg[u] == 0: q.append(u)
     return sorted(safe)</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to sort `safe` at the end fails order checks because BFS peels nodes by distance from terminals, not by node index!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to sort `safe` at the end fails order checks because BFS peels nodes by distance from terminals, not by node index!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

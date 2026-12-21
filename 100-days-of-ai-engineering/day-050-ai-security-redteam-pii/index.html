@@ -184,67 +184,26 @@ safe_text = anonymizer.anonymize(text=text, analyzer_results=results).text
 <hr class="sec-sep">
 <h2>Coding Question · LC #648 · Replace Words</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #648 · Replace Words" data-diff="Easy-Med" data-xp="20" data-pat="Tries (Prefix Trees)" data-pat-slug="tries"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #648 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/replace-words/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#tries">⚔️ More Tries (Prefix Trees) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🌿 Topic Masterclass: Tries (Prefix Trees) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A tree built out of nested Python dicts where each edge is ONE character. Words that share the same starting letters share the same path from the root.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like your phone keyboard autocomplete. Typing &quot;ca&quot; walks c -&gt; a once, and immediately sees every word starting with &quot;ca&quot; (&quot;cat&quot;, &quot;car&quot;, &quot;cake&quot;) without scanning the whole dictionary.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check word.startswith(p) for every prefix in a huge list -&gt; O(W × P). Smart way: walk one character at a time in the Trie -&gt; O(len(word)).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>autocomplete, startsWith, prefix matching, dictionary filter, blocked secret prefixes, word search II</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>node = {} · for ch in word: node = node.setdefault(ch, {}) · node[&quot;#&quot;] = True</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>root = {}
-for word in words:
-    cur = root
-    for ch in word:
-        cur = cur.setdefault(ch, {})
-    cur[&quot;#&quot;] = True  # end-of-word marker</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot end-of-word marker &quot;#&quot;
-# &quot;car&quot; falsely matches prefix &quot;ca&quot;!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>cur[&quot;#&quot;] = True  # Mark complete words explicitly</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #648 · Medium</span>
+  <span class="pill pill-pat">Tries (Prefix Trees)</span>
+  <span class="pill pill-time">Time: O(N·L)</span>
+  <span class="pill pill-space">Space: O(dict)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given a list of root prefixes `dictionary` and a space-separated `sentence`, replace every word in sentence with its SHORTEST matching prefix root from dictionary (using a Prefix Trie).<br>
+  <b>Question.</b> Given a list of root prefixes `dictionary` and a space-separated `sentence`, replace every word in sentence with its SHORTEST matching prefix root from dictionary (using a Prefix Trie).<br>
   <b>Example 1:</b> <code>replace_words([&quot;cat&quot;,&quot;bat&quot;,&quot;rat&quot;], &quot;the cattle was rattled by the battery&quot;) -&gt; &quot;the cat was rat by the bat&quot;</code> <span class="mut">(Walking the Trie stops at the very first end marker (&quot;cat&quot;, &quot;rat&quot;, &quot;bat&quot;).)</span><br>
   <b>Example 2:</b> <code>replace_words([&quot;a&quot;,&quot;aa&quot;], &quot;aaa b&quot;) -&gt; &quot;a b&quot;</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: replace_words([\&quot;sk-\&quot;], \&quot;sk-99\&quot;)&quot;, &quot;code&quot;: [&quot;cur = root&quot;, &quot;for i, ch in enumerate(word):&quot;, &quot;    if ch not in cur: return word&quot;, &quot;    cur = cur[ch]&quot;, &quot;    if \&quot;#\&quot; in cur: return word[:i + 1]&quot;, &quot;return word&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;ch&quot;: &quot;s&quot;}, &quot;note&quot;: &quot;Matched \&quot;s\&quot; in Trie.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;ch&quot;: &quot;k&quot;}, &quot;note&quot;: &quot;Matched \&quot;k\&quot; in Trie.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;ch&quot;: &quot;-&quot;, &quot;return&quot;: &quot;sk-&quot;}, &quot;note&quot;: &quot;Hit \&quot;#\&quot; marker! Stop early &amp; return \&quot;sk-\&quot;.&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-def replace_words(dictionary, sentence):
-    # Build a Trie of roots; return the FIRST matching root per word
-    pass
-</script><script type="text/plain" class="tests">
-assert replace_words(["cat","bat","rat"], "the cattle was rattled by the battery") == "the cat was rat by the bat"
-assert replace_words(["a","aa"], "aaa b") == "a b"
-assert replace_words(["sk-"], "token sk-99 ok") == "token sk- ok"
-</script></div>
-<div data-hints="[&quot;Insert every root word into a nested dict Trie with cur[\&quot;#\&quot;] = True.&quot;, &quot;For each word, walk character-by-character from root. Return the prefix the INSTANT \&quot;#\&quot; in cur!&quot;, &quot;If a character is missing before hitting \&quot;#\&quot;, keep the original word unchanged.&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/replace-words/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#tries">⚔️ More Tries (Prefix Trees) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Trie Prefix Scan (Shortest Match)&quot;, &quot;mode&quot;: &quot;trie&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(N·L)&quot;, &quot;space&quot;: &quot;O(dict)&quot;, &quot;approach&quot;: &quot;Prefix Trie&quot;}, &quot;summary&quot;: &quot;Stop the instant your Trie walk touches an end-of-pattern marker!&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Trie stores root prefixes {\&quot;sk-\&quot;, \&quot;cat\&quot;}. Scan token \&quot;sk-99\&quot;.&quot;, &quot;items&quot;: [&quot;s&quot;, &quot;k&quot;, &quot;-&quot;, &quot;9&quot;, &quot;9&quot;], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;root&quot;, &quot;s&quot;], &quot;extra&quot;: &quot;scanning \&quot;sk-99\&quot;&quot;}, {&quot;caption&quot;: &quot;Follow \&quot;k\&quot; → still not marked end.&quot;, &quot;items&quot;: [&quot;s&quot;, &quot;k&quot;, &quot;-&quot;, &quot;9&quot;, &quot;9&quot;], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;root&quot;, &quot;s&quot;, &quot;k&quot;], &quot;extra&quot;: &quot;keep walking…&quot;}, {&quot;caption&quot;: &quot;Follow \&quot;-\&quot; → HIT is_end=True! Prefix \&quot;sk-\&quot; matched!&quot;, &quot;items&quot;: [&quot;s&quot;, &quot;k&quot;, &quot;-&quot;, &quot;9&quot;, &quot;9&quot;], &quot;good&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;root&quot;, &quot;s&quot;, &quot;k&quot;, &quot;-&quot;], &quot;extra&quot;: &quot;MATCH! stop early&quot;}, {&quot;caption&quot;: &quot;Redact/replace \&quot;sk-99\&quot; immediately without scanning remaining chars.&quot;, &quot;items&quot;: [&quot;s&quot;, &quot;k&quot;, &quot;-&quot;, &quot;*&quot;, &quot;*&quot;], &quot;good&quot;: [0, 1, 2], &quot;extra&quot;: &quot;ANSWER: flagged \&quot;sk-\&quot;&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Insert all root/secret prefixes into a Trie. As you scan a word letter-by-letter, the moment you hit a node marked `is_end`, return that shortest matching prefix immediately!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(W·D·L)</span><span class="pill pill-space">Space: O(1)</span></div>
-    <p>Check every dictionary root against every word and pick the shortest match.</p>
-    <pre><code>def replace_words(dictionary, sentence):
-    out = []
-    for w in sentence.split():
-        matches = [r for r in dictionary if w.startswith(r)]
-        out.append(min(matches, key=len) if matches else w)
-    return &quot; &quot;.join(out)</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(N·L)</span><span class="pill pill-space">Space: O(dict)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(N·L)</span><span class="pill pill-space">Space: O(dict)</span></div>
     <p>Trie walk stops on the very first end-of-root marker.</p>
     <pre><code>def replace_words(dictionary, sentence):
     root = {}
@@ -263,7 +222,7 @@ assert replace_words(["sk-"], "token sk-99 ok") == "token sk- ok"
         return w
     return &quot; &quot;.join(shorten(w) for w in sentence.split())</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to stop on the FIRST &quot;#&quot; marker matches longer roots like &quot;aa&quot; instead of the shortest root &quot;a&quot;!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to stop on the FIRST &quot;#&quot; marker matches longer roots like &quot;aa&quot; instead of the shortest root &quot;a&quot;!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">

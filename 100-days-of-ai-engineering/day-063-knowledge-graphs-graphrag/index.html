@@ -178,83 +178,28 @@ def fetch_two_hop(driver, entity_name: str):
 <hr class="sec-sep">
 <h2>Coding Question · LC #1091 · Shortest Path in Binary Matrix</h2>
 <!-- GM-DSA-START -->
-<div data-quest data-title="LC #1091 · Shortest Path in Binary Matrix" data-diff="Medium" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
-<div class="gm-ext-links">
-  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1091 · Medium</span></div>
-  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
-  <div class="gm-ext-btns">
-    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
-    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
-  </div>
-</div>
-<div class="gm-topic">
-  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
-  <div class="gm-topic-grid">
-    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
-    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
-    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
-    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
-  </div>
-  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
-  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
-seen = {start}
-while q:
-    node = q.popleft()
-    for nxt in adj[node]:
-        if nxt not in seen:
-            seen.add(nxt)
-            q.append(nxt)</code></pre></details>
-  <div class="gm-bugs">
-    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
-    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
-    seen.add(nxt)
-    q.append(nxt)</code></pre></div>
-  </div>
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #1091 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V)</span>
 </div>
 <div class="box key dsa-card">
-  <b>Problem Statement.</b> Given an n×n binary matrix where 0 = open and 1 = blocked, return the length of the shortest 8-directional clear path from top-left (0,0) to bottom-right (n-1,n-1), or -1 if impossible.<br>
+  <b>Question.</b> Given an n×n binary matrix where 0 = open and 1 = blocked, return the length of the shortest 8-directional clear path from top-left (0,0) to bottom-right (n-1,n-1), or -1 if impossible.<br>
   <b>Example 1:</b> <code>shortest_path_binary_matrix([[0,1],[1,0]]) -&gt; 2</code> <span class="mut">(Diagonal step (0,0) → (1,1) visits 2 cells.)</span><br>
   <b>Example 2:</b> <code>shortest_path_binary_matrix([[1,0],[0,0]]) -&gt; -1</code>
 </div>
-<div data-trace="{&quot;title&quot;: &quot;Trace: shortest_path_binary_matrix([[0,0,0],[1,1,0],[1,1,0]])&quot;, &quot;code&quot;: [&quot;q = deque([(0, 0, 1)]); seen = {(0, 0)}&quot;, &quot;while q:&quot;, &quot;    r, c, d = q.popleft()&quot;, &quot;    if (r, c) == (n - 1, n - 1): return d&quot;, &quot;    for dr, dc in DIRS:&quot;, &quot;        nr, nc = r + dr, c + dc&quot;, &quot;        if valid(nr, nc): seen.add((nr, nc)); q.append((nr, nc, d + 1))&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;q&quot;: &quot;[(0,0,1)]&quot;}, &quot;note&quot;: &quot;Start at (0,0) with length 1.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;r&quot;: 0, &quot;c&quot;: 0, &quot;push&quot;: &quot;(0,1,2)&quot;}, &quot;note&quot;: &quot;Step right to (0,1) at dist 2.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;r&quot;: 0, &quot;c&quot;: 1, &quot;push&quot;: &quot;(1,2,3)&quot;}, &quot;note&quot;: &quot;Diagonal to (1,2) at dist 3.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;r&quot;: 2, &quot;c&quot;: 2, &quot;return&quot;: 4}, &quot;note&quot;: &quot;Reached (2,2) in 4 cells!&quot;}]}"></div>
-<div data-run><script type="text/plain" class="starter">
-from collections import deque
-
-def shortest_path_binary_matrix(grid):
-    # BFS from (0,0) checking all 8 directions
-    pass
-</script><script type="text/plain" class="tests">
-assert shortest_path_binary_matrix([[0,1],[1,0]]) == 2
-assert shortest_path_binary_matrix([[0,0,0],[1,1,0],[1,1,0]]) == 4
-assert shortest_path_binary_matrix([[1,0],[0,0]]) == -1
-</script></div>
-<div data-hints="[&quot;If grid[0][0] == 1 or grid[n-1][n-1] == 1, return -1 immediately.&quot;, &quot;Push (0, 0, 1) (row, col, path_len) onto a deque and mark (0, 0) seen.&quot;, &quot;Explore all 8 neighbor offsets (dr, dc in {-1, 0, 1}); return d immediately when reaching (n-1, n-1).&quot;]"></div>
-<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
   <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: BFS Shortest Hops in Graph&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;BFS Shortest Path&quot;}, &quot;summary&quot;: &quot;Expand unweighted nodes ring-by-ring — first reach equals shortest distance.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at S (dist 1). Target is T.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;S&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;M1&quot;, &quot;x&quot;: 165, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;M2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;M3&quot;, &quot;x&quot;: 245, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;T&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90}], &quot;edges&quot;: [[&quot;S&quot;, &quot;M1&quot;], [&quot;S&quot;, &quot;M2&quot;], [&quot;M1&quot;, &quot;T&quot;], [&quot;M2&quot;, &quot;M3&quot;], [&quot;M3&quot;, &quot;T&quot;]], &quot;stack&quot;: [&quot;S&quot;], &quot;extra&quot;: &quot;wave 1&quot;}, {&quot;caption&quot;: &quot;Expand S → push M1 and M2 at dist 2.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;S&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;M1&quot;, &quot;x&quot;: 165, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=2&quot;}, {&quot;id&quot;: &quot;M2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 132, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;d=2&quot;}, {&quot;id&quot;: &quot;M3&quot;, &quot;x&quot;: 245, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;T&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90}], &quot;edges&quot;: [[&quot;S&quot;, &quot;M1&quot;, &quot;act&quot;], [&quot;S&quot;, &quot;M2&quot;, &quot;act&quot;], [&quot;M1&quot;, &quot;T&quot;], [&quot;M2&quot;, &quot;M3&quot;], [&quot;M3&quot;, &quot;T&quot;]], &quot;stack&quot;: [&quot;M1&quot;, &quot;M2&quot;], &quot;extra&quot;: &quot;wave 2&quot;}, {&quot;caption&quot;: &quot;Pop M1 → reaches T directly at dist 3! Stop early!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;S&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=1&quot;}, {&quot;id&quot;: &quot;M1&quot;, &quot;x&quot;: 165, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=2&quot;}, {&quot;id&quot;: &quot;M2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 132, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;d=2&quot;}, {&quot;id&quot;: &quot;M3&quot;, &quot;x&quot;: 245, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;T&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;d=3&quot;}], &quot;edges&quot;: [[&quot;S&quot;, &quot;M1&quot;, &quot;good&quot;], [&quot;S&quot;, &quot;M2&quot;], [&quot;M1&quot;, &quot;T&quot;, &quot;good&quot;], [&quot;M2&quot;, &quot;M3&quot;], [&quot;M3&quot;, &quot;T&quot;]], &quot;stack&quot;: [&quot;M2&quot;, &quot;T&quot;], &quot;extra&quot;: &quot;HIT T in 3 steps!&quot;}, {&quot;caption&quot;: &quot;Shortest path S → M1 → T (length 3) beats S → M2 → M3 → T (4)!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;S&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;M1&quot;, &quot;x&quot;: 165, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;M2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 132, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;M3&quot;, &quot;x&quot;: 245, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;T&quot;, &quot;x&quot;: 315, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}], &quot;edges&quot;: [[&quot;S&quot;, &quot;M1&quot;, &quot;good&quot;], [&quot;S&quot;, &quot;M2&quot;], [&quot;M1&quot;, &quot;T&quot;, &quot;good&quot;], [&quot;M2&quot;, &quot;M3&quot;], [&quot;M3&quot;, &quot;T&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = 3&quot;}]}"></div>
   <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> BFS explores strictly in order of hop count (d=1, d=2, d=3…). The very first moment you dequeue the destination, you are guaranteed to have the shortest path!</div>
-  <div class="tuf-app brute">
-    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(8^(n²))</span><span class="pill pill-space">Space: O(n²)</span></div>
-    <p>Backtracking DFS exploring all simple paths (use BFS instead!).</p>
-    <pre><code>from collections import deque
-def shortest_path_binary_matrix(grid):
-    n = len(grid)
-    if grid[0][0] or grid[-1][-1]: return -1
-    q = deque([(0, 0, 1)]); seen = {(0, 0)}
-    while q:
-        r, c, d = q.popleft()
-        if r == n - 1 and c == n - 1: return d
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                nr, nc = r + dr, c + dc
-                if 0 &lt;= nr &lt; n and 0 &lt;= nc &lt; n and not grid[nr][nc] and (nr, nc) not in seen:
-                    seen.add((nr, nc)); q.append((nr, nc, d + 1))
-    return -1</code></pre>
-  </div>
   <div class="tuf-app opt">
-    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n²)</span></div>
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n²)</span></div>
     <p>BFS guarantees the very first arrival at (n-1, n-1) is the shortest path.</p>
     <pre><code>from collections import deque
-
 def shortest_path_binary_matrix(grid):
     n = len(grid)
     if grid[0][0] == 1 or grid[n - 1][n - 1] == 1:
@@ -273,7 +218,7 @@ def shortest_path_binary_matrix(grid):
                     q.append((nr, nc, d + 1))
     return -1</code></pre>
   </div>
-  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting diagonal moves (using only 4 directions) returns -1 on valid diagonal paths like [[0,1],[1,0]]!</div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting diagonal moves (using only 4 directions) returns -1 on valid diagonal paths like [[0,1],[1,0]]!</div>
 </details>
 <!-- GM-DSA-END -->
 <hr class="sec-sep">
