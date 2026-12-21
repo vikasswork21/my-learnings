@@ -57,6 +57,16 @@
   <div class="svg-lab-note" id="p95-note">Make a prediction above, or toggle <b>Normal</b> vs <b>1 Retry Spike</b> and drag the Spike slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>When an AI app is slow or gives a weird answer, you can&#x27;t just print(&#x27;oops&#x27;). Observability logs a &#x27;trace&#x27; for every single request—showing every LLM call, tool run, token count, and millisecond spent, like an X-ray!</p>
+  <ul><li>Always track p50 (typical speed) AND p95/p99 (worst-case slow users)—averages hide pain!</li><li>A Trace = whole user request; each Span = one step inside it (retrieval, rerank, LLM call).</li><li>Assign a latency budget per step (e.g. RAG 150ms, LLM 1.2s) so you know immediately what got slow.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Trace &amp; Span&quot;, &quot;plain&quot;: &quot;Trace = full timeline of one request. Span = one timed sub-step inside that timeline.&quot;, &quot;ana&quot;: &quot;Like a food delivery tracker: Trace = whole order; Spans = Cooking, Packing, Driving.&quot;, &quot;ex&quot;: &quot;OpenTelemetry / Langfuse / LangSmith traces.&quot;}, {&quot;t&quot;: &quot;p95 Latency&quot;, &quot;plain&quot;: &quot;The response time that 95% of users are faster than (and the slowest 5% are slower than!).&quot;, &quot;ana&quot;: &quot;If 95 trips take &lt;1s and 5 take 12s, average looks fine—p95 reveals the pain!&quot;, &quot;ex&quot;: &quot;Always set alerts on p95, not average.&quot;}, {&quot;t&quot;: &quot;Monotonic Deque&quot;, &quot;plain&quot;: &quot;A deque kept strictly sorted (biggest at front) so finding the window max takes O(1).&quot;, &quot;ana&quot;: &quot;A team line where weaker newcomers push out nobody, but a superstar clears smaller folks behind them.&quot;, &quot;ex&quot;: &quot;Deque stores indices, NOT values!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the spans inside one traced RAG request:&quot;, &quot;steps&quot;: [&quot;Root Span: POST /chat received&quot;, &quot;Child Span: Hybrid search + rerank (120ms)&quot;, &quot;Child Span: LLM generation call (900ms)&quot;, &quot;Record tokens, cost, &amp; p95 latency metric&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-trace-zoom">
@@ -193,96 +203,94 @@ with tracer.start_as_current_span("rag_request") as root:
 </div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: monotonic deque / sliding window max)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+<h2>Coding Question · LC #1438 · Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1438 · Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit" data-diff="Easy-Med" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1438 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: monotonic decreasing <code>collections.deque</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Monotonic Deque (Sliding Window Maximum in O(n))</b><br>
-<b>Why not call <code>max(window)</code> on every slide?</b> Calling <code>max()</code> on a window of size <code>k</code> takes <b>O(n·k)</b>. A <b>Monotonic Decreasing Deque</b> stores <i>indices</i> of candidates in decreasing value order so the window maximum is always at <code>dq[0]</code> in <b>O(1)</b>!<br>
-<b>How it works in O(n) total:</b><br>
-1. Before pushing index <code>i</code>, pop from the <b>back</b> (<code>dq.pop()</code>) while <code>nums[dq[-1]] &lt;= nums[i]</code> (smaller older values can never be the max while <code>nums[i]</code> is in the window!).<br>
-2. Push <code>i</code> to the back: <code>dq.append(i)</code>.<br>
-3. If the front index fell outside the window (<code>dq[0] &lt;= i - k</code>), pop from the <b>front</b>: <code>dq.popleft()</code>.<br>
-4. Once <code>i &gt;= k - 1</code>, record <code>nums[dq[0]]</code>.<br>
-<b>Interview trigger:</b> “Maximum / minimum in every sliding window of size K in O(n)” → Monotonic Deque!<br>
-<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Monotonic decreasing deque">
-<defs><marker id="ad36p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad36p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Pop smaller tail: while dq and a[dq[-1]] &lt;= a[i]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.pop() · then dq.append(i)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Evict expired head: if dq[0] &lt;= i − k</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dq.popleft() (fell out of left edge)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Front dq[0] is max of window!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">each index pushed &amp; popped at most once → O(n)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given a list of request latencies <code>latencies</code> (ms) and window size <code>k</code>, write <code>max_window_latency(latencies, k)</code> returning a list of the maximum latency in each contiguous window of size <code>k</code> in <b>O(n)</b> time. Return <code>[]</code> if <code>k &lt;= 0</code> or <code>k &gt; len(latencies)</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]</code><br>  <code>max_window_latency([10, 20], 3)                   # []</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given nums and integer limit, return the length of the longest contiguous subarray where max(subarray) - min(subarray) &lt;= limit.<br>
+  <b>Example 1:</b> <code>longest_subarray([8, 2, 4, 7], 4) -&gt; 2</code> <span class="mut">([2, 4] and [4, 7] both have diff &lt;= 4 and length 2.)</span><br>
+  <b>Example 2:</b> <code>longest_subarray([10, 1, 2, 4, 7, 2], 5) -&gt; 4</code>
 </div>
-<pre><code>max_window_latency([120, 450, 300, 800, 200], 3)  # [450, 800, 800]
-max_window_latency([10, 20], 3)                   # []</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: longest_subarray([8, 2, 4, 7], 4)&quot;, &quot;code&quot;: [&quot;while max_q and max_q[-1] &lt; x: max_q.pop()&quot;, &quot;while min_q and min_q[-1] &gt; x: min_q.pop()&quot;, &quot;max_q.append(x); min_q.append(x)&quot;, &quot;while max_q[0] - min_q[0] &gt; limit:&quot;, &quot;    if max_q[0] == nums[l]: max_q.popleft()&quot;, &quot;    if min_q[0] == nums[l]: min_q.popleft()&quot;, &quot;    l += 1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;r&quot;: 0, &quot;max_q&quot;: [8], &quot;min_q&quot;: [8], &quot;best&quot;: 1}, &quot;note&quot;: &quot;Window [8]: diff=0 &lt;= 4.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;r&quot;: 1, &quot;l&quot;: 1, &quot;max_q&quot;: [2], &quot;min_q&quot;: [2]}, &quot;note&quot;: &quot;8-2=6 &gt; 4 → evict 8, slide l to 1.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;r&quot;: 2, &quot;max_q&quot;: [4], &quot;min_q&quot;: [2, 4], &quot;best&quot;: 2}, &quot;note&quot;: &quot;Window [2, 4]: diff=2 &lt;= 4 → best=2!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;r&quot;: 3, &quot;l&quot;: 2, &quot;max_q&quot;: [7], &quot;min_q&quot;: [4, 7], &quot;best&quot;: 2}, &quot;note&quot;: &quot;7-2=5 &gt; 4 → evict 2; [4,7] has len 2.&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import deque
+def longest_subarray(nums, limit):
+    # Maintain decreasing max-deque and increasing min-deque
+    pass
+</script><script type="text/plain" class="tests">
+assert longest_subarray([8, 2, 4, 7], 4) == 2
+assert longest_subarray([10, 1, 2, 4, 7, 2], 5) == 4
+assert longest_subarray([4, 2, 2, 2, 4, 4, 2, 2], 0) == 3
+</script></div>
+<div data-hints="[&quot;Keep max_q (monotonically decreasing) and min_q (monotonically increasing).&quot;, &quot;As r expands: pop smaller values from max_q back, pop larger values from min_q back, append nums[r] to both.&quot;, &quot;While max_q[0] - min_q[0] &gt; limit, evict matching nums[l] from the fronts and increment l.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Monotonic Deque (Window Max, limit=4)&quot;, &quot;mode&quot;: &quot;queue&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Monotonic Deque&quot;}, &quot;summary&quot;: &quot;Pop smaller items from the back so the deque front always holds the window max.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at [8, 2, 4, 7], limit=4. Push 8.&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [0, 0], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;8&quot;], &quot;extra&quot;: &quot;max=8, min=8 · diff=0 ✓&quot;}, {&quot;caption&quot;: &quot;Expand to 2: max=8, min=2 → diff=6 &gt; 4! Shrink left past 8.&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [0, 1], &quot;bad&quot;: [0], &quot;stack&quot;: [&quot;8&quot;, &quot;2&quot;], &quot;extra&quot;: &quot;diff=6 &gt; 4 · evict 8&quot;}, {&quot;caption&quot;: &quot;Now window=[2, 4]: diff=2 ≤ 4! Deque front=4.&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [1, 2], &quot;good&quot;: [1, 2], &quot;stack&quot;: [&quot;4&quot;], &quot;extra&quot;: &quot;pop 2 (4&gt;2) · len=2 ✓&quot;}, {&quot;caption&quot;: &quot;Expand to 7: window=[2, 4, 7] → diff=5 &gt; 4! Evict 2, keep [4, 7].&quot;, &quot;items&quot;: [8, 2, 4, 7], &quot;window&quot;: [2, 3], &quot;good&quot;: [2, 3], &quot;stack&quot;: [&quot;7&quot;], &quot;extra&quot;: &quot;diff=3 ≤ 4 · ANSWER len=2&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Keep one decreasing deque (front = window max) and one increasing deque (front = window min). Whenever max - min &gt; limit, shrink the left edge and pop expired fronts.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Expand each starting index tracking running min and max.</p>
+    <pre><code>def longest_subarray(nums, limit):
+    best = 0
+    for i in range(len(nums)):
+        lo = hi = nums[i]
+        for j in range(i, len(nums)):
+            lo = min(lo, nums[j]); hi = max(hi, nums[j])
+            if hi - lo &gt; limit: break
+            best = max(best, j - i + 1)
+    return best</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Twin monotonic deques track window max and min in O(1) amortized time.</p>
+    <pre><code>from collections import deque
 
-def max_window_latency(latencies, k):
-    pass</script>
-<script type="text/plain" class="tests">assert max_window_latency([120, 450, 300, 800, 200], 3) == [450, 800, 800], "peaks"
-assert max_window_latency([5, 4, 3, 2, 1], 2) == [5, 4, 3, 2], "strictly decreasing"
-assert max_window_latency([10, 20], 3) == [], "k > n"
-assert max_window_latency([99], 1) == [99], "k=1"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Store <i>indices</i> in <code>dq = deque()</code>. Maintain decreasing values at those indices, drop <code>dq[0]</code> if <code>dq[0] &lt;= i - k</code>, and append <code>latencies[dq[0]]</code> once <code>i &gt;= k - 1</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
-<pre><code>from collections import deque
-
-def max_window_latency(latencies, k):
-    if k &lt;= 0 or k &gt; len(latencies):
-        return []
-    dq, out = deque(), []
-    for i, val in enumerate(latencies):
-        while dq and latencies[dq[-1]] &lt;= val:
-            dq.pop()
-        dq.append(i)
-        if dq[0] &lt;= i - k:
-            dq.popleft()
-        if i &gt;= k - 1:
-            out.append(latencies[dq[0]])
-    return out</code></pre>
-<ol>
-<li><b>Store indices, not values,</b> so you can tell in O(1) when the front element has slid out of the window (<code>dq[0] &lt;= i - k</code>).</li>
-<li><b>Amortized O(1) per step</b> because every index enters and leaves <code>dq</code> at most once.</li>
-<li><b>Cost:</b> O(n) time and O(k) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_window_latency([120,450,300,800,200], 3)">
-<defs><marker id="ad36t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad36t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0(120), i=1(450 pops 120), i=2(300)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dq=[1, 2] → out=[450]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3(800): pops 300 &amp; 450 → dq=[3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">out=[450, 800]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4(200): 3 &gt; 4−3=1 (still valid) → dq=[3, 4]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">out=[450, 800, 800]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
-</div>
+def longest_subarray(nums, limit):
+    max_q, min_q = deque(), deque()     # front = window max / min
+    l = best = 0
+    for r, x in enumerate(nums):
+        while max_q and max_q[-1] &lt; x: max_q.pop()
+        while min_q and min_q[-1] &gt; x: min_q.pop()
+        max_q.append(x); min_q.append(x)
+        while max_q[0] - min_q[0] &gt; limit:
+            if max_q[0] == nums[l]: max_q.popleft()
+            if min_q[0] == nums[l]: min_q.popleft()
+            l += 1                      # shrink left edge
+        best = max(best, r - l + 1)
+    return best</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using strict `&lt;` instead of `&lt;=` when popping ties removes duplicate copies too early! Keep ties in the deque.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is the relationship between a Trace and a Span?","o":["They are unrelated","A Trace is the full request; Spans are the timed child steps inside it","A Span contains multiple Traces","Traces only measure GPU RAM"],"a":1,"e":"One trace_id groups all spans (retrieve, rerank, LLM, tool) of a single request."},{"q":"Why monitor p95 latency instead of only mean latency?","o":["Mean is harder to compute","Mean hides slow tail spikes that hurt 1 in 20 real users","p95 is always smaller","p95 ignores timeouts"],"a":1,"e":"Tail percentiles expose slow outliers caused by retries or huge prompts."},{"q":"What must happen before exporting user prompts and tool arguments to trace logs?","o":["Convert to XML","Scrub PII and secrets (emails, phone numbers, API keys)","Increase temperature","Disable spans"],"a":1,"e":"Logs are shared across teams—never leak raw PII or credentials into traces."},{"q":"Why does the monotonic deque store indices instead of raw values?","o":["Python deques only hold ints","Indices let us check in O(1) when the front element has slid past i - k","Values cannot be compared","To use O(n²) space"],"a":1,"e":"Index comparison (dq[0] <= i - k) expires out-of-window elements cleanly."}]'></div>

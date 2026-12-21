@@ -65,6 +65,16 @@
   <div class="svg-lab-note" id="fn-note">Make a prediction above, then toggle between <b>2-Stage Funnel</b> and <b>1-Stage Cross-Encoder</b> or drag Stage-1 K.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>RAG (Retrieval-Augmented Generation) is simply &#x27;open-book exam mode&#x27; for an LLM. Instead of making the AI guess from memory, you look up the best matching pages FIRST, re-rank them carefully, and ask the AI to answer with citations!</p>
+  <ul><li>Step 1 Retrieve fast (grab top 20 candidate chunks using hybrid search).</li><li>Step 2 Rerank accurately (a slower, smarter reranker picks the TRUE best 5).</li><li>Step 3 Generate with inline citations ([Source 1]) so users can verify every claim!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;RAG&quot;, &quot;plain&quot;: &quot;Retrieval-Augmented Generation — fetching real documents first and pasting them into the prompt before asking the LLM.&quot;, &quot;ana&quot;: &quot;Giving a smart student the textbook open to the exact right page before the exam.&quot;, &quot;ex&quot;: &quot;Internal company help-desk bot quoting HR docs.&quot;}, {&quot;t&quot;: &quot;Reranker&quot;, &quot;plain&quot;: &quot;A second-stage scorer that reads the question + each chunk together to sort the top candidates more accurately.&quot;, &quot;ana&quot;: &quot;First scanning book spines fast (retriever), then skimming the top 20 pages closely (reranker).&quot;, &quot;ex&quot;: &quot;Cohere Rerank or a cross-encoder model.&quot;}, {&quot;t&quot;: &quot;Citation&quot;, &quot;plain&quot;: &quot;Tagging each sentence of the AI&#x27;s answer with the exact source chunk/page it came from.&quot;, &quot;ana&quot;: &quot;Like footnotes in a school report so teachers can fact-check.&quot;, &quot;ex&quot;: &quot;&#x27;Refunds take 5 days [doc_3, p.2].&#x27;&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 stages of a Production RAG Pipeline:&quot;, &quot;steps&quot;: [&quot;Retrieve top 20 candidate chunks (fast search)&quot;, &quot;Rerank candidates down to the best 5&quot;, &quot;Build grounded prompt with numbered sources&quot;, &quot;Generate answer with inline citations&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d24-schema">
@@ -241,102 +251,83 @@ print(model.invoke(msgs).content)</code></pre>
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: merging k sorted lists with <code>heapq</code>)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log k)</span>
-  <span class="pill pill-space">Optimal Space: O(k)</span>
+<h2>Coding Question · LC #973 · K Closest Points to Origin</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #973 · K Closest Points to Origin" data-diff="Easy-Med" data-xp="15" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #973 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: <code>heapq</code> k-way merge on sorted lists. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — K-Way Merge with Python <code>heapq</code></b><br>
-<b>What is K-Way Merge?</b> You have <code>k</code> already-sorted lists (e.g., results from <code>k</code> retriever shards) and want the global top <code>limit</code> items without concatenating and re-sorting everything in <b>O(N log N)</b>.<br>
-<b>How <code>heapq</code> solves it in O(limit · log k):</b><br>
-• Push the first item of each non-empty list into a min-heap as <code>(-score, list_idx, item_idx, doc_id)</code>.<br>
-• Pop the best item, append <code>doc_id</code> to output, and push the <i>next</i> item from that same list!<br>
-<b>Interview trigger:</b> “Merge K sorted lists / streams / top-N from K shards” → K-Way Merge Heap in <b>O(N log k)</b>.<br>
-<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: K-way merge using heapq">
-<defs><marker id="ad24p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad24p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push head (index 0) of each non-empty shard</text><text x="185" y="50" text-anchor="middle" font-size="11.5">tuple: (-score, doc_id, shard_i, item_j)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop best, append doc_id (skipping seen)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">stop once len(out) == limit or heap empty</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push shard_i[item_j + 1] if it exists</text><text x="185" y="202" text-anchor="middle" font-size="11.5">heap size never exceeds k shards!</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> You receive <code>shards</code>, a list of sorted lists (each item is <code>(score, doc_id)</code> sorted <b>descending</b> by score). Write <code>merge_top_docs(shards, limit)</code> using <code>heapq</code> to return up to <code>limit</code> unique <code>doc_id</code>s in descending score order (break ties alphabetically by <code>doc_id</code>). If a <code>doc_id</code> appears in multiple shards, keep its highest-scoring occurrence only.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+<div class="gm-topic">
+  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
+h = []
+for x in nums:
+    heapq.heappush(h, x)
+    if len(h) &gt; k:
+        heapq.heappop(h)
+return h  # Top K largest!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
+heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>s1 = [(0.92, &quot;d1&quot;), (0.75, &quot;d3&quot;)]</code><br>  <code>s2 = [(0.88, &quot;d2&quot;), (0.75, &quot;d1&quot;)]</code><br>  <code>merge_top_docs([s1, s2], 3)  # [&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of 2D points [[x, y], ...] and integer k, return the k closest points to the origin (0, 0) (in any order).<br>
+  <b>Example 1:</b> <code>k_closest([[1, 3], [-2, 2]], 1) -&gt; [[-2, 2]]</code> <span class="mut">(Squared distances: 10 vs 8; [-2, 2] is closer.)</span><br>
+  <b>Example 2:</b> <code>k_closest([[3, 3], [5, -1], [-2, 4]], 2) -&gt; [[3, 3], [-2, 4]]</code>
 </div>
-<pre><code>s1 = [(0.92, "d1"), (0.75, "d3")]
-s2 = [(0.88, "d2"), (0.75, "d1")]
-merge_top_docs([s1, s2], 3)  # ["d1", "d2", "d3"]</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: k_closest([[1,3], [-2,2], [0,1]], 2)&quot;, &quot;code&quot;: [&quot;h = []&quot;, &quot;for x, y in points:&quot;, &quot;    heapq.heappush(h, (-(x*x + y*y), [x, y]))&quot;, &quot;    if len(h) &gt; k: heapq.heappop(h)&quot;, &quot;return [pt for _, pt in h]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;pt&quot;: [1, 3], &quot;d2&quot;: 10}, &quot;note&quot;: &quot;Push (-10, [1,3]).&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;pt&quot;: [-2, 2], &quot;d2&quot;: 8}, &quot;note&quot;: &quot;Push (-8, [-2,2]). Size=2.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;pt&quot;: [0, 1], &quot;d2&quot;: 1, &quot;evicted&quot;: [1, 3]}, &quot;note&quot;: &quot;Size 3 &gt; 2 → pop farthest [1,3] (d²=10).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: [[-2, 2], [0, 1]]}, &quot;note&quot;: &quot;Return 2 closest points!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import heapq
 
-<div data-run>
-<script type="text/plain" class="starter">import heapq
+def k_closest(points, k):
+    # Compare x*x + y*y without sqrt using a bounded heap of size k
+    pass
+</script><script type="text/plain" class="tests">
+assert sorted(k_closest([[1, 3], [-2, 2]], 1)) == [[-2, 2]]
+assert sorted(k_closest([[3, 3], [5, -1], [-2, 4]], 2)) == [[-2, 4], [3, 3]]
+assert k_closest([[0, 0]], 1) == [[0, 0]]
+</script></div>
+<div data-hints="[&quot;You never need math.sqrt — x² + y² preserves exact distance ordering!&quot;, &quot;Push (-(x*x + y*y), [x, y]) onto a heap (max-heap behavior via negation).&quot;, &quot;Whenever len(h) &gt; k, pop the farthest point. Return [pt for _, pt in h].&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Top-K Ranking with Heap (k = 2)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log k)&quot;, &quot;space&quot;: &quot;O(k)&quot;, &quot;approach&quot;: &quot;Bounded Heap&quot;}, &quot;summary&quot;: &quot;Compare squared distances d² = x² + y² (no sqrt needed) and keep the K smallest.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Candidate squared distances: d²=10, d²=2, d²=25, d²=5. Need top k=2.&quot;, &quot;items&quot;: [10, 2, 25, 5], &quot;active&quot;: [0], &quot;extra&quot;: &quot;k = 2 smallest&quot;}, {&quot;caption&quot;: &quot;Push 10 and 2 into heap (max on top so we can evict worst).&quot;, &quot;items&quot;: [10, 2], &quot;active&quot;: [0], &quot;extra&quot;: &quot;worst kept = 10&quot;}, {&quot;caption&quot;: &quot;See 25: 25 &gt; worst kept (10) → discard immediately!&quot;, &quot;items&quot;: [10, 2], &quot;bad&quot;: [0], &quot;extra&quot;: &quot;skip 25 (worse than 10)&quot;}, {&quot;caption&quot;: &quot;See 5: 5 &lt; 10 → evict 10, insert 5! Heap holds [5, 2].&quot;, &quot;items&quot;: [5, 2], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;evict 10 · keep [5, 2]&quot;}, {&quot;caption&quot;: &quot;Return the 2 closest items (distances 2 and 5)!&quot;, &quot;items&quot;: [2, 5], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;ANSWER = 2 closest&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Push (score, item) tuples into a bounded heap of size K so you keep only the best K candidates without fully sorting all N points.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Sort every point by squared distance and slice [:k].</p>
+    <pre><code>def k_closest(points, k):
+    return sorted(points, key=lambda p: p[0]*p[0] + p[1]*p[1])[:k]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
+    <p>Maintain a negated-distance heap of size k so farthest points get evicted immediately.</p>
+    <pre><code>import heapq
 
-def merge_top_docs(shards, limit):
-    pass</script>
-<script type="text/plain" class="tests">s1 = [(0.92, "d1"), (0.75, "d3")]
-s2 = [(0.88, "d2"), (0.75, "d1")]
-assert merge_top_docs([s1, s2], 3) == ["d1", "d2", "d3"], "dedupe and merge"
-assert merge_top_docs([[(0.5, "b")], [(0.5, "a")]], 2) == ["a", "b"], "tie breaks alphabetically"
-assert merge_top_docs([[], s2], 1) == ["d2"], "empty shard"
-assert merge_top_docs([s1], 0) == [], "limit 0"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Push <code>(-score, doc_id, si, 0)</code> for each non-empty shard <code>si</code>. Pop, if <code>doc_id</code> not in <code>seen</code> add it to <code>seen</code> and <code>out</code>, and push index <code>ij + 1</code> from shard <code>si</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
-<pre><code>import heapq
-
-def merge_top_docs(shards, limit):
-    if limit &lt;= 0:
-        return []
-    h = []
-    for si, sh in enumerate(shards):
-        if sh:
-            sc, did = sh[0]
-            heapq.heappush(h, (-sc, did, si, 0))
-    out, seen = [], set()
-    while h and len(out) &lt; limit:
-        neg_sc, did, si, ij = heapq.heappop(h)
-        if did not in seen:
-            seen.add(did)
-            out.append(did)
-        if ij + 1 &lt; len(shards[si]):
-            sc2, did2 = shards[si][ij + 1]
-            heapq.heappush(h, (-sc2, did2, si, ij + 1))
-    return out</code></pre>
-<ol>
-<li><b>Negate score for min-heap</b> so highest score pops first, and <code>did</code> breaks ties alphabetically.</li>
-<li><b>Deduplicate on pop.</b> Since scores are popped descending, the first time a <code>doc_id</code> pops is guaranteed to be its highest score.</li>
-<li><b>Cost:</b> O((limit + duplicates) · log k) time and O(k + limit) space for <code>k</code> shards.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_top_docs">
-<defs><marker id="ad24t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad24t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init heap: (-0.92,"d1",0,0), (-0.88,"d2",1,0)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop "d1" (0.92) → out=["d1"] → push (-0.75,"d3",0,1)</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d2" (0.88) → out=["d1","d2"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">push (-0.75,"d1",1,1)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop "d1" (in seen → skip!) → Pop "d3" (0.75)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(out) == 3 → return ["d1", "d2", "d3"]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
-</div>
+def k_closest(points, k):
+    h = []                              # max-heap via negated squared dist
+    for x, y in points:
+        d2 = x * x + y * y              # skip slow sqrt
+        heapq.heappush(h, (-d2, [x, y]))
+        if len(h) &gt; k:                  # drop worst kept point
+            heapq.heappop(h)
+    return [pt for _, pt in h]</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> If two points tie on distance, comparing raw dicts or objects crashes Python tuples — [x, y] lists compare cleanly (or include an index tiebreaker).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use a cross-encoder reranker after hybrid retrieval?","o":["It is faster than HNSW","It scores (query, chunk) pairs together with full attention for higher precision on the top 30","It replaces chunking","It lowers embedding dimensions"],"a":1,"e":"Bi-encoders retrieve top-30 fast; cross-encoders rerank those 30 accurately down to top-5."},{"q":"Why verify cited [doc_id] tags in Python after generation?","o":["Models sometimes invent plausible-looking IDs that were not retrieved","Python requires regex on all strings","To increase temperature","To skip metadata"],"a":0,"e":"A quick ID check guarantees citations point to real retrieved chunks."},{"q":"Why does a multi-turn RAG chatbot need query rewriting?","o":["To shorten the system prompt","Follow-up questions like “What about India?” lack context for vector search unless rewritten","To disable BM25","To avoid embeddings"],"a":1,"e":"Rewriting turns elliptical follow-ups into standalone search queries."},{"q":"What is the heap size in a K-way merge of K sorted shards?","o":["O(N²)","O(N)","At most K (one head element per shard)","O(1)"],"a":2,"e":"Only the current head of each non-empty shard sits in the heap at any time."}]'></div>

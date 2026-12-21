@@ -21,6 +21,16 @@
 <h2>1 · The gist</h2>
 <div class="box key">Yesterday you built the loop and tested it with a fake model. Today you point it at <mark>real messy receipts</mark> and <mark>measure</mark>: how many came back correct, how many were valid but wrong, how many failed. You group the failures, <mark>change one thing</mark>, and re-run. Then you wrap it in a CLI, write the real numbers into the README and <mark>ship v0.1</mark>.</div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Never tweak prompts by gut feeling! Run your saved eval set, group every failure by type (dates, amounts, categories), fix the BIGGEST bar first, and re-run to prove your score actually went up.</p>
+  <ul><li>Baseline first: write down your starting score before touching anything.</li><li>One change at a time: if you change 3 things and the score drops, you won&#x27;t know which one caused it.</li><li>Keep every win, undo every drop—that&#x27;s real AI engineering!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Baseline&quot;, &quot;plain&quot;: &quot;Your very first measured score before making any improvements.&quot;, &quot;ana&quot;: &quot;Like stepping on the scale on Day 1 of a fitness plan.&quot;, &quot;ex&quot;: &quot;Baseline: 5/10 correct receipts.&quot;}, {&quot;t&quot;: &quot;Exact Match&quot;, &quot;plain&quot;: &quot;Whether the extracted answer matches the expected gold answer identically.&quot;, &quot;ana&quot;: &quot;Like grading a math quiz where 42 only matches 42.&quot;, &quot;ex&quot;: &quot;date=&#x27;2026-01-05&#x27; == expected[&#x27;date&#x27;]&quot;}, {&quot;t&quot;: &quot;Failure Bucket&quot;, &quot;plain&quot;: &quot;Grouping wrong answers by the reason they failed so you know what to fix first.&quot;, &quot;ana&quot;: &quot;Sorting laundry errors into &#x27;shrunk&#x27;, &#x27;torn&#x27;, and &#x27;stained&#x27;.&quot;, &quot;ex&quot;: &quot;4 date flips, 2 comma errors, 1 category error.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps of the Eval-Driven Improvement loop:&quot;, &quot;steps&quot;: [&quot;Run eval set to get baseline score&quot;, &quot;Group failed cases by error type&quot;, &quot;Fix the #1 biggest failure type (one change!)&quot;, &quot;Re-run eval set and compare to baseline&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: run the eval set, score each receipt, group the failures, change one thing, re-run and compare">
@@ -199,210 +209,81 @@
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> My receipt extractor passed Pydantic validation 8/10 times, but still got 3/10 wrong on real receipts (valid ≠ correct). <b>Task:</b> Improve real-world accuracy without guessing. <b>Action:</b> I grouped failures by type (dates read as MM/DD vs DD/MM, comma-formatted amounts), fixed the biggest bucket one change at a time, and added fake-model unit tests for regressions. <b>Result:</b> Accuracy jumped measurably from 5/10 to 7/10+ with a repeatable eval CLI.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: score an eval run</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1207 · Unique Number of Occurrences</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1207 · Unique Number of Occurrences" data-diff="Easy" data-xp="15" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1207 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/unique-number-of-occurrences/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · this is the report behind your README numbers. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Bucketing &amp; Rate Aggregation (<code>dict</code> Counters)</b><br>
-<b>What is Bucketing?</b> Grouping items into mutually exclusive categories (<code>failed</code>, <code>valid_but_wrong</code>, <code>correct</code>) in one <b>O(n)</b> pass using a fixed-key <code>dict</code>.<br>
-<b>Python operations:</b><br>
-• Initialize: <code>counts = {"correct": 0, "valid_but_wrong": 0, "failed": 0}</code><br>
-• Safe rate: <code>round(counts["correct"] / total, 2) if total else 0.0</code> (prevents <code>ZeroDivisionError</code>)<br>
-<b>Interview Pattern — <i>Single-Pass Bucketed Aggregation</i>:</b> Check mutually exclusive conditions in strict priority order (<code>if not ok</code> → <code>elif != expected</code> → <code>else</code>).<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bucketed eval aggregation">
-<defs><marker id="ad13p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad13p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Run extract(case["text"], ask, max_tries)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">reuse Day 12’s bounded retry loop</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Bucket into 3 mutually exclusive counts</text><text x="185" y="126" text-anchor="middle" font-size="11.5">failed → valid_but_wrong → correct</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Compute pass_rate = round(correct / total, 2)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return 0.0 safely when cases is empty</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Yesterday’s <code>validate</code> and <code>extract</code> are given. Write <code>run_eval(cases, ask, max_tries=2)</code>. Each case is a dict with <code>"text"</code> and <code>"expected"</code>. Run <code>extract</code> on every case and return a dict with <code>correct</code>, <code>valid_but_wrong</code>, <code>failed</code>, <code>total</code> and <code>pass_rate</code>. A case is <b>failed</b> if extraction did not succeed, <b>valid but wrong</b> if it succeeded but the data differs from <code>expected</code>, and <b>correct</b> otherwise. <code>pass_rate</code> is <code>correct / total</code> rounded to 2 decimals, or <code>0.0</code> when there are no cases.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code># the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2</code><br>  <code>run_eval(cases, ask)</code><br>  <code># {&quot;correct&quot;: 2, &quot;valid_but_wrong&quot;: 1, &quot;failed&quot;: 1, &quot;total&quot;: 4, &quot;pass_rate&quot;: 0.5}</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of integers arr, return True if the number of occurrences of each unique value in the array is itself unique, and False otherwise.<br>
+  <b>Example 1:</b> <code>unique_occurrences([1, 2, 2, 1, 1, 3]) -&gt; True</code> <span class="mut">(Counts are 1→3, 2→2, 3→1 — all counts are distinct.)</span><br>
+  <b>Example 2:</b> <code>unique_occurrences([1, 2]) -&gt; False</code>
 </div>
-<pre><code>cases = [{"text": "t1", "expected": good1}, {"text": "t2", "expected": good2},
-         {"text": "t3", "expected": good1}, {"text": "t4", "expected": good2}]
-# the fake model gives: t1 good1 (right) / t2 a wrong amount / t3 bad twice / t4 bad then good2
-run_eval(cases, ask)
-# {"correct": 2, "valid_but_wrong": 1, "failed": 1, "total": 4, "pass_rate": 0.5}
-run_eval(cases, ask, max_tries=1)      # t4 can no longer be fixed on a second try
-# {"correct": 1, "valid_but_wrong": 1, "failed": 2, "total": 4, "pass_rate": 0.25}
-run_eval([], ask)                      # {"correct": 0, "valid_but_wrong": 0, "failed": 0, "total": 0, "pass_rate": 0.0}</code></pre>
-<div data-run><script type="text/plain" class="starter">import re
-from datetime import date
-
-CATEGORIES = {"food", "travel", "shopping", "other"}
-
-def validate(data):
-    if not isinstance(data, dict):
-        return ["reply must be an object"]
-    errors = []
-    merchant = data.get("merchant")
-    if not isinstance(merchant, str) or not merchant.strip():
-        errors.append("merchant: must be non-empty text")
-    paid_on = data.get("paid_on")
-    ok_date = False
-    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
-        try:
-            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
-            ok_date = True
-        except ValueError:
-            pass
-    if not ok_date:
-        errors.append("paid_on: expected a real date like 2026-11-12")
-    amount = data.get("amount")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
-        errors.append("amount: expected a number above 0")
-    category = data.get("category")
-    if not isinstance(category, str) or category not in CATEGORIES:
-        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
-    return errors
-
-def extract(text, ask, max_tries=2):
-    if max_tries < 1:
-        raise ValueError("max_tries must be at least 1")
-    errors = []
-    for attempt in range(1, max_tries + 1):
-        reply = ask(text, errors)
-        errors = validate(reply)
-        if not errors:
-            return {"ok": True, "data": reply, "tries": attempt}
-    return {"ok": False, "errors": errors, "tries": max_tries}
-
-def run_eval(cases, ask, max_tries=2):
-    pass</script><script type="text/plain" class="tests">good1 = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
-good2 = {"merchant": "Metro", "paid_on": "2026-11-20", "amount": 35.5, "category": "travel"}
-bad = dict(good1, paid_on="12 Nov 2026")
-
-def table_ask(table):
-    used = {}
-    def ask(text, errors):
-        used[text] = used.get(text, 0) + 1
-        return table[text][used[text] - 1]
-    ask.used = used
-    return ask
-
-cases = [{"text": "t1", "expected": good1}, {"text": "t2", "expected": good2},
-         {"text": "t3", "expected": good1}, {"text": "t4", "expected": good2}]
-table = {"t1": [good1], "t2": [dict(good2, amount=355)], "t3": [bad, bad], "t4": [bad, good2]}
-
-ask = table_ask(table)
-assert run_eval(cases, ask) == {"correct": 2, "valid_but_wrong": 1, "failed": 1, "total": 4, "pass_rate": 0.5}, "default max_tries is 2"
-assert ask.used == {"t1": 1, "t2": 1, "t3": 2, "t4": 2}, "each case calls the model only as often as needed, at most max_tries"
-
-ask = table_ask(table)
-assert run_eval(cases, ask, max_tries=1) == {"correct": 1, "valid_but_wrong": 1, "failed": 2, "total": 4, "pass_rate": 0.25}, "max_tries is passed to extract"
-
-assert run_eval([], table_ask({})) == {"correct": 0, "valid_but_wrong": 0, "failed": 0, "total": 0, "pass_rate": 0.0}, "empty eval set"
-
-ask = table_ask({"a": [good1], "b": [good2]})
-r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good2}], ask)
-assert r["pass_rate"] == 1.0 and r["correct"] == 2, "all correct"
-
-ask = table_ask({"a": [dict(good1, amount=1)], "b": [dict(good2, category="other")], "c": [dict(good1, merchant="X")]})
-r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good2}, {"text": "c", "expected": good1}], ask)
-assert r["valid_but_wrong"] == 3 and r["correct"] == 0 and r["pass_rate"] == 0.0, "valid but wrong is not correct"
-
-ask = table_ask({"a": [good1], "b": [bad, bad], "c": [good1]})
-r = run_eval([{"text": "a", "expected": good1}, {"text": "b", "expected": good1}, {"text": "c", "expected": good1}], ask)
-assert r["pass_rate"] == 0.67, "2 of 3 rounds to 0.67"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Start a counts dict with the three outcomes at zero. For each case call extract(case["text"], ask, max_tries). Check failed first, because the data only exists when extraction succeeded. Then compare result["data"] with case["expected"]. After the loop add total, and compute pass_rate only when total is not zero.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import re
-from datetime import date
-
-CATEGORIES = {"food", "travel", "shopping", "other"}
-
-def validate(data):
-    if not isinstance(data, dict):
-        return ["reply must be an object"]
-    errors = []
-    merchant = data.get("merchant")
-    if not isinstance(merchant, str) or not merchant.strip():
-        errors.append("merchant: must be non-empty text")
-    paid_on = data.get("paid_on")
-    ok_date = False
-    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
-        try:
-            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
-            ok_date = True
-        except ValueError:
-            pass
-    if not ok_date:
-        errors.append("paid_on: expected a real date like 2026-11-12")
-    amount = data.get("amount")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount &lt;= 0:
-        errors.append("amount: expected a number above 0")
-    category = data.get("category")
-    if not isinstance(category, str) or category not in CATEGORIES:
-        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
-    return errors
-
-def extract(text, ask, max_tries=2):
-    if max_tries &lt; 1:
-        raise ValueError("max_tries must be at least 1")
-    errors = []
-    for attempt in range(1, max_tries + 1):
-        reply = ask(text, errors)
-        errors = validate(reply)
-        if not errors:
-            return {"ok": True, "data": reply, "tries": attempt}
-    return {"ok": False, "errors": errors, "tries": max_tries}
-
-def run_eval(cases, ask, max_tries=2):
-    counts = {"correct": 0, "valid_but_wrong": 0, "failed": 0}
-    for case in cases:
-        result = extract(case["text"], ask, max_tries)
-        if not result["ok"]:
-            counts["failed"] += 1
-        elif result["data"] != case["expected"]:
-            counts["valid_but_wrong"] += 1
-        else:
-            counts["correct"] += 1
-    total = len(cases)
-    counts["total"] = total
-    counts["pass_rate"] = round(counts["correct"] / total, 2) if total else 0.0
-    return counts</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>It reuses yesterday’s function.</b> <code>run_eval</code> adds no model logic. It calls <code>extract</code> once per case and classifies what came back.</li>
-<li><b>Three outcomes, checked in order.</b> First “did extraction succeed?”, because <code>result["data"]</code> does not exist on a failure. Then “does the data match what we expected?”. Everything left is correct.</li>
-<li><b>Valid but wrong gets its own count.</b> This is the group validation cannot see (Day 10), and the one a reviewer will ask about.</li>
-<li><b>Pass the cap through.</b> <code>max_tries</code> goes to <code>extract</code>, so you can compare one try against two and see how much retries are worth.</li>
-<li><b>Edge cases.</b> An empty list gives zeros and <code>0.0</code>, because dividing by zero is avoided. Two of three correct gives <code>0.67</code> after rounding.</li>
-<li><b>Cost:</b> one pass over the cases, so the work is proportional to the number of cases. The real cost is model calls: up to <code>cases × max_tries</code> calls per eval run, which is why a small, well-chosen eval set is worth keeping.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: run_eval on 4 cases">
-<defs><marker id="ad13t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad13t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t1 → correct · t2 → valid_but_wrong</text><text x="185" y="46" text-anchor="middle" font-size="11.5">counts: correct=1, valid_but_wrong=1, failed=0</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t3 → failed (2 tries) · t4 → correct (on try 2)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">counts: correct=2, valid_but_wrong=1, failed=1</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Final: total=4, pass_rate=round(2/4, 2) = 0.5</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns full 5-key summary dict</text>
-</svg>
-<div class="box why"><b>Where this goes:</b> the dict it returns is the “7 of 10 correct” line in your README, and next weekend’s API can expose the same numbers.</div>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: unique_occurrences([1, 2, 2, 1, 1, 3])&quot;, &quot;code&quot;: [&quot;counts = {}&quot;, &quot;for x in arr:&quot;, &quot;    counts[x] = counts.get(x, 0) + 1&quot;, &quot;vals = counts.values()&quot;, &quot;return len(vals) == len(set(vals))&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;counts&quot;: {&quot;1&quot;: 3, &quot;2&quot;: 2, &quot;3&quot;: 1}}, &quot;note&quot;: &quot;Counted every number in arr.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;vals&quot;: [3, 2, 1]}, &quot;note&quot;: &quot;Extracted counts: 3, 2, 1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;set&quot;: &quot;{3, 2, 1}&quot;, &quot;return&quot;: true}, &quot;note&quot;: &quot;3 == 3 → every count is unique!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def unique_occurrences(arr):
+    # Count frequencies in a dict, then check uniqueness with a set
+    pass
+</script><script type="text/plain" class="tests">
+assert unique_occurrences([1, 2, 2, 1, 1, 3]) is True
+assert unique_occurrences([1, 2]) is False
+assert unique_occurrences([-3, 0, 1, -3, 1, 1, 1, -3, 10, 0]) is True
+assert unique_occurrences([]) is True
+</script></div>
+<div data-hints="[&quot;Build counts = {} mapping each value in arr to how many times it appears.&quot;, &quot;Extract freq_values = counts.values().&quot;, &quot;If every frequency is distinct, len(set(freq_values)) == len(freq_values).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Frequency Map + Uniqueness Set&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Dict + Set&quot;}, &quot;summary&quot;: &quot;Count labels first, then verify every count appears only once using a set.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Scan labels [1, 2, 2, 1, 1, 3] and count occurrences.&quot;, &quot;items&quot;: [1, 2, 2, 1, 1, 3], &quot;active&quot;: [0, 1, 2], &quot;map&quot;: {&quot;1&quot;: 1, &quot;2&quot;: 2}, &quot;extra&quot;: &quot;counting…&quot;}, {&quot;caption&quot;: &quot;Finish counting: 1→3 times, 2→2 times, 3→1 time.&quot;, &quot;items&quot;: [1, 2, 2, 1, 1, 3], &quot;good&quot;: [0, 1, 2, 3, 4, 5], &quot;map&quot;: {&quot;1&quot;: 3, &quot;2&quot;: 2, &quot;3&quot;: 1}, &quot;extra&quot;: &quot;3 unique labels&quot;}, {&quot;caption&quot;: &quot;Extract counts [3, 2, 1] and add to seen-counts set.&quot;, &quot;items&quot;: [3, 2, 1], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;3&quot;], &quot;extra&quot;: &quot;checking counts&quot;}, {&quot;caption&quot;: &quot;Add 2 and 1 — zero collisions! Set has 3 items.&quot;, &quot;items&quot;: [3, 2, 1], &quot;good&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;3&quot;, &quot;2&quot;, &quot;1&quot;], &quot;extra&quot;: &quot;len(set) = 3 == len(map)&quot;}, {&quot;caption&quot;: &quot;Every count is unique → return True!&quot;, &quot;items&quot;: [3, 2, 1], &quot;good&quot;: [0, 1, 2], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Step 1 counts how often each label appears using a dict. Step 2 puts all counts into a set — if no two labels share a count, len(set) == len(dict).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Collect frequencies and compare all pairs for duplicates.</p>
+    <pre><code>def unique_occurrences(arr):
+    vals = []
+    for x in set(arr):
+        vals.append(arr.count(x))
+    for i in range(len(vals)):
+        for j in range(i + 1, len(vals)):
+            if vals[i] == vals[j]:
+                return False
+    return True</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>One pass to count into a dict, one set check to verify zero duplicate counts.</p>
+    <pre><code>def unique_occurrences(arr):
+    counts = {}                         # value -&gt; frequency
+    for x in arr:
+        counts[x] = counts.get(x, 0) + 1
+    vals = counts.values()
+    return len(vals) == len(set(vals))  # True iff all frequencies differ</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Checking len(arr) == len(set(arr)) checks if VALUES are unique, not whether their COUNTS are unique!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"You have just run the 10 receipts. What do you do first?","o":["Rewrite the whole prompt","Group the failures by type and fix the biggest group first","Switch to a bigger model straight away","Delete the cases that fail"],"a":1,"e":"The counts show where the problems are. Fix the biggest group first, like reading the dismissal column of a scorecard."},{"q":"Why change only one thing per run?","o":["It is faster","So you can tell which change helped or hurt","Git requires it","The model needs rest between runs"],"a":1,"e":"With two changes at once you cannot tell which one moved the score."},{"q":"A reply passes validation but differs from the expected answer. How do you count it?","o":["Correct","Valid but wrong","Failed validation","Ignored"],"a":1,"e":"It is a silent error: the shape was fine and the value was wrong, so it needs its own count."},{"q":"Why ship v0.1 before it is perfect?","o":["Bugs do not matter","A measured, documented, runnable version can be reviewed and built on next weekend","GitHub counts commits","Tests are optional"],"a":1,"e":"A working, measured v0.1 shows you can finish. Perfection that stays private proves nothing."}]'></div>

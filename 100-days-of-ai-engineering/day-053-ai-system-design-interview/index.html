@@ -57,6 +57,16 @@
   <div class="svg-lab-note" id="sd-note">Predict the vector RAM above, then toggle <b>Average QPS</b> vs <b>Peak Traffic (5×)</b> and slide Daily Reqs.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>In AI System Design interviews, don&#x27;t blurt out buzzwords immediately! Follow a calm 5-step recipe: clarify goals -&gt; rough math (traffic/tokens/cost) -&gt; draw simple box diagram -&gt; dive into 2 hard parts (RAG/latency/evals) -&gt; cover safety &amp; monitoring.</p>
+  <ul><li>Always ask clarifying questions first: How many users? What latency target? Private data?</li><li>Do simple napkin math: 100k queries/day ÷ 86,400s ≈ 1.2 req/sec average (5× peak ≈ 6 req/sec).</li><li>Always mention evals, fallbacks, caching, and ACLs—interviewers LOVE practical engineers!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Back-of-the-Envelope Math&quot;, &quot;plain&quot;: &quot;Quick rounded mental math estimating QPS, token cost, and storage size.&quot;, &quot;ana&quot;: &quot;Checking if your pizza order feeds 10 people or 1,000 before picking a shop.&quot;, &quot;ex&quot;: &quot;10k calls/day × $0.005 = $50/day.&quot;}, {&quot;t&quot;: &quot;QPS&quot;, &quot;plain&quot;: &quot;Queries Per Second — how many requests hit your system every second.&quot;, &quot;ana&quot;: &quot;Speedometer reading for server traffic.&quot;, &quot;ex&quot;: &quot;1M/day ≈ 12 QPS average.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 5 steps of an AI System Design interview:&quot;, &quot;steps&quot;: [&quot;Clarify requirements (users, latency, accuracy, safety)&quot;, &quot;Do quick napkin math (QPS, token bills, storage)&quot;, &quot;Draw high-level box diagram (ingest -&gt; serve)&quot;, &quot;Deep-dive 2 bottlenecks (RAG quality, caching, failover)&quot;, &quot;Cover evals, observability &amp; guardrails&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-cmadf">
@@ -166,100 +176,106 @@ class SystemSizing(BaseModel):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: LRU Cache)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1472 · Design Browser History</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1472 · Design Browser History" data-diff="Easy-Med" data-xp="20" data-pat="Linked Lists" data-pat-slug="linked-list"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1472 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/design-browser-history/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#linked-list">⚔️ More Linked Lists Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: <code>OrderedDict</code> / hash map + doubly linked list, O(1) get &amp; put. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — LRU Cache (Hash Map + Doubly Linked List / <code>OrderedDict</code>)</b><br>
-<b>How does an LRU (Least Recently Used) Cache run in O(1)?</b><br>
-In an AI gateway prompt/embedding cache of capacity <code>C</code>, we need:<br>
-• <code>get(key)</code>: return value (or <code>-1</code>) and mark <code>key</code> as <b>most recently used</b> in <b>O(1)</b>.<br>
-• <code>put(key, val)</code>: insert/update <code>key</code> as most recently used; if full, evict the <b>least recently used</b> key in <b>O(1)</b>.<br>
-Python’s <code>collections.OrderedDict</code> is a hash map + doubly linked list under the hood: <code>move_to_end(k)</code> and <code>popitem(last=False)</code> are both <b>O(1)</b>!<br>
-<b>Interview trigger:</b> “Design an O(1) LRU Cache / bounded prompt cache with eviction” → <code>OrderedDict</code> (or Dict + Doubly Linked List)!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: O(1) LRU Cache with OrderedDict">
-<defs><marker id="ad53p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad53p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① get(k): if k in cache → move_to_end(k)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">return val (or -1 if missing) in O(1)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(k, v): set cache[k] = v + move_to_end(k)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">updates position to MRU end</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(cache) &gt; cap: popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts LRU head in O(1)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_lru(capacity, ops)</code> where <code>ops</code> is a list of operations: <code>("get", key)</code> or <code>("put", key, val)</code>. Return a list containing the integer result of every <code>"get"</code> operation (<code>-1</code> if not found).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🔗 Topic Masterclass: Linked Lists (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A chain of node objects where each node holds a value and a pointer (.next) to the next node. Unlike lists, nodes do not sit side by side in memory.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a treasure hunt: each clue only tells you where the next clue is hidden. To find clue #5, you must walk from clue #1.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: copying nodes into a Python list wastes O(n) extra memory. Smart way: carefully re-point .next links (using a dummy head!) in O(1) extra space.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>reverse list, middle node, detect cycle, merge two sorted lists, remove nth from end, LRU cache</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>dummy = Node(0, head) · slow = fast = head · prev, cur = None, head · cur.next</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>prev, cur = None, head
+while cur:
+    nxt = cur.next
+    cur.next = prev
+    prev = cur
+    cur = nxt
+return prev</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>cur.next = prev
+cur = cur.next  # Lost rest of the list!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>nxt = cur.next  # Save next FIRST!
+cur.next = prev
+cur = nxt</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>simulate_lru(2, [(&quot;put&quot;,1,10), (&quot;put&quot;,2,20), (&quot;get&quot;,1), (&quot;put&quot;,3,30), (&quot;get&quot;,2), (&quot;get&quot;,3)])</code><br>  <code># get(1)-&gt;10 makes 1 MRU (2 is LRU); put(3,30) evicts 2; get(2)-&gt;-1; get(3)-&gt;30 =&gt; [10, -1, 30]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Design BrowserHistory(homepage) supporting visit(url) (clears forward history), back(steps), and forward(steps) — ALL in O(1) time.<br>
+  <b>Example 1:</b> <code>bh = BrowserHistory(&quot;a&quot;); bh.visit(&quot;b&quot;); bh.visit(&quot;c&quot;); bh.back(1) -&gt; &quot;b&quot;; bh.visit(&quot;d&quot;); bh.forward(2) -&gt; &quot;d&quot;</code> <span class="mut">(Moving a cursor index and tracking logical end `last` runs every operation in O(1).)</span><br>
+  <b>Example 2:</b> <code>bh.back(10) -&gt; &quot;a&quot;</code>
 </div>
-<pre><code>simulate_lru(2, [("put",1,10), ("put",2,20), ("get",1), ("put",3,30), ("get",2), ("get",3)])
-# get(1)->10 makes 1 MRU (2 is LRU); put(3,30) evicts 2; get(2)->-1; get(3)->30 => [10, -1, 30]</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">from collections import OrderedDict
-
-def simulate_lru(capacity, ops):
-    pass</script>
-<script type="text/plain" class="tests">assert simulate_lru(2, [("put",1,10), ("put",2,20), ("get",1), ("put",3,30), ("get",2), ("get",3)]) == [10, -1, 30], "evicts LRU"
-assert simulate_lru(2, [("put",1,1), ("put",1,9), ("get",1)]) == [9], "overwrite updates value"
-assert simulate_lru(1, [("put",1,5), ("put",2,6), ("get",1), ("get",2)]) == [-1, 6], "capacity 1"
-assert simulate_lru(0, [("put",1,5), ("get",1)]) == [-1], "capacity 0"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Use <code>cache = OrderedDict()</code>. On <code>("get", k)</code>: if <code>k in cache</code>, call <code>cache.move_to_end(k)</code> and append <code>cache[k]</code>, else append <code>-1</code>. On <code>("put", k, v)</code>: if <code>capacity &lt;= 0</code> ignore; else set <code>cache[k] = v</code>, <code>cache.move_to_end(k)</code>, and if <code>len(cache) &gt; capacity</code>, call <code>cache.popitem(last=False)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>from collections import OrderedDict
-
-def simulate_lru(capacity, ops):
-    cache = OrderedDict()
-    out = []
-    for op in ops:
-        if op[0] == "get":
-            _, k = op
-            if k in cache:
-                cache.move_to_end(k)
-                out.append(cache[k])
-            else:
-                out.append(-1)
-        elif op[0] == "put" and capacity &gt; 0:
-            _, k, v = op
-            cache[k] = v
-            cache.move_to_end(k)
-            if len(cache) &gt; capacity:
-                cache.popitem(last=False)
-    return out</code></pre>
-<ol>
-<li><b><code>OrderedDict</code></b> gives O(1) hash lookup plus O(1) linked-list reordering.</li>
-<li><b><code>capacity &lt;= 0</code> guard</b> safely handles zero-sized caches without raising on <code>popitem</code>.</li>
-<li><b>Cost:</b> O(1) per operation, O(capacity) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_lru(2, ops)">
-<defs><marker id="ad53t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad53t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">put(1,10), put(2,20) → order [1, 2]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">get(1) → 10, move_to_end(1) → [2, 1]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">put(3,30): len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">evicts key 2! order is now [1, 3]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get(2) → -1, get(3) → 30</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [10, -1, 30] in O(1)/op</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: BrowserHistory visit(\&quot;d\&quot;) after back(1)&quot;, &quot;code&quot;: [&quot;self.cur += 1&quot;, &quot;if self.cur == len(self.hist): self.hist.append(url)&quot;, &quot;else: self.hist[self.cur] = url&quot;, &quot;self.last = self.cur&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;hist&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], &quot;cur&quot;: 1, &quot;last&quot;: 2}, &quot;note&quot;: &quot;Currently at \&quot;b\&quot; (index 1).&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;cur&quot;: 2, &quot;hist&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;d&quot;]}, &quot;note&quot;: &quot;Overwrite index 2 with \&quot;d\&quot;.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;last&quot;: 2}, &quot;note&quot;: &quot;Clamp logical end to 2 — forward wiped in O(1)!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+class BrowserHistory:
+    def __init__(self, homepage):
+        pass
+    def visit(self, url):
+        pass
+    def back(self, steps):
+        pass
+    def forward(self, steps):
+        pass
+</script><script type="text/plain" class="tests">
+bh = BrowserHistory("a")
+bh.visit("b"); bh.visit("c")
+assert bh.back(1) == "b"
+bh.visit("d")
+assert bh.forward(2) == "d"
+assert bh.back(10) == "a"
+assert bh.forward(1) == "b"
+</script></div>
+<div data-hints="[&quot;Store self.hist = [homepage], self.cur = 0, and self.last = 0.&quot;, &quot;On visit(url): increment cur, write url at hist[cur] (or append), and set last = cur.&quot;, &quot;back/forward just clamp self.cur to [0, self.last] in O(1)!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: History Cursor Design (O(1) Ops)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1)/op&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Cursor + Array&quot;}, &quot;summary&quot;: &quot;Move a single cursor index for back/forward and overwrite past `cur` on visit.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Visit \&quot;A\&quot;, \&quot;B\&quot;, \&quot;C\&quot;. Cursor sits at index 2 (\&quot;C\&quot;).&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;cur&quot;: 2}, &quot;extra&quot;: &quot;last = 2&quot;}, {&quot;caption&quot;: &quot;back(1): clamp cur = max(0, 2 - 1) = 1 (\&quot;B\&quot;) in O(1)!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;cur&quot;: 1}, &quot;extra&quot;: &quot;now at \&quot;B\&quot;&quot;}, {&quot;caption&quot;: &quot;visit(\&quot;D\&quot;): overwrite index 2 with \&quot;D\&quot; and set last = 2.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;D&quot;], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;cur&quot;: 2}, &quot;extra&quot;: &quot;forward \&quot;C\&quot; wiped&quot;}, {&quot;caption&quot;: &quot;forward(2): clamped at last=2 → stays on \&quot;D\&quot;!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;D&quot;], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;cur&quot;: 2}, &quot;extra&quot;: &quot;ANSWER = \&quot;D\&quot;&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Keep a history list plus current index `cur` and logical end `last`. Going back/forward is O(1) index clamping; visiting a new page simply sets `last = cur`.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n) visit</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Slice self.hist = self.hist[:self.cur + 1] on every visit.</p>
+    <pre><code>class BrowserHistory:
+    def __init__(self, homepage): self.h = [homepage]; self.i = 0
+    def visit(self, url):
+        self.h = self.h[:self.i + 1]; self.h.append(url); self.i += 1
+    def back(self, steps):
+        self.i = max(0, self.i - steps); return self.h[self.i]
+    def forward(self, steps):
+        self.i = min(len(self.h) - 1, self.i + steps); return self.h[self.i]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Logical `last` pointer eliminates array slicing on visit().</p>
+    <pre><code>class BrowserHistory:
+    def __init__(self, homepage):
+        self.hist = [homepage]
+        self.cur = self.last = 0
+    def visit(self, url):
+        self.cur += 1
+        if self.cur == len(self.hist):
+            self.hist.append(url)
+        else:
+            self.hist[self.cur] = url   # overwrite forward entry
+        self.last = self.cur            # logical end in O(1)
+    def back(self, steps):
+        self.cur = max(0, self.cur - steps)
+        return self.hist[self.cur]
+    def forward(self, steps):
+        self.cur = min(self.last, self.cur + steps)
+        return self.hist[self.cur]</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using len(self.hist) - 1 inside forward() after overwriting leaks stale pages past `self.last`!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What should you do in the first 5 minutes of an AI System Design interview?","o":["Draw boxes immediately","Clarify scale (QPS), latency SLAs (TTFT/p95), accuracy bar, and PII/ACL rules","Write Python code","Pick a CSS framework"],"a":1,"e":"Clarifying constraints prevents designing the wrong architecture."},{"q":"Roughly how much RAM do 1 million 1536-dim float32 vectors take?","o":["~60 MB","~6 GB (1M × 1536 × 4 bytes)","~600 GB","~6 KB"],"a":1,"e":"1536 × 4 bytes ≈ 6 KB per vector; × 1M ≈ 6 GB before index overhead."},{"q":"Why reserve the last 5 minutes for Evals, Security & Flywheel?","o":["It proves you know how to keep quality high and safe after launch","It fills leftover time","Interviewers dislike architecture diagrams","It replaces envelope math"],"a":0,"e":"Senior engineers design the full closed-loop production lifecycle."},{"q":"Which Python data structure gives O(1) get, O(1) move_to_end, and O(1) LRU eviction?","o":["list","collections.OrderedDict","set","heapq"],"a":1,"e":"OrderedDict combines a hash map with a doubly linked list."}]'></div>

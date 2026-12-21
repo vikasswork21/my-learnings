@@ -58,6 +58,16 @@
   <div class="svg-lab-note" id="d32-note">Make a prediction above, then toggle between <b>strict</b>, <b>in_order</b>, and <b>superset</b>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>With agents, checking only the final answer isn&#x27;t enough—an agent might get lucky after calling 14 wrong tools! You grade BOTH the final outcome AND the &#x27;trajectory&#x27; (the exact sequence of tools it chose).</p>
+  <ul><li>Final Answer Accuracy: Did the user get the right answer?</li><li>Trajectory Score: Did the agent call the right tools in a reasonable order?</li><li>Efficiency: How many tokens, steps, and dollars did it burn?</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Trajectory&quot;, &quot;plain&quot;: &quot;The step-by-step path of tool calls an agent took from question to final answer.&quot;, &quot;ana&quot;: &quot;Like checking a math student&#x27;s work, not just their circled number.&quot;, &quot;ex&quot;: &quot;[&#x27;search_user&#x27;, &#x27;get_orders&#x27;, &#x27;issue_refund&#x27;]&quot;}, {&quot;t&quot;: &quot;Tool Accuracy&quot;, &quot;plain&quot;: &quot;How often the agent picked the right tool AND passed valid arguments.&quot;, &quot;ana&quot;: &quot;Like picking a screwdriver instead of a hammer for a screw.&quot;, &quot;ex&quot;: &quot;92% valid tool-call rate on eval suite.&quot;}, {&quot;t&quot;: &quot;LCS&quot;, &quot;plain&quot;: &quot;Longest Common Subsequence — longest sequence of steps appearing in the same order in two lists.&quot;, &quot;ana&quot;: &quot;Great for comparing the agent&#x27;s actual tool path to the ideal gold path!&quot;, &quot;ex&quot;: &quot;LCS([&#x27;a&#x27;,&#x27;x&#x27;,&#x27;b&#x27;,&#x27;c&#x27;], [&#x27;a&#x27;,&#x27;b&#x27;,&#x27;c&#x27;]) = 3&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 3 dimensions of evaluating an AI Agent:&quot;, &quot;steps&quot;: [&quot;Task outcome (was the final answer correct?)&quot;, &quot;Trajectory check (right tools &amp; right order?)&quot;, &quot;Cost &amp; latency budget (steps, tokens, time)&quot;, &quot;Safety check (no unauthorized tool calls?)&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d32-steps">
@@ -161,88 +171,85 @@
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: 2D DP — Longest Common Subsequence)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #1143 · Longest Common Subsequence</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1143 · Longest Common Subsequence" data-diff="Easy-Med" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1143 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/longest-common-subsequence/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: 2D dynamic programming table, sequence alignment. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 2D Dynamic Programming: Longest Common Subsequence (LCS)</b><br>
-<b>What is LCS?</b> Given two tool trajectories <code>a</code> and <code>b</code>, find the length of the longest sequence of tools that appears in <b>both</b> in the same relative order (not necessarily contiguous)—a classic similarity score for trajectories!<br>
-<b>How 2D DP solves it in O(m · n):</b><br>
-Create a <code>(m + 1) × (n + 1)</code> table where <code>dp[i][j]</code> = LCS of <code>a[:i]</code> and <code>b[:j]</code>:<br>
-• If <code>a[i - 1] == b[j - 1]</code>: match! <code>dp[i][j] = 1 + dp[i - 1][j - 1]</code>.<br>
-• Else: skip one item from either list → <code>dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])</code>.<br>
-<b>Interview trigger:</b> “Longest common subsequence / edit distance / align two sequences” → 2D DP table!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 2D DP table for LCS">
-<defs><marker id="ad32p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad32p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init (m+1)×(n+1) grid of 0s</text><text x="185" y="50" text-anchor="middle" font-size="11.5">row 0 and col 0 are empty-prefix base cases</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Match? a[i−1] == b[j−1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">dp[i][j] = 1 + dp[i−1][j−1] (diagonal + 1)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Mismatch? max(dp[i−1][j], dp[i][j−1])</text><text x="185" y="202" text-anchor="middle" font-size="11.5">answer sits at dp[m][n]</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>lcs_length(actual, expected)</code> returning the length of the longest common subsequence between two lists of tool names <code>actual</code> and <code>expected</code>. Return <code>0</code> if either list is empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>lcs_length([&quot;auth&quot;, &quot;search&quot;, &quot;refund&quot;], [&quot;search&quot;, &quot;policy&quot;, &quot;refund&quot;])  # 2  ([&quot;search&quot;, &quot;refund&quot;])</code><br>  <code>lcs_length([&quot;a&quot;, &quot;b&quot;], [&quot;c&quot;, &quot;d&quot;])                                        # 0</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given two strings text1 and text2, return the length of their longest common subsequence (characters in the same relative order, not necessarily contiguous).<br>
+  <b>Example 1:</b> <code>longest_common_subsequence(&quot;abcde&quot;, &quot;ace&quot;) -&gt; 3</code> <span class="mut">(&quot;ace&quot; appears in order in both strings.)</span><br>
+  <b>Example 2:</b> <code>longest_common_subsequence(&quot;abc&quot;, &quot;def&quot;) -&gt; 0</code>
 </div>
-<pre><code>lcs_length(["auth", "search", "refund"], ["search", "policy", "refund"])  # 2  (["search", "refund"])
-lcs_length(["a", "b"], ["c", "d"])                                        # 0</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def lcs_length(actual, expected):
-    pass</script>
-<script type="text/plain" class="tests">assert lcs_length(["auth", "search", "refund"], ["search", "policy", "refund"]) == 2, "two common tools"
-assert lcs_length(["a", "b", "c"], ["a", "b", "c"]) == 3, "exact match"
-assert lcs_length(["a", "b"], ["c", "d"]) == 0, "disjoint"
-assert lcs_length([], ["a"]) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Build <code>dp = [[0] * (len(expected) + 1) for _ in range(len(actual) + 1)]</code> and fill row by row from <code>i=1..m</code>, <code>j=1..n</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>def lcs_length(actual, expected):
-    m, n = len(actual), len(expected)
+<div data-trace="{&quot;title&quot;: &quot;Trace: LCS(\&quot;abc\&quot;, \&quot;ac\&quot;)&quot;, &quot;code&quot;: [&quot;if a == b:&quot;, &quot;    dp[i][j] = 1 + dp[i-1][j-1]&quot;, &quot;else:&quot;, &quot;    dp[i][j] = max(dp[i-1][j], dp[i][j-1])&quot;, &quot;return dp[m][n]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;a&quot;: &quot;a&quot;, &quot;b&quot;: &quot;a&quot;, &quot;dp[1][1]&quot;: 1}, &quot;note&quot;: &quot;\&quot;a\&quot;==\&quot;a\&quot; → 1 + diag(0) = 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;a&quot;: &quot;b&quot;, &quot;b&quot;: &quot;a&quot;, &quot;dp[2][1]&quot;: 1}, &quot;note&quot;: &quot;\&quot;b\&quot;!=\&quot;a\&quot; → max(1, 0) = 1.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;a&quot;: &quot;c&quot;, &quot;b&quot;: &quot;c&quot;, &quot;dp[3][2]&quot;: 2}, &quot;note&quot;: &quot;\&quot;c\&quot;==\&quot;c\&quot; → 1 + diag(1) = 2!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;LCS length is 2 (\&quot;ac\&quot;).&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def longest_common_subsequence(text1, text2):
+    # 2D DP table: match -> 1 + diag, mismatch -> max(up, left)
+    pass
+</script><script type="text/plain" class="tests">
+assert longest_common_subsequence("abcde", "ace") == 3
+assert longest_common_subsequence("abc", "abc") == 3
+assert longest_common_subsequence("abc", "def") == 0
+assert longest_common_subsequence("abc", "ac") == 2
+</script></div>
+<div data-hints="[&quot;Allocate (m+1) × (n+1) grid of zeros so row 0 and col 0 handle empty prefixes cleanly.&quot;, &quot;If text1[i-1] == text2[j-1], set dp[i][j] = 1 + dp[i-1][j-1].&quot;, &quot;Else set dp[i][j] = max(dp[i-1][j], dp[i][j-1]). Return dp[m][n].&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Longest Common Subsequence (DP Row)&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(m·n)&quot;, &quot;space&quot;: &quot;O(m·n)&quot;, &quot;approach&quot;: &quot;2D DP&quot;}, &quot;summary&quot;: &quot;Match → 1 + diagonal; mismatch → max(up, left). Watch row progress for \&quot;abc\&quot; vs \&quot;ac\&quot;.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Base row for empty prefix vs \&quot;abc\&quot;: all zeros.&quot;, &quot;items&quot;: [0, 0, 0, 0], &quot;active&quot;: [0, 1, 2, 3], &quot;extra&quot;: &quot;row \&quot;\&quot; vs \&quot;abc\&quot;&quot;}, {&quot;caption&quot;: &quot;Char \&quot;a\&quot;: matches at index 1 → 1 + diag(0) = 1. Carry right.&quot;, &quot;items&quot;: [0, 1, 1, 1], &quot;good&quot;: [1], &quot;active&quot;: [2, 3], &quot;extra&quot;: &quot;row \&quot;a\&quot; vs \&quot;abc\&quot;&quot;}, {&quot;caption&quot;: &quot;Char \&quot;c\&quot;: \&quot;c\&quot; vs \&quot;a\&quot; → 1; \&quot;c\&quot; vs \&quot;b\&quot; → max(1,1) = 1.&quot;, &quot;items&quot;: [0, 1, 1, 1], &quot;active&quot;: [1, 2], &quot;extra&quot;: &quot;row \&quot;ac\&quot;: checking index 3&quot;}, {&quot;caption&quot;: &quot;Char \&quot;c\&quot; matches \&quot;c\&quot; at index 3 → 1 + diag(1) = 2!&quot;, &quot;items&quot;: [0, 1, 1, 2], &quot;good&quot;: [3], &quot;extra&quot;: &quot;ANSWER = 2 (\&quot;ac\&quot;)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Compare the last characters: if they match, add 1 + diagonal dp[i-1][j-1]. Otherwise take max(skip left, skip top).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2^(m+n))</span><span class="pill pill-space">Space: O(m+n)</span></div>
+    <p>Plain recursion tries matching or skipping at every pair (slow on long strings).</p>
+    <pre><code>def longest_common_subsequence(text1, text2):
+    def rec(i, j):
+        if i == len(text1) or j == len(text2): return 0
+        if text1[i] == text2[j]: return 1 + rec(i + 1, j + 1)
+        return max(rec(i + 1, j), rec(i, j + 1))
+    return rec(0, 0)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(m·n)</span><span class="pill pill-space">Space: O(m·n)</span></div>
+    <p>Bottom-up 2D DP table fills each subproblem once.</p>
+    <pre><code>def longest_common_subsequence(text1, text2):
+    m, n = len(text1), len(text2)
     dp = [[0] * (n + 1) for _ in range(m + 1)]
     for i in range(1, m + 1):
         for j in range(1, n + 1):
-            if actual[i - 1] == expected[j - 1]:
-                dp[i][j] = 1 + dp[i - 1][j - 1]
+            if text1[i - 1] == text2[j - 1]:
+                dp[i][j] = 1 + dp[i - 1][j - 1]   # extend diagonal match
             else:
                 dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
     return dp[m][n]</code></pre>
-<ol>
-<li><b>Avoid shallow-row bug:</b> always use <code>[[0] * (n + 1) for _ in range(m + 1)]</code>, never <code>[[0] * (n + 1)] * (m + 1)</code>.</li>
-<li><b>Subproblem reuse.</b> Each cell depends only on top, left, and top-left neighbors.</li>
-<li><b>Cost:</b> O(m · n) time and O(m · n) space (can be reduced to O(min(m, n)) space with two 1D rows).</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: lcs_length">
-<defs><marker id="ad32t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad32t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Row 1 ("auth"): no match → [0, 0, 0, 0]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">Row 2 ("search"): matches col 1 → [0, 1, 1, 1]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Row 3 ("refund"): matches col 3!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp[3][3] = 1 + dp[2][2] = 1 + 1 = 2</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return dp[3][3] = 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">common subsequence: ["search", "refund"]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using [[0]*(n+1)]*(m+1) makes every row share the exact same list object in Python! Always use a list comprehension.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is grading only the final text reply risky for tool-using agents?","o":["Final text is always empty","It misses agents that looped 10 times, called wrong tools, or skipped DB updates","Python cannot compare strings","It disables streaming"],"a":1,"e":"Trajectory and final-state checks catch wasteful loops and hallucinated actions."},{"q":"When is in_order trajectory grading better than strict equality?","o":["When extra helpful read/check calls should still pass","When you want to forbid all tools","When order never matters","When testing empty strings"],"a":0,"e":"in_order checks that required milestones ran in order without penalizing extra reads."},{"q":"Why mock external write tools during CI agent evals?","o":["So tests run deterministically, fast, and without real side effects","To increase API bills","To skip assertions","To disable checkpoints"],"a":0,"e":"Mocked tools prevent sending real emails/refunds in CI and keep runs repeatable."},{"q":"What is the time complexity of 2D DP Longest Common Subsequence for lengths m and n?","o":["O(m + n)","O(m · n)","O(2^m)","O(log n)"],"a":1,"e":"Filling each cell in the (m+1)×(n+1) grid once takes O(m · n) time."}]'></div>

@@ -27,6 +27,16 @@
 <tr><td>Thinking budget: cap max reasoning tokens to control latency &amp; cost.</td><td>One task where a fast non-reasoning model beats a reasoning model: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Reasoning models (like o1/o3/R1/Gemini Thinking) spend extra &#x27;thinking time&#x27; BEFORE answering—trying ideas, catching their own mistakes, and backtracking on hard math or coding! GRPO is a clever training trick that rewards whichever reasoning traces actually get the right answer.</p>
+  <ul><li>Test-time compute = trading a few extra seconds &amp; tokens at answer time for MUCH higher accuracy on hard logic.</li><li>GRPO skips training a separate critic model by generating a small group of answers and comparing them against each other!</li><li>Use normal fast models for easy chats; reserve reasoning models for math, coding, and deep debugging.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Test-Time Compute&quot;, &quot;plain&quot;: &quot;Spending extra thinking tokens when answering a hard question instead of blurting out the first guess.&quot;, &quot;ana&quot;: &quot;Checking your math on scratch paper before writing the final exam answer.&quot;, &quot;ex&quot;: &quot;Higher reasoning effort = better on puzzles, higher cost/wait.&quot;}, {&quot;t&quot;: &quot;GRPO&quot;, &quot;plain&quot;: &quot;Group Relative Policy Optimization — generate a group of answers, score them, boost above-average ones, nudge down below-average ones.&quot;, &quot;ana&quot;: &quot;Grading on a curve inside a small study group (no separate judge model needed!).&quot;, &quot;ex&quot;: &quot;Used to train DeepSeek-R1 style reasoning models.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order one training step of GRPO:&quot;, &quot;steps&quot;: [&quot;Sample a group of G candidate answers per prompt&quot;, &quot;Score each answer (e.g. unit tests / math check)&quot;, &quot;Compare each score to the group average&quot;, &quot;Boost better-than-average traces, penalize worse ones&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-r1">
@@ -165,89 +175,89 @@ cfg = GRPOConfig(output_dir="out-grpo", num_generations=8, max_completion_length
 </div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Evaluate Reverse Polish Notation)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #150 · Evaluate Reverse Polish Notation</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #150 · Evaluate Reverse Polish Notation" data-diff="Medium" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #150 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: Stack expression evaluation, integer truncation toward zero. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Expression Evaluation with a Stack (RPN)</b><br>
-<b>Why Reverse Polish Notation (RPN)?</b> In postfix notation (<code>["2", "1", "+", "3", "*"]</code>), operators follow their operands—so no parentheses or precedence rules are needed! Just use a single <b>Stack</b>:<br>
-• Number? Push <code>int(tok)</code> onto <code>stack</code>.<br>
-• Operator? Pop <code>b = stack.pop()</code> then <code>a = stack.pop()</code> (order matters for <code>-</code> and <code>/</code>!), compute <code>a op b</code>, and push the result!<br>
-Note: Python’s <code>//</code> floors toward <code>-inf</code>, whereas RPN division truncates toward zero: use <code>int(a / b)</code>!<br>
-<b>Interview trigger:</b> “Evaluate postfix / RPN / calculator expression” → Stack!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Evaluate RPN with a Stack">
-<defs><marker id="ad65p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad65p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Token is number? push int(tok)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">handles negative numbers like "-11"</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Operator? b = pop(), a = pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">use int(a / b) to truncate toward zero</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push result; return stack[0] at end</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>eval_rpn(tokens)</code> evaluating an arithmetic expression in Reverse Polish Notation (operators <code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"/"</code>, where division truncates toward zero).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>eval_rpn([&quot;2&quot;, &quot;1&quot;, &quot;+&quot;, &quot;3&quot;, &quot;*&quot;])            # 9  ((2 + 1) * 3)</code><br>  <code>eval_rpn([&quot;4&quot;, &quot;13&quot;, &quot;5&quot;, &quot;/&quot;, &quot;+&quot;])          # 6  (4 + int(13 / 5))</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Evaluate an arithmetic expression in Reverse Polish Notation (postfix), given as a list of string tokens with &quot;+&quot;, &quot;-&quot;, &quot;*&quot;, &quot;/&quot;. Division truncates toward zero.<br>
+  <b>Example 1:</b> <code>eval_rpn([&quot;2&quot;, &quot;1&quot;, &quot;+&quot;, &quot;3&quot;, &quot;*&quot;]) -&gt; 9</code> <span class="mut">((2 + 1) * 3 = 9.)</span><br>
+  <b>Example 2:</b> <code>eval_rpn([&quot;4&quot;, &quot;13&quot;, &quot;5&quot;, &quot;/&quot;, &quot;+&quot;]) -&gt; 6</code>
 </div>
-<pre><code>eval_rpn(["2", "1", "+", "3", "*"])            # 9  ((2 + 1) * 3)
-eval_rpn(["4", "13", "5", "/", "+"])          # 6  (4 + int(13 / 5))</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def eval_rpn(tokens):
-    pass</script>
-<script type="text/plain" class="tests">assert eval_rpn(["2", "1", "+", "3", "*"]) == 9, "basic"
-assert eval_rpn(["4", "13", "5", "/", "+"]) == 6, "div trunc"
-assert eval_rpn(["10", "6", "-9", "3", "/", "+", "*"]) == 30, "negative div"
-assert eval_rpn(["42"]) == 42, "single number"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>st = []</code>. If <code>tok in {"+", "-", "*", "/"}</code>, pop <code>b = st.pop()</code> and <code>a = st.pop()</code>, apply the op (using <code>int(a / b)</code> for <code>"/"</code>), and push back. Otherwise push <code>int(tok)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def eval_rpn(tokens):
+<div data-trace="{&quot;title&quot;: &quot;Trace: eval_rpn([\&quot;2\&quot;,\&quot;3\&quot;,\&quot;+\&quot;,\&quot;4\&quot;,\&quot;*\&quot;])&quot;, &quot;code&quot;: [&quot;if tok in \&quot;+-*/\&quot;:&quot;, &quot;    b, a = st.pop(), st.pop()&quot;, &quot;    st.append(compute(a, b, tok))&quot;, &quot;else: st.append(int(tok))&quot;, &quot;return st[0]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;st&quot;: [2, 3]}, &quot;note&quot;: &quot;Push operands 2 and 3.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;a&quot;: 2, &quot;b&quot;: 3, &quot;st&quot;: [5]}, &quot;note&quot;: &quot;Operator \&quot;+\&quot;: 2 + 3 = 5.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;st&quot;: [5, 4]}, &quot;note&quot;: &quot;Push 4.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;a&quot;: 5, &quot;b&quot;: 4, &quot;return&quot;: 20}, &quot;note&quot;: &quot;Operator \&quot;*\&quot;: 5 × 4 = 20!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def eval_rpn(tokens):
+    # Push numbers; on operator pop b then a, compute (a op b), push result
+    pass
+</script><script type="text/plain" class="tests">
+assert eval_rpn(["2","1","+","3","*"]) == 9
+assert eval_rpn(["4","13","5","/","+"]) == 6
+assert eval_rpn(["10","6","9","3","+","-11","*","/","*","17","+","5","+"]) == 22
+</script></div>
+<div data-hints="[&quot;Use a stack st = []. Numbers push int(tok).&quot;, &quot;On an operator, pop b = st.pop() FIRST, then a = st.pop() (order matters for - and /!).&quot;, &quot;For division truncating toward zero in Python, use int(a / b) instead of a // b!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Evaluate RPN [\&quot;2\&quot;, \&quot;3\&quot;, \&quot;+\&quot;, \&quot;4\&quot;, \&quot;*\&quot;]&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Value Stack&quot;}, &quot;summary&quot;: &quot;Numbers push onto the stack; operators pop b then a, compute (a op b), and push.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Read \&quot;2\&quot; and \&quot;3\&quot; → push both onto the stack.&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;3&quot;, &quot;+&quot;, &quot;4&quot;, &quot;*&quot;], &quot;active&quot;: [0, 1], &quot;stack&quot;: [&quot;2&quot;, &quot;3&quot;], &quot;extra&quot;: &quot;push operands&quot;}, {&quot;caption&quot;: &quot;Operator \&quot;+\&quot;: pop 3 and 2 → compute 2 + 3 = 5 → push 5.&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;3&quot;, &quot;+&quot;, &quot;4&quot;, &quot;*&quot;], &quot;good&quot;: [2], &quot;stack&quot;: [&quot;5&quot;], &quot;extra&quot;: &quot;2 + 3 = 5&quot;}, {&quot;caption&quot;: &quot;Read \&quot;4\&quot; → push 4 onto the stack.&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;3&quot;, &quot;+&quot;, &quot;4&quot;, &quot;*&quot;], &quot;active&quot;: [3], &quot;stack&quot;: [&quot;5&quot;, &quot;4&quot;], &quot;extra&quot;: &quot;push 4&quot;}, {&quot;caption&quot;: &quot;Operator \&quot;*\&quot;: pop 4 and 5 → 5 × 4 = 20! Final result on top!&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;3&quot;, &quot;+&quot;, &quot;4&quot;, &quot;*&quot;], &quot;good&quot;: [4], &quot;stack&quot;: [&quot;20&quot;], &quot;extra&quot;: &quot;ANSWER = 20&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Postfix notation eliminates parentheses completely because every operator immediately applies to the two most recent values sitting on top of the stack.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Repeatedly scan left-to-right collapsing the first [a, b, op] triple.</p>
+    <pre><code>def eval_rpn(tokens):
+    t = list(tokens)
+    while len(t) &gt; 1:
+        for i in range(2, len(t)):
+            if t[i] in &quot;+-*/&quot;:
+                a, b = int(t[i-2]), int(t[i-1])
+                v = a+b if t[i]==&quot;+&quot; else a-b if t[i]==&quot;-&quot; else a*b if t[i]==&quot;*&quot; else int(a/b)
+                t[i-2:i+1] = [str(v)]; break
+    return int(t[0])</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Single-pass operand stack evaluates postfix expressions in O(n).</p>
+    <pre><code>def eval_rpn(tokens):
     st = []
     for tok in tokens:
-        if tok in {"+", "-", "*", "/"}:
-            b, a = st.pop(), st.pop()
-            if tok == "+": st.append(a + b)
-            elif tok == "-": st.append(a - b)
-            elif tok == "*": st.append(a * b)
-            else: st.append(int(a / b))
+        if tok in &quot;+-*/&quot;:
+            b, a = st.pop(), st.pop()   # right operand pops FIRST
+            if tok == &quot;+&quot;: st.append(a + b)
+            elif tok == &quot;-&quot;: st.append(a - b)
+            elif tok == &quot;*&quot;: st.append(a * b)
+            else: st.append(int(a / b)) # truncates toward zero
         else:
             st.append(int(tok))
     return st[0]</code></pre>
-<ol>
-<li><b><code>int(a / b)</code></b> truncates toward zero in Python (e.g. <code>int(-3 / 2) == -1</code>, whereas <code>-3 // 2 == -2</code>).</li>
-<li><b>Pop order:</b> second operand <code>b</code> is popped before first operand <code>a</code>.</li>
-<li><b>Cost:</b> O(n) time, O(n) stack space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: eval_rpn(['2','1','+','3','*'])">
-<defs><marker id="ad65t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad65t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Push 2, Push 1 → st = [2, 1]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">hit "+" → pop 1, 2 → push 3</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Push 3 → st = [3, 3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">hit "*" → pop 3, 3 → push 9</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">End of tokens: return st[0] = 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) single-pass evaluation</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Python `//` floors toward negative infinity (`-3 // 2 == -2`). Use `int(a / b)` so `-3 / 2` truncates toward zero (`-1`)!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How does GRPO cut RL training memory compared to PPO?","o":["It drops the separate Value/Critic network and computes advantages from a group of G sampled rewards","It trains on 1 example only","It disables gradients","It uses CPU only"],"a":0,"e":"Group-relative normalization replaces the large trainable critic model."},{"q":"Why are verifiable rewards (unit tests, exact match) ideal for reasoning RL?","o":["They are deterministic and hard to reward-hack compared to subjective judges","They are slower than human labeling","They require no prompts","They remove tokenization"],"a":0,"e":"Objective pass/fail checks reward genuine problem-solving."},{"q":"Why cap thinking budgets or route simple queries away from reasoning models?","o":["Hidden thinking tokens still cost latency and money even when not shown to users","Reasoning models cannot output JSON","Thinking tokens are free","Non-reasoning models are always smarter"],"a":0,"e":"Reserve test-time compute for hard planning/coding/verification tasks."},{"q":"In Python, why use `int(a / b)` instead of `a // b` for RPN division?","o":["`int(a / b)` truncates toward zero, while `//` floors toward negative infinity","`//` fails on positive ints","`int()` is O(n²)","`/` returns a string"],"a":0,"e":"For negative quotients like -3/2, RPN expects -1 rather than -2."}]'></div>

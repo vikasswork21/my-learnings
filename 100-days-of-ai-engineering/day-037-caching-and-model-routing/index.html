@@ -54,6 +54,16 @@
   <div class="svg-lab-note" id="pfx-note">Make a prediction above, or toggle between <b>Dynamic First</b> and <b>Static First</b>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Why pay Ferrari prices for a 1-mile grocery trip? Today you learn the 2 fastest ways to slash AI bills by 50–80%: Caching (don&#x27;t re-pay for repeated work!) and Model Routing (send easy tasks to cheap tiny models, hard tasks to big smart ones!).</p>
+  <ul><li>Prompt Caching reuses the exact same long system prompt/prefix across calls (often 50–90% cheaper!).</li><li>Semantic Caching reuses answers for very similar questions (cosine similarity &gt; 0.95).</li><li>Model Routing classifies difficulty first: &#x27;hi!&#x27; -&gt; small fast model; complex coding -&gt; big reasoning model.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Prompt Caching&quot;, &quot;plain&quot;: &quot;Provider remembers the start of your prompt (system rules/docs) so you don&#x27;t pay full price to re-read it every call.&quot;, &quot;ana&quot;: &quot;Like keeping a textbook open to Chapter 1 instead of flipping back from the cover every time.&quot;, &quot;ex&quot;: &quot;Put static rules at the TOP, dynamic user query at the BOTTOM!&quot;}, {&quot;t&quot;: &quot;Semantic Cache&quot;, &quot;plain&quot;: &quot;Matches incoming questions by meaning (embeddings) to return a previously computed answer.&quot;, &quot;ana&quot;: &quot;Recognizing &#x27;How do I cancel?&#x27; and &#x27;Cancel my plan&#x27; mean the exact same thing.&quot;, &quot;ex&quot;: &quot;Needs a high threshold (0.95+) to avoid wrong cache hits.&quot;}, {&quot;t&quot;: &quot;Model Router&quot;, &quot;plain&quot;: &quot;A lightweight decision step sending simple prompts to cheap models and hard ones to frontier models.&quot;, &quot;ana&quot;: &quot;A hospital triage nurse sending colds to quick-care and emergencies to specialists.&quot;, &quot;ex&quot;: &quot;70% traffic -&gt; mini model, 30% -&gt; flagship model.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a cost-smart AI request flows:&quot;, &quot;steps&quot;: [&quot;Check exact / semantic cache for instant hit&quot;, &quot;Classify prompt difficulty with cheap router&quot;, &quot;Route easy -&gt; small model, hard -&gt; big model&quot;, &quot;Put static system prompt FIRST for prefix cache hit&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-cache-zoom">
@@ -190,93 +200,90 @@ def ask_routed(query: str, is_complex: bool):
 </div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: prefix sums + binary search)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(log n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+<h2>Coding Question · LC #528 · Random Pick with Weight</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #528 · Random Pick with Weight" data-diff="Easy-Med" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #528 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/random-pick-with-weight/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: prefix sums, <code>bisect_left</code> / binary search. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Prefix Sums + Binary Search (Weighted Routing in O(log n))</b><br>
-<b>How do you route traffic by weights (e.g., <code>[70, 20, 10]</code> across 3 models) in O(log n)?</b><br>
-1. Precompute <b>prefix sums</b>: <code>[70, 90, 100]</code> (ranges: <code>[0,70)</code>, <code>[70,90)</code>, <code>[90,100)</code>).<br>
-2. Given a probe value <code>x</code> in <code>0 .. total - 1</code>, find the first prefix sum strictly greater than <code>x</code> using <code>bisect_right(prefix, x)</code> (binary search in <b>O(log n)</b>)!<br>
-<b>Interview trigger:</b> “Random pick with weight / traffic splitting by percentage / weighted sampling” → Prefix Sums + Binary Search!<br>
-<b>Under the Hood (Python):</b> Python's <code>bisect</code> module (<code>bisect_left</code> / <code>bisect_right</code>) implements C-level binary search in <b>O(log n)</b>. Beyond sorted arrays, binary search applies to any <b>monotonic predicate</b> <code>feasible(mid)</code>.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Prefix sum + binary search weighted routing">
-<defs><marker id="ad37p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad37p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build running prefix sums: [70, 90, 100]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">from weights [70, 20, 10]</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Binary search first prefix[i] &gt; x</text><text x="185" y="126" text-anchor="middle" font-size="11.5">0..69 → idx 0 · 70..89 → idx 1 · 90..99 → idx 2</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return chosen bucket index in O(log n)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">works even for 10,000 weighted buckets</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>pick_bucket(weights, x)</code> where <code>weights</code> is a non-empty list of positive integers and <code>x</code> is an integer in <code>0 .. sum(weights) - 1</code>. Using prefix sums and binary search, return the 0-based bucket index that <code>x</code> lands in (bucket 0 covers <code>0 .. weights[0]-1</code>, bucket 1 covers <code>weights[0] .. weights[0]+weights[1]-1</code>, etc.).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever a linear scan checks sorted items or searches for a minimum valid threshold, halving the search space cuts <b>O(n)</b> down to <b>O(log n)</b>.
+<div class="gm-topic">
+  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
+while lo &lt;= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target: return mid
+    if nums[mid] &lt; target: lo = mid + 1
+    else: hi = mid - 1
+return -1</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>pick_bucket([70, 20, 10], 0)   # 0</code><br>  <code>pick_bucket([70, 20, 10], 69)  # 0</code><br>  <code>pick_bucket([70, 20, 10], 70)  # 1</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given positive weights w, build a WeightedPicker where pick_bucket(target) maps any integer target in [1, sum(w)] to the index whose prefix-sum bucket contains target in O(log n) time.<br>
+  <b>Example 1:</b> <code>wp = WeightedPicker([1, 3, 2]); wp.pick_bucket(1) -&gt; 0; wp.pick_bucket(4) -&gt; 1; wp.pick_bucket(5) -&gt; 2</code> <span class="mut">(Prefix buckets are [1, 4, 6]: 1→0, 2..4→1, 5..6→2.)</span><br>
+  <b>Example 2:</b> <code>WeightedPicker([10]).pick_bucket(7) -&gt; 0</code>
 </div>
-<pre><code>pick_bucket([70, 20, 10], 0)   # 0
-pick_bucket([70, 20, 10], 69)  # 0
-pick_bucket([70, 20, 10], 70)  # 1
-pick_bucket([70, 20, 10], 95)  # 2</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: WeightedPicker([1,3,2]).pick_bucket(5)&quot;, &quot;code&quot;: [&quot;lo, hi = 0, len(self.pre) - 1&quot;, &quot;while lo &lt; hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    if self.pre[mid] &lt; target: lo = mid + 1&quot;, &quot;    else: hi = mid&quot;, &quot;return lo&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;pre&quot;: [1, 4, 6], &quot;target&quot;: 5}, &quot;note&quot;: &quot;Prefix buckets built: [1, 4, 6].&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 1, &quot;pre[1]&quot;: 4, &quot;lo&quot;: 2}, &quot;note&quot;: &quot;4 &lt; 5 → move lo right to 2.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;Bucket 2 covers 5..6 → return index 2!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import bisect
 
-<div data-run>
-<script type="text/plain" class="starter">def pick_bucket(weights, x):
-    pass</script>
-<script type="text/plain" class="tests">assert pick_bucket([70, 20, 10], 0) == 0, "start of 0"
-assert pick_bucket([70, 20, 10], 69) == 0, "end of 0"
-assert pick_bucket([70, 20, 10], 70) == 1, "start of 1"
-assert pick_bucket([70, 20, 10], 95) == 2, "inside 2"
-assert pick_bucket([5], 3) == 0, "single bucket"</script>
-</div>
+class WeightedPicker:
+    def __init__(self, w):
+        pass
+    def pick_bucket(self, target):
+        pass
+</script><script type="text/plain" class="tests">
+wp = WeightedPicker([1, 3, 2])
+assert [wp.pick_bucket(t) for t in [1, 2, 3, 4, 5, 6]] == [0, 1, 1, 1, 2, 2]
+assert WeightedPicker([10]).pick_bucket(7) == 0
+</script></div>
+<div data-hints="[&quot;Build prefix sums in __init__: [1, 3, 2] → [1, 4, 6].&quot;, &quot;Find the first prefix sum &gt;= target using lower-bound binary search (or bisect.bisect_left).&quot;, &quot;Notice weight 1 covers [1], weight 3 covers [2, 3, 4], weight 2 covers [5, 6].&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Prefix Buckets + Binary Search&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)/pick&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Prefix + BS&quot;}, &quot;summary&quot;: &quot;Convert weights [1, 3, 2] to prefix sums [1, 4, 6], then binary-search target.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Weights [1,3,2] become prefix buckets [1, 4, 6]. Random target = 5.&quot;, &quot;items&quot;: [1, 4, 6], &quot;window&quot;: [0, 2], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 1, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;target = 5&quot;}, {&quot;caption&quot;: &quot;prefix[1] = 4 &lt; 5 → bucket 1 too small, search right!&quot;, &quot;items&quot;: [1, 4, 6], &quot;bad&quot;: [0, 1], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 2, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;4 &lt; 5 · go right&quot;}, {&quot;caption&quot;: &quot;prefix[2] = 6 ≥ 5 → target lands in bucket 2!&quot;, &quot;items&quot;: [1, 4, 6], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;ans&quot;: 2}, &quot;extra&quot;: &quot;6 ≥ 5 · HIT!&quot;}, {&quot;caption&quot;: &quot;Route request to model index 2 in O(log n) time!&quot;, &quot;items&quot;: [1, 4, 6], &quot;good&quot;: [2], &quot;extra&quot;: &quot;ANSWER = index 2&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Prefix sums map each weight to a contiguous interval on a number line. Pick a random target in [1, total] and binary-search the first prefix &gt;= target.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)/pick</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Linear scan through prefix buckets.</p>
+    <pre><code>class WeightedPicker:
+    def __init__(self, w):
+        self.pre = []; tot = 0
+        for x in w: tot += x; self.pre.append(tot)
+    def pick_bucket(self, target):
+        for i, p in enumerate(self.pre):
+            if target &lt;= p: return i</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log n)/pick</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Prefix sums + lower-bound binary search route requests in O(log n).</p>
+    <pre><code>import bisect
 
-<details><summary>💡 Hint</summary>Build <code>prefix</code> (running sum). Binary-search for the smallest index <code>mid</code> where <code>prefix[mid] &gt; x</code> (set <code>ans = mid; hi = mid - 1</code>).</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Linearly scanning from left to right takes <b>O(n)</b> time.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Search · Bounds & Answer Space)</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
-<pre><code>def pick_bucket(weights, x):
-    prefix, cur = [], 0
-    for w in weights:
-        cur += w
-        prefix.append(cur)
-    lo, hi = 0, len(prefix) - 1
-    ans = hi
-    while lo &lt;= hi:
-        mid = (lo + hi) // 2
-        if prefix[mid] &gt; x:
-            ans = mid
-            hi = mid - 1
-        else:
-            lo = mid + 1
-    return ans</code></pre>
-<ol>
-<li><b>Strict greater-than (<code>prefix[mid] &gt; x</code>)</b> maps <code>0 .. w0-1</code> cleanly to bucket 0, and <code>w0</code> to bucket 1.</li>
-<li><b>Cost:</b> O(n) to build prefix sums once (or O(log n) per query if precomputed).</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: pick_bucket([70, 20, 10], 70)">
-<defs><marker id="ad37t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad37t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">prefix = [70, 90, 100], target x = 70</text><text x="185" y="46" text-anchor="middle" font-size="11.5">lo=0, hi=2 → mid=1 (prefix[1]=90 &gt; 70)</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">ans=1, shrink left: hi=0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">lo=0, hi=0 → mid=0 (prefix[0]=70 is NOT &gt; 70) → lo=1</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">lo &gt; hi → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return ans = 1</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Infinite loop when <code>lo = mid</code> with <code>mid = (lo + hi) // 2</code>.<br>2. Wrong loop condition (<code>lo &lt; hi</code> vs <code>lo &lt;= hi</code>).
-</div>
+class WeightedPicker:
+    def __init__(self, w):
+        self.pre = []
+        total = 0
+        for x in w:
+            total += x
+            self.pre.append(total)      # cumulative bucket boundaries
+    def pick_bucket(self, target):
+        return bisect.bisect_left(self.pre, target)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using bisect_right instead of bisect_left misroutes exact boundary values (target=1 lands in bucket 1 instead of bucket 0!).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Where should dynamic values like user_id or current_timestamp go to preserve prompt caching?","o":["At line 1 of the system prompt","At the end of the prompt, after the static prefix","Between every few-shot example","In the model name"],"a":1,"e":"Prefix caching matches tokens from the start; any early change invalidates the rest."},{"q":"Why is a loose semantic cache threshold (e.g., 0.80) dangerous?","o":["It uses too much disk","Opposite intents like “cancel order” vs. “track order” can hit the wrong cached reply","It disables embeddings","It breaks Python syntax"],"a":1,"e":"Use strict thresholds (0.95+) and never cache personalized/real-time queries."},{"q":"How does a cheap-first cascaded router save money?","o":["It never calls a frontier model","80% of easy queries finish on the mini model; only failures escalate to frontier","It disables retries","It removes system prompts"],"a":1,"e":"Routing easy traffic to fast small models cuts cost and latency dramatically."},{"q":"What is the query-time complexity of picking a weighted bucket using precomputed prefix sums + binary search?","o":["O(n²)","O(n)","O(log n)","O(1)"],"a":2,"e":"Binary search finds the first prefix sum > x in O(log n)."}]'></div>

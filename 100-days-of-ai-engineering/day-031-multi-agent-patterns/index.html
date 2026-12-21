@@ -63,6 +63,16 @@
   <div class="svg-lab-note" id="d31-note">Predict above, then toggle between <b>Monolithic</b> and <b>Supervisor + Isolated Subagents</b>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>When one single agent gets cluttered with 30 tools and giant instructions, split the work! Multi-agent systems use a small team of specialists—like a Supervisor delegating to a Research Agent and a Coding Agent.</p>
+  <ul><li>Supervisor pattern = one manager routes tasks to focused specialist subagents.</li><li>Handoff pattern = agents pass control directly to each other (e.g., Triage -&gt; Billing -&gt; Support).</li><li>Keep it simple! Only split into multiple agents when a single agent actually fails to stay focused.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Supervisor Pattern&quot;, &quot;plain&quot;: &quot;One coordinator agent assigns tasks to specialist worker agents and collects their results.&quot;, &quot;ana&quot;: &quot;Like a project manager assigning tasks to a designer and a developer.&quot;, &quot;ex&quot;: &quot;Supervisor routes SQL questions to DB-Agent.&quot;}, {&quot;t&quot;: &quot;Handoff&quot;, &quot;plain&quot;: &quot;When one specialist finishes its part and transfers the conversation directly to another.&quot;, &quot;ana&quot;: &quot;Like a clinic receptionist transferring you to the dentist.&quot;, &quot;ex&quot;: &quot;Sales bot hands off directly to Tech Support bot.&quot;}, {&quot;t&quot;: &quot;Dijkstra&#x27;s Algorithm&quot;, &quot;plain&quot;: &quot;Finds the cheapest/shortest weighted path using a min-heap (always expand the cheapest node so far).&quot;, &quot;ana&quot;: &quot;Like Google Maps finding the fastest route considering traffic times.&quot;, &quot;ex&quot;: &quot;Only works when all edge weights are &gt;= 0!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a Supervisor Multi-Agent handles a user request:&quot;, &quot;steps&quot;: [&quot;User sends complex request to Supervisor&quot;, &quot;Supervisor picks the right specialist subagent&quot;, &quot;Subagent runs focused tools &amp; returns concise result&quot;, &quot;Supervisor combines results &amp; replies to user&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d31-steps">
@@ -179,103 +189,99 @@ supervisor = create_agent("openai:gpt-4o", tools=[ask_billing, ask_shipping])</c
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Dijkstra’s weighted shortest path)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log k)</span>
-  <span class="pill pill-space">Optimal Space: O(k)</span>
+<h2>Coding Question · LC #743 · Network Delay Time</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #743 · Network Delay Time" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #743 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/network-delay-time/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20–25 min · skills: weighted directed graph, <code>heapq</code> priority queue, Dijkstra’s algorithm. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Dijkstra’s Algorithm (Weighted Shortest Path with <code>heapq</code>)</b><br>
-<b>Why doesn’t Day 17’s BFS work when edges have different costs?</b> BFS assumes every hop costs <code>1</code>. When routing across agents/models has different latency or dollar weights (e.g., hop A costs 2 ms, hop B costs 10 ms), a 2-hop path (cost 4) can beat a 1-hop path (cost 10)!<br>
-<b>How Dijkstra works in O((V + E) log V):</b><br>
-1. Keep <code>dist = {start: 0}</code> and a min-heap <code>pq = [(0, start)]</code>.<br>
-2. Pop the node <code>(d, u)</code> with the <b>smallest</b> known cost.<br>
-3. If <code>d &gt; dist.get(u, inf)</code>, skip this stale heap entry!<br>
-4. For each neighbor <code>(v, w)</code>: if <code>d + w &lt; dist.get(v, inf)</code>, update <code>dist[v] = d + w</code> and push <code>(d + w, v)</code>.<br>
-<b>Interview trigger:</b> “Minimum cost / shortest latency path in a graph with non-negative weights” → Dijkstra with <code>heapq</code>!<br>
-<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Dijkstra priority queue shortest path">
-<defs><marker id="ad31p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad31p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init pq = [(0, start)], dist = {start: 0}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">pop smallest (d, u) from min-heap</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If u == target: return d (optimal!)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if d &gt; dist[u]: continue (stale entry)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Relax edges: d + w &lt; dist.get(v, inf)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">update dist[v] and heappush((d + w, v))</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> In a multi-agent network, <code>graph</code> maps each agent to a list of <code>(neighbor, cost)</code> tuples (non-negative integer costs). Write <code>cheapest_route(graph, start, target)</code> using Dijkstra’s algorithm to return the minimum total cost from <code>start</code> to <code>target</code>, or <code>-1</code> if unreachable or <code>start</code> is missing.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>g = {&quot;sup&quot;: [(&quot;bill&quot;, 10), (&quot;triage&quot;, 2)], &quot;triage&quot;: [(&quot;bill&quot;, 3)], &quot;bill&quot;: []}</code><br>  <code>cheapest_route(g, &quot;sup&quot;, &quot;bill&quot;)    # 5  (sup -&amp;gt; triage -&amp;gt; bill = 2+3 &amp;lt; 10)</code><br>  <code>cheapest_route(g, &quot;sup&quot;, &quot;sup&quot;)     # 0</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given directed weighted edges [u, v, w], n nodes (1..n), and start node k, return the time for all nodes to receive a signal sent from k (Dijkstra), or -1 if any node is unreachable.<br>
+  <b>Example 1:</b> <code>network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2) -&gt; 2</code> <span class="mut">(Max shortest distance from node 2 is 2 (2 → 3 → 4).)</span><br>
+  <b>Example 2:</b> <code>network_delay_time([[1,2,1]], 2, 2) -&gt; -1</code>
 </div>
-<pre><code>g = {"sup": [("bill", 10), ("triage", 2)], "triage": [("bill", 3)], "bill": []}
-cheapest_route(g, "sup", "bill")    # 5  (sup -&gt; triage -&gt; bill = 2+3 &lt; 10)
-cheapest_route(g, "sup", "sup")     # 0
-cheapest_route(g, "bill", "sup")    # -1</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2)&quot;, &quot;code&quot;: [&quot;pq = [(0, k)]; dist = {}&quot;, &quot;while pq:&quot;, &quot;    d, u = heapq.heappop(pq)&quot;, &quot;    if u in dist: continue&quot;, &quot;    dist[u] = d&quot;, &quot;    for v, w in g[u]: heapq.heappush(pq, (d + w, v))&quot;, &quot;return max(dist.values()) if len(dist) == n else -1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;d&quot;: 0, &quot;dist&quot;: &quot;{2:0}&quot;}, &quot;note&quot;: &quot;Settle start node 2 at 0.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;pq&quot;: &quot;[(1,1), (1,3)]&quot;}, &quot;note&quot;: &quot;Push neighbors 1 and 3 at dist 1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;dist&quot;: &quot;{2:0, 1:1, 3:1}&quot;}, &quot;note&quot;: &quot;Settle 1 and 3; push (2, 4).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;dist&quot;: &quot;{2:0, 1:1, 3:1, 4:2}&quot;}, &quot;note&quot;: &quot;Settle node 4 at dist 2.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;All 4 reached → max delay is 2!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import heapq
 
-<div data-run>
-<script type="text/plain" class="starter">import heapq
+def network_delay_time(times, n, k):
+    # Run Dijkstra from k with a min-heap of (dist, node)
+    pass
+</script><script type="text/plain" class="tests">
+assert network_delay_time([[2,1,1],[2,3,1],[3,4,1]], 4, 2) == 2
+assert network_delay_time([[1,2,1]], 2, 1) == 1
+assert network_delay_time([[1,2,1]], 2, 2) == -1
+</script></div>
+<div data-hints="[&quot;Build adjacency list g[u].append((v, w)).&quot;, &quot;Keep min-heap pq = [(0, k)] and dict dist = {} storing settled shortest distances.&quot;, &quot;Pop (d, u); if u in dist continue (skip stale entry). Set dist[u] = d and push (d + w, v) for neighbors.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Dijkstra Shortest Path (Min-Heap)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O((V+E) log V)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Dijkstra + Heap&quot;}, &quot;summary&quot;: &quot;Pop the cheapest unsettled node from the heap and relax its outgoing edges.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at A (dist=0). Heap = [(0, A)].&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;sub&quot;: &quot;∞&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;sub&quot;: &quot;∞&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;stack&quot;: [&quot;(0,A)&quot;], &quot;extra&quot;: &quot;relax from A&quot;}, {&quot;caption&quot;: &quot;Pop A(0): push (1,C) and (4,B). C is cheaper so pop C next!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;sub&quot;: &quot;4&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;stack&quot;: [&quot;(1,C)&quot;, &quot;(4,B)&quot;], &quot;extra&quot;: &quot;settle A=0&quot;}, {&quot;caption&quot;: &quot;Pop C(1): path C→B gives 1+2=3 &lt; 4! Relax B to 3!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;3!&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;good&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;stack&quot;: [&quot;(3,B)&quot;, &quot;(4,B)&quot;], &quot;extra&quot;: &quot;relax B: 4 → 3&quot;}, {&quot;caption&quot;: &quot;Pop B(3): push (6,D). Skip stale (4,B).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;6&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;good&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;act&quot;, 3]], &quot;stack&quot;: [&quot;(6,D)&quot;], &quot;extra&quot;: &quot;settle B=3&quot;}, {&quot;caption&quot;: &quot;Pop D(6): all settled! Max delay across nodes = 6 (A→C→B→D).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;6&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 4], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;, 1], [&quot;C&quot;, &quot;B&quot;, &quot;good&quot;, 2], [&quot;B&quot;, &quot;D&quot;, &quot;good&quot;, 3]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = 6&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Always expand the unsettled node with the smallest total distance so far. Because all edge weights are non-negative, the first time a node is popped from the heap its distance is permanently optimal.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V·E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>Bellman-Ford relaxes every edge n - 1 times.</p>
+    <pre><code>def network_delay_time(times, n, k):
+    dist = [float(&quot;inf&quot;)] * (n + 1)
+    dist[k] = 0
+    for _ in range(n - 1):
+        for u, v, w in times:
+            if dist[u] + w &lt; dist[v]:
+                dist[v] = dist[u] + w
+    ans = max(dist[1:])
+    return -1 if ans == float(&quot;inf&quot;) else ans</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O((V+E) log V)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <p>Dijkstra pops the closest unsettled node using a min-heap.</p>
+    <pre><code>import heapq
 
-def cheapest_route(graph, start, target):
-    pass</script>
-<script type="text/plain" class="tests">g = {"sup": [("bill", 10), ("triage", 2)], "triage": [("bill", 3)], "bill": []}
-assert cheapest_route(g, "sup", "bill") == 5, "2-hop cheaper than direct"
-assert cheapest_route(g, "sup", "sup") == 0, "same node"
-assert cheapest_route(g, "bill", "sup") == -1, "unreachable"
-assert cheapest_route(g, "missing", "bill") == -1, "missing start"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Check <code>if start not in graph: return -1</code>. Use <code>pq = [(0, start)]</code> and <code>dist = {start: 0}</code>. Pop <code>(d, u)</code>; if <code>u == target: return d</code>; skip if <code>d &gt; dist[u]</code>; otherwise relax all <code>(v, w)</code> in <code>graph.get(u, [])</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
-<pre><code>import heapq
-
-def cheapest_route(graph, start, target):
-    if start not in graph:
-        return -1
-    pq = [(0, start)]
-    dist = {start: 0}
+def network_delay_time(times, n, k):
+    g = [[] for _ in range(n + 1)]
+    for u, v, w in times:
+        g[u].append((v, w))
+    pq = [(0, k)]                     # (total_cost, node)
+    dist = {}                           # settled shortest distances
     while pq:
         d, u = heapq.heappop(pq)
-        if u == target:
-            return d
-        if d &gt; dist.get(u, float("inf")):
+        if u in dist:                   # ignore stale longer path
             continue
-        for v, w in graph.get(u, []):
-            nd = d + w
-            if nd &lt; dist.get(v, float("inf")):
-                dist[v] = nd
-                heapq.heappush(pq, (nd, v))
-    return -1</code></pre>
-<ol>
-<li><b>Greedy min-heap pop.</b> Because all edge weights are non-negative, the smallest <code>(d, u)</code> popped from <code>pq</code> is guaranteed optimal.</li>
-<li><b>Skip stale entries</b> with <code>if d &gt; dist[u]: continue</code> instead of deleting old entries from the heap.</li>
-<li><b>Cost:</b> O((V + E) log V) time and O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: cheapest_route">
-<defs><marker id="ad31t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad31t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Pop (0, "sup"): relax "bill"=10, "triage"=2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pq = [(2, "triage"), (10, "bill")]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop (2, "triage"): 2+3=5 &lt; 10!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dist["bill"]=5 → pq = [(5, "bill"), (10, "bill")]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop (5, "bill") == target → return 5!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(10, "bill") is never even needed</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
-</div>
+        dist[u] = d
+        for v, w in g[u]:
+            if v not in dist:
+                heapq.heappush(pq, (d + w, v))
+    return max(dist.values()) if len(dist) == n else -1</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Marking nodes visited when PUSHING (instead of when POPPING) breaks Dijkstra because a shorter path can arrive later!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"When should you split a single agent into multiple subagents?","o":["On day one for every app","When tool overload (&gt;10–15 tools), conflicting rules, or context pollution hurt accuracy","To double latency","Because Python only allows 1 tool per function"],"a":1,"e":"Start with one agent; split only when tool selection or context bloat degrades."},{"q":"What is the main benefit of wrapping a subagent as a tool inside a Supervisor?","o":["Context isolation—noisy tool traces stay inside the subagent","It removes the need for prompts","It eliminates token billing","It disables error handling"],"a":0,"e":"Only the clean summary returns to the supervisor’s context window."},{"q":"When does the peer Handoff pattern beat a central Supervisor?","o":["Never","In multi-turn conversations where a specialist can talk directly to the user without extra supervisor hops","When you have 0 tools","When you want slower responses"],"a":1,"e":"Direct handoffs avoid paying a supervisor routing hop on every follow-up turn."},{"q":"Why doesn’t Dijkstra’s algorithm work with negative edge weights?","o":["Python heapq only stores strings","A later negative edge could make a longer path cheaper after a node was already popped","It uses O(n²) memory","It requires a sorted input list"],"a":1,"e":"Dijkstra relies on non-negative weights so the popped minimum is final."}]'></div>

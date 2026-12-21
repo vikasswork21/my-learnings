@@ -170,6 +170,8 @@ if($('.days')&&window.DAYS){
 }
 
 if(/^d\d+$/.test(P)){const vs=document.createElement('script');vs.src=ROOT+'assets/visuals.js';document.head.append(vs)}
+{const gs=document.createElement('script');gs.src=ROOT+'assets/gamify.js';document.head.append(gs)}
+{const as=document.createElement('script');as.src=ROOT+'assets/anim-sol.js';document.head.append(as)}
 
 if(P!=='home'&&$('.legend')){const lg=$('.legend');
  const st=el('<div class="st"><b>Before you start</b> <span class="en"><button data-e="😴">😴</button><button data-e="🙂">🙂</button><button data-e="🔥">🔥</button></span><div class="ck"><label><input type="checkbox">📵 Phone away</label><label><input type="checkbox">💧 Water ready</label><label><input type="checkbox">🌿 Study scent on</label></div></div>');

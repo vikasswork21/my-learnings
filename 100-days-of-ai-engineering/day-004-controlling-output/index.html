@@ -26,6 +26,16 @@
 <tr><td>Reasoning models write hidden “thinking” tokens before the answer.</td><td>A task at work that needs step-by-step thinking: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Temperature, top-k, and top-p are simply knobs that control how creative or predictable an LLM sounds when picking its next word.</p>
+  <ul><li>Temperature = 0 makes the AI pick the single safest top word every time (great for code &amp; math).</li><li>Higher temperature (like 0.8) flattens the odds so more surprising words get picked (great for brainstorming).</li><li>top-k keeps only the top k choices; top-p keeps the top choices until their odds add up to p (like 90%)—blocking silly choices!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Temperature&quot;, &quot;plain&quot;: &quot;A knob (usually 0 to 2) that controls randomness. Low = safe/focused, high = creative/wild.&quot;, &quot;ana&quot;: &quot;Like turning up a spice dial—0 is mild and predictable, 1.5 is adventurous!&quot;, &quot;ex&quot;: &quot;Use 0 for JSON extraction; 0.7 for writing slogans.&quot;}, {&quot;t&quot;: &quot;Logits&quot;, &quot;plain&quot;: &quot;The raw un-scaled scores the model gives each token BEFORE turning them into percentages.&quot;, &quot;ana&quot;: &quot;Like raw exam points before converting them to a percentage.&quot;, &quot;ex&quot;: &quot;biryani: 3.0, haleem: 1.4, chai: 0.2&quot;}, {&quot;t&quot;: &quot;top-k&quot;, &quot;plain&quot;: &quot;Keep only the k highest-scoring tokens and throw away all the rest before picking.&quot;, &quot;ana&quot;: &quot;Like only letting the top 5 finalists compete in a quiz show.&quot;, &quot;ex&quot;: &quot;top-k = 3 ignores tokens #4 through #50,000.&quot;}, {&quot;t&quot;: &quot;top-p (Nucleus)&quot;, &quot;plain&quot;: &quot;Keep just enough top tokens until their combined probability reaches p (e.g. 0.9 = 90%).&quot;, &quot;ana&quot;: &quot;Flexible finalist count: sometimes 2 clear winners make 90%, sometimes 6 close ones.&quot;, &quot;ex&quot;: &quot;top-p = 0.9 prevents picking crazy 0.01% words.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps from raw scores to picking the next word:&quot;, &quot;steps&quot;: [&quot;Get raw scores (logits) for every token&quot;, &quot;Divide scores by Temperature&quot;, &quot;Convert to percentages summing to 1 (softmax)&quot;, &quot;Trim with top-k/top-p and sample one token&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: scores, divide by temperature, softmax, trim with top-k and top-p, sample one token">
@@ -261,115 +271,81 @@ creative = init_chat_model("openai:gpt-4o", temperature=0.8, top_p=0.9)</code></
 <tr><td>1.2</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 
 <hr class="sec-sep">
-<h2>10 · Coding question: build the sampler’s probabilities</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1512 · Number of Good Pairs</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1512 · Number of Good Pairs" data-diff="Easy" data-xp="15" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1512 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-good-pairs/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: lists, sorting, sets, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Index Sorting &amp; <code>set</code> Intersection</b><br>
-<b>Why sort indices instead of values?</b> If you sort <code>probs</code> directly, you lose which token index each probability belonged to. Instead, sort <code>range(n)</code> by value:<br>
-<code>order = sorted(range(n), key=lambda i: probs[i], reverse=True)</code> → <b>O(n log n)</b><br>
-<b>What is a <code>set</code>?</b> An unordered collection of unique items with <b>O(1)</b> membership (<code>i in keep</code>) and fast intersection (<code>keep &amp;= nucleus</code> keeps only items in both sets).<br>
-<b>Interview Pattern — <i>Index-Sort + Set Masking</i>:</b> Whenever you must rank items, filter by top-k / threshold, and return results in their <i>original order</i>, sort indices and mask with a <code>set</code>.<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Index sorting and set intersection">
-<defs><marker id="ad4p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad4p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Scale logits / T → softmax → probs</text><text x="185" y="54" text-anchor="middle" font-size="11.5">(if T == 0: return 1.0 at argmax, 0.0 elsewhere)</text>
-<rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Sort indices by prob descending</text><text x="185" y="138" text-anchor="middle" font-size="11.5">keep = set(order[:top_k]) &amp; nucleus(top_p)</text>
-<rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Zero dropped &amp; renormalize kept</text><text x="185" y="222" text-anchor="middle" font-size="11.5">probs[i] / sum(kept) if i in keep else 0.0</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>sample_probs(logits, temperature, top_k=None, top_p=None)</code> that returns the final probability for each token (same order as <code>logits</code>), with no randomness. Steps: 1) if <code>temperature == 0</code>, return a one-hot list on the highest logit. 2) divide logits by temperature and apply softmax. 3) if <code>top_k</code> is set, keep only the k most likely. 4) if <code>top_p</code> is set, keep the smallest top set whose probabilities add up to at least p (measured on the step-2 probabilities). 5) set removed tokens to 0 and renormalise the rest so they sum to 1.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]</code><br>  <code>sample_probs(logits, 1.0, top_k=2)    # [0.731, 0.269, 0.0]</code><br>  <code>sample_probs(logits, 1.0, top_p=0.6)  # [1.0, 0.0, 0.0]  (first token alone already covers 0.665)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of integers nums, return the number of good pairs (i, j) such that nums[i] == nums[j] and i &lt; j.<br>
+  <b>Example 1:</b> <code>num_identical_pairs([1, 2, 1, 1, 2]) -&gt; 4</code> <span class="mut">(Three 1s form 3 pairs and two 2s form 1 pair → 3 + 1 = 4.)</span><br>
+  <b>Example 2:</b> <code>num_identical_pairs([1, 1, 1, 1]) -&gt; 6</code>
 </div>
-<pre><code>logits = [2.0, 1.0, 0.0]
-
-sample_probs(logits, 1.0)             # [0.665, 0.245, 0.090]
-sample_probs(logits, 1.0, top_k=2)    # [0.731, 0.269, 0.0]
-sample_probs(logits, 1.0, top_p=0.6)  # [1.0, 0.0, 0.0]  (first token alone already covers 0.665)
-sample_probs(logits, 0.5)             # [0.867, 0.117, 0.016]  (sharper)
-sample_probs(logits, 0)               # [1.0, 0.0, 0.0]</code></pre>
-<div data-run><script type="text/plain" class="starter">import math
-
-def sample_probs(logits, temperature, top_k=None, top_p=None):
-    pass</script><script type="text/plain" class="tests">p = sample_probs([2.0, 1.0, 0.0], 1.0)
-assert abs(p[0] - 0.6652) < 1e-3 and abs(sum(p) - 1) < 1e-9, "plain softmax at T=1"
-p = sample_probs([2.0, 1.0, 0.0], 1.0, top_k=2)
-assert abs(p[0] - 0.7311) < 1e-3 and p[2] == 0, "top_k=2 keeps two tokens"
-p = sample_probs([2.0, 1.0, 0.0], 1.0, top_p=0.6)
-assert p == [1.0, 0.0, 0.0], "top_p=0.6 keeps only the first token"
-p = sample_probs([2.0, 1.0, 0.0], 0.5)
-assert abs(p[0] - 0.8668) < 1e-3, "lower temperature sharpens"
-p = sample_probs([2.0, 1.0, 0.0], 0)
-assert p == [1.0, 0.0, 0.0], "temperature 0 is one-hot"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Get <code>order = sorted(range(n), key=lambda i: probs[i], reverse=True)</code>. Keep a set of indices to <code>keep</code>: start with everything, intersect with <code>order[:top_k]</code>, then walk <code>order</code> adding probabilities until the running total reaches <code>top_p</code> and intersect with that set. Finally divide each kept probability by the kept total.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import math
-
-def sample_probs(logits, temperature, top_k=None, top_p=None):
-    n = len(logits)
-    if temperature == 0:
-        i = logits.index(max(logits))
-        return [1.0 if j == i else 0.0 for j in range(n)]
-    scaled = [x / temperature for x in logits]
-    m = max(scaled)
-    exps = [math.exp(x - m) for x in scaled]
-    total = sum(exps)
-    probs = [e / total for e in exps]
-    order = sorted(range(n), key=lambda i: probs[i], reverse=True)
-    keep = set(order)
-    if top_k is not None:
-        keep &= set(order[:top_k])
-    if top_p is not None:
-        cum, nucleus = 0.0, set()
-        for i in order:
-            nucleus.add(i)
-            cum += probs[i]
-            if cum &gt;= top_p:
-                break
-        keep &amp;= nucleus
-    kept_total = sum(probs[i] for i in keep)
-    return [probs[i] / kept_total if i in keep else 0.0 for i in range(n)]</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>Temperature 0</b> is a special case: dividing by zero is impossible, and the answer is simply the top token (greedy decoding).</li>
-<li><b>Divide by temperature, then softmax.</b> Subtracting the max first avoids overflow without changing the result.</li>
-<li><b>Sort indices by probability</b> so “top” means highest, while still remembering each token’s original position.</li>
-<li><b>Top-k</b> keeps the first k indices. <b>Top-p</b> adds tokens from the top until the running total reaches p, including the one that crosses the line, so at least one token always survives.</li>
-<li><b>Intersect the two sets</b> when both are given, then <b>renormalise</b> so the survivors sum to 1. Removed tokens get exactly 0 and can never be sampled.</li>
-<li><b>Cost:</b> sorting makes it O(n log n) in the vocabulary size. Real libraries do the same thing by setting removed logits to minus infinity.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: sample_probs([2, 1, 0], T=1, top_k=2)">
-<defs><marker id="ad4t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad4t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: softmax([2.0, 1.0, 0.0])</text><text x="185" y="48" text-anchor="middle" font-size="11.5">probs = [0.665, 0.245, 0.090]</text>
-<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: order = [0, 1, 2]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">top_k=2 → keep = {0, 1} (index 2 dropped)</text>
-<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: kept_total = 0.665 + 0.245 = 0.910</text><text x="185" y="189" text-anchor="middle" font-size="11.5">divide kept probs by 0.910</text>
-<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [0.731, 0.269, 0.0]</text>
-</svg>
-<div class="box why"><b>How does this become one token?</b> Draw a random number and walk the probabilities until the running total passes it (the “Sample ×20” button above does exactly this).</div>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: num_identical_pairs([1, 2, 1, 1])&quot;, &quot;code&quot;: [&quot;seen = {}&quot;, &quot;pairs = 0&quot;, &quot;for x in nums:&quot;, &quot;    pairs += seen.get(x, 0)&quot;, &quot;    seen[x] = seen.get(x, 0) + 1&quot;, &quot;return pairs&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;seen&quot;: {}, &quot;pairs&quot;: 0}, &quot;note&quot;: &quot;Start empty frequency map and 0 pairs.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;pairs&quot;: 0, &quot;seen&quot;: {&quot;1&quot;: 1}}, &quot;note&quot;: &quot;First 1 → 0 prior matches. Record 1:1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;pairs&quot;: 0, &quot;seen&quot;: {&quot;1&quot;: 1, &quot;2&quot;: 1}}, &quot;note&quot;: &quot;First 2 → 0 prior matches. Record 2:1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;pairs&quot;: 1, &quot;seen&quot;: {&quot;1&quot;: 2, &quot;2&quot;: 1}}, &quot;note&quot;: &quot;Second 1 matches 1 prior copy → pairs = 1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;pairs&quot;: 3, &quot;seen&quot;: {&quot;1&quot;: 3, &quot;2&quot;: 1}}, &quot;note&quot;: &quot;Third 1 matches 2 prior copies → pairs = 3!&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 3}, &quot;note&quot;: &quot;Return total good pairs = 3.&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def num_identical_pairs(nums):
+    # Count how many times each number has appeared so far
+    pass
+</script><script type="text/plain" class="tests">
+assert num_identical_pairs([1, 2, 1, 1, 2]) == 4
+assert num_identical_pairs([1, 1, 1, 1]) == 6
+assert num_identical_pairs([1, 2, 3]) == 0
+assert num_identical_pairs([]) == 0
+</script></div>
+<div data-hints="[&quot;If a number x already appeared k times before the current index, it forms k new pairs!&quot;, &quot;Keep a dict seen = {} mapping each value to how many times it appeared earlier.&quot;, &quot;Add seen.get(x, 0) to pairs BEFORE incrementing seen[x].&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Counting Pairs via Hash Map&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Frequency Map&quot;}, &quot;summary&quot;: &quot;Each repeat matches every previous occurrence stored in the frequency map.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start with empty frequency map and pairs = 0.&quot;, &quot;items&quot;: [1, 2, 1, 1, 2], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {}, &quot;extra&quot;: &quot;pairs = 0&quot;}, {&quot;caption&quot;: &quot;Read 1: not seen before (0 matches). Record freq[1] = 1.&quot;, &quot;items&quot;: [1, 2, 1, 1, 2], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {&quot;1&quot;: 1}, &quot;extra&quot;: &quot;pairs = 0&quot;}, {&quot;caption&quot;: &quot;Read 2: not seen before. Record freq[2] = 1.&quot;, &quot;items&quot;: [1, 2, 1, 1, 2], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;map&quot;: {&quot;1&quot;: 1, &quot;2&quot;: 1}, &quot;extra&quot;: &quot;pairs = 0&quot;}, {&quot;caption&quot;: &quot;Read 1: already seen 1 time → +1 pair! Now freq[1] = 2.&quot;, &quot;items&quot;: [1, 2, 1, 1, 2], &quot;good&quot;: [0, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;map&quot;: {&quot;1&quot;: 2, &quot;2&quot;: 1}, &quot;extra&quot;: &quot;pairs = 1&quot;}, {&quot;caption&quot;: &quot;Read 1: already seen 2 times → +2 pairs! Now freq[1] = 3.&quot;, &quot;items&quot;: [1, 2, 1, 1, 2], &quot;good&quot;: [0, 2, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;map&quot;: {&quot;1&quot;: 3, &quot;2&quot;: 1}, &quot;extra&quot;: &quot;pairs = 3&quot;}, {&quot;caption&quot;: &quot;Read 2: already seen 1 time → +1 pair! Return total = 4.&quot;, &quot;items&quot;: [1, 2, 1, 1, 2], &quot;good&quot;: [0, 1, 2, 3, 4], &quot;pointers&quot;: {&quot;i&quot;: 4}, &quot;map&quot;: {&quot;1&quot;: 3, &quot;2&quot;: 2}, &quot;extra&quot;: &quot;ANSWER = 4&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Whenever you see a value x that already appeared k times before, it forms k brand-new pairs with those earlier copies. Add k to your answer, then increment freq[x].</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Check every pair (i, j) with i &lt; j and count matches.</p>
+    <pre><code>def num_identical_pairs(nums):
+    pairs = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:
+                pairs += 1
+    return pairs</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Accumulate matches with previously seen copies in a single pass.</p>
+    <pre><code>def num_identical_pairs(nums):
+    seen = {}                       # value -&gt; count seen so far
+    pairs = 0                       # running count of good pairs
+    for x in nums:
+        prev = seen.get(x, 0)       # earlier copies matching x
+        pairs += prev               # each earlier copy forms 1 new pair
+        seen[x] = prev + 1          # record current occurrence
+    return pairs</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Incrementing seen[x] BEFORE adding to pairs accidentally pairs an element with itself!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What does lowering the temperature do?","o":["Makes the model smarter","Sharpens the probabilities so output is more predictable","Increases max tokens","Adds web search"],"a":1,"e":"Dividing by a small T widens score gaps, so the top token dominates."},{"q":"What does top-p = 0.9 mean?","o":["Keep 90% of all tokens","Keep tokens with probability above 0.9","Keep the smallest set of top tokens whose probabilities add up to at least 0.9","Sample 90% of the time"],"a":2,"e":"It is the nucleus: the smallest top set reaching 90% total probability."},{"q":"Which setting suits extracting data into JSON?","o":["Temperature 1.5","Low temperature (0 to 0.3)","Top-k = 100","No limit on tokens"],"a":1,"e":"You want predictable, repeatable output."},{"q":"Why are reasoning models slower and pricier?","o":["They use a bigger window","They write extra thinking tokens before answering","They ignore the prompt","They always use temperature 2"],"a":1,"e":"Thinking tokens are generated one by one and usually billed as output."}]'></div>

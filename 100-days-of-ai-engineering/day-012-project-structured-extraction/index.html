@@ -18,6 +18,16 @@
 <p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 7–11 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
 <div data-recap data-from="2026-12-27" data-to="2026-12-31" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 1 brings Week 2 together: take messy receipt text and turn it into clean, checked data. The secret pro trick? Test your retry loop using a FAKE scripted model first so testing is instant and free!</p>
+  <ul><li>Real LLM calls cost money and give random answers—unit tests need predictable, free answers.</li><li>Inject a fake function returning: (1) good data, (2) bad data, (3) bad then good data.</li><li>Always cap retries (like max_tries=2) so a stubborn failure never loops forever.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Fake / Mock Model&quot;, &quot;plain&quot;: &quot;A tiny stand-in function returning scripted replies so you can test your code without calling OpenAI/Gemini.&quot;, &quot;ana&quot;: &quot;Like practicing penalty kicks against a cardboard goalie first.&quot;, &quot;ex&quot;: &quot;fake = lambda prompt: responses.pop(0)&quot;}, {&quot;t&quot;: &quot;Bounded Retry&quot;, &quot;plain&quot;: &quot;Trying again a fixed maximum number of times before giving up cleanly.&quot;, &quot;ana&quot;: &quot;Like knocking 3 times—if nobody answers, leave a note.&quot;, &quot;ex&quot;: &quot;for attempt in range(max_tries): ...&quot;}, {&quot;t&quot;: &quot;Regression Test&quot;, &quot;plain&quot;: &quot;A saved test you re-run after changes to make sure old working features didn&#x27;t quietly break.&quot;, &quot;ana&quot;: &quot;Like checking the brakes after every car tune-up.&quot;, &quot;ex&quot;: &quot;Keeping 10 messy receipts in tests/fixtures/.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps of Project 1&#x27;s extract() loop:&quot;, &quot;steps&quot;: [&quot;Send receipt text (+ any previous error) to model&quot;, &quot;Run validate() on the returned data&quot;, &quot;If valid, return it immediately&quot;, &quot;If invalid and tries remain, loop with the error&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 1: Structured Extraction</h2>
 <div class="box key"><b>Goal.</b> A small tool that takes a messy receipt text such as “paid 480 rs at paradise biryani, 12/11” and returns <mark>clean, checked data</mark>: merchant, date, amount and category. It uses Day 10 (<mark>schemas and validation</mark>), Day 9 (API calls) and Day 7 (<mark>testing for failures</mark>), and it is the second repo on your portfolio.</div>
@@ -176,235 +186,93 @@ def ask(text, errors):
 <li><b>Scoreboard:</b> a board reads “valid 8, correct 7” next to a thick book titled README. <i>(Eval set and README)</i></li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question: the extract loop</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
-</div>
-<p class="mut">Medium · 25 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Bounded State Retry Loop &amp; Callables (Python)</b><br>
-<b>What is a callable dependency?</b> Passing a function <code>ask(text, errors)</code> as an argument lets you swap a real LLM client for a scripted fake function in unit tests—zero mocks needed.<br>
-<b>Python operations:</b><br>
-• Guard: <code>if max_tries &lt; 1: raise ValueError(...)</code><br>
-• Bounded loop: <code>for attempt in range(1, max_tries + 1):</code><br>
-• Early return on success: <code>if not errors: return {"ok": True, ...}</code><br>
-<b>Interview Pattern — <i>Bounded Retry with State Carry-Over</i>:</b> Never write <code>while True:</code> around external calls—cap iterations and carry the previous failure state into the next try.<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bounded retry loop with error feedback">
-<defs><marker id="ad12p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad12p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard max_tries &lt; 1 → ValueError</text><text x="185" y="50" text-anchor="middle" font-size="11.5">errors = [] on attempt 1</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② reply = ask(text, errors); errors = validate(reply)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if not errors: return {"ok": True, ...}</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Cap reached? Return {"ok": False, ...}</text><text x="185" y="202" text-anchor="middle" font-size="11.5">never loop forever; surface last_errors</text>
-</svg>
-
-<div class="svg-lab" id="lab-d12-pipeline">
-  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Messy Receipt → Schema Validation → Clean JSON</b><span class="pill pill-easy">Dual Coding</span></div>
-  <div class="svg-lab-ctl">
-    <button class="on" data-f="0">1. Messy Text</button>
-    <button data-f="1">2. Structured Call</button>
-    <button data-f="2">3. Pydantic Validate</button>
-    <button data-f="3">4. Clean JSON</button>
+<h2>Coding Question · LC #682 · Baseball Game</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #682 · Baseball Game" data-diff="Easy" data-xp="15" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #682 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/baseball-game/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
   </div>
-  <svg viewBox="0 0 540 140" role="img" aria-label="Messy receipt transforming through structured call and validation into clean JSON">
-    <defs><marker id="md12p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
-    <g id="d12-pipe-stage"></g>
-  </svg>
-  <div class="svg-lab-note" id="d12-pipe-note">Step 1: Unstructured human text enters — <b>“paid 480 rs at paradise biryani, 12/11”</b>.</div>
 </div>
-<div class="box key dsa-card"><b>Task.</b> <code>validate(data)</code> is given. It returns a list of error strings, and an empty list means valid. Write <code>extract(text, ask, max_tries=2)</code>. Call <code>ask(text, errors)</code>, where <code>errors</code> is an empty list on the first try and the previous attempt’s errors after that. Validate each reply. As soon as a reply is valid, return <code>{"ok": True, "data": reply, "tries": n}</code>. If every try fails, return <code>{"ok": False, "errors": last_errors, "tries": max_tries}</code>. Raise <code>ValueError</code> if <code>max_tries</code> is below 1.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
-</div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>bad  = dict(good, paid_on=&quot;12 Nov 2026&quot;)</code><br>  <code>def scripted(replies):              # a fake model: returns the replies one by one</code><br>  <code>    it = iter(replies)</code>
-</div>
-<pre><code>good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
-bad  = dict(good, paid_on="12 Nov 2026")
-
-def scripted(replies):              # a fake model: returns the replies one by one
-    it = iter(replies)
-    return lambda text, errors: next(it)
-
-extract("...", scripted([good]))                  # {"ok": True, "data": good, "tries": 1}
-extract("...", scripted([bad, good]))             # {"ok": True, "data": good, "tries": 2}
-extract("...", scripted([bad, bad]))              # {"ok": False, "errors": ["paid_on: expected a real date like 2026-11-12"], "tries": 2}
-extract("...", scripted([bad, good]), max_tries=1)   # {"ok": False, "errors": [...], "tries": 1}</code></pre>
-<div data-run><script type="text/plain" class="starter">import re
-from datetime import date
-
-CATEGORIES = {"food", "travel", "shopping", "other"}
-
-def validate(data):
-    if not isinstance(data, dict):
-        return ["reply must be an object"]
-    errors = []
-    merchant = data.get("merchant")
-    if not isinstance(merchant, str) or not merchant.strip():
-        errors.append("merchant: must be non-empty text")
-    paid_on = data.get("paid_on")
-    ok_date = False
-    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
-        try:
-            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
-            ok_date = True
-        except ValueError:
-            pass
-    if not ok_date:
-        errors.append("paid_on: expected a real date like 2026-11-12")
-    amount = data.get("amount")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
-        errors.append("amount: expected a number above 0")
-    category = data.get("category")
-    if not isinstance(category, str) or category not in CATEGORIES:
-        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
-    return errors
-
-def extract(text, ask, max_tries=2):
-    pass</script><script type="text/plain" class="tests">good = {"merchant": "Paradise Biryani", "paid_on": "2026-11-12", "amount": 480, "category": "food"}
-bad_date = dict(good, paid_on="12 Nov 2026")
-bad_amount = dict(good, amount="480 rupees")
-
-def scripted(replies):
-    calls = []
-    it = iter(replies)
-    def ask(text, errors):
-        calls.append((text, list(errors)))
-        return next(it)
-    ask.calls = calls
-    return ask
-
-assert validate(good) == [], "the good reply is valid"
-assert validate(dict(good, paid_on="2026-02-30")) != [], "not a real date"
-assert validate(dict(good, paid_on="2026-1-5")) != [], "date must be zero padded"
-assert validate(dict(good, amount=True)) != [], "a bool is not an amount"
-assert validate(dict(good, category="lunch")) != [], "not an allowed category"
-assert validate("not a dict") == ["reply must be an object"], "reply must be an object"
-
-ask = scripted([good])
-r = extract("receipt text", ask)
-assert r == {"ok": True, "data": good, "tries": 1}, "valid on the first try"
-assert len(ask.calls) == 1 and ask.calls[0] == ("receipt text", []), "first call gets the text and no errors"
-
-ask = scripted([bad_date, good])
-r = extract("x", ask)
-assert r["ok"] is True and r["tries"] == 2 and r["data"] == good, "fixed on the second try"
-assert ask.calls[1][1] == validate(bad_date), "the second call sees the previous errors"
-
-ask = scripted([bad_date, bad_amount])
-r = extract("x", ask)
-assert r == {"ok": False, "errors": validate(bad_amount), "tries": 2}, "gives up after the cap with the last errors"
-assert len(ask.calls) == 2, "never calls the model more than max_tries times"
-
-ask = scripted([bad_date, good])
-r = extract("x", ask, max_tries=1)
-assert r == {"ok": False, "errors": validate(bad_date), "tries": 1} and len(ask.calls) == 1, "max_tries=1 means one call"
-
-ask = scripted([bad_date, bad_amount, good])
-r = extract("x", ask, max_tries=3)
-assert r["ok"] is True and r["tries"] == 3, "fixed on the third try"
-
-ask = scripted(["just some text", good])
-r = extract("x", ask)
-assert r["ok"] is True and r["tries"] == 2, "a reply that is not an object counts as invalid"
-
-try:
-    extract("x", scripted([good]), max_tries=0)
-    raised = False
-except ValueError:
-    raised = True
-assert raised, "max_tries below 1 raises ValueError"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Check max_tries first. Keep a variable errors that starts as an empty list. In a loop over the attempt numbers, call ask(text, errors), then set errors = validate(reply). If errors is empty, return the success dict right away. If the loop ends, return the failure dict with the last errors.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import re
-from datetime import date
-
-CATEGORIES = {"food", "travel", "shopping", "other"}
-
-def validate(data):
-    if not isinstance(data, dict):
-        return ["reply must be an object"]
-    errors = []
-    merchant = data.get("merchant")
-    if not isinstance(merchant, str) or not merchant.strip():
-        errors.append("merchant: must be non-empty text")
-    paid_on = data.get("paid_on")
-    ok_date = False
-    if isinstance(paid_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", paid_on):
-        try:
-            date(int(paid_on[:4]), int(paid_on[5:7]), int(paid_on[8:]))
-            ok_date = True
-        except ValueError:
-            pass
-    if not ok_date:
-        errors.append("paid_on: expected a real date like 2026-11-12")
-    amount = data.get("amount")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount &lt;= 0:
-        errors.append("amount: expected a number above 0")
-    category = data.get("category")
-    if not isinstance(category, str) or category not in CATEGORIES:
-        errors.append("category: must be one of " + ", ".join(sorted(CATEGORIES)))
-    return errors
-
-def extract(text, ask, max_tries=2):
-    if max_tries &lt; 1:
-        raise ValueError("max_tries must be at least 1")
-    errors = []
-    for attempt in range(1, max_tries + 1):
-        reply = ask(text, errors)
-        errors = validate(reply)
-        if not errors:
-            return {"ok": True, "data": reply, "tries": attempt}
-    return {"ok": False, "errors": errors, "tries": max_tries}</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>The model is a parameter.</b> <code>extract</code> never imports a provider. The test passes a scripted function and the real app passes the model, so the same loop serves both.</li>
-<li><b>Generate, check, decide.</b> Each pass asks, validates, and either returns the data or goes round again. This is exactly the Day 10 loop.</li>
-<li><b>Feed the errors back.</b> <code>errors</code> from the last validation goes into the next <code>ask</code>, so the real model can see what to fix. The first call gets an empty list.</li>
-<li><b>Two return shapes.</b> Success returns the data and how many tries it took. Failure returns the last errors and the cap, so a caller can show a clear message instead of crashing.</li>
-<li><b>Edge cases.</b> A reply that is not a dict is just invalid, because <code>validate</code> reports it. A <code>max_tries</code> below 1 raises <code>ValueError</code> instead of silently doing nothing.</li>
-<li><b>Cost:</b> at most <code>max_tries</code> model calls, and each <code>validate</code> does a fixed amount of work. The model calls are the real cost (tokens and time), which is why the cap matters.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: extract loop with retry">
-<defs><marker id="ad12t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad12t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Try 1: ask(text, []) → paid_on="12 Nov 2026"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">validate → ["paid_on: expected YYYY-MM-DD"]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Try 2: ask(text, errors) → paid_on="2026-11-12"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">validate → [] (valid!)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return early: {"ok": True, "data": ..., "tries": 2}</text><text x="185" y="184" text-anchor="middle" font-size="11.5">(if Try 2 also failed, return ok: False + errors)</text>
-</svg>
-
-<div class="svg-lab" id="lab-d12-pipeline">
-  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Messy Receipt → Schema Validation → Clean JSON</b><span class="pill pill-easy">Dual Coding</span></div>
-  <div class="svg-lab-ctl">
-    <button class="on" data-f="0">1. Messy Text</button>
-    <button data-f="1">2. Structured Call</button>
-    <button data-f="2">3. Pydantic Validate</button>
-    <button data-f="3">4. Clean JSON</button>
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
   </div>
-  <svg viewBox="0 0 540 140" role="img" aria-label="Messy receipt transforming through structured call and validation into clean JSON">
-    <defs><marker id="md12p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
-    <g id="d12-pipe-stage"></g>
-  </svg>
-  <div class="svg-lab-note" id="d12-pipe-note">Step 1: Unstructured human text enters — <b>“paid 480 rs at paradise biryani, 12/11”</b>.</div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="box why"><b>Next weekend:</b> the FastAPI endpoint calls <code>extract</code> and turns <code>ok: False</code> into a clear error response, so this function will not change.</div>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of string operations: an integer adds that score, &quot;+&quot; adds the sum of the previous two scores, &quot;D&quot; adds double the previous score, and &quot;C&quot; removes the previous score. Return the sum of all remaining scores.<br>
+  <b>Example 1:</b> <code>cal_points([&quot;5&quot;, &quot;2&quot;, &quot;C&quot;, &quot;D&quot;, &quot;+&quot;]) -&gt; 30</code> <span class="mut">(Stack evolves [5] → [5,2] → [5] → [5,10] → [5,10,15]; sum = 30.)</span><br>
+  <b>Example 2:</b> <code>cal_points([&quot;1&quot;, &quot;C&quot;]) -&gt; 0</code>
 </div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: cal_points([\&quot;5\&quot;, \&quot;2\&quot;, \&quot;C\&quot;, \&quot;D\&quot;, \&quot;+\&quot;])&quot;, &quot;code&quot;: [&quot;st = []&quot;, &quot;for op in operations:&quot;, &quot;    if op == \&quot;C\&quot;: st.pop()&quot;, &quot;    elif op == \&quot;D\&quot;: st.append(st[-1] * 2)&quot;, &quot;    elif op == \&quot;+\&quot;: st.append(st[-1] + st[-2])&quot;, &quot;    else: st.append(int(op))&quot;, &quot;return sum(st)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 5, &quot;vars&quot;: {&quot;op&quot;: &quot;5&quot;, &quot;st&quot;: [5]}, &quot;note&quot;: &quot;Push 5.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;op&quot;: &quot;2&quot;, &quot;st&quot;: [5, 2]}, &quot;note&quot;: &quot;Push 2.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;op&quot;: &quot;C&quot;, &quot;st&quot;: [5]}, &quot;note&quot;: &quot;Cancel: pop 2 off the top.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;op&quot;: &quot;D&quot;, &quot;st&quot;: [5, 10]}, &quot;note&quot;: &quot;Double top (5) → push 10.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;op&quot;: &quot;+&quot;, &quot;st&quot;: [5, 10, 15]}, &quot;note&quot;: &quot;Sum top two (5+10) → push 15.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 30}, &quot;note&quot;: &quot;sum([5, 10, 15]) = 30!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def cal_points(operations):
+    # Use a list as a stack of valid scores
+    pass
+</script><script type="text/plain" class="tests">
+assert cal_points(["5", "2", "C", "D", "+"]) == 30
+assert cal_points(["5", "-2", "4", "C", "D", "9", "+", "+"]) == 27
+assert cal_points(["1", "C"]) == 0
+assert cal_points(["10", "D"]) == 30
+</script></div>
+<div data-hints="[&quot;Start with stack = []. Each valid score is pushed onto the end.&quot;, &quot;Handle \&quot;C\&quot; with stack.pop(), \&quot;D\&quot; with stack.append(2 * stack[-1]), and \&quot;+\&quot; with stack.append(stack[-1] + stack[-2]).&quot;, &quot;For anything else, parse int(op) and append it. Return sum(stack).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Action Stack (Push / Undo / Peek)&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Stack&quot;}, &quot;summary&quot;: &quot;Record each valid result on a stack so undo (\&quot;C\&quot;) is an instant O(1) pop.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Process ops [\&quot;5\&quot;, \&quot;2\&quot;, \&quot;C\&quot;, \&quot;D\&quot;, \&quot;+\&quot;]. Start with empty stack.&quot;, &quot;items&quot;: [&quot;5&quot;, &quot;2&quot;, &quot;C&quot;, &quot;D&quot;, &quot;+&quot;], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;stack&quot;: [], &quot;extra&quot;: &quot;score stack&quot;}, {&quot;caption&quot;: &quot;Push 5, then push 2 onto the stack.&quot;, &quot;items&quot;: [&quot;5&quot;, &quot;2&quot;, &quot;C&quot;, &quot;D&quot;, &quot;+&quot;], &quot;good&quot;: [0, 1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;stack&quot;: [&quot;5&quot;, &quot;2&quot;], &quot;extra&quot;: &quot;push 5, push 2&quot;}, {&quot;caption&quot;: &quot;Op \&quot;C\&quot; (cancel/retry): pop 2 right off the top!&quot;, &quot;items&quot;: [&quot;5&quot;, &quot;2&quot;, &quot;C&quot;, &quot;D&quot;, &quot;+&quot;], &quot;bad&quot;: [2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;stack&quot;: [&quot;5&quot;], &quot;extra&quot;: &quot;pop() → removed 2&quot;}, {&quot;caption&quot;: &quot;Op \&quot;D\&quot; (double top): peek 5 → push 10.&quot;, &quot;items&quot;: [&quot;5&quot;, &quot;2&quot;, &quot;C&quot;, &quot;D&quot;, &quot;+&quot;], &quot;active&quot;: [3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;stack&quot;: [&quot;5&quot;, &quot;10&quot;], &quot;extra&quot;: &quot;push 2 × 5 = 10&quot;}, {&quot;caption&quot;: &quot;Op \&quot;+\&quot; (sum top two): 5 + 10 = 15 → total sum = 30.&quot;, &quot;items&quot;: [&quot;5&quot;, &quot;2&quot;, &quot;C&quot;, &quot;D&quot;, &quot;+&quot;], &quot;good&quot;: [4], &quot;pointers&quot;: {&quot;i&quot;: 4}, &quot;stack&quot;: [&quot;5&quot;, &quot;10&quot;, &quot;15&quot;], &quot;extra&quot;: &quot;ANSWER = 30&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> A stack naturally tracks recent valid results: push valid numbers, peek at the top for derived values, and pop immediately to undo a bad entry.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Track valid entries manually in a list and rebuild after cancellations.</p>
+    <pre><code>def cal_points(operations):
+    kept = []
+    for op in operations:
+        if op == &quot;C&quot;:
+            kept = kept[:-1]
+        elif op == &quot;D&quot;:
+            kept.append(kept[-1] * 2)
+        elif op == &quot;+&quot;:
+            kept.append(kept[-1] + kept[-2])
+        else:
+            kept.append(int(op))
+    return sum(kept)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Push/pop on a Python list stack so every operation runs in O(1).</p>
+    <pre><code>def cal_points(operations):
+    st = []                             # stack of active scores
+    for op in operations:
+        if op == &quot;C&quot;:
+            st.pop()                    # O(1) undo last score
+        elif op == &quot;D&quot;:
+            st.append(st[-1] * 2)       # double top score
+        elif op == &quot;+&quot;:
+            st.append(st[-1] + st[-2])  # sum previous two scores
+        else:
+            st.append(int(op))          # parse signed integer
+    return sum(st)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Negative strings like &quot;-2&quot; return False for op.isdigit()! Always handle &quot;C&quot;, &quot;D&quot;, &quot;+&quot; first and fall through to int(op).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why pass the model call into extract as a function?","o":["It makes the model faster","Tests can swap in a fake model with scripted replies","It removes the need for validation","It lowers the token price"],"a":1,"e":"A fake model makes tests free, fast and repeatable, and it proves the retry and give-up paths."},{"q":"When every try fails validation, what should extract do?","o":["Return a clear failure with the last validation errors","Return the last reply anyway","Retry forever","Crash with no message"],"a":0,"e":"A clean failure with the errors lets the caller show a message or queue the item for a person."},{"q":"Why must the API key stay out of the repo?","o":["Keys make the code slower","Anything committed to a public repo can be read by anyone","GitHub rejects keys","Tests need the key"],"a":1,"e":"Read the key from an environment variable at run time, so the repo never contains it."},{"q":"What does an eval set of messy receipts show that validation alone cannot?","o":["Whether the schema is valid Python","Whether answers that pass validation are also correct","How fast the CPU is","Which model is cheapest"],"a":1,"e":"Valid is not the same as correct, so you need known answers to count the valid-but-wrong cases."}]'></div>

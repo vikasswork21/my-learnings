@@ -26,6 +26,16 @@
 <li>Add GitHub Actions CI (<code>pytest</code> + <code>ruff</code>), tag <code>v0.1</code>, and pin on GitHub (20 min)</li>
 </ul>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you ship your Paper Reproduction + GraphRAG prototype! Compare it honestly against plain vector RAG on 10 multi-hop questions and 10 simple lookup questions—good engineers show BOTH where a new method wins AND where simple wins!</p>
+  <ul><li>Report side-by-side: Simple RAG vs GraphRAG (accuracy, token cost, latency).</li><li>GraphRAG shines on connection/summary questions; plain RAG often beats it on speed for simple lookups.</li><li>Document limitations honestly—interviewers respect real data way more than hype.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Connected Island&quot;, &quot;plain&quot;: &quot;A cluster of adjacent &#x27;1&#x27; cells touching up/down/left/right in a grid.&quot;, &quot;ana&quot;: &quot;Like counting separate groups of islands on a treasure map.&quot;, &quot;ex&quot;: &quot;Classic DFS/BFS flood-fill problem.&quot;}, {&quot;t&quot;: &quot;Flood Fill&quot;, &quot;plain&quot;: &quot;Starting at one &#x27;1&#x27;, recursively/BFS erasing all connected &#x27;1&#x27;s so you never count the same island twice.&quot;, &quot;ana&quot;: &quot;The paint-bucket fill tool in MS Paint!&quot;, &quot;ex&quot;: &quot;grid[r][c] = &#x27;0&#x27; (or mark in seen set).&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to benchmark GraphRAG vs plain Vector RAG:&quot;, &quot;steps&quot;: [&quot;Build mixed eval set (simple + multi-hop questions)&quot;, &quot;Run plain Vector RAG &amp; record accuracy/cost/time&quot;, &quot;Run GraphRAG on the exact same questions&quot;, &quot;Publish honest table showing when to use each&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-ship">
@@ -181,97 +191,101 @@ def two_hop_triples(g: nx.DiGraph, seed_entity: str) -&gt; list[str]:
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Multi-hop enterprise questions were failing in our standard vector RAG pipeline, and I needed to bridge research ideas into working code fast. <b>Task:</b> Reproduce core attention mechanics and build a working GraphRAG prototype in one weekend. <b>Action:</b> Used a 3-pass paper workflow with shape-checked PyTorch + <code>torch.allclose</code> verification, then built a Pydantic-to-NetworkX 2-hop GraphRAG pipeline benchmarked against vector-only retrieval. <b>Result:</b> Shipped a documented, CI-tested repo proving measurable multi-hop recall gains with clear latency trade-offs.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Connected Components / Number of Islands)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #200 · Number of Islands</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #200 · Number of Islands" data-diff="Medium" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #200 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: grid DFS/BFS flood-fill, graph components. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Grid Flood-Fill (DFS/BFS Connected Components)</b><br>
-<b>Why Grid Flood-Fill?</b> Finding isolated clusters in a 2D matrix or knowledge-graph adjacency grid uses the same core pattern: scan cells, and whenever you hit an unvisited <code>"1"</code>, increment <code>count += 1</code> and flood-fill all 4-directional neighbors so the entire island isn’t counted twice!<br>
-<b>Interview trigger:</b> “Count islands / connected clusters in a 2D grid” → 4-Directional Flood-Fill DFS/BFS!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Number of Islands flood-fill">
-<defs><marker id="ad62p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad62p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Scan every cell (r, c) in grid</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if grid[r][c] == "1": found new island!</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Increment count += 1 &amp; start BFS/DFS</text><text x="185" y="126" text-anchor="middle" font-size="11.5">mark visited cells as "0" (or in seen set)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Explore 4 neighbors (up, down, left, right)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(R · C) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given a 2D grid of <code>"1"</code> (land) and <code>"0"</code> (water), write <code>count_islands(grid)</code> returning the number of 4-directionally connected islands (do not mutate the caller’s grid—use a <code>seen</code> set or copy). Return <code>0</code> if empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>count_islands([[&quot;1&quot;,&quot;1&quot;,&quot;0&quot;],[&quot;1&quot;,&quot;0&quot;,&quot;0&quot;],[&quot;0&quot;,&quot;0&quot;,&quot;1&quot;]])  # 2</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a 2D grid of &quot;1&quot; (land) and &quot;0&quot; (water), return the number of islands (connected horizontally/vertically).<br>
+  <b>Example 1:</b> <code>num_islands([[&quot;1&quot;,&quot;1&quot;,&quot;0&quot;],[&quot;1&quot;,&quot;0&quot;,&quot;0&quot;],[&quot;0&quot;,&quot;0&quot;,&quot;1&quot;]]) -&gt; 2</code> <span class="mut">(Top-left cluster of three &quot;1&quot;s and bottom-right single &quot;1&quot; form 2 islands.)</span><br>
+  <b>Example 2:</b> <code>num_islands([[&quot;0&quot;,&quot;0&quot;],[&quot;0&quot;,&quot;0&quot;]]) -&gt; 0</code>
 </div>
-<pre><code>count_islands([["1","1","0"],["1","0","0"],["0","0","1"]])  # 2</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: num_islands([[\&quot;1\&quot;,\&quot;1\&quot;],[\&quot;0\&quot;,\&quot;1\&quot;]])&quot;, &quot;code&quot;: [&quot;for r in range(R):&quot;, &quot;    for c in range(C):&quot;, &quot;        if grid[r][c] == \&quot;1\&quot;:&quot;, &quot;            count += 1; dfs(r, c)&quot;, &quot;return count&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;r&quot;: 0, &quot;c&quot;: 0, &quot;count&quot;: 1}, &quot;note&quot;: &quot;Hit land (0,0) → start island #1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;sunk&quot;: &quot;(0,0),(0,1),(1,1)&quot;}, &quot;note&quot;: &quot;DFS sinks all connected land to \&quot;0\&quot;.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: 1}, &quot;note&quot;: &quot;No more \&quot;1\&quot;s left → return 1!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def num_islands(grid):
+    # Scan every cell; DFS flood-fill each unvisited "1" to "0"
+    pass
+</script><script type="text/plain" class="tests">
+assert num_islands([["1","1","0"],["1","0","0"],["0","0","1"]]) == 2
+assert num_islands([["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]) == 1
+assert num_islands([["0","0"],["0","0"]]) == 0
+</script></div>
+<div data-hints="[&quot;Copy or mutate grid cells to \&quot;0\&quot; as you visit them so you never revisit land.&quot;, &quot;Write dfs(r, c) checking bounds and grid[r][c] == \&quot;1\&quot;, setting it to \&quot;0\&quot;, and recursing in 4 directions.&quot;, &quot;Loop over all (r, c); every time grid[r][c] == \&quot;1\&quot;, increment count and call dfs(r, c).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Count Islands (Grid Flood-Fill)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(m·n)&quot;, &quot;space&quot;: &quot;O(m·n)&quot;, &quot;approach&quot;: &quot;DFS Flood-Fill&quot;}, &quot;summary&quot;: &quot;Sink each discovered island completely so every connected cluster counts once.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Land cells form two separate clusters: {A,B,C} and {D}.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 80, &quot;y&quot;: 60}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 60}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 80, &quot;y&quot;: 125}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 285, &quot;y&quot;: 105}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;]], &quot;extra&quot;: &quot;islands = 0&quot;}, {&quot;caption&quot;: &quot;Scan hits A: NEW island #1! DFS sinks A, B, and C.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 80, &quot;y&quot;: 60, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 60, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 80, &quot;y&quot;: 125, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 285, &quot;y&quot;: 105}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;islands = 1&quot;}, {&quot;caption&quot;: &quot;Skip B &amp; C (already sunk). Scan hits D!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 80, &quot;y&quot;: 60, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 60, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 80, &quot;y&quot;: 125, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 285, &quot;y&quot;: 105, &quot;st&quot;: &quot;act&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;]], &quot;extra&quot;: &quot;found unvisited D&quot;}, {&quot;caption&quot;: &quot;DFS sinks D → NEW island #2! Return 2 islands.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 80, &quot;y&quot;: 60, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 155, &quot;y&quot;: 60, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 80, &quot;y&quot;: 125, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;#1&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 285, &quot;y&quot;: 105, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;#2&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;A&quot;, &quot;C&quot;]], &quot;extra&quot;: &quot;ANSWER = 2 islands&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Scan every cell in the grid. Whenever you hit unvisited land (&quot;1&quot;), increment islands by 1 and flood-fill its entire connected shape to &quot;0&quot; so you never double-count it.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(R·C)</span><span class="pill pill-space">Space: O(R·C)</span></div>
+    <p>Iterative BFS flood-fill using a deque and visited set.</p>
+    <pre><code>from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import deque
-
-def count_islands(grid):
-    pass</script>
-<script type="text/plain" class="tests">assert count_islands([["1","1","0"],["1","0","0"],["0","0","1"]]) == 2, "two islands"
-assert count_islands([["1","1","1"],["0","1","0"],["1","1","1"]]) == 1, "one connected"
-assert count_islands([["0","0"],["0","0"]]) == 0, "all water"
-assert count_islands([]) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>seen = set()</code>. Loop over <code>r, c</code>: when <code>grid[r][c] == "1"</code> and <code>(r, c) not in seen</code>, increment <code>islands += 1</code> and run iterative BFS with a <code>deque</code> marking neighbors in <code>seen</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>from collections import deque
-
-def count_islands(grid):
-    if not grid or not grid[0]:
-        return 0
-    R, C = len(grid), len(grid[0])
-    seen = set()
-    islands = 0
+def num_islands(grid):
+    R, C = len(grid), len(grid[0]); seen = set(); count = 0
     for r in range(R):
         for c in range(C):
-            if grid[r][c] == "1" and (r, c) not in seen:
-                islands += 1
-                seen.add((r, c))
-                q = deque([(r, c)])
+            if grid[r][c] == &quot;1&quot; and (r, c) not in seen:
+                count += 1; q = deque([(r, c)]); seen.add((r, c))
                 while q:
-                    cr, cc = q.popleft()
-                    for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):
-                        nr, nc = cr + dr, cc + dc
-                        if 0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C and grid[nr][nc] == "1" and (nr, nc) not in seen:
-                            seen.add((nr, nc))
-                            q.append((nr, nc))
-    return islands</code></pre>
-<ol>
-<li><b>Iterative BFS</b> avoids Python recursion-depth limits on large grids.</li>
-<li><b><code>seen</code> set</b> leaves the input grid unmodified.</li>
-<li><b>Cost:</b> O(R · C) time, O(R · C) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_islands">
-<defs><marker id="ad62t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad62t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">(0,0)="1": islands=1, BFS marks (0,1) &amp; (1,0)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">entire top-left island visited</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Skip "0"s and already-seen (0,1), (1,0)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">no double counting</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">(2,2)="1": islands=2 → returns 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(R · C) total work</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+                    x, y = q.popleft()
+                    for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                        nx, ny = x + dx, y + dy
+                        if 0 &lt;= nx &lt; R and 0 &lt;= ny &lt; C and grid[nx][ny] == &quot;1&quot; and (nx, ny) not in seen:
+                            seen.add((nx, ny)); q.append((nx, ny))
+    return count</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(R·C)</span><span class="pill pill-space">Space: O(R·C)</span></div>
+    <p>DFS flood-fill sinks each island so every cell is processed once.</p>
+    <pre><code>def num_islands(grid):
+    g = [row[:] for row in grid]        # copy so caller grid stays intact
+    R, C = len(g), len(g[0])
+    def dfs(r, c):
+        if not (0 &lt;= r &lt; R and 0 &lt;= c &lt; C) or g[r][c] != &quot;1&quot;:
+            return
+        g[r][c] = &quot;0&quot;                   # mark visited by sinking land
+        dfs(r + 1, c); dfs(r - 1, c)
+        dfs(r, c + 1); dfs(r, c - 1)
+    count = 0
+    for r in range(R):
+        for c in range(C):
+            if g[r][c] == &quot;1&quot;:
+                count += 1; dfs(r, c)
+    return count</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Comparing grid[r][c] == 1 (int) instead of &quot;1&quot; (string) silently finds 0 islands!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why cap GraphRAG ego-graph expansion at 2 hops instead of 5 hops?","o":["5 hops pulls in huge noisy subgraphs, causing context rot and high token cost","NetworkX forbids 3 hops","2 hops is slower","Vector DBs require 2 hops"],"a":0,"e":"2-hop neighborhoods capture multi-hop links without flooding the prompt."},{"q":"What should your Project 8 benchmark table report?","o":["Only GraphRAG recall","Vector-Only vs. GraphRAG recall AND added latency/cost","Only PyTorch tensor shapes","Only training loss"],"a":1,"e":"Reporting both quality gain and latency cost demonstrates senior judgment."},{"q":"Why use iterative BFS/DFS instead of deep recursion on large 2D grids?","o":["Python has a default recursion limit (~1000 frames) that deep grids can hit","Recursion is O(n²)","Deques are sorted","Sets forbid recursion"],"a":0,"e":"Iterative deque BFS never hits RecursionError."},{"q":"Why keep unit tests offline-mocked in GitHub Actions CI?","o":["So CI runs fast and reliably without paid API keys","To skip testing","To disable ruff","To hide bugs"],"a":0,"e":"Mocked offline tests let any reviewer or CI runner verify the repo immediately."}]'></div>

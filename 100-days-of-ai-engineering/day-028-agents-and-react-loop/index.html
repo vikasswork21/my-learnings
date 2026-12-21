@@ -27,6 +27,16 @@
 <tr><td>LangChain v1: <code>create_agent(model, tools, system_prompt)</code>.</td><td>Two tools I would give an agent in my project: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>A fixed workflow always runs Step A -&gt; Step B -&gt; Step C. An AI AGENT is smarter and freer: it runs in a while loop, deciding for itself WHICH tool to call next, reading the result, and repeating until the job is done (or a safety step limit stops it!).</p>
+  <ul><li>ReAct = Reason (think) -&gt; Act (call tool) -&gt; Observe (read result) -&gt; repeat!</li><li>Use a simple workflow if the steps are predictable; use an agent only when the next step depends on live results.</li><li>ALWAYS set a hard step limit (recursion_limit) so a confused agent can&#x27;t burn your wallet forever.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;ReAct Loop&quot;, &quot;plain&quot;: &quot;A cycle where the AI thinks about what it needs, calls a tool, reads the output, and repeats until finished.&quot;, &quot;ana&quot;: &quot;Like a detective checking a clue, calling a witness, reading the note, and deciding the next stop.&quot;, &quot;ex&quot;: &quot;Reason -&gt; get_order() -&gt; Observe &#x27;Delayed&#x27; -&gt; email_user().&quot;}, {&quot;t&quot;: &quot;Workflow vs Agent&quot;, &quot;plain&quot;: &quot;Workflow = fixed railroad tracks coded by you. Agent = Uber driver picking turns based on traffic.&quot;, &quot;ana&quot;: &quot;Use tracks for repeatable deliveries; use a driver for unpredictable routes.&quot;, &quot;ex&quot;: &quot;Receipt extraction = workflow. Open-ended debugging = agent.&quot;}, {&quot;t&quot;: &quot;Recursion Limit&quot;, &quot;plain&quot;: &quot;Maximum number of loop steps before Python forcefully halts the agent.&quot;, &quot;ana&quot;: &quot;Like a taxi fare meter cap so you don&#x27;t drive in circles forever.&quot;, &quot;ex&quot;: &quot;recursion_limit=10&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps inside one ReAct Agent turn:&quot;, &quot;steps&quot;: [&quot;Reason: LLM decides which tool to call next&quot;, &quot;Act: your code validates &amp; executes the tool&quot;, &quot;Observe: append tool result back to messages&quot;, &quot;Loop back to Reason (or stop at final answer / step cap)&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-react28">
@@ -176,96 +186,101 @@ print(result["messages"][-1].content)</code></pre>
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: directed graph cycle detection)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #207 · Course Schedule</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #207 · Course Schedule" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #207 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/course-schedule/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: directed graph, 3-color DFS cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Directed Graph Cycle Detection (3-Color DFS)</b><br>
-<b>Why isn’t a single <code>seen</code> set enough for directed cycles?</b> In Day 16’s diamond graph (<code>A→B, A→C, B→D, C→D</code>), reaching <code>D</code> twice is <i>not</i> a cycle! A cycle only exists if you reach a node that is <b>currently on your active recursion path</b>.<br>
-<b>How 3-Color DFS solves it in O(V + E):</b><br>
-• <code>0</code> (Unvisited): never seen.<br>
-• <code>1</code> (Visiting / On current path): currently inside DFS stack.<br>
-• <code>2</code> (Done / Safe): finished exploring all descendants; no cycle from here.<br>
-If we see an edge to a <code>1</code> (Visiting) node → <b>Cycle detected!</b><br>
-<b>Interview trigger:</b> “Detect cycle in directed graph / course prerequisites / circular agent transitions” → 3-Color DFS!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: 3-color DFS cycle detection">
-<defs><marker id="ad28p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad28p)"><path d="M185 52 L105 92"/><path d="M105 138 L255 138"/><path d="M265 92 L185 52" stroke-dasharray="4 3"/></g>
-<rect class="s1 svg-pulse" x="125" y="10" width="120" height="42" rx="10"/><text x="185" y="36" text-anchor="middle" font-size="12.5" font-weight="700">① A (state=1)</text>
-<rect class="s2 svg-pulse" x="30" y="94" width="140" height="44" rx="10"/><text x="100" y="120" text-anchor="middle" font-size="12" font-weight="700">② B (state=1)</text>
-<rect class="s5 svg-pulse" x="200" y="94" width="140" height="44" rx="10"/><text x="270" y="120" text-anchor="middle" font-size="12" font-weight="700">③ C → hits A (1)!</text>
-<rect class="s3 svg-pulse" x="45" y="176" width="280" height="54" rx="10"/><text x="185" y="198" text-anchor="middle" font-size="12" font-weight="700">Edge to state=1 → Cycle! Return True</text><text x="185" y="216" text-anchor="middle" font-size="11">All neighbors safe → mark state=2 (Done)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> An agent transition graph <code>transitions</code> maps each node name to a list of next node names. Write <code>has_cycle(transitions)</code> returning <code>True</code> if there is any directed cycle anywhere in the graph, and <code>False</code> if it is a DAG (no cycles). Handle disconnected components and self-loops (<code>"a": ["a"]</code>).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>has_cycle({&quot;plan&quot;: [&quot;act&quot;], &quot;act&quot;: [&quot;obs&quot;], &quot;obs&quot;: [&quot;plan&quot;]})  # True  (loop!)</code><br>  <code>has_cycle({&quot;a&quot;: [&quot;b&quot;, &quot;c&quot;], &quot;b&quot;: [&quot;d&quot;], &quot;c&quot;: [&quot;d&quot;], &quot;d&quot;: []}) # False (diamond DAG)</code><br>  <code>has_cycle({&quot;x&quot;: [&quot;x&quot;]})                                        # True  (self-loop)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given num_courses (0..n-1) and prerequisite pairs [course, prereq], return True if it is possible to finish all courses (i.e. the dependency graph has NO cycle).<br>
+  <b>Example 1:</b> <code>can_finish(2, [[1, 0]]) -&gt; True</code> <span class="mut">(Take 0 first, then 1 — no cycle.)</span><br>
+  <b>Example 2:</b> <code>can_finish(2, [[1, 0], [0, 1]]) -&gt; False</code>
 </div>
-<pre><code>has_cycle({"plan": ["act"], "act": ["obs"], "obs": ["plan"]})  # True  (loop!)
-has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) # False (diamond DAG)
-has_cycle({"x": ["x"]})                                        # True  (self-loop)</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: can_finish(3, [[0,1],[1,2],[2,0]])&quot;, &quot;code&quot;: [&quot;state = [0] * n&quot;, &quot;def dfs(u):&quot;, &quot;    if state[u] == 1: return False&quot;, &quot;    if state[u] == 2: return True&quot;, &quot;    state[u] = 1&quot;, &quot;    for v in g[u]:&quot;, &quot;        if not dfs(v): return False&quot;, &quot;    state[u] = 2; return True&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;state&quot;: [1, 0, 0]}, &quot;note&quot;: &quot;Start DFS at 0 → mark visiting (1).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;state&quot;: [1, 0, 1]}, &quot;note&quot;: &quot;Follow 0→2 → mark visiting (1).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 1, &quot;state&quot;: [1, 1, 1]}, &quot;note&quot;: &quot;Follow 2→1 → mark visiting (1).&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;state[0]&quot;: 1, &quot;return&quot;: false}, &quot;note&quot;: &quot;1→0 hits ACTIVE node 0! CYCLE!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def can_finish(num_courses, prerequisites):
+    # Use 3-color DFS (0=unvisited, 1=visiting, 2=safe) to detect cycles
+    pass
+</script><script type="text/plain" class="tests">
+assert can_finish(2, [[1, 0]]) is True
+assert can_finish(2, [[1, 0], [0, 1]]) is False
+assert can_finish(4, [[1,0],[2,1],[3,2]]) is True
+assert can_finish(3, [[0,1],[1,2],[2,0]]) is False
+</script></div>
+<div data-hints="[&quot;Build directed graph g[prereq].append(course).&quot;, &quot;Track state = [0] * num_courses: 0 = unvisited, 1 = on active path, 2 = verified safe.&quot;, &quot;If DFS sees state[u] == 1, return False (cycle!). When all neighbors finish safely, set state[u] = 2.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Directed Cycle Detection (3-Color DFS)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;DFS 3-State&quot;}, &quot;summary&quot;: &quot;If DFS hits a node marked \&quot;visiting\&quot; on the current path, you found a cycle!&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Check agent dependency graph A → B → C → A for loops.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;A&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;active path = {A}&quot;}, {&quot;caption&quot;: &quot;Step A → B: mark B as visiting (amber).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;A&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;active path = {A, B}&quot;}, {&quot;caption&quot;: &quot;Step B → C: mark C as visiting (amber).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;vis&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;act&quot;], [&quot;C&quot;, &quot;A&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;active path = {A, B, C}&quot;}, {&quot;caption&quot;: &quot;Edge C → A hits A while A is STILL active! CYCLE DETECTED!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 90, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;LOOP!&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 290, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 190, &quot;y&quot;: 136}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;A&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;D&quot;]], &quot;extra&quot;: &quot;ANSWER = False (cycle!)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Use 3-color DFS (unvisited, visiting-now, safe). If you ever follow an edge back to a node currently on your active recursion stack, a cycle exists!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <p>Kahn’s in-degree BFS counts how many courses can be taken without cycles.</p>
+    <pre><code>from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">def has_cycle(transitions):
-    pass</script>
-<script type="text/plain" class="tests">assert has_cycle({"plan": ["act"], "act": ["obs"], "obs": ["plan"]}) is True, "3-node cycle"
-assert has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) is False, "diamond DAG"
-assert has_cycle({"x": ["x"]}) is True, "self-loop"
-assert has_cycle({}) is False, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>state = {}</code> (missing = 0 unvisited, 1 = visiting, 2 = done). In <code>dfs(u)</code>, set <code>state[u] = 1</code>, check all neighbors <code>v</code> (if <code>state.get(v) == 1</code> return <code>True</code>; if 0 and <code>dfs(v)</code> return <code>True</code>), then set <code>state[u] = 2</code>. Run <code>dfs</code> from every node in <code>transitions</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>def has_cycle(transitions):
-    state = {}  # 0/missing: unvisited, 1: visiting, 2: done
-
+def can_finish(num_courses, prerequisites):
+    g = [[] for _ in range(num_courses)]
+    indeg = [0] * num_courses
+    for c, p in prerequisites:
+        g[p].append(c); indeg[c] += 1
+    q = deque(i for i in range(num_courses) if indeg[i] == 0)
+    done = 0
+    while q:
+        u = q.popleft(); done += 1
+        for v in g[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0: q.append(v)
+    return done == num_courses</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <p>3-color DFS detects back-edges immediately and memoizes safe nodes.</p>
+    <pre><code>def can_finish(num_courses, prerequisites):
+    g = [[] for _ in range(num_courses)]
+    for c, p in prerequisites:
+        g[p].append(c)                  # edge: prereq -&gt; course
+    state = [0] * num_courses           # 0=new, 1=visiting, 2=safe
     def dfs(u):
+        if state[u] == 1: return False  # back-edge -&gt; cycle!
+        if state[u] == 2: return True   # already verified safe
         state[u] = 1
-        for v in transitions.get(u, []):
-            st = state.get(v, 0)
-            if st == 1:
-                return True
-            if st == 0 and dfs(v):
-                return True
-        state[u] = 2
-        return False
-
-    return any(state.get(node, 0) == 0 and dfs(node) for node in transitions)</code></pre>
-<ol>
-<li><b>State 1 catches back-edges.</b> Only nodes currently in the active recursion call stack have <code>state == 1</code>.</li>
-<li><b>State 2 avoids re-work.</b> Diamond nodes already marked <code>2</code> are skipped in O(1), keeping total time linear.</li>
-<li><b>Cost:</b> O(V + E) time and O(V) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: has_cycle on 3-node loop">
-<defs><marker id="ad28t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad28t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Start "plan": state["plan"] = 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">recurse "act" → state["act"] = 1</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Recurse "obs" → state["obs"] = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">neighbor "plan" has state == 1!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Back-edge found → return True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">agent transition has a cycle</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+        for v in g[u]:
+            if not dfs(v): return False
+        state[u] = 2                    # mark completely safe
+        return True
+    return all(dfs(i) for i in range(num_courses))</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using a single boolean `visited` set confuses harmless diamond DAGs (A→B→D, A→C→D) with real cycles! You need 3 states.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"When should you choose a fixed workflow instead of an AI agent?","o":["Never","When the sequence of steps is predictable and does not require dynamic branching","When you want higher latency","When you have 25 tools"],"a":1,"e":"Fixed workflows are faster, cheaper, and more predictable when branching is unnecessary."},{"q":"What does the ReAct loop stand for?","o":["Read + Act","Reason + Act (and Observe in a loop)","Retry + Abort","Render + Answer"],"a":1,"e":"The agent alternates between reasoning, calling a tool, and observing the result."},{"q":"Why is a recursion/step limit mandatory on every agent?","o":["To increase token cost","To prevent infinite tool-calling loops when errors or ambiguity occur","Because Python lacks while loops","To disable docstrings"],"a":1,"e":"A step cap protects your budget and latency if an agent gets stuck."},{"q":"In 3-color DFS on a directed graph, what indicates a cycle?","o":["Reaching a node with state 2 (done)","Reaching a node with state 1 (currently on active path)","Visiting an empty list","Having two edges to the same leaf"],"a":1,"e":"A back-edge to a node still on the active recursion stack (state 1) proves a cycle."}]'></div>

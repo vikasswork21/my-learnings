@@ -66,6 +66,16 @@
   <div class="svg-lab-note" id="d69-note">Make a prediction above, or toggle <b>No Healthcheck</b> vs. <b>/healthz + X-Trace-Id</b> and drag Query Load.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you ship Project 9! Keep multi-agent systems clean and debuggable: add timeouts per agent hop, handle partial failures gracefully (if Agent B is down, still show what Agent A found!), and verify end-to-end with one golden integration test.</p>
+  <ul><li>Set a per-agent timeout AND a total budget cap across the whole mesh.</li><li>Return partial helpful results instead of crashing with a blank 500 error.</li><li>Kruskal&#x27;s MST greedily picks the cheapest edge that connects two separate groups (no cycles!).</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;MST (Kruskal)&quot;, &quot;plain&quot;: &quot;Connects all nodes together with the smallest total edge cost and zero wasted loops.&quot;, &quot;ana&quot;: &quot;Laying internet fiber between 5 offices using the least total cable.&quot;, &quot;ex&quot;: &quot;Sort edges cheapest-first + Union-Find to skip cycles!&quot;}, {&quot;t&quot;: &quot;Graceful Degradation&quot;, &quot;plain&quot;: &quot;Still giving a partial useful answer when one optional subsystem fails.&quot;, &quot;ana&quot;: &quot;A car still letting you roll down windows if the radio stops working.&quot;, &quot;ex&quot;: &quot;Reranker down -&gt; fall back to base vector search.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Kruskal&#x27;s Minimum Spanning Tree algorithm:&quot;, &quot;steps&quot;: [&quot;Sort all edges from cheapest to most expensive&quot;, &quot;Initialize DSU (every node in its own group)&quot;, &quot;For each edge, if endpoints in different groups -&gt; UNION &amp; add cost&quot;, &quot;Stop once n - 1 edges connect all nodes&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-ship">
@@ -192,97 +202,102 @@ async def delegate_a2a(url: str, task: dict, trace_id: str, hops_left: int):
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our research workflow needed multi-hop knowledge-graph retrieval without coupling the coordinator app to internal Neo4j/NetworkX schemas. <b>Task:</b> Build an interoperable two-agent architecture that stayed independently deployable and observable. <b>Action:</b> Exposed the GraphRAG engine behind an A2A Agent Card and authenticated <code>/tasks/send</code> API, added <code>hops_remaining</code> loop guards and <code>X-Trace-Id</code> propagation, and packaged both services with Docker Compose healthchecks and pytest integration tests. <b>Result:</b> Shipped a decoupled, traceable multi-agent mesh with clean citation artifacts.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Minimum Spanning Tree / Kruskal)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1584 · Min Cost to Connect All Points</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1584 · Min Cost to Connect All Points" data-diff="Medium" data-xp="20" data-pat="Greedy &amp; Intervals" data-pat-slug="greedy-intervals"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1584 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: Union-Find + edge sorting (Kruskal’s MST). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Kruskal’s Minimum Spanning Tree (Sort Edges + Union-Find)</b><br>
-<b>How do you connect <code>n</code> agents/regions with minimum total cable/latency cost?</b><br>
-1. Sort all undirected weighted edges <code>[u, v, cost]</code> by <code>cost</code> ascending.<br>
-2. Use <b>Union-Find (DSU)</b>: iterate through sorted edges; if <code>find(u) != find(v)</code>, union them, add <code>cost</code> to <code>total</code>, and increment <code>edges_used</code>.<br>
-3. Stop once <code>edges_used == n - 1</code>! If fewer than <code>n - 1</code> edges were added, the graph is disconnected (return <code>-1</code>).<br>
-<b>Interview trigger:</b> “Minimum cost to connect all N nodes/cities/servers” → Kruskal’s MST!<br>
-<b>Under the Hood (Python):</b> In Python, <code>list.sort()</code> and <code>sorted()</code> use <b>Timsort</b> (a hybrid merge+insertion sort) in <b>O(n log n)</b> worst-case time, and it is <b>stable</b> (preserves original order on ties). Sorting by index or end-time unlocks single-pass greedy decisions.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Kruskal Minimum Spanning Tree">
-<defs><marker id="ad69p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad69p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort edges by weight ascending</text><text x="185" y="50" text-anchor="middle" font-size="11.5">cheapest connections considered first</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Union-Find: if find(u) ≠ find(v)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">merge components &amp; add edge cost</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Stop at n − 1 edges (else -1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(E log E) time, O(V) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> nodes (<code>0 .. n - 1</code>) and undirected weighted edges <code>edges = [[u, v, cost], ...]</code>, write <code>min_connect_cost(n, edges)</code> returning the minimum total cost to connect all <code>n</code> nodes, or <code>-1</code> if impossible. Return <code>0</code> if <code>n &lt;= 1</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>📅 Topic Masterclass: Greedy &amp; Intervals (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Sort items smartly first (often by start or end time), then make the single best local choice at each step without looking back.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like packing meetings into a calendar. Always pick the meeting that finishes EARLIEST so your afternoon stays as free as possible for more meetings.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: trying every combination of intervals -&gt; O(2ⁿ). Smart way: sort once (O(n log n)) + one clean scan (O(n)).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>merge overlapping intervals, max non-overlapping meetings, min meeting rooms, stock profit, jump game</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>intervals.sort(key=lambda x: x[0]) · last_end = merged[-1][1] · if start &lt;= last_end: overlap!</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>intervals.sort(key=lambda x: x[0])
+merged = [intervals[0]]
+for s, e in intervals[1:]:
+    if s &lt;= merged[-1][1]:
+        merged[-1][1] = max(merged[-1][1], e)
+    else:
+        merged.append([s, e])
+return merged</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>merged[-1][1] = e  # Bug if new interval ends EARLIER!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>merged[-1][1] = max(merged[-1][1], e)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>min_connect_cost(4, [[0,1,1],[0,2,4],[1,2,2],[2,3,3]])  # 6 (edges 1 + 2 + 3)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given 2D points [[x, y], ...], return the minimum total Manhattan distance |x1-x2| + |y1-y2| to connect ALL points into one Minimum Spanning Tree (Kruskal or Prim).<br>
+  <b>Example 1:</b> <code>min_cost_connect_points([[0,0],[2,2],[3,10],[5,2],[7,0]]) -&gt; 20</code> <span class="mut">(Greedily connect the cheapest unvisited edge at each step until all points join.)</span><br>
+  <b>Example 2:</b> <code>min_cost_connect_points([[0,0]]) -&gt; 0</code>
 </div>
-<pre><code>min_connect_cost(4, [[0,1,1],[0,2,4],[1,2,2],[2,3,3]])  # 6 (edges 1 + 2 + 3)</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: min_cost_connect_points([[0,0],[2,2],[5,2]])&quot;, &quot;code&quot;: [&quot;while len(seen) &lt; n:&quot;, &quot;    cost, u = heapq.heappop(pq)&quot;, &quot;    if u in seen: continue&quot;, &quot;    seen.add(u); total += cost&quot;, &quot;    for v in range(n):&quot;, &quot;        if v not in seen: heapq.heappush(pq, (dist(u, v), v))&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;cost&quot;: 0, &quot;total&quot;: 0}, &quot;note&quot;: &quot;Start MST at point 0.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;u&quot;: 1, &quot;cost&quot;: 4, &quot;total&quot;: 4}, &quot;note&quot;: &quot;Pick cheapest edge (0,1) weight 4.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;u&quot;: 2, &quot;cost&quot;: 3, &quot;total&quot;: 7}, &quot;note&quot;: &quot;Pick edge (1,2) weight 3 → total = 7!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import heapq
 
-<div data-run>
-<script type="text/plain" class="starter">def min_connect_cost(n, edges):
-    pass</script>
-<script type="text/plain" class="tests">assert min_connect_cost(4, [[0,1,1],[0,2,4],[1,2,2],[2,3,3]]) == 6, "MST"
-assert min_connect_cost(3, [[0,1,5]]) == -1, "disconnected"
-assert min_connect_cost(1, []) == 0, "single node"
-assert min_connect_cost(3, [[0,1,2],[1,2,3],[0,2,1]]) == 3, "picks 1 and 2"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Sort <code>edges</code> by <code>w</code>. Maintain <code>parent = list(range(n))</code> with path-compressing <code>find(x)</code>. When <code>find(u) != find(v)</code>, union them, add <code>w</code> to <code>total</code>, and count <code>used += 1</code>. Return <code>total if used == n - 1 else -1</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Checking all subsets or pairs without sorting takes <b>O(2ⁿ)</b> or <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Greedy & Intervals · Sort + Single Pass)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def min_connect_cost(n, edges):
-    if n &lt;= 1:
-        return 0
-    parent = list(range(n))
-
+def min_cost_connect_points(points):
+    # Prim's MST with a min-heap (cost, point_index)
+    pass
+</script><script type="text/plain" class="tests">
+assert min_cost_connect_points([[0,0],[2,2],[3,10],[5,2],[7,0]]) == 20
+assert min_cost_connect_points([[3,12],[-2,5],[-4,1]]) == 18
+assert min_cost_connect_points([[0,0]]) == 0
+</script></div>
+<div data-hints="[&quot;Manhattan distance between i and j is abs(x1 - x2) + abs(y1 - y2).&quot;, &quot;Prim’s algorithm: start pq = [(0, 0)] and seen = set().&quot;, &quot;Pop cheapest (cost, u); if u in seen skip. Add cost to total, mark u seen, push distances to unvisited nodes.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Kruskal MST (Cheapest Edges First)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(E log E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Kruskal + DSU&quot;}, &quot;summary&quot;: &quot;Pick cheapest edges greedily, skipping any edge that creates a cycle.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Sorted edges: (A,B:1), (B,C:2), (A,C:5), (C,D:3).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 225, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 310, &quot;y&quot;: 65}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 1], [&quot;B&quot;, &quot;C&quot;, &quot;&quot;, 2], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 5], [&quot;C&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;extra&quot;: &quot;cost = 0&quot;}, {&quot;caption&quot;: &quot;Pick cheapest (A,B) weight 1 → no cycle, accept!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 225, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 310, &quot;y&quot;: 65}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 1], [&quot;B&quot;, &quot;C&quot;, &quot;&quot;, 2], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 5], [&quot;C&quot;, &quot;D&quot;, &quot;&quot;, 3]], &quot;extra&quot;: &quot;cost = 1&quot;}, {&quot;caption&quot;: &quot;Pick (B,C) weight 2 → accept! Pick (C,D) weight 3 → accept!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 225, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 310, &quot;y&quot;: 65, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 1], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;, 2], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 5], [&quot;C&quot;, &quot;D&quot;, &quot;good&quot;, 3]], &quot;extra&quot;: &quot;3 edges = V-1!&quot;}, {&quot;caption&quot;: &quot;Skip (A,C:5) — already connected! MST total cost = 1+2+3 = 6.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 225, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 310, &quot;y&quot;: 65, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 1], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;, 2], [&quot;A&quot;, &quot;C&quot;, &quot;bad&quot;, 5], [&quot;C&quot;, &quot;D&quot;, &quot;good&quot;, 3]], &quot;extra&quot;: &quot;ANSWER = 6&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Sort edges cheapest-first (Kruskal). Add an edge only if its endpoints are in different Union-Find groups — stop once V - 1 edges connect everyone!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n² log n)</span><span class="pill pill-space">Space: O(n²)</span></div>
+    <p>Kruskal’s MST builds all edges, sorts them, and merges with Union-Find.</p>
+    <pre><code>def min_cost_connect_points(points):
+    n = len(points)
+    edges = sorted((abs(points[i][0]-points[j][0])+abs(points[i][1]-points[j][1]), i, j) for i in range(n) for j in range(i+1, n))
+    p = list(range(n))
     def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
+        while p[x] != x: p[x] = p[p[x]]; x = p[x]
         return x
-
     total = used = 0
-    for u, v, w in sorted(edges, key=lambda e: e[2]):
+    for w, u, v in edges:
         ru, rv = find(u), find(v)
         if ru != rv:
-            parent[ru] = rv
-            total += w
-            used += 1
-            if used == n - 1:
-                return total
-    return -1</code></pre>
-<ol>
-<li><b>Greedy optimality:</b> sorting edges and skipping same-component edges avoids cycles while minimizing total weight.</li>
-<li><b>Path halving</b> in <code>find(x)</code> keeps Union-Find nearly <code>O(1)</code> per call.</li>
-<li><b>Cost:</b> O(E log E) time, O(V) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_connect_cost">
-<defs><marker id="ad69t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad69t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted: (0,1,1), (1,2,2), (2,3,3), (0,2,4)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pick (0,1,1) and (1,2,2) → total=3, used=2</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pick (2,3,3) → total=6, used=3 == n-1!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">early return 6 (never needs 4)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns 6 in O(E log E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">if used &lt; n-1, returns -1</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.
-</div>
-</details>
+            p[ru] = rv; total += w; used += 1
+            if used == n - 1: break
+    return total</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n² log n)</span><span class="pill pill-space">Space: O(n²)</span></div>
+    <p>Prim’s MST grows one connected tree greedily via a min-heap.</p>
+    <pre><code>import heapq
 
+def min_cost_connect_points(points):
+    n = len(points)
+    pq = [(0, 0)]                     # (edge_cost, point_index)
+    seen = set()
+    total = 0
+    while len(seen) &lt; n:
+        cost, u = heapq.heappop(pq)
+        if u in seen: continue
+        seen.add(u); total += cost
+        x1, y1 = points[u]
+        for v in range(n):
+            if v not in seen:
+                d = abs(x1 - points[v][0]) + abs(y1 - points[v][1])
+                heapq.heappush(pq, (d, v))
+    return total</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting `if u in seen: continue` adds duplicate edges to already-connected nodes and inflates total cost!</div>
+</details>
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why propagate X-Trace-Id across A2A HTTP calls?","o":["So logs and latencies across Coordinator and Specialist stitch into one trace","To bypass authentication","To double token limits","To disable Docker"],"a":0,"e":"Distributed trace correlation makes cross-agent latency debugging trivial."},{"q":"Why use Docker Compose healthchecks between A2A agents?","o":["To ensure the Specialist is ready before the Coordinator sends requests","To delete containers","To skip pytest","To disable HTTPS"],"a":0,"e":"Healthchecks prevent startup race conditions while indexes load."},{"q":"Why put an explicit timeout on httpx A2A calls?","o":["So a hanging peer agent cannot exhaust Coordinator worker connections","To speed up CPU","To remove headers","To ignore 500 errors"],"a":0,"e":"Timeouts bound tail latency and protect upstream concurrency."},{"q":"In Kruskal’s MST, when do you skip an edge (u, v, w)?","o":["When find(u) == find(v) (they are already connected, so adding it creates a cycle)","When w is positive","When u < v","Never"],"a":0,"e":"Union-Find skips edges that would form cycles."}]'></div>

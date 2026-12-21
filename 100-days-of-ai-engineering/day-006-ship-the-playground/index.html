@@ -21,6 +21,16 @@
 <h2>1 · The gist</h2>
 <div class="box key">Yesterday you built the core. Today you wrap it in an <mark>API</mark>, make it easy for a stranger to understand with a <mark>README</mark>, and <mark>publish</mark> it. Shipping is a skill interviewers look for.</div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you ship your Week 1 project! Shipping simply means turning a rough script into a clean tool other people (and future-you) can actually run, test, and trust.</p>
+  <ul><li>CLI = command-line app you run in a terminal. API = a web door other apps can call with data.</li><li>Automated tests (pytest) click every button for you automatically to prove nothing broke.</li><li>A clear README explains in 30 seconds: what it does, how to run it, and an example.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;FastAPI&quot;, &quot;plain&quot;: &quot;A popular, beginner-friendly Python library for building web APIs quickly.&quot;, &quot;ana&quot;: &quot;Like opening a drive-thru window for your Python function.&quot;, &quot;ex&quot;: &quot;POST /estimate returns JSON cost.&quot;}, {&quot;t&quot;: &quot;HTTP 404 / 422&quot;, &quot;plain&quot;: &quot;Standard web status codes: 404 means &#x27;not found&#x27;, 422 means &#x27;bad input format&#x27;.&quot;, &quot;ana&quot;: &quot;Like short error stickers a clerk puts on a form.&quot;, &quot;ex&quot;: &quot;Unknown model name -&gt; return 404.&quot;}, {&quot;t&quot;: &quot;pytest&quot;, &quot;plain&quot;: &quot;A Python tool that runs all your test functions and prints green/red results.&quot;, &quot;ana&quot;: &quot;Like an automated spell-checker for your code&#x27;s behavior.&quot;, &quot;ex&quot;: &quot;Run &#x27;pytest&#x27; after every edit.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the life of a single FastAPI request to POST /estimate:&quot;, &quot;steps&quot;: [&quot;Client sends JSON body {text, model}&quot;, &quot;Pydantic checks the input types&quot;, &quot;API looks up model price (404 if missing)&quot;, &quot;Core function computes cost &amp; returns JSON&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Architecture: core logic used by CLI and API, with tests and README around it">
@@ -195,100 +205,92 @@ uvicorn app:app --reload      # API docs at /docs
 <details><summary>Model structure (60-second pitch)</summary><b>Present → Past → Future:</b> Start with your current software/engineering background and what you build today (e.g., backend/WMS/APIs), highlight concrete projects you’ve shipped (like your LLM Playground CLI + FastAPI cost estimator with automated tests), and connect to why this role excites you: bringing software engineering rigor—testing, cost control, and reliability—to LLM applications. Keep it grounded in shipped work, not buzzwords.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: pick the cheapest models</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log k)</span>
-  <span class="pill pill-space">Optimal Space: O(k)</span>
+<h2>Coding Question · LC #1046 · Last Stone Weight</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1046 · Last Stone Weight" data-diff="Easy" data-xp="15" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1046 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/last-stone-weight/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+  </div>
 </div>
-<p class="mut">Easy–medium · 15–20 min · skills: dicts, sorting, reusing a function. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Tuple-Key Sorting (<code>sorted(..., key=...)</code>)</b><br>
-<b>How does Python sort tuples?</b> Python’s built-in <code>sorted()</code> uses Timsort (<b>O(m log m)</b>, stable) and compares tuples left-to-right: first element first, then second element on a tie.<br>
-<b>Python operations:</b><br>
-• Sort by <code>(cost, name)</code>: <code>rows.sort(key=lambda r: (r[1], r[0]))</code><br>
-• Slice safely: <code>rows[:top_n]</code> never raises an error even if <code>top_n &gt; len(rows)</code><br>
-<b>Interview Pattern — <i>Map → Tuple-Sort → Slice Top-K</i>:</b> Whenever a problem asks for “top K items with tie-breaking rules”, build <code>(primary_key, tie_breaker)</code> tuples, sort once, and slice <code>[:k]</code>.<br>
-<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Map, tuple-sort, slice top_n">
-<defs><marker id="ad6p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad6p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Score each model via estimate_cost</text><text x="185" y="50" text-anchor="middle" font-size="11.5">[(name, total_cost) for name, p in prices.items()]</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Sort by (cost, name) ascending</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cheapest first; ties break alphabetically</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Slice [:top_n]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">safe even when top_n &gt; len(prices)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> <code>estimate_cost</code> is already written for you (it is yesterday’s function). Write <code>cheapest_models(text, expected_output_tokens, prices, top_n=2)</code>. <code>prices</code> maps a model name to <code>{"in": ..., "out": ...}</code> (per million tokens). Return the <code>top_n</code> cheapest models as a list of <code>(name, total_cost)</code> tuples, cheapest first. If two models cost the same, order them by name.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+<div class="gm-topic">
+  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
+h = []
+for x in nums:
+    heapq.heappush(h, x)
+    if len(h) &gt; k:
+        heapq.heappop(h)
+return h  # Top K largest!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
+heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>cheapest_models(&quot;a&quot; * 400, 500, prices)</code><br>  <code># [(&quot;small&quot;, 0.0008), (&quot;medium&quot;, 0.0042)]</code><br>  <code>cheapest_models(&quot;a&quot; * 400, 500, prices, top_n=1)   # [(&quot;small&quot;, 0.0008)]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of positive stone weights, repeatedly smash the two heaviest stones x and y together: if x == y both are destroyed; otherwise a stone of weight |x - y| stays. Return the last remaining stone weight (or 0 if none remain).<br>
+  <b>Example 1:</b> <code>last_stone_weight([2, 7, 4, 1, 8, 1]) -&gt; 1</code> <span class="mut">(8 vs 7 → 1, 4 vs 2 → 2, 2 vs 1 → 1, 1 vs 1 → 0, leaving [1].)</span><br>
+  <b>Example 2:</b> <code>last_stone_weight([4, 4]) -&gt; 0</code>
 </div>
-<pre><code>prices = {
-  "small":  {"in": 0.5, "out": 1.5},
-  "medium": {"in": 2,   "out": 8},
-  "large":  {"in": 10,  "out": 30},
-}
-cheapest_models("a" * 400, 500, prices)
-# [("small", 0.0008), ("medium", 0.0042)]
+<div data-trace="{&quot;title&quot;: &quot;Trace: last_stone_weight([8, 7, 4, 2, 1])&quot;, &quot;code&quot;: [&quot;h = [-s for s in stones]&quot;, &quot;heapq.heapify(h)&quot;, &quot;while len(h) &gt; 1:&quot;, &quot;    y = -heapq.heappop(h)&quot;, &quot;    x = -heapq.heappop(h)&quot;, &quot;    if y &gt; x: heapq.heappush(h, -(y - x))&quot;, &quot;return -h[0] if h else 0&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;heap&quot;: [8, 7, 4, 2, 1]}, &quot;note&quot;: &quot;Heapify stores largest weight at top via negation.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 8, &quot;x&quot;: 7, &quot;push&quot;: 1, &quot;heap&quot;: [4, 2, 1, 1]}, &quot;note&quot;: &quot;Smash 8 and 7 → remainder 1 pushed back.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 4, &quot;x&quot;: 2, &quot;push&quot;: 2, &quot;heap&quot;: [2, 1, 1]}, &quot;note&quot;: &quot;Smash 4 and 2 → remainder 2 pushed back.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 2, &quot;x&quot;: 1, &quot;push&quot;: 1, &quot;heap&quot;: [1, 1]}, &quot;note&quot;: &quot;Smash 2 and 1 → remainder 1 pushed back.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;y&quot;: 1, &quot;x&quot;: 1, &quot;heap&quot;: []}, &quot;note&quot;: &quot;Smash 1 and 1 → both destroyed!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 0}, &quot;note&quot;: &quot;Heap is empty → return 0.&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import heapq
 
-cheapest_models("a" * 400, 500, prices, top_n=1)   # [("small", 0.0008)]</code></pre>
-<div data-run><script type="text/plain" class="starter">import math
+def last_stone_weight(stones):
+    # Python heapq is a min-heap — negate weights to simulate a max-heap
+    pass
+</script><script type="text/plain" class="tests">
+assert last_stone_weight([2, 7, 4, 1, 8, 1]) == 1
+assert last_stone_weight([4, 4]) == 0
+assert last_stone_weight([9]) == 9
+assert last_stone_weight([8, 7, 4, 2, 1]) == 0
+</script></div>
+<div data-hints="[&quot;Turn stones into a max-heap by negating every value: h = [-s for s in stones]; heapq.heapify(h).&quot;, &quot;While len(h) &gt; 1, pop the two heaviest: y = -heapq.heappop(h) and x = -heapq.heappop(h).&quot;, &quot;If y != x, push -(y - x) back onto h. At the end return -h[0] if h else 0.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Heap Extraction (Max via Negated Min-Heap)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Binary Heap&quot;}, &quot;summary&quot;: &quot;Always pop the top two priorities in O(log n) and push any remainder back.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Heap stores items with the top priority at index 0: [8, 7, 4, 2, 1].&quot;, &quot;items&quot;: [8, 7, 4, 2, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;Round 1: top two = 8, 7&quot;}, {&quot;caption&quot;: &quot;Smash 8 and 7 → remainder 1 pushed back into heap.&quot;, &quot;items&quot;: [4, 2, 1, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push |8 - 7| = 1&quot;}, {&quot;caption&quot;: &quot;Round 2: pop 4 and 2 → remainder 2 pushed back.&quot;, &quot;items&quot;: [2, 1, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push |4 - 2| = 2&quot;}, {&quot;caption&quot;: &quot;Round 3: pop 2 and 1 → remainder 1 pushed back.&quot;, &quot;items&quot;: [1, 1], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push |2 - 1| = 1&quot;}, {&quot;caption&quot;: &quot;Round 4: pop 1 and 1 → both destroyed! Heap is empty → return 0.&quot;, &quot;items&quot;: [0], &quot;good&quot;: [0], &quot;extra&quot;: &quot;DONE → return 0&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> A heap always keeps the smallest (or negated largest) item at the top. Popping twice and pushing the leftover beats re-sorting the whole list every round.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n² log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Re-sort the entire list after every single smash round.</p>
+    <pre><code>def last_stone_weight(stones):
+    arr = list(stones)
+    while len(arr) &gt; 1:
+        arr.sort()
+        y = arr.pop()
+        x = arr.pop()
+        if y &gt; x:
+            arr.append(y - x)
+    return arr[0] if arr else 0</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Negate values in heapq to pop the two heaviest stones in O(log n) per round.</p>
+    <pre><code>import heapq
 
-def estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m):
-    tokens_in = math.ceil(len(text) / 4)
-    cost_in = tokens_in * in_price_per_m / 1_000_000
-    cost_out = expected_output_tokens * out_price_per_m / 1_000_000
-    return {"tokens_in": tokens_in, "cost_in": round(cost_in, 6),
-            "cost_out": round(cost_out, 6), "total": round(cost_in + cost_out, 6)}
-
-def cheapest_models(text, expected_output_tokens, prices, top_n=2):
-    pass</script><script type="text/plain" class="tests">prices = {"large": {"in": 10, "out": 30}, "small": {"in": 0.5, "out": 1.5}, "medium": {"in": 2, "out": 8}}
-r = cheapest_models("a" * 400, 500, prices)
-assert [n for n, _ in r] == ["small", "medium"], "two cheapest, cheapest first"
-assert abs(r[0][1] - 0.0008) < 1e-9 and abs(r[1][1] - 0.0042) < 1e-9, "totals should match estimate_cost"
-assert cheapest_models("a" * 400, 500, prices, top_n=1)[0][0] == "small", "top_n=1"
-tie = {"b": {"in": 1, "out": 1}, "a": {"in": 1, "out": 1}}
-assert [n for n, _ in cheapest_models("hello", 10, tie, top_n=2)] == ["a", "b"], "ties sorted by name"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Loop over <code>prices.items()</code>, call <code>estimate_cost(...)["total"]</code> for each, collect <code>(name, total)</code> tuples, then sort with <code>key=lambda x: (x[1], x[0])</code> and slice <code>[:top_n]</code>.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
-<pre><code>def cheapest_models(text, expected_output_tokens, prices, top_n=2):
-    results = []
-    for name, p in prices.items():
-        total = estimate_cost(text, expected_output_tokens, p["in"], p["out"])["total"]
-        results.append((name, total))
-    results.sort(key=lambda x: (x[1], x[0]))
-    return results[:top_n]</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>Reuse, don’t rewrite.</b> The cost maths lives in one place, so a fix there fixes every caller (the one-core idea).</li>
-<li><b>Sort by a tuple</b> <code>(cost, name)</code>: Python compares the cost first and the name only on a tie, so results are deterministic.</li>
-<li><b>Slice last</b> with <code>[:top_n]</code>; asking for more than exist just returns them all, with no error.</li>
-<li><b>Cost:</b> m models means m calls plus an O(m log m) sort.</li>
-<li><b>Real-world catch:</b> cheapest is not best. Later you will also weigh quality and speed when choosing a model.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: cheapest_models with top_n=2">
-<defs><marker id="ad6t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad6t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: compute costs for all models</text><text x="185" y="46" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042), ("large", 0.015)]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: sorted(..., key=lambda x: (x[1], x[0]))</text><text x="185" y="114" text-anchor="middle" font-size="11.5">small &lt; medium &lt; large</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: slice [:2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[("small", 0.0008), ("medium", 0.0042)]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
-</div>
+def last_stone_weight(stones):
+    h = [-s for s in stones]            # negate for max-heap behavior
+    heapq.heapify(h)                    # O(n) heap build
+    while len(h) &gt; 1:
+        y = -heapq.heappop(h)           # heaviest stone
+        x = -heapq.heappop(h)           # second heaviest
+        if y &gt; x:
+            heapq.heappush(h, -(y - x)) # push leftover negated
+    return -h[0] if h else 0</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to negate back when returning (-h[0]) or forgetting the empty-heap guard (if h else 0)!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why should the CLI and API share one core module?","o":["It makes the code shorter to type","Fixes and changes happen in one place and both stay consistent","Python requires it","It makes the API faster"],"a":1,"e":"One source of truth means one place to fix and test."},{"q":"What does Pydantic do for your API?","o":["Deploys it","Validates input against a schema and rejects bad data with clear errors","Encrypts the traffic","Counts tokens"],"a":1,"e":"The model describes the allowed shape; bad input is stopped at the edge."},{"q":"What status fits an unknown model name?","o":["200 OK","404 Not Found","500 Server Error","301 Redirect"],"a":1,"e":"The model resource you asked for does not exist."},{"q":"What makes a portfolio project finished?","o":["Perfect code","Pushed, documented with a README, and pinned","Hundreds of features","A long commit history"],"a":1,"e":"Shipped and explained beats perfect and hidden."}]'></div>

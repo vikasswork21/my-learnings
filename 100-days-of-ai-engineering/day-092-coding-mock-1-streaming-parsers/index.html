@@ -64,6 +64,16 @@
   <div class="svg-lab-note" id="sse92-note">Make a prediction above, or toggle <b>Naive</b> vs. <b>Carryover Buffer</b> and scrub Stream Step 1 → 3.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Live Coding Mock 1! AI engineer coding interviews often ask practical parsing/streaming questions (like decoding nested tags, parsing SSE chunks, or buffering tokens). Staying calm and using clean variable names beats clever tricks every time!</p>
+  <ul><li>Read the problem twice and repeat back the input/output types before writing a line.</li><li>For nested brackets like &#x27;3[a2[c]]&#x27;, a Stack saves outer context right when &#x27;[&#x27; opens!</li><li>Run through one nested example out loud to catch edge cases (multi-digit counts like &#x27;12[a]&#x27;!).</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Context Stack&quot;, &quot;plain&quot;: &quot;Saving (previous_string, repeat_count) right before entering &#x27;[&#x27; so you can restore it when &#x27;]&#x27; closes.&quot;, &quot;ana&quot;: &quot;Putting a bookmark in Chapter 1 while you peek at a footnote, then jumping right back!&quot;, &quot;ex&quot;: &quot;3[a2[c]] -&gt; &#x27;accaccacc&#x27;&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how Decode String handles &#x27;2[ab]&#x27;:&quot;, &quot;steps&quot;: [&quot;Read digits -&gt; build full number num = num * 10 + int(ch)&quot;, &quot;Hit &#x27;[&#x27; -&gt; push (cur_str, num) onto stack &amp; reset both&quot;, &quot;Read letters -&gt; append to cur_str&quot;, &quot;Hit &#x27;]&#x27; -&gt; pop (prev, k) &amp; set cur_str = prev + cur_str * k&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-parse-recall">
@@ -171,96 +181,98 @@ def iter_complete_lines(chunks):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Decode String)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #394 · Decode String</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #394 · Decode String" data-diff="Medium" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #394 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/decode-string/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: Stack nested frame parsing, multi-digit integer parsing. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Decode String (Nested Frame Stack)</b><br>
-Given an encoded string like <code>"3[a2[c]]"</code> → <code>"accaccacc"</code>:<br>
-Keep <code>st = []</code>, <code>cur = []</code> (current char list), and <code>k = 0</code>:<br>
-• Digit? <code>k = k * 10 + int(ch)</code>.<br>
-• <code>"["</code>? Push <code>(cur, k)</code> onto <code>st</code>, reset <code>cur = []</code>, <code>k = 0</code>.<br>
-• <code>"]"</code>? Pop <code>prev, count = st.pop()</code> and set <code>cur = prev + cur * count</code>!<br>
-• Letter? <code>cur.append(ch)</code>.<br>
-<b>Interview trigger:</b> “Decode nested <code>k[encoded_string]</code>” → Frame Stack!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Decode String stack">
-<defs><marker id="ad92p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad92p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Digit → k = k * 10 + int(ch)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">handles multi-digit counts like 12[a]</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② '[' → push (cur, k), reset cur=[], k=0</text><text x="185" y="126" text-anchor="middle" font-size="11.5">saves outer frame on stack</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ ']' → prev, cnt = pop(); cur = prev + cur*cnt</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(output length) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>decode_string(s)</code> decoding nested <code>k[encoded_string]</code> patterns into the expanded string.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>decode_string(&quot;3[a2[c]]&quot;)     # &quot;accaccacc&quot;</code><br>  <code>decode_string(&quot;2[abc]3[cd]ef&quot;) # &quot;abcabccdcdcdef&quot;</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an encoded string like &quot;3[a2[c]]&quot;, decode it by expanding every k[encoded_string] pattern (nesting allowed).<br>
+  <b>Example 1:</b> <code>decode_string(&quot;3[a2[c]]&quot;) -&gt; &quot;accaccacc&quot;</code> <span class="mut">(Inner 2[c] → &quot;cc&quot;, then 3[&quot;acc&quot;] → &quot;accaccacc&quot;.)</span><br>
+  <b>Example 2:</b> <code>decode_string(&quot;2[abc]3[cd]ef&quot;) -&gt; &quot;abcabccdcdcdef&quot;</code>
 </div>
-<pre><code>decode_string("3[a2[c]]")     # "accaccacc"
-decode_string("2[abc]3[cd]ef") # "abcabccdcdcdef"</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def decode_string(s):
-    pass</script>
-<script type="text/plain" class="tests">assert decode_string("3[a2[c]]") == "accaccacc", "nested"
-assert decode_string("2[abc]3[cd]ef") == "abcabccdcdcdef", "sequential"
-assert decode_string("10[a]") == "aaaaaaaaaa", "multi-digit"
-assert decode_string("") == "", "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>st = []</code>, <code>cur = []</code>, <code>k = 0</code>. On digit: <code>k = k * 10 + int(ch)</code>. On <code>"["</code>: <code>st.append((cur, k)); cur, k = [], 0</code>. On <code>"]"</code>: <code>prev, cnt = st.pop(); cur = prev + cur * cnt</code>. Else <code>cur.append(ch)</code>. Return <code>"".join(cur)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def decode_string(s):
-    st, cur, k = [], [], 0
+<div data-trace="{&quot;title&quot;: &quot;Trace: decode_string(\&quot;2[a3[b]]\&quot;)&quot;, &quot;code&quot;: [&quot;if ch.isdigit(): num = num * 10 + int(ch)&quot;, &quot;elif ch == \&quot;[\&quot;: st.append((cur, num)); cur, num = \&quot;\&quot;, 0&quot;, &quot;elif ch == \&quot;]\&quot;: prev, k = st.pop(); cur = prev + cur * k&quot;, &quot;else: cur += ch&quot;, &quot;return cur&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;st&quot;: &quot;[(\&quot;\&quot;, 2)]&quot;, &quot;cur&quot;: &quot;&quot;}, &quot;note&quot;: &quot;Saved outer (\&quot;\&quot;, 2) on \&quot;[\&quot;.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;st&quot;: &quot;[(\&quot;\&quot;, 2), (\&quot;a\&quot;, 3)]&quot;, &quot;cur&quot;: &quot;&quot;}, &quot;note&quot;: &quot;Saved (\&quot;a\&quot;, 3) on nested \&quot;[\&quot;.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;st&quot;: &quot;[(\&quot;\&quot;, 2)]&quot;, &quot;cur&quot;: &quot;abbb&quot;}, &quot;note&quot;: &quot;Hit \&quot;]\&quot; → \&quot;a\&quot; + \&quot;b\&quot;*3 = \&quot;abbb\&quot;.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: &quot;abbbabbb&quot;}, &quot;note&quot;: &quot;Hit \&quot;]\&quot; → \&quot;\&quot; + \&quot;abbb\&quot;*2!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def decode_string(s):
+    # Stack saves (outer_string, repeat_count) whenever "[" opens
+    pass
+</script><script type="text/plain" class="tests">
+assert decode_string("3[a2[c]]") == "accaccacc"
+assert decode_string("2[a3[b]]") == "abbbabbb"
+assert decode_string("2[abc]3[cd]ef") == "abcabccdcdcdef"
+assert decode_string("10[a]") == "aaaaaaaaaa"
+</script></div>
+<div data-hints="[&quot;Maintain stack `st`, current string `cur = \&quot;\&quot;`, and repeat number `num = 0`.&quot;, &quot;On digits: num = num * 10 + int(ch) (handles multi-digit counts like 10[a]!).&quot;, &quot;On \&quot;[\&quot;: push (cur, num) and reset both. On \&quot;]\&quot;: pop (prev, k) and set cur = prev + cur * k.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Nested Stack Decode (\&quot;2[a3[b]]\&quot;)&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(out)&quot;, &quot;space&quot;: &quot;O(depth)&quot;, &quot;approach&quot;: &quot;Nested Stack&quot;}, &quot;summary&quot;: &quot;Save (prefix, k) on \&quot;[\&quot;; pop and glue prefix + cur * k on \&quot;]\&quot;.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;See \&quot;2[\&quot;: push (\&quot;\&quot;, 2) onto stack and reset cur=\&quot;\&quot;.&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;[&quot;, &quot;a&quot;, &quot;3&quot;, &quot;[&quot;, &quot;b&quot;, &quot;]&quot;, &quot;]&quot;], &quot;active&quot;: [0, 1], &quot;stack&quot;: [&quot;(\&quot;\&quot;,2)&quot;], &quot;extra&quot;: &quot;cur = \&quot;\&quot;&quot;}, {&quot;caption&quot;: &quot;Read \&quot;a\&quot;, then \&quot;3[\&quot;: push (\&quot;a\&quot;, 3) onto stack.&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;[&quot;, &quot;a&quot;, &quot;3&quot;, &quot;[&quot;, &quot;b&quot;, &quot;]&quot;, &quot;]&quot;], &quot;active&quot;: [2, 3, 4], &quot;stack&quot;: [&quot;(\&quot;\&quot;,2)&quot;, &quot;(\&quot;a\&quot;,3)&quot;], &quot;extra&quot;: &quot;cur = \&quot;\&quot;&quot;}, {&quot;caption&quot;: &quot;Read \&quot;b\&quot;, hit \&quot;]\&quot;: pop (\&quot;a\&quot;,3) → cur = \&quot;a\&quot; + \&quot;b\&quot;*3 = \&quot;abbb\&quot;!&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;[&quot;, &quot;a&quot;, &quot;3&quot;, &quot;[&quot;, &quot;b&quot;, &quot;]&quot;, &quot;]&quot;], &quot;good&quot;: [5, 6], &quot;stack&quot;: [&quot;(\&quot;\&quot;,2)&quot;], &quot;extra&quot;: &quot;cur = \&quot;abbb\&quot;&quot;}, {&quot;caption&quot;: &quot;Hit final \&quot;]\&quot;: pop (\&quot;\&quot;,2) → \&quot;abbb\&quot;*2 = \&quot;abbbabbb\&quot;!&quot;, &quot;items&quot;: [&quot;2&quot;, &quot;[&quot;, &quot;a&quot;, &quot;3&quot;, &quot;[&quot;, &quot;b&quot;, &quot;]&quot;, &quot;]&quot;], &quot;good&quot;: [0, 1, 2, 3, 4, 5, 6, 7], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = \&quot;abbbabbb\&quot;&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Every `[` opens a fresh nested context — push what you built so far and its repeat count onto a stack. Every `]` pops them and repeats the inner text `k` times!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(out)</span><span class="pill pill-space">Space: O(depth)</span></div>
+    <p>Recursive descent parsing each nested [...] block.</p>
+    <pre><code>def decode_string(s):
+    i = [0]
+    def parse():
+        out, num = [], 0
+        while i[0] &lt; len(s):
+            ch = s[i[0]]; i[0] += 1
+            if ch.isdigit(): num = num * 10 + int(ch)
+            elif ch == &quot;[&quot;: out.append(parse() * num); num = 0
+            elif ch == &quot;]&quot;: break
+            else: out.append(ch)
+        return &quot;&quot;.join(out)
+    return parse()</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(out)</span><span class="pill pill-space">Space: O(depth)</span></div>
+    <p>Iterative context stack parses arbitrary nesting cleanly without recursion limits.</p>
+    <pre><code>def decode_string(s):
+    st, cur, num = [], &quot;&quot;, 0
     for ch in s:
         if ch.isdigit():
-            k = k * 10 + int(ch)
-        elif ch == "[":
-            st.append((cur, k))
-            cur, k = [], 0
-        elif ch == "]":
-            prev, cnt = st.pop()
-            cur = prev + cur * cnt
+            num = num * 10 + int(ch)    # supports multi-digit k
+        elif ch == &quot;[&quot;:
+            st.append((cur, num))       # save outer context
+            cur, num = &quot;&quot;, 0
+        elif ch == &quot;]&quot;:
+            prev, k = st.pop()
+            cur = prev + cur * k        # stitch expanded block
         else:
-            cur.append(ch)
-    return "".join(cur)</code></pre>
-<ol>
-<li><b>Multi-digit accumulation</b> handles <code>10[a]</code> and <code>100[x]</code> seamlessly.</li>
-<li><b>Iterative frame stack</b> handles arbitrary nesting depth without recursion limits.</li>
-<li><b>Cost:</b> O(len(output)) time, O(len(output)) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: decode_string('3[a2[c]]')">
-<defs><marker id="ad92t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad92t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">3[ → push ([], 3); a → cur=['a']; 2[ → push (['a'], 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">c → cur=['c']</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">First ']': pop (['a'], 2) → cur = ['a','c','c']</text><text x="185" y="114" text-anchor="middle" font-size="11.5">inner "2[c]" resolved</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Second ']': pop ([], 3) → "acc" * 3</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns "accaccacc"</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+            cur += ch
+    return cur</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `num = int(ch)` instead of `num = num * 10 + int(ch)` breaks multi-digit repeats like &quot;10[a]&quot;!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
-<div class="quiz" data-q='[{"q":"Why must a streaming SSE/NDJSON parser keep a carryover buffer?","o":["Network chunks can split a single line across reads or bundle multiple lines into one chunk","Python strings cannot contain newlines","JSON requires 2 chunks","To disable UTF-8"],"a":0,"e":"TCP packet boundaries do not align with newline boundaries."},{"q":"What happens if you forget to flush the remaining buffer at EOF?","o":["The final line without a trailing newline is silently dropped","Python raises SyntaxError","The stream loops forever","It doubles output"],"a":0,"e":"Always yield any non-empty trailing buffer when the stream closes."},{"q":"How do you parse multi-digit counts like '12[a]' character by character?","o":["k = k * 10 + int(ch)","k = int(ch)","len(ch)","ord(ch)"],"a":0,"e":"Shifting by 10 accumulates multi-digit integers cleanly."},{"q":"Why use list.append() + ''.join() for large string building?","o":["Repeated += on immutable strings copies O(n²) bytes, whereas join() is O(n)","join() sorts characters","append() works on ints","Python forbids +="],"a":0,"e":"Linear-time joining avoids quadratic string-copy overhead."}]'></div>
+<div class="quiz" data-q='[{"q":"Why must a streaming SSE/NDJSON parser keep a carryover buffer?","o":["Network chunks can split a single line across reads or bundle multiple lines into one chunk","Python strings cannot contain newlines","JSON requires 2 chunks","To disable UTF-8"],"a":0,"e":"TCP packet boundaries do not align with newline boundaries."},{"q":"What happens if you forget to flush the remaining buffer at EOF?","o":["The final line without a trailing newline is silently dropped","Python raises SyntaxError","The stream loops forever","It doubles output"],"a":0,"e":"Always yield any non-empty trailing buffer when the stream closes."},{"q":"How do you parse multi-digit counts like &#39;12[a]&#39; character by character?","o":["k = k * 10 + int(ch)","k = int(ch)","len(ch)","ord(ch)"],"a":0,"e":"Shifting by 10 accumulates multi-digit integers cleanly."},{"q":"Why use list.append() + &#39;&#39;.join() for large string building?","o":["Repeated += on immutable strings copies O(n²) bytes, whereas join() is O(n)","join() sorts characters","append() works on ints","Python forbids +="],"a":0,"e":"Linear-time joining avoids quadratic string-copy overhead."}]'></div>
 
 <hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>

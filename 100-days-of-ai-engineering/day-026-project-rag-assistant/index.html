@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 21–25. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-10" data-to="2027-01-14" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 3 builds a complete end-to-end RAG Q&amp;A Assistant! Think of an &#x27;inverted index&#x27; like the index at the back of a textbook: instead of flipping every page to find the word &#x27;refund&#x27;, you look up &#x27;refund&#x27; once and instantly see pages [3, 12, 47]!</p>
+  <ul><li>Build the index once upfront: map each word -&gt; set of doc IDs containing that word.</li><li>Searching for documents containing ALL query words becomes a super-fast set intersection!</li><li>Tie everything together: ingest -&gt; chunk -&gt; index -&gt; retrieve -&gt; answer with citations.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Inverted Index&quot;, &quot;plain&quot;: &quot;A dictionary mapping each word to the list/set of document IDs where it appears.&quot;, &quot;ana&quot;: &quot;Exact same thing as the alphabetical index at the back of a book.&quot;, &quot;ex&quot;: &quot;&#x27;rag&#x27;: {0, 2, 5}&quot;}, {&quot;t&quot;: &quot;Set Intersection&quot;, &quot;plain&quot;: &quot;Finding items that exist in ALL given sets (Python operator: &amp;).&quot;, &quot;ana&quot;: &quot;Finding friends who are free BOTH Saturday AND Sunday.&quot;, &quot;ex&quot;: &quot;{1, 2, 3} &amp; {2, 3, 4} == {2, 3}&quot;}, {&quot;t&quot;: &quot;Ingestion Pipeline&quot;, &quot;plain&quot;: &quot;The script that loads raw files, cleans them, chunks them, and stores them in your index.&quot;, &quot;ana&quot;: &quot;Stocking the library shelves BEFORE customers walk in.&quot;, &quot;ex&quot;: &quot;python ingest.py ./docs&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 3&#x27;s end-to-end RAG Q&amp;A flow:&quot;, &quot;steps&quot;: [&quot;Ingest &amp; chunk source documents&quot;, &quot;Build vector + keyword (inverted) index&quot;, &quot;Retrieve &amp; rerank top relevant chunks&quot;, &quot;Send chunks to LLM &amp; display answer with citations&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 3: Production RAG Q&amp;A Assistant</h2>
 <div class="box key"><b>Goal.</b> Build a grounded Q&amp;A assistant over your own docs (e.g., company policies or engineering runbooks) that pre-filters by <code>tenant</code>, fuses dense + keyword search, enforces <code>[doc_id]</code> citations, and replies <code>UNKNOWN</code> when evidence is missing.</div>
@@ -153,107 +163,85 @@ store = Chroma.from_documents(chunks, init_embeddings("openai:text-embedding-3-s
 <li><b>Stamp pad:</b> Verifies every footnote exists — <i>Citation verifier</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question: fast keyword inverted index</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #290 · Word Pattern</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #290 · Word Pattern" data-diff="Easy" data-xp="15" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #290 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/word-pattern/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Easy–medium · 15–20 min · this powers the sparse keyword leg of your RAG retriever. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Inverted Index with <code>defaultdict(set)</code> (Python)</b><br>
-<b>What is an Inverted Index?</b> Instead of scanning every document word-by-word on every query (<b>O(total words)</b>), build a <code>dict</code> mapping each lowercase word → the <code>set</code> of document IDs containing it! Then any multi-word query is an <b>O(1)</b> lookup + set intersection (<code>&amp;</code>).<br>
-<b>Python operations:</b><br>
-• Build: <code>idx = defaultdict(set)</code> · <code>idx[word].add(doc_id)</code><br>
-• Query all words (AND): intersect sets with <code>res &amp;= idx[w]</code><br>
-<b>Interview trigger:</b> “Search engine / autocomplete / find all docs containing all query keywords fast” → Inverted Index with <code>defaultdict(set)</code>!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Inverted index with defaultdict(set)">
-<defs><marker id="ad26p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad26p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Index once: word → set of doc_ids</text><text x="185" y="50" text-anchor="middle" font-size="11.5">for w in re.findall(r"\w+", text.lower()): idx[w].add(doc_id)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Query terms: intersect sets (AND)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">hits = idx[terms[0]].copy(); hits &amp;= idx[t]</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return sorted(hits)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) lookup per query term instead of scanning all docs</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>build_index(docs)</code> where <code>docs</code> maps <code>doc_id</code> → <code>text</code>, returning a dict mapping each lowercase word (<code>r"\w+"</code>) to a <code>set</code> of <code>doc_id</code>s. Then write <code>search_all(index, query)</code> returning a sorted list of <code>doc_id</code>s that contain <b>every</b> word in <code>query</code> (case-insensitive). Return <code>[]</code> if <code>query</code> has no words or any word is missing.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>idx = build_index(docs)</code><br>  <code>search_all(idx, &quot;gateway refund&quot;)  # [&quot;d2&quot;]</code><br>  <code>search_all(idx, &quot;ERR-4092&quot;)        # [&quot;d1&quot;]  (words split on \w+: &quot;err&quot;, &quot;4092&quot;)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a pattern string (e.g. &quot;abba&quot;) and a space-separated string s (e.g. &quot;dog cat cat dog&quot;), return True if there is a one-to-one bijection between each letter and each word.<br>
+  <b>Example 1:</b> <code>word_pattern(&quot;abba&quot;, &quot;dog cat cat dog&quot;) -&gt; True</code> <span class="mut">(a↔dog and b↔cat consistently in both directions.)</span><br>
+  <b>Example 2:</b> <code>word_pattern(&quot;abba&quot;, &quot;dog dog dog dog&quot;) -&gt; False</code>
 </div>
-<pre><code>docs = {"d1": "Error ERR-4092 on gateway", "d2": "Gateway refund policy", "d3": "Refund within 30 days"}
-idx = build_index(docs)
-search_all(idx, "gateway refund")  # ["d2"]
-search_all(idx, "ERR-4092")        # ["d1"]  (words split on \w+: "err", "4092")</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">import re
-from collections import defaultdict
-
-def build_index(docs):
+<div data-trace="{&quot;title&quot;: &quot;Trace: word_pattern(\&quot;abba\&quot;, \&quot;dog cat cat dog\&quot;)&quot;, &quot;code&quot;: [&quot;words = s.split()&quot;, &quot;if len(words) != len(pattern): return False&quot;, &quot;p2w, w2p = {}, {}&quot;, &quot;for p, w in zip(pattern, words):&quot;, &quot;    if p2w.get(p, w) != w or w2p.get(w, p) != p: return False&quot;, &quot;    p2w[p] = w; w2p[w] = p&quot;, &quot;return True&quot;], &quot;steps&quot;: [{&quot;line&quot;: 5, &quot;vars&quot;: {&quot;p&quot;: &quot;a&quot;, &quot;w&quot;: &quot;dog&quot;, &quot;p2w&quot;: {&quot;a&quot;: &quot;dog&quot;}}, &quot;note&quot;: &quot;Bind a ↔ dog.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;p&quot;: &quot;b&quot;, &quot;w&quot;: &quot;cat&quot;, &quot;p2w&quot;: {&quot;a&quot;: &quot;dog&quot;, &quot;b&quot;: &quot;cat&quot;}}, &quot;note&quot;: &quot;Bind b ↔ cat.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;p&quot;: &quot;b&quot;, &quot;w&quot;: &quot;cat&quot;}, &quot;note&quot;: &quot;Matches existing b ↔ cat.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;p&quot;: &quot;a&quot;, &quot;w&quot;: &quot;dog&quot;}, &quot;note&quot;: &quot;Matches existing a ↔ dog.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Strict bijection verified!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def word_pattern(pattern, s):
+    # Use two dicts (p->w and w->p) to enforce a strict 1-to-1 bijection
     pass
-
-def search_all(index, query):
-    pass</script>
-<script type="text/plain" class="tests">docs = {"d1": "Error ERR-4092 on gateway", "d2": "Gateway refund policy", "d3": "Refund within 30 days"}
-idx = build_index(docs)
-assert search_all(idx, "gateway refund") == ["d2"], "intersection"
-assert search_all(idx, "REFUND") == ["d2", "d3"], "case-insensitive"
-assert search_all(idx, "missing word") == [], "missing"
-assert search_all(idx, "") == [], "empty query"</script>
-</div>
-
-<details><summary>💡 Hint</summary>In <code>build_index</code>, extract words with <code>re.findall(r"\w+", text.lower())</code> and add <code>doc_id</code> to <code>idx[w]</code>. In <code>search_all</code>, start with <code>hits = set(index.get(terms[0], set()))</code> and intersect <code>hits &amp;= index.get(t, set())</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import re
-from collections import defaultdict
-
-def build_index(docs):
-    idx = defaultdict(set)
-    for doc_id, text in docs.items():
-        for w in re.findall(r"\w+", text.lower()):
-            idx[w].add(doc_id)
-    return dict(idx)
-
-def search_all(index, query):
-    terms = re.findall(r"\w+", query.lower())
-    if not terms:
-        return []
-    hits = set(index.get(terms[0], set()))
-    for t in terms[1:]:
-        hits &amp;= index.get(t, set())
-        if not hits:
-            break
-    return sorted(hits)</code></pre>
-<ol>
-<li><b>Copy before intersecting!</b> Using <code>set(index.get(...))</code> avoids mutating the index itself when <code>&amp;=</code> runs.</li>
-<li><b>Early exit on empty intersection.</b> As soon as <code>hits</code> becomes empty, no further term can rescue it.</li>
-<li><b>Cost:</b> Indexing is O(total words); each query is O(k · min_set_size + m log m) for <code>k</code> query terms and <code>m</code> matches.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: build_index and search_all">
-<defs><marker id="ad26t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad26t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Index: "gateway" → {"d1", "d2"}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"refund" → {"d2", "d3"}</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Query "gateway refund": hits = {"d1", "d2"}</text><text x="185" y="114" text-anchor="middle" font-size="11.5">intersect {"d2", "d3"} → {"d2"}</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return sorted(["d2"])</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns ["d2"]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+</script><script type="text/plain" class="tests">
+assert word_pattern("abba", "dog cat cat dog") is True
+assert word_pattern("abba", "dog cat cat fish") is False
+assert word_pattern("abba", "dog dog dog dog") is False
+assert word_pattern("ab", "dog") is False
+</script></div>
+<div data-hints="[&quot;Split s into words = s.split() and return False immediately if len(words) != len(pattern).&quot;, &quot;Maintain two dicts: p2w = {} and w2p = {}.&quot;, &quot;For each (ch, w) pair, check neither existing binding disagrees; otherwise save both.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Bijective Hash Mapping (Word Pattern)&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Two Hash Maps&quot;}, &quot;summary&quot;: &quot;Map pattern letters to words and check consistency in both directions.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Pattern=\&quot;abba\&quot;, words=[\&quot;dog\&quot;,\&quot;cat\&quot;,\&quot;cat\&quot;,\&quot;dog\&quot;]. Start empty maps.&quot;, &quot;items&quot;: [&quot;dog&quot;, &quot;cat&quot;, &quot;cat&quot;, &quot;dog&quot;], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {}, &quot;extra&quot;: &quot;check index 0&quot;}, {&quot;caption&quot;: &quot;i=0: \&quot;a\&quot; ↔ \&quot;dog\&quot; added to map.&quot;, &quot;items&quot;: [&quot;dog&quot;, &quot;cat&quot;, &quot;cat&quot;, &quot;dog&quot;], &quot;good&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {&quot;a&quot;: &quot;dog&quot;}, &quot;extra&quot;: &quot;new binding ✓&quot;}, {&quot;caption&quot;: &quot;i=1: \&quot;b\&quot; ↔ \&quot;cat\&quot; added. Neither key nor word was used yet.&quot;, &quot;items&quot;: [&quot;dog&quot;, &quot;cat&quot;, &quot;cat&quot;, &quot;dog&quot;], &quot;good&quot;: [0, 1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;map&quot;: {&quot;a&quot;: &quot;dog&quot;, &quot;b&quot;: &quot;cat&quot;}, &quot;extra&quot;: &quot;new binding ✓&quot;}, {&quot;caption&quot;: &quot;i=2: \&quot;b\&quot; maps to \&quot;cat\&quot; — matches map[\&quot;b\&quot;]!&quot;, &quot;items&quot;: [&quot;dog&quot;, &quot;cat&quot;, &quot;cat&quot;, &quot;dog&quot;], &quot;good&quot;: [0, 1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;map&quot;: {&quot;a&quot;: &quot;dog&quot;, &quot;b&quot;: &quot;cat&quot;}, &quot;extra&quot;: &quot;consistent ✓&quot;}, {&quot;caption&quot;: &quot;i=3: \&quot;a\&quot; maps to \&quot;dog\&quot; — matches map[\&quot;a\&quot;]! Return True!&quot;, &quot;items&quot;: [&quot;dog&quot;, &quot;cat&quot;, &quot;cat&quot;, &quot;dog&quot;], &quot;good&quot;: [0, 1, 2, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;map&quot;: {&quot;a&quot;: &quot;dog&quot;, &quot;b&quot;: &quot;cat&quot;}, &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Verify a one-to-one (bijective) mapping: keep both key→word and word→key dictionaries so two different keys can never silently point to the same word.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Check that each pair (i, j) agrees on equality in both pattern and words.</p>
+    <pre><code>def word_pattern(pattern, s):
+    words = s.split()
+    if len(words) != len(pattern): return False
+    for i in range(len(pattern)):
+        for j in range(i + 1, len(pattern)):
+            if (pattern[i] == pattern[j]) != (words[i] == words[j]):
+                return False
+    return True</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Enforce both directions with p2w and w2p dicts in one linear pass.</p>
+    <pre><code>def word_pattern(pattern, s):
+    words = s.split()
+    if len(words) != len(pattern):      # lengths must match
+        return False
+    p2w, w2p = {}, {}                   # bidirectional maps
+    for p, w in zip(pattern, words):
+        if p2w.get(p, w) != w or w2p.get(w, p) != p:
+            return False                # conflict found
+        p2w[p] = w
+        w2p[w] = p
+    return True</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using only ONE dict (p2w) wrongly returns True for pattern=&quot;ab&quot;, s=&quot;dog dog&quot;!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why copy the first term’s set before intersecting in search_all?","o":["To sort faster","So &= does not mutate and corrupt the stored index","Python sets cannot intersect","To double memory"],"a":1,"e":"Mutating index[t] directly with &= would delete doc IDs from your index."},{"q":"Why keep ingestion, retrieval, and generation in separate modules?","o":["So you can evaluate Context Recall independently from Faithfulness","Because Python forbids 1 file","To skip unit tests","To disable metadata"],"a":0,"e":"Component separation makes RAG debugging and fake-model testing clean."},{"q":"What should your RAG assistant return when no retrieved chunk contains the answer?","o":["A plausible guess","UNKNOWN (explicit fallback)","A random doc ID","A 500 error"],"a":1,"e":"Explicit UNKNOWN fallback prevents confident hallucinations."},{"q":"Which DSA structure turns O(total words) per-query scanning into O(1) term lookup?","o":["Stack","Inverted index (dict mapping word → set of doc_ids)","Binary tree","Queue"],"a":1,"e":"Pre-indexing word → doc_id sets makes keyword lookup instant."}]'></div>

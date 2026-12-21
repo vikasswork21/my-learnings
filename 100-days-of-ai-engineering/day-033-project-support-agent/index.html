@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 28–32. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-17" data-to="2027-01-21" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 4 brings Week 5 together into a real stateful support agent: it remembers each customer&#x27;s thread, calls tools cleanly, pauses for human approval on refunds, and gets evaluated on both accuracy and tool trajectory!</p>
+  <ul><li>Start with 3 crisp, well-documented tools instead of 15 blurry ones.</li><li>Use a checkpointer so follow-up messages (&#x27;What about my other order?&#x27;) work seamlessly.</li><li>Add a clean human-approval interrupt on any state-changing action.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;1D DP&quot;, &quot;plain&quot;: &quot;Solving a row problem by tracking just the best answer up to each position (often just 2 variables!).&quot;, &quot;ana&quot;: &quot;Like only needing yesterday&#x27;s and the day-before&#x27;s high score to compute today&#x27;s.&quot;, &quot;ex&quot;: &quot;House Robber: take current + prev2, or skip and keep prev1.&quot;}, {&quot;t&quot;: &quot;State Schema&quot;, &quot;plain&quot;: &quot;The exact dictionary/TypedDict fields your agent carries from step to step.&quot;, &quot;ana&quot;: &quot;Like the columns on a clipboard passed around the office.&quot;, &quot;ex&quot;: &quot;messages, order_id, needs_approval&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 4&#x27;s Support Agent architecture:&quot;, &quot;steps&quot;: [&quot;Define typed State + checkpointer (by thread_id)&quot;, &quot;Register narrow tools (read auto, write HITL)&quot;, &quot;Wire LangGraph ReAct loop with step cap&quot;, &quot;Run trajectory + outcome eval suite&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 4: Stateful Multi-Tool Support Agent</h2>
 <div class="box key"><b>Goal.</b> Build a LangGraph support agent that answers policy/order questions using read tools, pauses for human approval via <code>interrupt()</code> before issuing refunds, and resumes cleanly by <code>thread_id</code>.</div>
@@ -128,84 +138,79 @@ agent = create_agent(
 <li><b>Stamped receipt:</b> Prevents paying twice — <i>Idempotency key</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question: max value without adjacent conflicts</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #746 · Min Cost Climbing Stairs</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #746 · Min Cost Climbing Stairs" data-diff="Easy" data-xp="15" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #746 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/min-cost-climbing-stairs/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: 1D dynamic programming (House Robber pattern). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 1D Dynamic Programming (Non-Adjacent Max / House Robber Pattern)</b><br>
-<b>What is 1D DP?</b> When you make a sequence of choices along a list and each choice depends only on the previous two states, you don’t need a 2D table—just two rolling variables: <code>prev2</code> and <code>prev1</code> (<b>O(1)</b> space!).<br>
-<b>How the recurrence works:</b> At index <code>i</code> with value <code>v</code>, you either:<br>
-• <b>Take</b> <code>v</code> (must skip <code>i - 1</code>): total = <code>prev2 + v</code><br>
-• <b>Skip</b> <code>v</code>: total = <code>prev1</code><br>
-So <code>cur = max(prev1, prev2 + v)</code>!<br>
-<b>Interview trigger:</b> “Max sum / reward where you cannot pick two adjacent items” → 1D DP (<code>prev2, prev1</code>) in <b>O(n)</b> time, <b>O(1)</b> space!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 1D DP non-adjacent max">
-<defs><marker id="ad33p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad33p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init prev2 = 0, prev1 = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">scan each value v in list</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Choice: take (prev2 + v) vs. skip (prev1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur = max(prev1, prev2 + v)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Shift: prev2, prev1 = prev1, cur</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> You have a sequence of candidate agent actions with priority scores <code>values</code> (non-negative ints), where adjacent actions conflict and cannot both be auto-approved. Write <code>max_non_adjacent(values)</code> returning the maximum total score without picking any two adjacent items. Return <code>0</code> if empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)</code><br>  <code>max_non_adjacent([5, 1, 1, 5])     # 10  (5 + 5)</code><br>  <code>max_non_adjacent([])               # 0</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list cost where cost[i] is the fee to step on stair i, you can start at index 0 or 1 and climb 1 or 2 steps each move. Return the minimum cost to reach past the last stair.<br>
+  <b>Example 1:</b> <code>min_cost_climbing_stairs([10, 15, 20]) -&gt; 15</code> <span class="mut">(Start at index 1 (pay 15) and jump 2 steps straight to the top.)</span><br>
+  <b>Example 2:</b> <code>min_cost_climbing_stairs([1,100,1,1,1,100,1,1,100,1]) -&gt; 6</code>
 </div>
-<pre><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)
-max_non_adjacent([5, 1, 1, 5])     # 10  (5 + 5)
-max_non_adjacent([])               # 0</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def max_non_adjacent(values):
-    pass</script>
-<script type="text/plain" class="tests">assert max_non_adjacent([2, 7, 9, 3, 1]) == 12, "2+9+1"
-assert max_non_adjacent([5, 1, 1, 5]) == 10, "skip two middle"
-assert max_non_adjacent([4]) == 4, "single"
-assert max_non_adjacent([]) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>prev2, prev1 = 0, 0</code>. For each <code>v</code> in <code>values</code>, compute <code>prev2, prev1 = prev1, max(prev1, prev2 + v)</code>, and return <code>prev1</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>def max_non_adjacent(values):
-    prev2, prev1 = 0, 0
-    for v in values:
-        prev2, prev1 = prev1, max(prev1, prev2 + v)
-    return prev1</code></pre>
-<ol>
-<li><b>Rolling two-variable state</b> avoids allocating a full <code>dp</code> array while keeping the exact recurrence.</li>
-<li><b>Simultaneous tuple swap</b> updates <code>prev2</code> and <code>prev1</code> cleanly in one line.</li>
-<li><b>Cost:</b> O(n) time and O(1) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_non_adjacent([2, 7, 9, 3, 1])">
-<defs><marker id="ad33t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad33t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">v=2 → cur=2 · v=7 → max(2, 0+7)=7</text><text x="185" y="46" text-anchor="middle" font-size="11.5">prev2=2, prev1=7</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">v=9 → max(7, 2+9)=11 · v=3 → max(11, 7+3)=11</text><text x="185" y="114" text-anchor="middle" font-size="11.5">prev2=11, prev1=11</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">v=1 → max(11, 11+1)=12</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 12</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: min_cost_climbing_stairs([10, 15, 20, 5])&quot;, &quot;code&quot;: [&quot;prev2, prev1 = cost[0], cost[1]&quot;, &quot;for c in cost[2:]:&quot;, &quot;    prev2, prev1 = prev1, c + min(prev2, prev1)&quot;, &quot;return min(prev2, prev1)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;prev2&quot;: 10, &quot;prev1&quot;: 15}, &quot;note&quot;: &quot;Base costs for step 0 and step 1.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;c&quot;: 20, &quot;prev2&quot;: 15, &quot;prev1&quot;: 30}, &quot;note&quot;: &quot;Step 2: 20 + min(10, 15) = 30.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;c&quot;: 5, &quot;prev2&quot;: 30, &quot;prev1&quot;: 20}, &quot;note&quot;: &quot;Step 3: 5 + min(15, 30) = 20.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;return&quot;: 20}, &quot;note&quot;: &quot;Top costs min(30, 20) = 20!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def min_cost_climbing_stairs(cost):
+    # Roll two DP variables prev2 and prev1 forward
+    pass
+</script><script type="text/plain" class="tests">
+assert min_cost_climbing_stairs([10, 15, 20]) == 15
+assert min_cost_climbing_stairs([10, 15, 20, 5]) == 20
+assert min_cost_climbing_stairs([1,100,1,1,1,100,1,1,100,1]) == 6
+</script></div>
+<div data-hints="[&quot;The minimum cost to land on step i is cost[i] + min(dp[i-1], dp[i-2]).&quot;, &quot;Start with prev2 = cost[0] and prev1 = cost[1].&quot;, &quot;After looping through all remaining steps, return min(prev2, prev1) because either of the last two steps reaches the top!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: 1D DP Recurrence (Min Cost Stairs)&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;1D DP&quot;}, &quot;summary&quot;: &quot;dp[i] = cost[i] + min(dp[i-1], dp[i-2]).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Step costs: [10, 15, 20, 5]. You can start at step 0 or step 1.&quot;, &quot;items&quot;: [10, 15, 0, 0], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;base cases ready&quot;}, {&quot;caption&quot;: &quot;dp[2] = 20 + min(dp[0]=10, dp[1]=15) = 30.&quot;, &quot;items&quot;: [10, 15, 30, 0], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;extra&quot;: &quot;min(10,15) + 20 = 30&quot;}, {&quot;caption&quot;: &quot;dp[3] = 5 + min(dp[1]=15, dp[2]=30) = 20!&quot;, &quot;items&quot;: [10, 15, 30, 20], &quot;good&quot;: [3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;extra&quot;: &quot;min(15,30) + 5 = 20&quot;}, {&quot;caption&quot;: &quot;Reach the top from step 2 (30) or step 3 (20) → min = 20!&quot;, &quot;items&quot;: [10, 15, 30, 20], &quot;good&quot;: [3], &quot;extra&quot;: &quot;ANSWER = 20&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> To stand on step i, you either hopped from step i-1 or skipped from i-2. Always pick whichever previous total was cheaper!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Recursive branching without caching.</p>
+    <pre><code>def min_cost_climbing_stairs(cost):
+    def f(i):
+        if i &gt;= len(cost): return 0
+        return cost[i] + min(f(i + 1), f(i + 2))
+    return min(f(0), f(1))</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Rolling 1D DP keeps just the last two best totals.</p>
+    <pre><code>def min_cost_climbing_stairs(cost):
+    prev2, prev1 = cost[0], cost[1]     # base costs for step 0, 1
+    for c in cost[2:]:
+        # stand on current step from whichever prior step was cheaper
+        prev2, prev1 = prev1, c + min(prev2, prev1)
+    return min(prev2, prev1)            # hop off either last two steps</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Returning prev1 instead of min(prev2, prev1) misses cases where jumping 2 steps from the second-to-last stair is cheaper!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Which tools in a support agent should run automatically vs. pause for HITL?","o":["Gate everything","Auto-run read tools (get_order, search_policy); gate write/refund tools","Gate only reads","Run everything automatically"],"a":1,"e":"Read tools are safe and fast; write tools change state and need approval."},{"q":"Why test the reject path of a HITL interrupt() in pytest?","o":["To use more tokens","To verify the agent stops cleanly and never executes the rejected write","To delete checkpoints","To disable thread_id"],"a":1,"e":"Untested reject paths can accidentally re-trigger the tool loop."},{"q":"Why use InMemorySaver in unit tests and PostgresSaver in production?","o":["InMemorySaver is fast in RAM for tests; PostgresSaver survives restarts","PostgresSaver is slower in tests only because of syntax","InMemorySaver persists to disk","Neither supports thread_id"],"a":0,"e":"Production servers need durable database-backed checkpoints."},{"q":"What is the space complexity of the rolling two-variable 1D DP solution?","o":["O(n²)","O(n)","O(1)","O(log n)"],"a":2,"e":"Only prev2 and prev1 are stored, giving O(1) extra space."}]'></div>

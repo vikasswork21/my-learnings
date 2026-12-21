@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 63–67. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-02-21" data-to="2027-02-25" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 9 combines GraphRAG + A2A into a multi-agent research mesh: a Retriever Agent queries the Knowledge Graph, a Verifier Agent double-checks citations, and a Writer Agent compiles the final cited report!</p>
+  <ul><li>Each specialist agent has ONE clear role, strict schema contract, and small tool list.</li><li>2-Color (Bipartite) check is a great BFS classic: color every node 0 or 1 so no edge connects two nodes of the same color.</li><li>Log every inter-agent hop with a shared trace_id so you can debug the full conversation!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Bipartite Graph&quot;, &quot;plain&quot;: &quot;A graph whose nodes can be split into two teams (Red &amp; Blue) so every edge goes between opposite teams.&quot;, &quot;ana&quot;: &quot;Like pairing mentors and mentees where no edge connects two mentors.&quot;, &quot;ex&quot;: &quot;Contains ZERO odd-length cycles!&quot;}, {&quot;t&quot;: &quot;Shared trace_id&quot;, &quot;plain&quot;: &quot;One tracking ID passed across every agent &amp; tool call in a single user request.&quot;, &quot;ana&quot;: &quot;A package tracking barcode scanned at every warehouse stop.&quot;, &quot;ex&quot;: &quot;X-Trace-Id: req_94ab21&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 9&#x27;s Hybrid GraphRAG + A2A Mesh:&quot;, &quot;steps&quot;: [&quot;User sends multi-hop query to Coordinator&quot;, &quot;Coordinator delegates graph lookup via A2A&quot;, &quot;Verifier agent checks every claim has a citation&quot;, &quot;Writer returns final answer + shared trace_id&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 9: Hybrid GraphRAG + A2A Research Mesh</h2>
 <div class="box key"><b>Goal.</b> Build a two-service A2A mesh: (1) a <b>GraphRAG Specialist Agent</b> serving <code>/.well-known/agent.json</code> and executing entity-resolved 2-hop + global summary queries, and (2) a <b>Research Coordinator Agent</b> that discovers the specialist dynamically, delegates sub-questions, and merges cited artifacts.</div>
@@ -162,100 +172,100 @@ def send_task(payload: dict, authorization: str = Header(default="")):
 <li><b>Turnstile counter:</b> Stops at <code>hops_remaining == 0</code> — <i>Loop guard</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question (with today’s DSA: Bipartite Graph Check)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #785 · Is Graph Bipartite?</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #785 · Is Graph Bipartite?" data-diff="Medium" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #785 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/is-graph-bipartite/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: 2-coloring BFS, graph partitioning. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Bipartite Graph Check (2-Coloring BFS)</b><br>
-<b>When is a graph Bipartite?</b> When you can color every node Red (<code>0</code>) or Blue (<code>1</code>) such that <b>no edge connects two nodes of the same color</b> (equivalently, the graph has no odd-length cycles!). Think: matching Users ↔ Resources or Coordinators ↔ Specialists.<br>
-<b>How it works in O(V + E):</b><br>
-Keep <code>color = [-1] * n</code>. For each uncolored node <code>i</code>, set <code>color[i] = 0</code> and run BFS: for every neighbor <code>v</code> of <code>u</code>, if <code>color[v] == -1</code>, assign <code>1 - color[u]</code> and enqueue; else if <code>color[v] == color[u]</code>, return <code>False</code>!<br>
-<b>Interview trigger:</b> “Can nodes be split into 2 conflict-free groups / is graph bipartite?” → 2-Coloring BFS!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Bipartite 2-coloring BFS">
-<defs><marker id="ad68p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad68p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init color = [-1] * n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">loop over all i to handle disconnected components</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Uncolored neighbor? color[v] = 1 - color[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">alternate 0 and 1 across every edge</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Conflict color[v] == color[u]? False!</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> nodes and undirected edges <code>edges</code>, write <code>is_bipartite(n, edges)</code> returning <code>True</code> if the graph is 2-colorable (bipartite), else <code>False</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]])  # True (even 4-cycle)</code><br>  <code>is_bipartite(3, [[0,1],[1,2],[2,0]])        # False (odd 3-cycle)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an undirected graph as an adjacency list `graph`, return True if it is bipartite — i.e., its nodes can be 2-colored so no edge connects two nodes of the same color.<br>
+  <b>Example 1:</b> <code>is_bipartite([[1,3],[0,2],[1,3],[0,2]]) -&gt; True</code> <span class="mut">(4-cycle alternates colors 0-1-0-1 cleanly.)</span><br>
+  <b>Example 2:</b> <code>is_bipartite([[1,2,3],[0,2],[0,1,3],[0,2]]) -&gt; False</code>
 </div>
-<pre><code>is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]])  # True (even 4-cycle)
-is_bipartite(3, [[0,1],[1,2],[2,0]])        # False (odd 3-cycle)</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: is_bipartite([[1,3],[0,2],[1,3],[0,2]])&quot;, &quot;code&quot;: [&quot;color[i] = 0; q = deque([i])&quot;, &quot;while q:&quot;, &quot;    u = q.popleft()&quot;, &quot;    for v in graph[u]:&quot;, &quot;        if color[v] == -1: color[v] = 1 - color[u]; q.append(v)&quot;, &quot;        elif color[v] == color[u]: return False&quot;, &quot;return True&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;color&quot;: [0, -1, -1, -1]}, &quot;note&quot;: &quot;Paint node 0 color 0.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;color&quot;: [0, 1, -1, 1]}, &quot;note&quot;: &quot;Paint neighbors 1, 3 color 1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 1, &quot;color&quot;: [0, 1, 0, 1]}, &quot;note&quot;: &quot;Paint node 2 color 0.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Every edge connects 0 ↔ 1 → bipartite!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import deque
+def is_bipartite(graph):
+    # 2-color BFS across every uncolored component
+    pass
+</script><script type="text/plain" class="tests">
+assert is_bipartite([[1,3],[0,2],[1,3],[0,2]]) is True
+assert is_bipartite([[1,2,3],[0,2],[0,1,3],[0,2]]) is False
+assert is_bipartite([[],[2],[1]]) is True
+</script></div>
+<div data-hints="[&quot;Initialize color = [-1] * len(graph) (-1 means uncolored).&quot;, &quot;Loop over EVERY node i (graph may be disconnected!): if color[i] == -1, start BFS setting color[i] = 0.&quot;, &quot;For each edge (u, v): if v is uncolored set color[v] = 1 - color[u]; if color[v] == color[u] return False!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Bipartite 2-Coloring BFS&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;2-Color BFS&quot;}, &quot;summary&quot;: &quot;Every edge must connect opposite colors; same-color clash proves odd cycle!&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at node A, paint it color 0 (green).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;c=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 275, &quot;y&quot;: 55}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 275, &quot;y&quot;: 130}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 85, &quot;y&quot;: 130}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;D&quot;], [&quot;D&quot;, &quot;A&quot;]], &quot;stack&quot;: [&quot;A&quot;], &quot;extra&quot;: &quot;4-cycle test&quot;}, {&quot;caption&quot;: &quot;Color neighbors B and D opposite color 1 (amber).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;c=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 275, &quot;y&quot;: 55, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;c=1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 275, &quot;y&quot;: 130}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 85, &quot;y&quot;: 130, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;c=1&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;D&quot;], [&quot;D&quot;, &quot;A&quot;, &quot;good&quot;]], &quot;stack&quot;: [&quot;B&quot;, &quot;D&quot;], &quot;extra&quot;: &quot;alternating ✓&quot;}, {&quot;caption&quot;: &quot;From B (c=1), color neighbor C as color 0 (green).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;c=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 275, &quot;y&quot;: 55, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;c=1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 275, &quot;y&quot;: 130, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;c=0&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 85, &quot;y&quot;: 130, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;c=1&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;], [&quot;C&quot;, &quot;D&quot;], [&quot;D&quot;, &quot;A&quot;, &quot;good&quot;]], &quot;stack&quot;: [&quot;D&quot;, &quot;C&quot;], &quot;extra&quot;: &quot;check edge D–C&quot;}, {&quot;caption&quot;: &quot;D (c=1) vs C (c=0) → opposite colors! Bipartite = True!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;c=0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 275, &quot;y&quot;: 55, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;c=1&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 275, &quot;y&quot;: 130, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;c=0&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 85, &quot;y&quot;: 130, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;c=1&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;], [&quot;C&quot;, &quot;D&quot;, &quot;good&quot;], [&quot;D&quot;, &quot;A&quot;, &quot;good&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Color a starting node Blue (0), all its neighbors Amber (1), their neighbors Blue (0), and so on. If you ever find an edge connecting two nodes of the SAME color, return False!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2^V)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>DFS 2-coloring gives the same O(V+E) optimal check recursively.</p>
+    <pre><code>def is_bipartite(graph):
+    color = {}
+    def dfs(u, c):
+        color[u] = c
+        for v in graph[u]:
+            if v in color:
+                if color[v] == c: return False
+            elif not dfs(v, 1 - c): return False
+        return True
+    return all(dfs(i, 0) for i in range(len(graph)) if i not in color)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>Iterative 2-color BFS checks every connected component without recursion limits.</p>
+    <pre><code>from collections import deque
 
-def is_bipartite(n, edges):
-    pass</script>
-<script type="text/plain" class="tests">assert is_bipartite(4, [[0,1],[1,2],[2,3],[3,0]]) is True, "even cycle"
-assert is_bipartite(3, [[0,1],[1,2],[2,0]]) is False, "triangle odd cycle"
-assert is_bipartite(4, [[0,1],[2,3]]) is True, "disconnected bipartite"
-assert is_bipartite(1, []) is True, "single node"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Build undirected <code>adj</code> and <code>color = [-1] * n</code>. For each <code>i</code> with <code>color[i] == -1</code>, set <code>color[i] = 0</code>, run BFS <code>deque([i])</code>, assign <code>1 - color[u]</code> to uncolored neighbors, and return <code>False</code> if any neighbor has <code>color[v] == color[u]</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>from collections import deque
-
-def is_bipartite(n, edges):
-    adj = [[] for _ in range(n)]
-    for u, v in edges:
-        adj[u].append(v)
-        adj[v].append(u)
-    color = [-1] * n
-    for i in range(n):
-        if color[i] != -1:
-            continue
-        color[i] = 0
-        q = deque([i])
+def is_bipartite(graph):
+    color = [-1] * len(graph)           # -1=unvisited, 0/1=two colors
+    for start in range(len(graph)):
+        if color[start] != -1: continue
+        color[start] = 0
+        q = deque([start])
         while q:
             u = q.popleft()
-            for v in adj[u]:
+            for v in graph[u]:
                 if color[v] == -1:
                     color[v] = 1 - color[u]
                     q.append(v)
                 elif color[v] == color[u]:
-                    return False
+                    return False        # same-color clash = odd cycle!
     return True</code></pre>
-<ol>
-<li><b>Outer loop over all <code>n</code> nodes</b> ensures disconnected odd cycles are never missed.</li>
-<li><b><code>1 - color[u]</code></b> flips <code>0 ↔ 1</code> cleanly at each BFS level.</li>
-<li><b>Cost:</b> O(V + E) time, O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: is_bipartite(3, triangle)">
-<defs><marker id="ad68t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad68t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">color[0]=0 → neighbors 1, 2 get color 1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">q = [1, 2]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop 1 (color 1): edge 1—2 has color[2]==1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">same color conflict!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns False in O(V + E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">odd-length cycles are never bipartite</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Running BFS only from node 0 misses odd cycles hiding inside disconnected components!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why expose your GraphRAG specialist behind an A2A Agent Card instead of sharing its DB directly?","o":["It decouples internal Neo4j/NetworkX schemas behind a standard discovery & task contract","Because FastAPI cannot connect to databases","To disable citations","To skip auth"],"a":0,"e":"Opaque A2A boundaries keep specialist services independently deployable."},{"q":"How do you prevent infinite delegation loops in an A2A mesh?","o":["Pass and decrement a max_hops / hops_remaining guard on every task","Disable HTTP timeouts","Use 1-bit weights","Remove Agent Cards"],"a":0,"e":"Bounding delegation depth stops circular A → B → A loops."},{"q":"Why return structured DataPart citations alongside TextPart answers?","o":["So the Coordinator can deduplicate and verify exact source chunk IDs","To increase latency","To avoid JSON","To skip evaluation"],"a":0,"e":"Typed artifacts enable programmatic citation merging."},{"q":"When is an undirected graph bipartite?","o":["When it contains no odd-length cycles (is 2-colorable)","When it is a complete triangle","When all degrees are 2","Only when it is a tree"],"a":0,"e":"2-coloring BFS succeeds if and only if there are no odd cycles."}]'></div>

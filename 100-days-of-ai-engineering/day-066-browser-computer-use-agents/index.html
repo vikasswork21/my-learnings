@@ -67,6 +67,16 @@
   <div class="svg-lab-note" id="d66-note">Make a prediction above, or toggle <b>Raw x/y Pixels</b> vs. <b>A11y Tree + SoM</b> and drag the Step slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Browser &amp; Computer-Use agents actually look at screenshots or webpage element trees (DOM), decide where to click/type, check the new screen, and repeat! Because webpages can hide sneaky prompt injections, ALWAYS sandbox them and require human confirmation for purchases or deletes!</p>
+  <ul><li>Prefer structured DOM/accessibility trees over raw pixels when available (faster &amp; more reliable).</li><li>Always run browser agents inside isolated containers—never your personal logged-in Chrome!</li><li>Hard safety rule: pause for human click before Submit Payment, Delete, or Send Email.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;DOM / Accessibility Tree&quot;, &quot;plain&quot;: &quot;The clean text blueprint of buttons, inputs, and links on a webpage.&quot;, &quot;ana&quot;: &quot;Like a neat labeled checklist of every button instead of staring at a blurry photo.&quot;, &quot;ex&quot;: &quot;[btn #12] &#x27;Sign In&#x27;, [input #13] &#x27;Email&#x27;&quot;}, {&quot;t&quot;: &quot;Sandbox&quot;, &quot;plain&quot;: &quot;A sealed-off temporary browser/container with zero access to your real passwords or files.&quot;, &quot;ana&quot;: &quot;Like testing a chemistry reaction behind thick glass.&quot;, &quot;ex&quot;: &quot;Throwaway Playwright Docker container per session.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order one safe Browser-Agent step:&quot;, &quot;steps&quot;: [&quot;Capture screenshot + simplified DOM element IDs&quot;, &quot;Verify no prompt injection or restricted domain&quot;, &quot;Model picks next action (click/type/scroll)&quot;, &quot;Pause for HITL if risky; else execute &amp; re-observe&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-loop">
@@ -182,87 +192,83 @@ class BrowserAction(BaseModel):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Valid Parentheses Stack)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #921 · Minimum Add to Make Parentheses Valid</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #921 · Minimum Add to Make Parentheses Valid" data-diff="Medium" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #921 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Easy · 15 min · skills: Stack bracket matching, DOM/JSON tag validation. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Valid Parentheses (LIFO Stack Matching)</b><br>
-<b>Why a Stack for brackets &amp; tags?</b> Every closing bracket <code>)</code>, <code>]</code>, <code>}</code> must match the <b>most recently opened</b> unclosed bracket! A LIFO Stack checks this in one <b>O(n)</b> pass:<br>
-• Opening bracket? Push onto <code>stack</code>.<br>
-• Closing bracket? If <code>stack</code> is empty or <code>stack.pop() != expected_open</code>, return <code>False</code>.<br>
-• At the end, return <code>len(stack) == 0</code>!<br>
-<b>Interview trigger:</b> “Balanced brackets / valid nested HTML/JSON delimiters” → LIFO Stack!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Valid Parentheses Stack">
-<defs><marker id="ad66p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad66p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Map close → open: {')':'(', ']':'[', '}':'{'}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">push openers onto stack</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② On closer: stack empty or top ≠ match?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">return False immediately</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ End of string: return not stack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>is_balanced(s)</code> returning <code>True</code> if string <code>s</code> (containing <code>()[]{}</code>) has properly matched and nested brackets, else <code>False</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>is_balanced(&quot;({[]})&quot;)  # True</code><br>  <code>is_balanced(&quot;([)]&quot;)    # False</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a string s of &quot;(&quot; and &quot;)&quot;, return the minimum number of parentheses you must insert to make the string valid.<br>
+  <b>Example 1:</b> <code>min_add_to_make_valid(&quot;()))((&quot;) -&gt; 4</code> <span class="mut">(2 unmatched &quot;)&quot; need &quot;(&quot; before them, and 2 unmatched &quot;(&quot; need &quot;)&quot; after them.)</span><br>
+  <b>Example 2:</b> <code>min_add_to_make_valid(&quot;())&quot;) -&gt; 1</code>
 </div>
-<pre><code>is_balanced("({[]})")  # True
-is_balanced("([)]")    # False</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def is_balanced(s):
-    pass</script>
-<script type="text/plain" class="tests">assert is_balanced("({[]})") is True, "nested"
-assert is_balanced("()[]{}") is True, "sequential"
-assert is_balanced("([)]") is False, "interleaved"
-assert is_balanced("(") is False and is_balanced("") is True, "edge cases"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>pairs = {")": "(", "]": "[", "}": "{"}</code> and <code>st = []</code>. For each char <code>ch</code>: if <code>ch in pairs</code>, check <code>if not st or st.pop() != pairs[ch]: return False</code>; else <code>st.append(ch)</code>. Return <code>not st</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def is_balanced(s):
-    pairs = {")": "(", "]": "[", "}": "{"}
-    st = []
+<div data-trace="{&quot;title&quot;: &quot;Trace: min_add_to_make_valid(\&quot;()))((\&quot;)&quot;, &quot;code&quot;: [&quot;opens = fixes = 0&quot;, &quot;for ch in s:&quot;, &quot;    if ch == \&quot;(\&quot;: opens += 1&quot;, &quot;    elif opens &gt; 0: opens -= 1&quot;, &quot;    else: fixes += 1&quot;, &quot;return opens + fixes&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;ch&quot;: &quot;(&quot;, &quot;opens&quot;: 1, &quot;fixes&quot;: 0}, &quot;note&quot;: &quot;Open bracket.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;ch&quot;: &quot;)&quot;, &quot;opens&quot;: 0, &quot;fixes&quot;: 0}, &quot;note&quot;: &quot;Matched and closed.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;))&quot;, &quot;opens&quot;: 0, &quot;fixes&quot;: 2}, &quot;note&quot;: &quot;Two unmatched \&quot;)\&quot; → +2 fixes.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;ch&quot;: &quot;((&quot;, &quot;opens&quot;: 2, &quot;return&quot;: 4}, &quot;note&quot;: &quot;2 + 2 = 4 insertions needed!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def min_add_to_make_valid(s):
+    # Track unmatched open count and unmatched close fixes
+    pass
+</script><script type="text/plain" class="tests">
+assert min_add_to_make_valid("())") == 1
+assert min_add_to_make_valid("(((") == 3
+assert min_add_to_make_valid("()))((") == 4
+assert min_add_to_make_valid("()()") == 0
+</script></div>
+<div data-hints="[&quot;Track `opens = 0` (currently unclosed \&quot;(\&quot;) and `fixes = 0` (unmatched \&quot;)\&quot;).&quot;, &quot;On \&quot;(\&quot;, increment opens. On \&quot;)\&quot;, decrement opens if opens &gt; 0; otherwise increment fixes.&quot;, &quot;Return opens + fixes.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Balance &amp; Repair Brackets&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Stack / Counter&quot;}, &quot;summary&quot;: &quot;Cancel matched \&quot;(\&quot; + \&quot;)\&quot; pairs; count every leftover bracket that needs a partner.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Scan \&quot;()))((\&quot; . First \&quot;(\&quot; opens one slot.&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;)&quot;, &quot;)&quot;, &quot;)&quot;, &quot;(&quot;, &quot;(&quot;], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;(&quot;], &quot;extra&quot;: &quot;fixes = 0&quot;}, {&quot;caption&quot;: &quot;\&quot;)\&quot; matches and pops \&quot;(\&quot;! Balanced so far.&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;)&quot;, &quot;)&quot;, &quot;)&quot;, &quot;(&quot;, &quot;(&quot;], &quot;good&quot;: [0, 1], &quot;stack&quot;: [], &quot;extra&quot;: &quot;fixes = 0&quot;}, {&quot;caption&quot;: &quot;Next two \&quot;)\&quot; arrive with empty stack → +2 fixes needed!&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;)&quot;, &quot;)&quot;, &quot;)&quot;, &quot;(&quot;, &quot;(&quot;], &quot;bad&quot;: [2, 3], &quot;stack&quot;: [], &quot;extra&quot;: &quot;fixes = 2&quot;}, {&quot;caption&quot;: &quot;Last two \&quot;(\&quot; stay open → need 2 closing \&quot;)\&quot;. Total = 2 + 2 = 4!&quot;, &quot;items&quot;: [&quot;(&quot;, &quot;)&quot;, &quot;)&quot;, &quot;)&quot;, &quot;(&quot;, &quot;(&quot;], &quot;bad&quot;: [2, 3, 4, 5], &quot;stack&quot;: [&quot;(&quot;, &quot;(&quot;], &quot;extra&quot;: &quot;ANSWER = 4 fixes&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Track `open_need` (unmatched &quot;(&quot;) and `fixes` (unmatched &quot;)&quot;). Whenever a &quot;)&quot; arrives with zero open &quot;(&quot;, you must insert one fixing &quot;(&quot;. At the end add remaining `open_need`.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Repeatedly strip &quot;()&quot; pairs and return remaining length.</p>
+    <pre><code>def min_add_to_make_valid(s):
+    while &quot;()&quot; in s:
+        s = s.replace(&quot;()&quot;, &quot;&quot;)
+    return len(s)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Greedy counter scan tracks unmatched openers and closers in O(1) space.</p>
+    <pre><code>def min_add_to_make_valid(s):
+    opens = fixes = 0
     for ch in s:
-        if ch in pairs:
-            if not st or st.pop() != pairs[ch]:
-                return False
+        if ch == &quot;(&quot;:
+            opens += 1                  # needs a future &quot;)&quot;
+        elif opens &gt; 0:
+            opens -= 1                  # cancels an open &quot;(&quot;
         else:
-            st.append(ch)
-    return not st</code></pre>
-<ol>
-<li><b>Reverse lookup dict</b> <code>pairs</code> handles all 3 bracket types uniformly without branching.</li>
-<li><b><code>not st</code> at end</b> catches unclosed openers like <code>"("</code>.</li>
-<li><b>Cost:</b> O(n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: is_balanced('({[]})')">
-<defs><marker id="ad66t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad66t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">'(', '{', '[' → st = ['(', '{', '[']</text><text x="185" y="46" text-anchor="middle" font-size="11.5">all openers pushed</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">']' pops '[', '}' pops '{', ')' pops '('</text><text x="185" y="114" text-anchor="middle" font-size="11.5">every closer matches top of stack</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">st is empty → returns True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) single pass</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+            fixes += 1                  # unmatched &quot;)&quot; needs a &quot;(&quot;
+    return opens + fixes</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using one signed balance counter fails on &quot;)(&quot; because -1 + 1 = 0 even though BOTH brackets need fixing!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why prefer Accessibility Tree + Set-of-Mark IDs over raw HTML or raw x/y pixels?","o":["Raw HTML wastes tokens and raw pixels break on resize; SoM IDs are compact and resilient","Playwright cannot read HTML","Screenshots are free","CSS disables clicks"],"a":0,"e":"Compact semantic trees + numbered visual boxes give reliable grounding."},{"q":"What must happen before a browser agent clicks Submit Payment or Delete Account?","o":["Double the temperature","Require explicit Human-in-the-Loop (HITL) confirmation","Disable logging","Clear cookies"],"a":1,"e":"Irreversible actions always require HITL approval."},{"q":"Why enforce domain allowlists in browser agents?","o":["To prevent indirect prompt injection on webpages from steering the agent to malicious URLs","To speed up CSS rendering","To disable HTTPS","To bypass logins"],"a":0,"e":"Allowlists confine navigation to approved domains."},{"q":"What happens if you use API/MCP instead of a browser agent when an API exists?","o":["It is ~20× faster, cheaper, and deterministic","It breaks Playwright","It is slower","It loses JSON support"],"a":0,"e":"Reserve browser automation for workflows that lack APIs."}]'></div>

@@ -57,6 +57,16 @@
   <div class="svg-lab-note" id="fw-note">Predict above, then toggle <b>Explicit Only</b> vs <b>Implicit + Async Judge</b> and drag the Sample slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Great AI products keep getting smarter every week after launch! A Feedback Flywheel collects real user thumbs-up/down, samples tricky conversations, turns mistakes into new eval tests, and improves prompts or fine-tunes continuously.</p>
+  <ul><li>Online Evals automatically score a small % of real production traffic (you don&#x27;t need to score 100%!).</li><li>Drift = user topics or model behavior slowly changing over time—catch it early with alerts.</li><li>Reservoir Sampling picks k totally fair random examples from a stream whose length you don&#x27;t even know!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Data Flywheel&quot;, &quot;plain&quot;: &quot;A loop where real user feedback improves your evals &amp; model, making the product better, attracting more users.&quot;, &quot;ana&quot;: &quot;A snowball rolling downhill picking up useful improvements each week.&quot;, &quot;ex&quot;: &quot;Thumbs-down -&gt; human review -&gt; new eval case -&gt; better prompt.&quot;}, {&quot;t&quot;: &quot;Drift&quot;, &quot;plain&quot;: &quot;When accuracy silently drops because real-world queries shifted or a provider silently updated its model.&quot;, &quot;ana&quot;: &quot;A compass drifting slightly off north over time.&quot;, &quot;ex&quot;: &quot;New product slang causes RAG recall to dip 10%.&quot;}, {&quot;t&quot;: &quot;Reservoir Sampling&quot;, &quot;plain&quot;: &quot;Keeps a uniform random sample of size k in ONE pass without storing the entire stream.&quot;, &quot;ana&quot;: &quot;Keeping 5 random photos from an endless parade without saving all 10,000.&quot;, &quot;ex&quot;: &quot;Swap item i into slot j with probability k / (i + 1).&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps of a Production AI Feedback Flywheel:&quot;, &quot;steps&quot;: [&quot;Sample live traffic + collect thumbs up/down&quot;, &quot;Cluster bad replies &amp; spot drift early&quot;, &quot;Promote real failures into your golden eval set&quot;, &quot;Fix prompt/RAG/model, verify &amp; re-deploy&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-ioag">
@@ -172,96 +182,82 @@ ls.create_feedback(
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Reservoir Sampling)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #382 · Linked List Random Node</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #382 · Linked List Random Node" data-diff="Easy-Med" data-xp="20" data-pat="Arrays &amp; Prefix Sum" data-pat-slug="arrays"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #382 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/linked-list-random-node/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#arrays">⚔️ More Arrays &amp; Prefix Sum Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: streaming probability, uniform <code>O(n)</code> single-pass sampling. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Reservoir Sampling (Algorithm R)</b><br>
-<b>How do you pick <code>k</code> uniformly random traces from a stream of unknown length <code>n</code> in <code>O(k)</code> memory?</b><br>
-You can’t store all million traces to call <code>random.sample()</code>! With <b>Reservoir Sampling</b>:<br>
-1. Put the first <code>k</code> items directly into <code>reservoir</code>.<br>
-2. For each subsequent item at 0-based index <code>i &gt;= k</code>: pick a random integer <code>j = rng.randint(0, i)</code>. If <code>j &lt; k</code>, replace <code>reservoir[j] = item</code>!<br>
-Every item in the stream ends up in <code>reservoir</code> with exact probability <code>k / n</code>!<br>
-<b>Interview trigger:</b> “Uniform random sample of size k from an unknown-length stream” → Reservoir Sampling!<br>
-<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Reservoir sampling algorithm R">
-<defs><marker id="ad51p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad51p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Fill reservoir with first k items</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if stream has ≤ k items, keep all</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For index i ≥ k: j = rng.randint(0, i)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">probability k/(i+1) of keeping item</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If j &lt; k: reservoir[j] = item</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time, O(k) memory</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>reservoir_sample(stream, k, seed=42)</code> that takes any iterable <code>stream</code>, integer <code>k &gt;= 0</code>, and integer <code>seed</code>, uses <code>rng = random.Random(seed)</code>, and returns a list of up to <code>k</code> uniformly sampled items using Algorithm R. Return <code>[]</code> if <code>k &lt;= 0</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+<div class="gm-topic">
+  <h3>📊 Topic Masterclass: Arrays &amp; Prefix Sum (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python list stores items in order, side by side, each with an index starting at 0. A running total (prefix sum) lets you remember the sum so far instead of adding items over and over.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a row of numbered lockers in a hallway. You can jump straight to Locker #4 instantly (O(1)), and if you keep a running score on a notepad as you walk past, you never have to re-walk from Locker #0.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sum a slice from scratch inside a loop -&gt; O(n²). Smart way: update one running variable (total += x) in a single pass -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>running total, subarray sum, range sum, max/min in list, in-place filter, trim from the end</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>nums[i] (O(1)) · len(nums) (O(1)) · nums.append(x) (O(1) avg) · nums.pop() (O(1)) · prefix sum: total += x</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>total = 0
+for x in nums:
+    total += x
+    # update your answer using total</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>for i in range(len(nums) + 1):  # Off-by-one!
+    total += nums[i]</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>for x in nums:  # Safer: loop directly
+    total += x</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>reservoir_sample(range(100), 5, seed=42)  # 5 items from 0..99 in O(5) extra space</code><br>  <code>reservoir_sample([10, 20], 5, seed=42)    # [10, 20]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Implement Reservoir Sampling: given a stream (linked list or iterable) of unknown length, pick one element uniformly at random in a SINGLE pass using O(1) extra memory.<br>
+  <b>Example 1:</b> <code>reservoir_sample([10, 20, 30, 40]) -&gt; returns one item with exact 1/4 chance each</code> <span class="mut">(At 1-based step i, keep the new item with probability 1/i.)</span><br>
+  <b>Example 2:</b> <code>reservoir_sample([99]) -&gt; 99</code>
 </div>
-<pre><code>reservoir_sample(range(100), 5, seed=42)  # 5 items from 0..99 in O(5) extra space
-reservoir_sample([10, 20], 5, seed=42)    # [10, 20]</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: reservoir_sample([A, B, C])&quot;, &quot;code&quot;: [&quot;chosen = None&quot;, &quot;for i, val in enumerate(stream, 1):&quot;, &quot;    if rng.randint(1, i) == 1:&quot;, &quot;        chosen = val&quot;, &quot;return chosen&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;prob&quot;: &quot;1/1&quot;, &quot;chosen&quot;: &quot;A&quot;}, &quot;note&quot;: &quot;First item always selected.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;prob&quot;: &quot;1/2&quot;, &quot;chosen&quot;: &quot;B&quot;}, &quot;note&quot;: &quot;Replaced with 50% odds.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;i&quot;: 3, &quot;prob&quot;: &quot;1/3&quot;, &quot;chosen&quot;: &quot;B&quot;}, &quot;note&quot;: &quot;Kept B (missed 1/3 roll).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: &quot;B&quot;}, &quot;note&quot;: &quot;Every item had exact 1/3 chance!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import random
 
-<div data-run>
-<script type="text/plain" class="starter">import random
+def reservoir_sample(stream, rng=random):
+    # Keep item i (1-indexed) with probability 1/i -> uniform O(1) space
+    pass
+</script><script type="text/plain" class="tests">
+assert reservoir_sample([99]) == 99
+import random
+seen = {reservoir_sample([1,2,3,4], random.Random(s)) for s in range(60)}
+assert seen == {1, 2, 3, 4}
+</script></div>
+<div data-hints="[&quot;Start with chosen = None and iterate with 1-based index i = 1, 2, 3, ...&quot;, &quot;Roll rng.randint(1, i) == 1 — true with exact probability 1/i!&quot;, &quot;If true, replace chosen = val. At the end return chosen.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Reservoir Sampling (k = 1)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Reservoir Sampling&quot;}, &quot;summary&quot;: &quot;Replace the chosen sample with probability 1/i at step i so every item has equal odds.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Stream item #1 (A): replace with prob 1/1 = 100%. Pick = A.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], &quot;good&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;extra&quot;: &quot;p = 1/1 · pick = A&quot;}, {&quot;caption&quot;: &quot;Item #2 (B): roll 1/2 = 50% → say roll wins! Pick = B.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], &quot;good&quot;: [1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;extra&quot;: &quot;p = 1/2 · pick = B&quot;}, {&quot;caption&quot;: &quot;Item #3 (C): roll 1/3 = 33% → miss! Keep B.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], &quot;good&quot;: [1], &quot;bad&quot;: [2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;extra&quot;: &quot;p = 1/3 · keep B&quot;}, {&quot;caption&quot;: &quot;Item #4 (D): roll 1/4 = 25% → miss! Every item had exact 25% chance!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], &quot;good&quot;: [1], &quot;extra&quot;: &quot;DONE · uniform 1/n&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> When item #i arrives (1-indexed), replace your saved pick with probability 1/i. By telescoping products, every item ends up with exact probability 1/n!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Buffer the entire stream into a list and pick randomly.</p>
+    <pre><code>import random
+def reservoir_sample(stream, rng=random):
+    buf = list(stream)
+    return rng.choice(buf)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Single-pass 1/i replacement yields exact uniform sampling in O(1) memory.</p>
+    <pre><code>import random
 
-def reservoir_sample(stream, k, seed=42):
-    pass</script>
-<script type="text/plain" class="tests">s1 = reservoir_sample(range(100), 5, seed=42)
-assert len(s1) == 5 and len(set(s1)) == 5 and all(0 <= x < 100 for x in s1), "5 distinct valid items"
-assert s1 == reservoir_sample(range(100), 5, seed=42), "deterministic with seed"
-assert reservoir_sample([10, 20], 5, seed=1) == [10, 20], "stream shorter than k"
-assert reservoir_sample(range(10), 0, seed=1) == [], "k=0"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Initialize <code>rng = random.Random(seed)</code> and <code>res = []</code>. Enumerate <code>stream</code> with <code>i, item</code>: if <code>i &lt; k</code>, <code>res.append(item)</code>; else pick <code>j = rng.randint(0, i)</code> and if <code>j &lt; k</code>, set <code>res[j] = item</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import random
-
-def reservoir_sample(stream, k, seed=42):
-    if k &lt;= 0:
-        return []
-    rng = random.Random(seed)
-    res = []
-    for i, item in enumerate(stream):
-        if i &lt; k:
-            res.append(item)
-        else:
-            j = rng.randint(0, i)
-            if j &lt; k:
-                res[j] = item
-    return res</code></pre>
-<ol>
-<li><b>Works on generators/iterators</b> because it never calls <code>len(stream)</code>.</li>
-<li><b>Uniform probability:</b> by induction, after item <code>i</code>, every seen item has probability <code>k / (i + 1)</code> of remaining in <code>res</code>.</li>
-<li><b>Cost:</b> O(n) time, O(k) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: reservoir_sample(k=2)">
-<defs><marker id="ad51t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad51t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0,1 (k=2): res = [item0, item1]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">reservoir filled</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=2: j = randint(0, 2) → 2/3 chance j &lt; 2</text><text x="185" y="114" text-anchor="middle" font-size="11.5">if j=1: res[1] = item2 (each has 2/3 prob)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Continue for any stream length n</text><text x="185" y="184" text-anchor="middle" font-size="11.5">exact uniform sample in O(k) RAM</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
-</div>
+def reservoir_sample(stream, rng=random):
+    chosen = None
+    for i, val in enumerate(stream, 1): # 1-indexed step
+        if rng.randint(1, i) == 1:      # exact 1/i chance
+            chosen = val
+    return chosen</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using a fixed probability (like 0.5) massively biases toward the end of the stream! Probability MUST shrink as 1/i.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why pair implicit feedback with explicit thumbs-up/down ratings?","o":["Implicit signals (edits, retries, accept rate) cover nearly 100% of sessions vs. <2% explicit clicks","Explicit clicks cost extra API tokens","Implicit signals skip privacy checks","Thumbs-down is illegal in GDPR"],"a":0,"e":"Implicit behavioral signals eliminate sparse-click bias."},{"q":"Why run online LLM-as-judge evals asynchronously on a sample?","o":["To avoid adding judge latency and 2× cost to live user requests","Because judges cannot read JSON","To disable tracing","To bypass rate limits"],"a":0,"e":"Async sampling monitors production quality without slowing down users."},{"q":"What does active learning do in an AI flywheel?","o":["Labels only the easiest 100% confident examples","Prioritizes uncertain, escalated, or heavily edited traces for human review","Deletes all failed traces","Trains without an eval set"],"a":1,"e":"Focusing human review on high-disagreement/failure cases maximizes improvement per label."},{"q":"What space complexity does Reservoir Sampling use for a stream of 10 million traces?","o":["O(n)","O(k) — only the sample size","O(n log n)","O(n²)"],"a":1,"e":"Algorithm R keeps only k items in memory regardless of stream length."}]'></div>

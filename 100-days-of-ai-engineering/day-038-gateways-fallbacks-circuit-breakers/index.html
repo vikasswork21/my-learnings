@@ -54,6 +54,16 @@
   <div class="svg-lab-note" id="cb-note">Make a prediction above, or toggle between <b>CLOSED</b>, <b>OPEN</b>, and <b>HALF-OPEN</b>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>What happens when OpenAI or Gemini goes down for 10 minutes? An LLM Gateway sits in front of your models as a smart traffic cop: if Model A fails repeatedly, a Circuit Breaker trips open and routes traffic safely to Backup Model B!</p>
+  <ul><li>Gateway = one unified doorway handling API keys, logging, rate limits, and fallbacks.</li><li>Circuit Breaker has 3 states: Closed (normal), Open (stop calling broken provider!), Half-Open (test 1 probe).</li><li>Fallback = automatic backup provider so users never see an ugly 500 error.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;LLM Gateway&quot;, &quot;plain&quot;: &quot;A single proxy service your app calls instead of hardcoding provider SDKs everywhere.&quot;, &quot;ana&quot;: &quot;Like a smart power strip protecting and routing all your appliances.&quot;, &quot;ex&quot;: &quot;LiteLLM, Portkey, or your own FastAPI gateway.&quot;}, {&quot;t&quot;: &quot;Circuit Breaker&quot;, &quot;plain&quot;: &quot;Stops calling a broken provider for a cooldown period after too many failures, preventing pile-ups.&quot;, &quot;ana&quot;: &quot;Like a home fuse box tripping so wires don&#x27;t melt.&quot;, &quot;ex&quot;: &quot;After 5 timeouts in 30s -&gt; switch to backup model for 60s.&quot;}, {&quot;t&quot;: &quot;Rate Limiter&quot;, &quot;plain&quot;: &quot;Caps how many requests a user can send in a rolling time window (e.g., 10 per minute).&quot;, &quot;ana&quot;: &quot;Like a turnstile letting only 10 riders through per minute.&quot;, &quot;ex&quot;: &quot;Deque stores timestamps; drop ones older than now - window.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a Circuit Breaker protects your AI app:&quot;, &quot;steps&quot;: [&quot;Closed: requests flow to primary model normally&quot;, &quot;Failure spike crosses threshold -&gt; breaker TRIPS Open&quot;, &quot;Open: traffic instantly falls back to backup model&quot;, &quot;Half-Open: send 1 test call; if OK, close again!&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-gw-zoom">
@@ -187,92 +197,86 @@ reply = resilient_model.invoke("Summarize our SLA in one line.")</code></pre>
 </div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: sliding-window rate limiter with <code>deque</code>)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+<h2>Coding Question · LC #2073 · Time Needed to Buy Tickets</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #2073 · Time Needed to Buy Tickets" data-diff="Easy" data-xp="15" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #2073 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/time-needed-to-buy-tickets/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: <code>collections.deque</code>, sliding time window. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Sliding-Window Rate Limiter (<code>deque</code> in Python)</b><br>
-<b>How does a Sliding-Window Rate Limiter work?</b> You want to allow at most <code>limit</code> requests in any rolling <code>window</code> seconds.<br>
-Keep a <code>deque</code> of accepted request timestamps (ascending):<br>
-1. When a new request arrives at timestamp <code>t</code>, evict expired timestamps from the front: <code>while dq and dq[0] &lt;= t - window: dq.popleft()</code>.<br>
-2. If <code>len(dq) &lt; limit</code>: accept! Append <code>t</code> to <code>dq</code> and record <code>True</code>.<br>
-3. Else: reject! (<code>False</code>) — do <i>not</i> append <code>t</code>.<br>
-<b>Interview trigger:</b> “Design a rate limiter / number of recent calls in last T seconds” → <code>deque</code> Sliding Time Window in <b>O(1)</b> amortized!<br>
-<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Sliding-window rate limiter with deque">
-<defs><marker id="ad38p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad38p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Evict expired: while dq and dq[0] &lt;= t − window</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dq.popleft() removes timestamps older than window</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Check len(dq) &lt; limit</text><text x="185" y="126" text-anchor="middle" font-size="11.5">room left? dq.append(t) &amp; allow True</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Full? Reject False (do NOT append t)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">amortized O(1) per request</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given a sorted (non-decreasing) list of request timestamps <code>timestamps</code> (in seconds), an integer <code>limit</code>, and a <code>window</code> size, write <code>allow_requests(timestamps, limit, window)</code> returning a list of booleans (<code>True</code> if allowed, <code>False</code> if rate-limited). A request at time <code>t</code> is in the same window as <code>prev</code> if <code>prev &gt; t - window</code> (so at <code>window=10</code>, requests at <code>0</code> and <code>10</code> do not overlap).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>allow_requests([1, 2, 3, 11], limit=2, window=10)  # [True, True, False, True]</code><br>  <code>allow_requests([0, 10], limit=1, window=10)        # [True, True]  (0 expired at 10)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> There are n people in line where person i wants tickets[i] tickets. Each second the front person buys 1 ticket and goes to the back if they still need more. Return the seconds until person k finishes buying.<br>
+  <b>Example 1:</b> <code>time_required_to_buy([2, 3, 2], 2) -&gt; 6</code> <span class="mut">(Person 0 buys 2, person 1 buys 2, person 2 buys 2 → 6 seconds.)</span><br>
+  <b>Example 2:</b> <code>time_required_to_buy([5, 1, 1, 1], 0) -&gt; 8</code>
 </div>
-<pre><code>allow_requests([1, 2, 3, 11], limit=2, window=10)  # [True, True, False, True]
-allow_requests([0, 10], limit=1, window=10)        # [True, True]  (0 expired at 10)</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: time_required_to_buy([2, 3, 2], 2)&quot;, &quot;code&quot;: [&quot;goal = tickets[k]&quot;, &quot;total = 0&quot;, &quot;for i, t in enumerate(tickets):&quot;, &quot;    total += min(t, goal) if i &lt;= k else min(t, goal - 1)&quot;, &quot;return total&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;add&quot;: 2, &quot;total&quot;: 2}, &quot;note&quot;: &quot;i=0 &lt;= k: min(2, 2) = 2.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;add&quot;: 2, &quot;total&quot;: 4}, &quot;note&quot;: &quot;i=1 &lt;= k: min(3, 2) = 2.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;add&quot;: 2, &quot;total&quot;: 6}, &quot;note&quot;: &quot;i=2 == k: min(2, 2) = 2.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: 6}, &quot;note&quot;: &quot;Total wait = 6 seconds!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def time_required_to_buy(tickets, k):
+    # Everyone i <= k buys at most tickets[k]; i > k buys at most tickets[k] - 1
+    pass
+</script><script type="text/plain" class="tests">
+assert time_required_to_buy([2, 3, 2], 2) == 6
+assert time_required_to_buy([5, 1, 1, 1], 0) == 8
+assert time_required_to_buy([1, 2, 3], 0) == 1
+</script></div>
+<div data-hints="[&quot;Instead of simulating every second in a queue, ask: how many turns does person i get before person k finishes?&quot;, &quot;If i &lt;= k, person i gets min(tickets[i], tickets[k]) turns.&quot;, &quot;If i &gt; k, person i stands behind k so on k’s final round they never go: min(tickets[i], tickets[k] - 1).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: FIFO Rate-Limit Queue (Target k=2)&quot;, &quot;mode&quot;: &quot;queue&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Queue → O(n) Math&quot;}, &quot;summary&quot;: &quot;Count how many turns each person takes before target k finishes.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Queue tickets=[2, 3, 2]. Track person k=2 (needs 2 tickets).&quot;, &quot;items&quot;: [2, 3, 2], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;k&quot;: 2}, &quot;stack&quot;: [&quot;p0:2&quot;, &quot;p1:3&quot;, &quot;p2:2&quot;], &quot;extra&quot;: &quot;time = 0&quot;}, {&quot;caption&quot;: &quot;Person 0 (ahead of k): contributes min(2, 2) = 2 turns.&quot;, &quot;items&quot;: [2, 3, 2], &quot;good&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;stack&quot;: [&quot;p1:3&quot;, &quot;p2:2&quot;], &quot;extra&quot;: &quot;time = 2&quot;}, {&quot;caption&quot;: &quot;Person 1 (ahead of k): contributes min(3, 2) = 2 turns.&quot;, &quot;items&quot;: [2, 3, 2], &quot;good&quot;: [0, 1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;stack&quot;: [&quot;p2:2&quot;], &quot;extra&quot;: &quot;time = 4&quot;}, {&quot;caption&quot;: &quot;Person 2 (target k): contributes 2 turns → DONE at t=6!&quot;, &quot;items&quot;: [2, 3, 2], &quot;good&quot;: [0, 1, 2], &quot;pointers&quot;: {&quot;k&quot;: 2}, &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = 6 seconds&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> While simulating round-by-round uses a queue, notice every person ahead of k buys at most min(t[i], t[k]) tickets, and everyone behind buys at most min(t[i], t[k]-1).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(sum(tickets))</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Simulate every single ticket purchase in a deque.</p>
+    <pre><code>from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import deque
-
-def allow_requests(timestamps, limit, window):
-    pass</script>
-<script type="text/plain" class="tests">assert allow_requests([1, 2, 3, 11], 2, 10) == [True, True, False, True], "evict expired"
-assert allow_requests([0, 10], 1, 10) == [True, True], "boundary expires"
-assert allow_requests([1, 1, 1], 0, 10) == [False, False, False], "limit 0"
-assert allow_requests([], 3, 10) == [], "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>dq = deque()</code>. For each <code>t</code>, <code>while dq and dq[0] &lt;= t - window: dq.popleft()</code>. If <code>len(dq) &lt; limit</code>, append <code>t</code> and <code>True</code>; else append <code>False</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
-<pre><code>from collections import deque
-
-def allow_requests(timestamps, limit, window):
-    dq, out = deque(), []
-    for t in timestamps:
-        while dq and dq[0] &lt;= t - window:
-            dq.popleft()
-        if len(dq) &lt; limit:
-            dq.append(t)
-            out.append(True)
+def time_required_to_buy(tickets, k):
+    q = deque([i, t] for i, t in enumerate(tickets))
+    sec = 0
+    while q:
+        i, t = q.popleft(); sec += 1; t -= 1
+        if i == k and t == 0: return sec
+        if t &gt; 0: q.append([i, t])</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Sum each person’s exact turn count directly in one pass.</p>
+    <pre><code>def time_required_to_buy(tickets, k):
+    goal = tickets[k]
+    total = 0
+    for i, t in enumerate(tickets):
+        if i &lt;= k:
+            total += min(t, goal)       # ahead of or equal to k
         else:
-            out.append(False)
-    return out</code></pre>
-<ol>
-<li><b>Rejected requests are not appended</b> so blocked bursts don’t extend their own lockout unfairly.</li>
-<li><b>Cost:</b> O(n) total time (each accepted timestamp enters and leaves <code>dq</code> at most once) and O(limit) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: allow_requests([1,2,3,11], 2, 10)">
-<defs><marker id="ad38t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad38t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">t=1, t=2 → dq=[1, 2] (len=2) → [True, True]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">both fit within limit=2</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">t=3: 1 &gt; 3−10 (−7) → nothing evicted</text><text x="185" y="114" text-anchor="middle" font-size="11.5">len(dq)=2 == limit → False (do not append 3!)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">t=11: 1 &lt;= 11−10 (1) → popleft 1! dq=[2]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len=1 &lt; 2 → append 11 → True</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
-</div>
+            total += min(t, goal - 1)   # behind k (misses final round)
+    return total</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the `- 1` for i &gt; k overcounts people behind k who do not get a turn after k buys their very last ticket!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What does an OPEN circuit breaker do?","o":["Retries the dead provider 10 times","Skips the failing primary immediately and routes to the backup","Deletes the checkpointer","Increases timeout to 60s"],"a":1,"e":"An OPEN breaker fails over in 0 ms instead of letting every user wait for timeouts."},{"q":"Why should you test your fallback model on your eval suite before an outage?","o":["To verify it matches your schema and rules so failover does not break users","To waste tokens","To disable rate limits","To skip Docker"],"a":0,"e":"Untested backup models can break JSON shapes or edge-case formatting."},{"q":"Why load-test an AI API with realistic 3,000-token prompts instead of “hi”?","o":["Short prompts trigger more 429s","Realistic prompts exercise true KV memory, TTFT, and tokens-per-minute quotas","Python cannot send short strings","To avoid streaming"],"a":1,"e":"TPM limits and TTFT scale with real prompt sizes, not 1-word pings."},{"q":"Why do we NOT append rejected timestamps to the deque in a sliding-window rate limiter?","o":["Deque has max size 2","Blocked requests were never served and shouldn’t block future valid windows","It causes KeyError","It sorts backwards"],"a":1,"e":"Only accepted requests count toward the rolling window quota."}]'></div>

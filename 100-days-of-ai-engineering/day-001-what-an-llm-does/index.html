@@ -62,6 +62,16 @@
   <div class="svg-lab-note" id="st-note">Make a prediction above, or toggle between <b>Stateless</b> and <b>With History</b> and drag the Turn slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Think of an LLM (like ChatGPT or Gemini) as a super-smart phone keyboard autocomplete. When you type a sentence, it does NOT search Google or read a database—it simply asks: &#x27;Based on billions of sentences I studied, what little piece of text usually comes next?&#x27;</p>
+  <ul><li>First, it chops your sentence into bite-sized pieces called tokens (roughly 3/4 of a word).</li><li>Next, it converts those pieces into numbers so math layers can find patterns and context.</li><li>Finally, it gives a percentage score to every possible next piece, picks one, adds it on, and repeats!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;LLM&quot;, &quot;plain&quot;: &quot;Large Language Model — a giant text-prediction program trained on huge amounts of writing.&quot;, &quot;ana&quot;: &quot;Like a parrot that read a whole library and got amazing at finishing sentences.&quot;, &quot;ex&quot;: &quot;GPT-4o, Gemini, and Claude are all LLMs.&quot;}, {&quot;t&quot;: &quot;Token&quot;, &quot;plain&quot;: &quot;A small chunk of text (a whole word, part of a word, or punctuation) that the model reads.&quot;, &quot;ana&quot;: &quot;Like Lego bricks that snap together to build any sentence.&quot;, &quot;ex&quot;: &quot;&#x27;Hyderabadi&#x27; might split into two tokens: &#x27;Hyder&#x27; + &#x27;abadi&#x27;.&quot;}, {&quot;t&quot;: &quot;Embedding&quot;, &quot;plain&quot;: &quot;A list of numbers that captures the meaning of a word/token.&quot;, &quot;ana&quot;: &quot;Like GPS coordinates for meaning—&#x27;biryani&#x27; and &#x27;haleem&#x27; sit close together; &#x27;bicycle&#x27; is far away.&quot;, &quot;ex&quot;: &quot;&#x27;cat&#x27; -&gt; [0.12, -0.8, 0.54, ...]&quot;}, {&quot;t&quot;: &quot;Hallucination&quot;, &quot;plain&quot;: &quot;When an LLM sounds 100% confident while stating something totally false or made up.&quot;, &quot;ana&quot;: &quot;Like a smooth-talking friend who guesses the answer instead of admitting &#x27;I don&#x27;t know.&#x27;&quot;, &quot;ex&quot;: &quot;Inventing a fake book title or wrong year with perfect grammar.&quot;}, {&quot;t&quot;: &quot;Stateless&quot;, &quot;plain&quot;: &quot;The model remembers NOTHING between separate API calls unless your app sends old messages back.&quot;, &quot;ana&quot;: &quot;Like talking to someone with a 0-second memory—you remind them of the story each time.&quot;, &quot;ex&quot;: &quot;Call 1: &#x27;Hi I am Sam.&#x27; Call 2: &#x27;What is my name?&#x27; -&gt; It doesn&#x27;t know unless you resend Call 1!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Tap the 5 TTNLP steps in the exact order an LLM generates a token:&quot;, &quot;steps&quot;: [&quot;Text in (your prompt)&quot;, &quot;Split into Tokens (chunks)&quot;, &quot;Convert to Numbers (embeddings)&quot;, &quot;Pass through Layers (refine meaning)&quot;, &quot;Output Probabilities &amp; pick next token&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember (redraw it from memory tonight)</h2>
 <div class="svg-lab" id="lab-ttnlp">
@@ -230,126 +240,79 @@ Make it loud, silly and emotional: you will remember the scene, then the words.<
 <div class="demo" id="spin"><p>After “The famous Hyderabadi …” the model has made-up odds. Spin and watch the picks (red tick = the model’s odds).</p><div id="bars"></div><div class="ctl"><button data-a="1">Spin ×1</button><button data-a="20">Spin ×20</button><button data-a="0">Reset</button></div><p id="last" class="mut"></p></div>
 
 <hr class="sec-sep">
-<h2>10 · Coding question: a tiny next-token predictor</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency Table (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(u)</span>
+<h2>Coding Question · LC #169 · Majority Element</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #169 · Majority Element" data-diff="Easy" data-xp="10" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #169 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/majority-element/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">15–20 min · skills: <code>dict</code>, <code>defaultdict</code>, <code>Counter</code>, <code>zip</code>. <b>Attempt it first</b>, then open the hint, then the progressive solutions.</p>
-
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>dict</code>, <code>defaultdict</code> &amp; <code>Counter</code></b><br>
-<b>How Python <code>dict</code> works under the hood:</b> CPython implements <code>dict</code> as a <b>compact hash table with open addressing</b>. When you do <code>model["the"]</code>, Python computes <code>hash("the")</code>, masks it to a table slot, and jumps directly there in <span class="c-ana">O(1) average time</span> (amortized; worst-case <code>O(n)</code> only on pathological hash collisions). Since Python 3.7+, <code>dict</code> also preserves <b>insertion order</b> — which is why <code>max()</code> naturally breaks ties in favor of the word seen first!<br>
-<b>Why <code>defaultdict(Counter)</code>?</b> A plain <code>dict</code> raises <code>KeyError</code> on missing keys. <code>Counter</code> defaults missing counts to <code>0</code>, and <code>defaultdict(Counter)</code> lazily creates an empty <code>Counter</code> the first time a prefix word is seen.<br>
-<b>When to use vs. avoid:</b> Use hash maps for <span class="c-why">O(1) frequency counting, grouping, and complement lookups</span>. Avoid when you need sorted key order or range queries (use <code>bisect</code>/trees instead).<br>
-<b>Python cheat-sheet:</b> <code>counts = Counter(["cat","dog","cat"])</code> · <code>model = defaultdict(Counter)</code> · <code>model[cur][nxt] += 1</code> · <code>"the" in model</code> (O(1))</div>
-
-<svg data-steps viewBox="0 0 380 250" role="img" aria-label="Animated pattern: Frequency table lookup and greedy loop">
-<defs><marker id="ad1p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ad1p)"><path d="M190 68V92"/><path d="M190 152V176"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="330" height="58" rx="10"/><text x="190" y="34" text-anchor="middle" font-size="13" font-weight="700">① Pair adjacent words: zip(words, words[1:])</text><text x="190" y="54" text-anchor="middle" font-size="11.5">("the","cat"), ("cat","sat"), ("sat","on")…</text>
-<rect class="s2 svg-pulse" x="25" y="94" width="330" height="58" rx="10"/><text x="190" y="118" text-anchor="middle" font-size="13" font-weight="700">② Count followers: model[cur][nxt] += 1</text><text x="190" y="138" text-anchor="middle" font-size="11.5">model["the"] → {"cat": 2, "mat": 1, "fish": 1}</text>
-<rect class="s3 svg-pulse" x="25" y="178" width="330" height="58" rx="10"/><text x="190" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Loop n times: append max follower</text><text x="190" y="222" text-anchor="middle" font-size="11.5">out = [start] → lookup out[-1] → break if None</text>
-</svg>
-
-<div class="box key dsa-card"><b>Problem Statement.</b> Write three functions that mimic an LLM in the simplest possible way (looking only at the <i>previous word</i>):<br>
-• <code>build_model(text)</code>: count, for each word, which words follow it and how often.<br>
-• <code>predict_next(model, word)</code>: return the most frequent follower, or <code>None</code> if nothing follows <code>word</code>. On a tie, return the follower <b>seen first</b>.<br>
-• <code>generate(model, start, n)</code>: start at <code>start</code> and append up to <code>n</code> predicted next words, stopping early on <code>None</code>. Return words joined by spaces.<br>
-<b>Constraints:</b> <code>1 ≤ len(words) ≤ 10⁵</code> · lowercase/space-separated tokens · tie-break by first appearance.</div>
-
-<div class="tuf-ex"><b>Example 1 (Standard + Tie-break):</b><br>
-<code>text = "the cat sat on the mat the cat ate the fish"</code><br>
-• Followers of <code>"the"</code>: <code>{"cat": 2, "mat": 1, "fish": 1}</code> → max is <code>"cat"</code>.<br>
-• Followers of <code>"cat"</code>: <code>{"sat": 1, "ate": 1}</code> → tie at 1, <code>"sat"</code> was seen first → <code>"sat"</code>.<br>
-• <code>generate(model, "the", 5)</code> → <code>"the" → "cat" → "sat" → "on" → "the" → "cat"</code>.</div>
-
-<div class="tuf-ex"><b>Example 2 (Terminal / Unknown Word):</b><br>
-<code>predict_next(model, "fish")</code> → <code>None</code> (nothing follows <code>"fish"</code>).<br>
-<code>generate(model, "fish", 4)</code> → <code>"fish"</code> (stops immediately after 0 extensions).</div>
-
-<div class="box ana"><b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-If we only stored the raw word list and scanned the entire text every time <code>predict_next</code> is called, generating <code>n</code> tokens would take <span class="c-warn">O(n · W)</span> time. Instead, spot the <span class="c-ana">Frequency Table (Hashing)</span> pattern: do <b>one O(W) pass</b> with <code>zip(words, words[1:])</code> to pre-aggregate counts into <code>model[cur][nxt]</code>. Then every <code>predict_next</code> is a fast lookup over just that word's followers!</div>
-<pre><code>text = "the cat sat on the mat the cat ate the fish"
-model = build_model(text)
-
-predict_next(model, "the")   # "cat"   (cat x2, mat x1, fish x1)
-predict_next(model, "cat")   # "sat"   (sat and ate tie; sat came first)
-predict_next(model, "fish")  # None    (nothing follows "fish")
-generate(model, "the", 5)    # "the cat sat on the cat"</code></pre>
-<div data-run><script type="text/plain" class="starter">from collections import defaultdict, Counter
-
-def build_model(text):  # Cost / Complexity: O(W) time, O(U) space
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
+</div>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of integers nums of length n, return the majority element — the value that appears strictly more than n // 2 times. You may assume a majority element always exists.<br>
+  <b>Example 1:</b> <code>majority_element([2, 2, 1, 2, 1]) -&gt; 2</code> <span class="mut">(2 appears 3 times out of 5, which is more than 5 // 2 = 2.)</span><br>
+  <b>Example 2:</b> <code>majority_element([7]) -&gt; 7</code>
+</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: majority_element([2, 2, 1, 2, 1])&quot;, &quot;code&quot;: [&quot;counts = {}&quot;, &quot;limit = len(nums) // 2&quot;, &quot;for x in nums:&quot;, &quot;    counts[x] = counts.get(x, 0) + 1&quot;, &quot;    if counts[x] &gt; limit:&quot;, &quot;        return x&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;counts&quot;: {}, &quot;limit&quot;: 2}, &quot;note&quot;: &quot;Need a count strictly greater than 5 // 2 = 2.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;counts&quot;: {&quot;2&quot;: 1}}, &quot;note&quot;: &quot;First 2 seen → count becomes 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;counts&quot;: {&quot;2&quot;: 2}}, &quot;note&quot;: &quot;Second 2 seen → count becomes 2 (not &gt; 2 yet).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;counts&quot;: {&quot;2&quot;: 2, &quot;1&quot;: 1}}, &quot;note&quot;: &quot;1 seen → count becomes 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;counts&quot;: {&quot;2&quot;: 3, &quot;1&quot;: 1}}, &quot;note&quot;: &quot;Third 2 seen → count becomes 3 &gt; 2!&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;Return 2 immediately!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def majority_element(nums):
+    # Use a dict to count occurrences (or Boyer-Moore voting for O(1) space)
     pass
-
-def predict_next(model, word):
-    pass
-
-def generate(model, start, n):
-    pass</script><script type="text/plain" class="tests">m = build_model("the cat sat on the mat the cat ate the fish")
-assert predict_next(m, "the") == "cat", "predict_next('the') should be cat"
-assert predict_next(m, "cat") == "sat", "tie: return the one seen first"
-assert predict_next(m, "fish") is None, "unknown follower should be None"
-assert generate(m, "the", 5) == "the cat sat on the cat", "generate output"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Pair each word with its successor using <code>zip(words, words[1:])</code>. A <code>defaultdict(Counter)</code> saves you the “is the key there yet?” code. <code>max(..., key=...)</code> returns the first maximum it meets.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Rescan per query)</span><span class="pill pill-time">Time: O(n · W)</span><span class="pill pill-space">Space: O(W)</span></div>
-  <p>Store the raw word list; inside <code>predict_next</code>, scan all adjacent pairs from scratch to count followers of <code>word</code>. Simple, but repeats the same scan on every generated token.</p>
-<pre class="brute"><code>def predict_next_brute(words, word):
-    counts = {}
-    for i in range(len(words) - 1):
-        if words[i] == word:
-            nxt = words[i + 1]
-            counts[nxt] = counts.get(nxt, 0) + 1
-    return max(counts, key=counts.get) if counts else None</code></pre>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Bigram Hash Table)</span><span class="pill pill-time">Time: O(W + n·k)</span><span class="pill pill-space">Space: O(U)</span></div>
-  <p>Precompute <code>model[cur][nxt]</code> in one pass. Insertion order in Python <code>dict</code>/<code>Counter</code> automatically satisfies the "seen first" tie-break rule.</p>
-  <div class="tuf-dry">Dry run on ["the","cat","sat","on","the","mat","the","cat"]:
-  ("the","cat") → model["the"] = {"cat":1}
-  ("cat","sat") → model["cat"] = {"sat":1}
-  ("the","mat") → model["the"] = {"cat":1, "mat":1}
-  ("the","cat") → model["the"] = {"cat":2, "mat":1}  → max = "cat"</div>
-<pre><code>from collections import defaultdict, Counter
-
-def build_model(text):  # Cost / Complexity: O(W) time, O(U) space
-    words = text.split()
-    model = defaultdict(Counter)
-    for cur, nxt in zip(words, words[1:]):
-        model[cur][nxt] += 1
-    return model
-
-def predict_next(model, word):
-    if word not in model:
-        return None
-    return max(model[word].items(), key=lambda kv: kv[1])[0]
-
-def generate(model, start, n):
-    out = [start]
-    for _ in range(n):
-        nxt = predict_next(model, out[-1])
-        if nxt is None:
-            break
-        out.append(nxt)
-    return " ".join(out)</code></pre>
-</div>
-<div class="box warn"><b>Common Beginner Traps:</b><br>
-1. Calling <code>model[word]</code> on a <code>defaultdict</code> before checking <code>if word not in model</code> silently inserts an empty <code>Counter()</code> and crashes <code>max()</code>.<br>
-2. Sorting by <code>(-count, word)</code> breaks the "seen first" tie rule; rely on Python's insertion-ordered <code>max(..., key=...)</code> instead.</div>
-<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: generate(m, 'the', 5)">
-<defs><marker id="ad1t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#ad1t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: out = ["the"]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">predict("the") → max(cat:2, mat:1, fish:1) = "cat"</text>
-<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: out = ["the", "cat"]</text><text x="185" y="119" text-anchor="middle" font-size="11.5">predict("cat") → tie (sat:1, ate:1) → first seen "sat"</text>
-<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Steps 3–4: "sat" → "on" → "the"</text><text x="185" y="189" text-anchor="middle" font-size="11.5">out = ["the", "cat", "sat", "on", "the"]</text>
-<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Step 5: predict("the") → "cat" · done!</text>
-</svg>
-<div class="box why"><b>Why does it say “the cat sat on the cat”?</b> It only remembers one word of context and always takes the top choice, so it drifts and can loop. A real LLM looks at thousands of tokens, learns patterns with layers of numbers instead of a count table, and <i>samples</i> instead of always taking the top. Try next: use <code>random.choices(list(c), weights=c.values())</code> in place of <code>max</code> and run it five times. You have just rebuilt the “different answer each time” effect.</div>
+</script><script type="text/plain" class="tests">
+assert majority_element([2, 2, 1, 2, 1]) == 2
+assert majority_element([3, 2, 3]) == 3
+assert majority_element([7]) == 7
+assert majority_element([1, 1, 2, 1, 2, 1, 2]) == 1
+</script></div>
+<div data-hints="[&quot;Keep a dictionary counts = {} mapping each number to how many times you have seen it.&quot;, &quot;As you update counts[x] = counts.get(x, 0) + 1, check if counts[x] &gt; len(nums) // 2.&quot;, &quot;Bonus O(1) space trick: Boyer-Moore voting keeps a candidate and counter (+1 on match, -1 on mismatch).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Frequency Counter (Majority Element)&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Hash Map&quot;}, &quot;summary&quot;: &quot;Tally each item in a dictionary while tracking the current leader in one clean pass.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start with an empty counts dictionary and scan index i = 0.&quot;, &quot;items&quot;: [2, 2, 1, 2, 1], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {}, &quot;extra&quot;: &quot;best = None (0)&quot;}, {&quot;caption&quot;: &quot;See 2 → counts[2] becomes 1. It takes the lead.&quot;, &quot;items&quot;: [2, 2, 1, 2, 1], &quot;active&quot;: [0], &quot;good&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {&quot;2&quot;: 1}, &quot;extra&quot;: &quot;best = 2 (1)&quot;}, {&quot;caption&quot;: &quot;See 2 again → counts[2] jumps to 2. Still leading!&quot;, &quot;items&quot;: [2, 2, 1, 2, 1], &quot;active&quot;: [1], &quot;good&quot;: [0, 1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;map&quot;: {&quot;2&quot;: 2}, &quot;extra&quot;: &quot;best = 2 (2)&quot;}, {&quot;caption&quot;: &quot;See 1 → counts[1] = 1. Leader stays 2 (count 2 &gt; 1).&quot;, &quot;items&quot;: [2, 2, 1, 2, 1], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;map&quot;: {&quot;2&quot;: 2, &quot;1&quot;: 1}, &quot;extra&quot;: &quot;best = 2 (2)&quot;}, {&quot;caption&quot;: &quot;See 2 → counts[2] = 3, which exceeds n/2 = 2.5! Majority confirmed.&quot;, &quot;items&quot;: [2, 2, 1, 2, 1], &quot;good&quot;: [0, 1, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;map&quot;: {&quot;2&quot;: 3, &quot;1&quot;: 1}, &quot;extra&quot;: &quot;ANSWER = 2 (count 3)&quot;}, {&quot;caption&quot;: &quot;Final check at i = 4: counts[1] = 2. Return 2 in one O(n) pass!&quot;, &quot;items&quot;: [2, 2, 1, 2, 1], &quot;good&quot;: [0, 1, 3], &quot;pointers&quot;: {&quot;i&quot;: 4}, &quot;map&quot;: {&quot;2&quot;: 3, &quot;1&quot;: 2}, &quot;extra&quot;: &quot;DONE → return 2&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Instead of recounting every item from scratch, keep a tally dictionary (key → count). As you scan once left-to-right, increment the count and immediately track whichever item leads.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Recount every number across the full list until one beats n // 2.</p>
+    <pre><code>def majority_element(nums):
+    limit = len(nums) // 2
+    for x in nums:
+        if nums.count(x) &gt; limit:
+            return x</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n) / O(1)</span></div>
+    <p>Count once with a dictionary and return the instant any count exceeds n // 2.</p>
+    <pre><code>def majority_element(nums):
+    counts = {}                  # maps value -&gt; frequency
+    limit = len(nums) // 2       # strict majority threshold
+    for x in nums:
+        # Safely increment count (default 0 on first sight)
+        counts[x] = counts.get(x, 0) + 1
+        if counts[x] &gt; limit:    # crossed majority early!
+            return x</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using &gt;= instead of &gt; for len(nums) // 2 returns the wrong value on ties. Strict majority always means &gt; n // 2.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q": "What does an LLM do at each step?", "o": ["Looks the answer up in a database", "Predicts the next token", "Runs if/else rules", "Searches the web"], "a": 1, "e": "It scores every possible next token and picks one."}, {"q": "Why can the same prompt give different answers?", "o": ["A random bug", "It samples from the probabilities", "It learns between chats", "The server edits the prompt"], "a": 1, "e": "It samples instead of always taking the top token."}, {"q": "Which order is right?", "o": ["Text, Numbers, Tokens, Layers, Probabilities", "Text, Tokens, Numbers, Layers, Probabilities", "Tokens, Text, Layers, Numbers, Probabilities", "Text, Layers, Tokens, Probabilities, Numbers"], "a": 1, "e": "TTNLP: Text, Tokens, Numbers, Layers, Probabilities."}, {"q": "What does “8B” in an 8B model mean?", "o": ["8 billion parameters", "8 billion tokens read", "8 billion users", "8 GB of memory"], "a": 0, "e": "Parameters are the learned numbers inside the model."}]'></div>

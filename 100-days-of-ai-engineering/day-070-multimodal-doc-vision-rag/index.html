@@ -67,6 +67,16 @@
   <div class="svg-lab-note" id="d70-note">Make a prediction above, or toggle <b>Naive OCR + Chunk</b> vs. <b>ColPali + VLM</b> and drag Top-k Pages.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Real PDFs aren&#x27;t plain text—they have charts, tables, invoices, and scanned diagrams! Vision-Language RAG renders PDF pages as IMAGES and feeds them straight to a multimodal model so tables and bar charts never get scrambled by messy OCR!</p>
+  <ul><li>Plain OCR often flattens two-column tables into unreadable gibberish.</li><li>Vision RAG keeps visual layout intact (page images -&gt; multimodal embedding -&gt; vision LLM).</li><li>Higher token cost per page, so use plain text for simple novels and Vision RAG for charts/slides/invoices!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;VLM (Vision-Language Model)&quot;, &quot;plain&quot;: &quot;An AI model that reads both images (charts, screenshots, PDFs) and text together.&quot;, &quot;ana&quot;: &quot;Reading a slide deck WITH your eyes instead of only reading the speaker notes.&quot;, &quot;ex&quot;: &quot;Gemini, GPT-4o, Claude, Qwen-VL.&quot;}, {&quot;t&quot;: &quot;OCR&quot;, &quot;plain&quot;: &quot;Optical Character Recognition — old software converting scanned image text into plain characters (often mangles tables!).&quot;, &quot;ana&quot;: &quot;Retyping a messy receipt without drawing any lines or columns.&quot;, &quot;ex&quot;: &quot;Vision RAG beats OCR on charts &amp; complex forms.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how Vision-Language RAG answers a question from a chart PDF:&quot;, &quot;steps&quot;: [&quot;Render each PDF page to a crisp PNG image&quot;, &quot;Index page images with a multimodal retriever&quot;, &quot;Retrieve the top 2–3 most relevant page images&quot;, &quot;Send images + question to VLM -&gt; cite page number&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-vrag">
@@ -175,93 +185,80 @@ resp = client.models.generate_content(
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: 2D Matrix Binary Search)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Binary Search · Bounds & Answer Space (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(log n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+<h2>Coding Question · LC #74 · Search a 2D Matrix</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #74 · Search a 2D Matrix" data-diff="Medium" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #74 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: flattened <code>O(log(R·C))</code> binary search on sorted 2D grid. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Search a 2D Sorted Matrix (Flattened Binary Search)</b><br>
-<b>How do you search an <code>R × C</code> matrix (where each row is sorted and row <code>i+1</code> starts &gt; row <code>i</code> ends) in <code>O(log(R · C))</code>?</b><br>
-Treat the 2D grid as a single sorted 1D array of length <code>R * C</code>!<br>
-Any 1D index <code>mid</code> maps back to 2D coordinates in O(1):<br>
-<code>r, c = divmod(mid, C)</code> (i.e. <code>r = mid // C</code>, <code>c = mid % C</code>)!<br>
-<b>Interview trigger:</b> “Search target in row-wise and globally sorted 2D matrix in O(log(m·n))” → Flattened Binary Search + <code>divmod</code>!<br>
-<b>Under the Hood (Python):</b> Python's <code>bisect</code> module (<code>bisect_left</code> / <code>bisect_right</code>) implements C-level binary search in <b>O(log n)</b>. Beyond sorted arrays, binary search applies to any <b>monotonic predicate</b> <code>feasible(mid)</code>.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 2D Matrix binary search with divmod">
-<defs><marker id="ad70p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad70p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① lo = 0, hi = R * C - 1</text><text x="185" y="50" text-anchor="middle" font-size="11.5">virtual 1D sorted array</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② r, c = divmod(mid, C); val = matrix[r][c]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">exact row &amp; col in O(1)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Adjust lo or hi like 1D binary search</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log(R · C)) time, O(1) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>search_matrix(matrix, target)</code> returning <code>True</code> if <code>target</code> is in the sorted <code>R × C</code> matrix, else <code>False</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever a linear scan checks sorted items or searches for a minimum valid threshold, halving the search space cuts <b>O(n)</b> down to <b>O(log n)</b>.
+<div class="gm-topic">
+  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
+while lo &lt;= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target: return mid
+    if nums[mid] &lt; target: lo = mid + 1
+    else: hi = mid - 1
+return -1</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 3)   # True</code><br>  <code>search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 13)  # False</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an m×n matrix where every row is sorted and the first item of each row is greater than the last item of the previous row, return True if target exists in O(log(m·n)) time.<br>
+  <b>Example 1:</b> <code>search_matrix([[1,3,7],[10,16,20]], 16) -&gt; True</code> <span class="mut">(Virtual flat index 4 maps to row 4//3 = 1, col 4%3 = 1 → value 16.)</span><br>
+  <b>Example 2:</b> <code>search_matrix([[1,3,7],[10,16,20]], 13) -&gt; False</code>
 </div>
-<pre><code>search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 3)   # True
-search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 13)  # False</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def search_matrix(matrix, target):
-    pass</script>
-<script type="text/plain" class="tests">assert search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 3) is True, "found"
-assert search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 13) is False, "missing"
-assert search_matrix([[5]], 5) is True, "1x1"
-assert search_matrix([], 1) is False, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Check <code>if not matrix or not matrix[0]: return False</code>. Set <code>R, C = len(matrix), len(matrix[0])</code> and <code>lo, hi = 0, R * C - 1</code>. Inside <code>while lo &lt;= hi</code>, compute <code>mid = (lo + hi) // 2</code> and <code>r, c = divmod(mid, C)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Linearly scanning from left to right takes <b>O(n)</b> time.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Binary Search · Bounds & Answer Space)</span><span class="pill pill-time">Time: O(log n)</span><span class="pill pill-space">Space: O(1)</span></div>
-<pre><code>def search_matrix(matrix, target):
-    if not matrix or not matrix[0]:
-        return False
+<div data-trace="{&quot;title&quot;: &quot;Trace: search_matrix([[1,3,7],[10,16,20]], 16)&quot;, &quot;code&quot;: [&quot;lo, hi = 0, R * C - 1&quot;, &quot;while lo &lt;= hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    val = matrix[mid // C][mid % C]&quot;, &quot;    if val == target: return True&quot;, &quot;    elif val &lt; target: lo = mid + 1&quot;, &quot;    else: hi = mid - 1&quot;, &quot;return False&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 2, &quot;pos&quot;: &quot;(0,2)&quot;, &quot;val&quot;: 7}, &quot;note&quot;: &quot;7 &lt; 16 → move lo to 3.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 4, &quot;pos&quot;: &quot;(1,1)&quot;, &quot;val&quot;: 16}, &quot;note&quot;: &quot;val == 16 → HIT!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Found in 2 comparisons!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def search_matrix(matrix, target):
+    # Map flat index mid -> (mid // cols, mid % cols)
+    pass
+</script><script type="text/plain" class="tests">
+assert search_matrix([[1,3,7],[10,16,20]], 16) is True
+assert search_matrix([[1,3,7],[10,16,20]], 13) is False
+assert search_matrix([[1]], 1) is True
+</script></div>
+<div data-hints="[&quot;Let R = len(matrix), C = len(matrix[0]). Search lo = 0, hi = R * C - 1.&quot;, &quot;Convert mid to coordinates: val = matrix[mid // C][mid % C].&quot;, &quot;Standard binary search: val == target → True, val &lt; target → lo = mid + 1, else hi = mid - 1.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Virtual 1D Binary Search (target=16)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log(m·n))&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;2D Binary Search&quot;}, &quot;summary&quot;: &quot;Flatten indices virtually via row = mid // C, col = mid % C.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;2×3 sorted matrix viewed as flat [1, 3, 7, 10, 16, 20].&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;window&quot;: [0, 5], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 2, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;mid=2 → (0,2)=7&quot;}, {&quot;caption&quot;: &quot;7 &lt; 16 → discard left half! Move lo = 3.&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;bad&quot;: [0, 1, 2], &quot;window&quot;: [3, 5], &quot;pointers&quot;: {&quot;lo&quot;: 3, &quot;mid&quot;: 4, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;mid=4 → (1,1)=16&quot;}, {&quot;caption&quot;: &quot;row=4//3=1, col=4%3=1 → value 16 == target!&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;good&quot;: [4], &quot;pointers&quot;: {&quot;ans&quot;: 4}, &quot;extra&quot;: &quot;HIT at (1, 1)!&quot;}, {&quot;caption&quot;: &quot;Found target 16 in just 2 comparisons!&quot;, &quot;items&quot;: [1, 3, 7, 10, 16, 20], &quot;good&quot;: [4], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Index `mid` maps directly to row = mid // cols and col = mid % cols. Run ordinary binary search from 0 to m*n - 1 without copying the matrix!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(R·C)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Scan every cell in nested loops.</p>
+    <pre><code>def search_matrix(matrix, target):
+    return any(target in row for row in matrix)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log(R·C))</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Virtual 1D binary search using integer div/mod avoids flattening memory.</p>
+    <pre><code>def search_matrix(matrix, target):
     R, C = len(matrix), len(matrix[0])
     lo, hi = 0, R * C - 1
     while lo &lt;= hi:
         mid = (lo + hi) // 2
-        r, c = divmod(mid, C)
-        val = matrix[r][c]
-        if val == target:
-            return True
-        if val &lt; target:
-            lo = mid + 1
-        else:
-            hi = mid - 1
+        val = matrix[mid // C][mid % C] # map 1D index to 2D cell
+        if val == target: return True
+        if val &lt; target: lo = mid + 1
+        else: hi = mid - 1
     return False</code></pre>
-<ol>
-<li><b><code>divmod(mid, C)</code></b> converts virtual 1D index to <code>(row, col)</code> in one operation.</li>
-<li><b>Empty guards</b> prevent zero-column or empty-matrix errors.</li>
-<li><b>Cost:</b> O(log(R · C)) time, O(1) extra space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: search_matrix(..., 3)">
-<defs><marker id="ad70t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad70t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">R=3, C=4 → lo=0, hi=11, mid=5 → (1,1)=11</text><text x="185" y="46" text-anchor="middle" font-size="11.5">11 &gt; 3 → hi = 4</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">mid=2 → (0,2)=5 &gt; 3 → hi = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">narrows to row 0</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">mid=0 → 1 &lt; 3 → mid=1 → (0,1)=3 == target!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns True in O(log(R · C))</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Infinite loop when <code>lo = mid</code> with <code>mid = (lo + hi) // 2</code>.<br>2. Wrong loop condition (<code>lo &lt; hi</code> vs <code>lo &lt;= hi</code>).
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Dividing/modding by R (rows) instead of C (columns) reads completely wrong cells on non-square matrices!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does Vision-Language RAG (ColPali) beat traditional OCR on financial/engineering PDFs?","o":["It embeds page images directly, preserving charts, diagrams, and table layouts","It removes all images","It is 10× smaller than plain text","It skips embeddings"],"a":0,"e":"Visual patch embeddings preserve spatial layout and chart visuals without brittle OCR rules."},{"q":"How does MaxSim late interaction score a query against a page?","o":["Sums each query token’s max similarity with any visual patch on that page","Averages all pixels into 1 number","Uses only page filenames","Runs OCR twice"],"a":0,"e":"Patch-level matching lets specific query terms lock onto exact regions of a dense page."},{"q":"How do you keep multi-vector Vision RAG RAM under control?","o":["Binary quantization (32× smaller) or coarse-to-fine two-stage retrieval","Send 50 pages per prompt","Disable vector search","Store raw BMPs in RAM"],"a":0,"e":"Binary quantization compresses patch vectors dramatically with minimal recall loss."},{"q":"In 2D Matrix Binary Search, how do you convert 1D index `mid` to `(row, col)`?","o":["divmod(mid, C)","divmod(mid, R)","mid % R, mid // R","mid * C"],"a":0,"e":"Row is mid // num_cols and column is mid % num_cols."}]'></div>

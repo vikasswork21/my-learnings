@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DSA Practice Arena · 17 Patterns · 204 Easy-to-Medium Questions</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head><body data-day="dsa"><main>
+<div class="nav">
+  <a href="../">🏠 My Learnings</a>
+  <a href="../100-days-of-ai-engineering/">📅 100 Days Track</a>
+  <a href="../notes/">📝 Last-Minute Notes</a>
+</div>
+
+<p class="tag">Interactive DSA Practice Arena · Beginner Friendly · Easy → Medium</p>
+<h1>⚔️ DSA Practice Arena</h1>
+<p class="mut">Every single one of the <b>17 core DSA patterns</b> with a plain-English topic guide and <b>12 curated Easy-to-Medium questions</b> (204 total) — each with hints, Brute Force → Simple Optimal Python solutions, line-by-line comments, dry runs, and beginner traps.</p>
+
+<div class="arena-hero">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><b style="font-size:1.1rem">Your Pattern Mastery Progress</b><br><small class="mut" id="ar-sub">Pick any pattern below and start with the Warm-Up / Easy problems first!</small></div>
+    <span class="pill pill-xp" id="ar-rank">🌱 Novice Coder</span>
+  </div>
+  <div class="bar" style="height:12px;margin:.6em 0"><i id="ar-bar" style="width:0%"></i></div>
+  <div class="arena-stats">
+    <div><b id="ar-solved">0</b><small>Solved / 204</small></div>
+    <div><b id="ar-easy-s">0</b><small>Easy Cleared</small></div>
+    <div><b id="ar-med-s">0</b><small>Medium Cleared</small></div>
+    <div><b id="ar-pat-m">0</b><small>Patterns Mastered (≥10)</small></div>
+  </div>
+</div>
+
+<h2>1 · Choose a Pattern (17 Families × 12 Questions = 204)</h2>
+<div class="arena-pills" id="ar-tabs"></div>
+
+<div class="arena-guide" id="ar-guide"></div>
+
+<h2>2 · Practice Questions (Easy → Medium)</h2>
+<div class="arena-controls">
+  <input id="ar-search" type="search" placeholder="Search questions in this pattern (e.g. Two Sum, palindrome, cycle)…">
+  <button type="button" class="on" data-df="all">All (12)</button>
+  <button type="button" data-df="Easy">Easy</button>
+  <button type="button" data-df="Easy-Med">Easy-Med</button>
+  <button type="button" data-df="Medium">Medium</button>
+  <button type="button" data-st="all" class="on">All Status</button>
+  <button type="button" data-st="todo">Unsolved</button>
+  <button type="button" data-st="done">Solved ✓</button>
+</div>
+
+<div id="ar-list"></div>
+
+<script>
+window.DSA_BANK = window.DSA_BANK || {};
+window.DSA_ORDER = [
+  'arrays','hashing','two-pointers','strings',
+  'stack-queue','binary-search','linked-list','trees',
+  'bst','heaps','greedy-intervals','recursion-backtracking',
+  'graphs','dp','tries','bits','math'
+];
+</script>
+<script src="../assets/dsa-bank/arrays.js"></script>
+<script src="../assets/dsa-bank/hashing.js"></script>
+<script src="../assets/dsa-bank/two-pointers.js"></script>
+<script src="../assets/dsa-bank/strings.js"></script>
+<script src="../assets/dsa-bank/stack-queue.js"></script>
+<script src="../assets/dsa-bank/binary-search.js"></script>
+<script src="../assets/dsa-bank/linked-list.js"></script>
+<script src="../assets/dsa-bank/trees.js"></script>
+<script src="../assets/dsa-bank/bst.js"></script>
+<script src="../assets/dsa-bank/heaps.js"></script>
+<script src="../assets/dsa-bank/greedy-intervals.js"></script>
+<script src="../assets/dsa-bank/recursion-backtracking.js"></script>
+<script src="../assets/dsa-bank/graphs.js"></script>
+<script src="../assets/dsa-bank/dp.js"></script>
+<script src="../assets/dsa-bank/tries.js"></script>
+<script src="../assets/dsa-bank/bits.js"></script>
+<script src="../assets/dsa-bank/math.js"></script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const ML = window.ML;
+  if (!ML) return;
+  const { $, $$, save } = ML;
+  const S = ML.S;
+  S.dsaSolved = S.dsaSolved || {};
+
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const slugs = window.DSA_ORDER.filter(k => window.DSA_BANK[k]);
+  let active = (location.hash || '').slice(1);
+  if (!slugs.includes(active)) active = slugs[0] || '';
+  let fDiff = 'all', fStat = 'all', fQuery = '';
+
+  const diffCls = d => /med$/i.test(d) && /easy/i.test(d) ? 'pill-med' : /med/i.test(d) ? 'pill-med' : 'pill-easy';
+
+  const getAll = () => slugs.flatMap(k => window.DSA_BANK[k].questions.map(q => ({ ...q, _pat: k })));
+
+  const renderStats = () => {
+    const all = getAll();
+    const solved = all.filter(q => S.dsaSolved[q.id]);
+    const easyS = solved.filter(q => q.diff === 'Easy' || q.diff === 'Warm-Up').length;
+    const medS = solved.filter(q => q.diff === 'Easy-Med' || q.diff === 'Medium').length;
+    const patM = slugs.filter(k => window.DSA_BANK[k].questions.filter(q => S.dsaSolved[q.id]).length >= 10).length;
+    $('#ar-solved').textContent = solved.length;
+    $('#ar-easy-s').textContent = easyS;
+    $('#ar-med-s').textContent = medS;
+    $('#ar-pat-m').textContent = patM;
+    const pct = all.length ? Math.round((solved.length / all.length) * 100) : 0;
+    $('#ar-bar').style.width = pct + '%';
+    const sub = $('#ar-sub');
+    if (sub) sub.textContent = `${solved.length} of ${all.length} problems mastered (${pct}%) · Start with Easy, work up to Medium!`;
+    if (ML.getRank) {
+      const r = ML.getRank();
+      $('#ar-rank').textContent = `${r.icon} Lv.${r.level} ${r.name}`;
+    }
+  };
+
+  const renderTabs = () => {
+    $('#ar-tabs').innerHTML = slugs.map(k => {
+      const p = window.DSA_BANK[k];
+      const done = p.questions.filter(q => S.dsaSolved[q.id]).length;
+      const tot = p.questions.length;
+      return `<button type="button" data-pat="${k}" class="${k === active ? 'on' : ''}">${esc(p.icon || '📌')} ${esc(p.name)} <span class="ap-ct">${done}/${tot}</span></button>`;
+    }).join('');
+  };
+
+  const renderGuide = () => {
+    const p = window.DSA_BANK[active];
+    if (!p) { $('#ar-guide').innerHTML = '<p class="mut">Pattern bank is loading…</p>'; return; }
+    const done = p.questions.filter(q => S.dsaSolved[q.id]).length;
+    const pct = Math.round((done / p.questions.length) * 100);
+    $('#ar-guide').innerHTML =
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">` +
+      `<h3 style="margin:0;font-size:1.18rem">${esc(p.icon || '📌')} ${esc(p.name)}</h3>` +
+      `<span class="pill ${pct >= 80 ? 'pill-easy' : 'pill-pat'}">${done}/${p.questions.length} solved (${pct}%)</span></div>` +
+      `<div class="bar"><i style="width:${pct}%"></i></div>` +
+      `<p style="margin:.5em 0"><b>In plain English:</b> ${esc(p.plain)}</p>` +
+      `<div class="gm-topic-grid">` +
+      `<div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>${esc(p.analogy)}</div>` +
+      `<div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>${esc(p.triggers)}</div>` +
+      `<div class="gm-mini-box"><b>🧰 Python Toolbox</b><code>${esc(p.toolbox)}</code></div>` +
+      `<div class="gm-mini-box"><b>⚠️ #1 Beginner Trap</b>${esc(p.trap)}</div>` +
+      `</div>` +
+      `<details style="margin-top:.55em"><summary>📋 Universal Starter Template (copy &amp; adapt)</summary><pre><code>${esc(p.template)}</code></pre></details>`;
+  };
+
+  const renderList = () => {
+    const p = window.DSA_BANK[active];
+    if (!p) { $('#ar-list').innerHTML = ''; return; }
+    const qs = p.questions.filter(q => {
+      if (fDiff !== 'all' && q.diff !== fDiff) return false;
+      const isDone = !!S.dsaSolved[q.id];
+      if (fStat === 'done' && !isDone) return false;
+      if (fStat === 'todo' && isDone) return false;
+      if (fQuery) {
+        const hay = (q.title + ' ' + q.statement + ' ' + (q.why || '')).toLowerCase();
+        if (!hay.includes(fQuery)) return false;
+      }
+      return true;
+    });
+    if (!qs.length) {
+      $('#ar-list').innerHTML = '<div class="box key">No questions match your current filter. Try clearing the search or switching difficulty!</div>';
+      return;
+    }
+    $('#ar-list').innerHTML = qs.map((q, i) => {
+      const ok = !!S.dsaSolved[q.id];
+      const qEnc = encodeURIComponent(q.title || '');
+      const hasDirectLc = Boolean(q.lcUrl || q.lc);
+      const hasDirectGfg = Boolean(q.gfgUrl);
+      const extHref = hasDirectLc
+        ? (q.lcUrl || `https://leetcode.com/problems/${q.lc}/`)
+        : hasDirectGfg
+          ? q.gfgUrl
+          : `https://leetcode.com/problemset/?search=${qEnc}`;
+      const extCls = hasDirectGfg && !hasDirectLc ? 'ext-gfg' : 'ext-lc';
+      const extLabel = hasDirectLc
+        ? '↗ Solve on LeetCode'
+        : hasDirectGfg
+          ? '↗ Practice on GFG'
+          : '↗ Practice on LeetCode';
+      return `<div class="arena-q ${ok ? 'solved' : ''}" id="q-${esc(q.id)}">` +
+        `<div class="arena-q-head">` +
+        `<div><h4>${i + 1}. ${esc(q.title)}</h4>` +
+        `<div class="tuf-meta" style="margin:.35em 0 .45em">` +
+        `<span class="pill ${diffCls(q.diff)}">${esc(q.diff)}</span>` +
+        `<span class="pill pill-xp">+${q.xp || 15} XP</span>` +
+        `<span class="pill pill-time">Optimal: ${esc(q.optimal.time)}</span>` +
+        `<span class="pill pill-space">Space: ${esc(q.optimal.space)}</span>` +
+        `</div></div>` +
+        `<button type="button" class="arena-solve-btn ${ok ? 'on' : ''}" data-solve="${esc(q.id)}" data-xp="${q.xp || 15}">${ok ? '✅ Solved' : '○ Mark Solved'}</button>` +
+        `</div>` +
+        `<p style="margin:.35em 0">${esc(q.statement)}</p>` +
+        `<div class="tuf-ex"><b>Example:</b> ${esc(q.example)}</div>` +
+        `<p class="mut" style="margin:.35em 0"><b>🧭 Why this pattern?</b> ${esc(q.why)}</p>` +
+        `<div class="gm-ext-btns" style="margin:.45em 0 .55em">` +
+        `<a class="ext-btn ${extCls}" href="${esc(extHref)}" target="_blank" rel="noopener noreferrer">${extLabel}</a>` +
+        `</div>` +
+        `<details><summary>💡 Hints (${(q.hints || []).length} gentle nudges)</summary><ol>${(q.hints || []).map(h => `<li>${esc(h)}</li>`).join('')}</ol></details>` +
+        `<details><summary>✅ Beginner-Friendly Solution (Brute Force → Simple Optimal + Dry Run)</summary>` +
+        `<div class="tuf-app brute"><div class="tuf-meta"><span class="pill pill-space">1. Simple First Way (Brute Force)</span><span class="pill pill-time">Time: ${esc(q.brute.time)}</span><span class="pill pill-space">Space: ${esc(q.brute.space)}</span></div>` +
+        `<p>${esc(q.brute.desc)}</p><pre><code>${esc(q.brute.code)}</code></pre></div>` +
+        `<div class="tuf-app opt"><div class="tuf-meta"><span class="pill pill-easy">2. Clean Optimal Solution</span><span class="pill pill-time">Time: ${esc(q.optimal.time)}</span><span class="pill pill-space">Space: ${esc(q.optimal.space)}</span></div>` +
+        `<p>${esc(q.optimal.desc)}</p><pre><code>${esc(q.optimal.code)}</code></pre>` +
+        `<div class="tuf-dry">Dry Run:\n${esc(q.dryRun)}</div></div>` +
+        `<div class="box warn" style="margin:.5em 0 0"><b>⚠️ Common Beginner Trap:</b> ${esc(q.trap)}</div>` +
+        `</details></div>`;
+    }).join('');
+  };
+
+  const renderAll = () => { renderStats(); renderTabs(); renderGuide(); renderList(); };
+
+  $('#ar-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-pat]');
+    if (!b) return;
+    active = b.dataset.pat;
+    history.replaceState(null, '', '#' + active);
+    renderAll();
+  });
+
+  $('#ar-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-solve]');
+    if (!b) return;
+    const id = b.dataset.solve, xp = +b.dataset.xp || 15;
+    if (S.dsaSolved[id]) { delete S.dsaSolved[id]; save(); }
+    else { S.dsaSolved[id] = 1; save(); ML.award('dsa-' + id, xp, 'Problem solved!'); }
+    if (ML.refreshHud) ML.refreshHud();
+    renderAll();
+  });
+
+  $('#ar-search').addEventListener('input', e => {
+    fQuery = e.target.value.trim().toLowerCase();
+    renderList();
+  });
+
+  $$('.arena-controls [data-df]').forEach(b => b.addEventListener('click', () => {
+    fDiff = b.dataset.df;
+    $$('.arena-controls [data-df]').forEach(x => x.classList.toggle('on', x === b));
+    renderList();
+  }));
+  $$('.arena-controls [data-st]').forEach(b => b.addEventListener('click', () => {
+    fStat = b.dataset.st;
+    $$('.arena-controls [data-st]').forEach(x => x.classList.toggle('on', x === b));
+    renderList();
+  }));
+
+  addEventListener('hashchange', () => {
+    const h = (location.hash || '').slice(1);
+    if (slugs.includes(h) && h !== active) { active = h; renderAll(); }
+  });
+
+  renderAll();
+});
+</script>
+</main></body></html>

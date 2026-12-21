@@ -26,6 +26,16 @@
 <li>Write a clean <b>Model Card + README</b> with Base vs. Tuned vs. Quantized metrics &amp; tag <code>v0.1</code> (25 min)</li>
 </ul>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Shipping a tuned model means proving it beats the base model on quality, speed, AND cost per million tokens—and putting it behind a clean API endpoint with an automatic smoke test!</p>
+  <ul><li>Report a crisp before/after table: Base vs Fine-Tuned vs Quantized.</li><li>Pin adapter version &amp; quantization recipe so anyone can reproduce your build.</li><li>Binary Search on Answer works great for capacity planning: &#x27;What is the MINIMUM GPU speed needed to finish all jobs inside our deadline?&#x27;</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Before/After Table&quot;, &quot;plain&quot;: &quot;A side-by-side scorecard showing Base vs Tuned accuracy, latency, and cost.&quot;, &quot;ana&quot;: &quot;Like a nutrition label comparing regular vs low-sugar cereal.&quot;, &quot;ex&quot;: &quot;Accuracy: 62% -&gt; 89% | Latency: 1.4s -&gt; 0.5s&quot;}, {&quot;t&quot;: &quot;Throughput Sizing&quot;, &quot;plain&quot;: &quot;Finding the smallest server capacity that still finishes all queued work on time.&quot;, &quot;ana&quot;: &quot;Hiring just enough cashiers so the line clears before closing time.&quot;, &quot;ex&quot;: &quot;Koko Eating Bananas pattern in real infra!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to prove a fine-tuned model is ready to ship:&quot;, &quot;steps&quot;: [&quot;Compare eval accuracy: tuned vs base vs big API&quot;, &quot;Benchmark p95 latency &amp; cost/1M tokens&quot;, &quot;Run smoke test on quantized endpoint&quot;, &quot;Publish model card, config &amp; eval table in README&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-quant">
@@ -198,89 +208,84 @@ print(f"Latency: {(time.perf_counter() - t0)*1000:.0f} ms | Tokens: {resp.usage.
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Calling a frontier model for high-volume domain extraction met accuracy targets but blew past our latency and unit-cost budget. <b>Task:</b> Cut inference cost and latency by at least 5× while keeping schema accuracy above our eval threshold. <b>Action:</b> Distilled 800 verified teacher examples, fine-tuned a compact 7B QLoRA+DPO adapter, quantized to 4-bit AWQ on vLLM, and verified every stage against a locked decontaminated eval suite. <b>Result:</b> Cut per-request cost and p95 latency dramatically while matching the frontier baseline on domain accuracy.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Binary Search on Answer)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #875 · Koko Eating Bananas</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #875 · Koko Eating Bananas" data-diff="Easy-Med" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #875 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: monotonic predicate + binary search on capacity. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Binary Search on Answer (Monotonic Capacity Search)</b><br>
-<b>When do we Binary Search on an answer instead of an array?</b> Whenever a feasibility check <code>can_finish(cap)</code> is <b>monotonic</b>: if capacity <code>cap</code> works, every larger capacity <code>cap + 1</code> also works! (Think: minimum GPU throughput, Koko eating bananas, minimum servers needed).<br>
-<b>How it works in O(n log M):</b><br>
-1. Set <code>lo = 1</code>, <code>hi = max(workloads)</code> (or total sum).<br>
-2. At <code>mid = (lo + hi) // 2</code>, check <code>can_finish(mid)</code>. If True, try smaller (<code>hi = mid</code>); else raise lower bound (<code>lo = mid + 1</code>).<br>
-<b>Interview trigger:</b> “Find the minimum speed / capacity / batch rate to finish within H hours” → Binary Search on Answer!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Binary search on answer">
-<defs><marker id="ad48p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad48p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Search range lo = 1, hi = max(jobs)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">at rate=max(jobs), each job takes 1 hour</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② hours(mid) = sum((x + mid - 1) // mid)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ceil division per batch job</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ If hours(mid) &lt;= H: hi = mid else lo = mid + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log M) time, O(1) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> You have <code>jobs</code> (each entry is tokens/1000 in a batch) and <code>max_hours</code> hours to finish all batches sequentially (each batch rounds up to whole hours: <code>ceil(job / rate)</code>). Write <code>min_rate(jobs, max_hours)</code> returning the minimum integer rate <code>rate &gt;= 1</code> needed to finish within <code>max_hours</code>. Return <code>0</code> if <code>jobs</code> is empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
+while lo &lt;= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target: return mid
+    if nums[mid] &lt; target: lo = mid + 1
+    else: hi = mid - 1
+return -1</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>min_rate([3, 6, 7, 11], 8)   # 4  (ceil: 1+2+2+3 = 8 hours)</code><br>  <code>min_rate([30, 11, 23, 4, 20], 5)  # 30</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Koko has banana piles and h hours before the guards return. Each hour she eats up to k bananas from one pile. Return the minimum integer eating speed k so all piles are finished within h hours.<br>
+  <b>Example 1:</b> <code>min_eating_speed([3, 6, 7, 11], 8) -&gt; 4</code> <span class="mut">(At k=4: ceil(3/4)+ceil(6/4)+ceil(7/4)+ceil(11/4) = 1+2+2+3 = 8 hours.)</span><br>
+  <b>Example 2:</b> <code>min_eating_speed([30, 11, 23, 4, 20], 5) -&gt; 30</code>
 </div>
-<pre><code>min_rate([3, 6, 7, 11], 8)   # 4  (ceil: 1+2+2+3 = 8 hours)
-min_rate([30, 11, 23, 4, 20], 5)  # 30</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def min_rate(jobs, max_hours):
-    pass</script>
-<script type="text/plain" class="tests">assert min_rate([3, 6, 7, 11], 8) == 4, "standard"
-assert min_rate([30, 11, 23, 4, 20], 5) == 30, "one per hour"
-assert min_rate([30, 11, 23, 4, 20], 6) == 23, "tight margin"
-assert min_rate([], 5) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Use <code>lo, hi = 1, max(jobs)</code>. Compute total hours at <code>mid</code> using integer ceiling division <code>(j + mid - 1) // mid</code>. If <code>hours &lt;= max_hours</code>, set <code>hi = mid</code>; otherwise <code>lo = mid + 1</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def min_rate(jobs, max_hours):
-    if not jobs:
-        return 0
-    lo, hi = 1, max(jobs)
+<div data-trace="{&quot;title&quot;: &quot;Trace: min_eating_speed([3, 6, 7, 11], 8)&quot;, &quot;code&quot;: [&quot;lo, hi = 1, max(piles)&quot;, &quot;while lo &lt; hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    hrs = sum((p + mid - 1) // mid for p in piles)&quot;, &quot;    if hrs &lt;= h: hi = mid&quot;, &quot;    else: lo = mid + 1&quot;, &quot;return lo&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 6, &quot;hrs&quot;: 6, &quot;hi&quot;: 6}, &quot;note&quot;: &quot;k=6 takes 6h &lt;= 8 → try slower.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;mid&quot;: 3, &quot;hrs&quot;: 10, &quot;lo&quot;: 4}, &quot;note&quot;: &quot;k=3 takes 10h &gt; 8 → too slow!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 5, &quot;hrs&quot;: 8, &quot;hi&quot;: 5}, &quot;note&quot;: &quot;k=5 takes 8h &lt;= 8 → try 4.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 4}, &quot;note&quot;: &quot;k=4 takes 8h → minimum speed is 4!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def min_eating_speed(piles, h):
+    # Binary search k in [1, max(piles)]
+    pass
+</script><script type="text/plain" class="tests">
+assert min_eating_speed([3, 6, 7, 11], 8) == 4
+assert min_eating_speed([30, 11, 23, 4, 20], 5) == 30
+assert min_eating_speed([30, 11, 23, 4, 20], 6) == 23
+</script></div>
+<div data-hints="[&quot;Speed k lies between lo = 1 and hi = max(piles).&quot;, &quot;Integer ceil division is (p + k - 1) // k (avoids float rounding bugs!).&quot;, &quot;If sum((p + mid - 1) // mid for p in piles) &lt;= h, try slower (hi = mid); else lo = mid + 1.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Min Serving Rate (BS on Answer)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log M)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;BS on Answer&quot;}, &quot;summary&quot;: &quot;Binary-search the smallest rate k where sum(ceil(p/k)) &lt;= h.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Piles=[3, 6, 7, 11], budget h=8 hrs. Rates span [1..11].&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;window&quot;: [0, 5], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 2, &quot;hi&quot;: 5}, &quot;extra&quot;: &quot;test k = 4&quot;}, {&quot;caption&quot;: &quot;At k=4: 1+2+2+3 = 8 hrs ≤ 8! Feasible — try slower!&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;good&quot;: [2, 3, 4, 5], &quot;pointers&quot;: {&quot;mid&quot;: 2, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;k=4 takes 8h (✓)&quot;}, {&quot;caption&quot;: &quot;Test k=2: 2+3+4+6 = 15 hrs &gt; 8 (✗). Too slow!&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;bad&quot;: [0, 1], &quot;good&quot;: [2, 3, 4, 5], &quot;pointers&quot;: {&quot;lo&quot;: 1, &quot;mid&quot;: 1, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;k=2 takes 15h (✗)&quot;}, {&quot;caption&quot;: &quot;k=3 takes 1+2+3+4=10h (✗). Smallest working rate is k=4!&quot;, &quot;items&quot;: [1, 2, 4, 6, 8, 11], &quot;bad&quot;: [0, 1], &quot;good&quot;: [2], &quot;extra&quot;: &quot;ANSWER = 4&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If speed k finishes within h hours, every speed &gt; k also finishes. Binary-search [1, max(piles)] for the smallest speed that passes the check.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·M)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Try k = 1, 2, 3, ... one by one.</p>
+    <pre><code>def min_eating_speed(piles, h):
+    k = 1
+    while sum((p + k - 1) // k for p in piles) &gt; h:
+        k += 1
+    return k</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log M)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Binary search speed k over [1, max(piles)].</p>
+    <pre><code>def min_eating_speed(piles, h):
+    lo, hi = 1, max(piles)
     while lo &lt; hi:
         mid = (lo + hi) // 2
-        hours = sum((j + mid - 1) // mid for j in jobs)
-        if hours &lt;= max_hours:
-            hi = mid
+        # exact integer ceiling division for hours needed
+        hrs = sum((p + mid - 1) // mid for p in piles)
+        if hrs &lt;= h:
+            hi = mid                    # feasible -&gt; try smaller k
         else:
-            lo = mid + 1
+            lo = mid + 1                # too slow -&gt; increase k
     return lo</code></pre>
-<ol>
-<li><b>Integer ceil division</b> <code>(j + mid - 1) // mid</code> avoids floating-point rounding bugs.</li>
-<li><b>Monotonicity:</b> higher <code>mid</code> never increases total hours, so binary search finds the exact minimum feasible rate.</li>
-<li><b>Cost:</b> O(n log max(jobs)) time, O(1) extra space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_rate([3,6,7,11], 8)">
-<defs><marker id="ad48t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad48t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=11 → mid=6: hours=1+1+2+2=6 ≤ 8</text><text x="185" y="46" text-anchor="middle" font-size="11.5">feasible! shrink hi = 6</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">lo=1, hi=6 → mid=3: hours=1+2+3+4=10 &gt; 8</text><text x="185" y="114" text-anchor="middle" font-size="11.5">too slow! raise lo = 4</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Converges to lo = hi = 4 (1+2+2+3 = 8 ≤ 8)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 4 in O(n log M)</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using lo = 0 triggers ZeroDivisionError on `p // mid`!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must you re-run eval.py AFTER 4-bit AWQ quantization?","o":["Quantization can subtly degrade strict JSON or domain logic","Quantization always improves accuracy","vLLM requires eval.py to boot","To reset the tokenizer"],"a":0,"e":"Compressing weights from 16-bit to 4-bit must be verified on your held-out eval suite."},{"q":"What belongs in your Project 6 README benchmark table?","o":["Only the final 4-bit score","Base Model vs. Merged LoRA/DPO vs. 4-bit vLLM (accuracy, TTFT, tokens/sec, VRAM)","Only training loss","Raw training data"],"a":1,"e":"Comparing all three rows isolates the gain from tuning vs. the speed/VRAM gain from quantization."},{"q":"Why include a Model Card with Project 6?","o":["It documents base model, data, hyperparameters, evals, and limits for teammates","It speeds up CUDA kernels","It replaces unit tests","It disables quantization"],"a":0,"e":"A Model Card makes fine-tuned artifacts auditable and reproducible."},{"q":"When can you use Binary Search on Answer (min_rate)?","o":["Whenever the feasibility check is monotonic in the candidate value","Only on sorted input arrays","Only when k=1","Only on graphs"],"a":0,"e":"If rate r works and every rate > r also works, binary search finds the minimum feasible rate in O(n log M)."}]'></div>

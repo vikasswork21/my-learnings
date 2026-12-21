@@ -27,6 +27,16 @@
 <tr><td>AWQ/FP8 for GPU servers (vLLM); GGUF for local CPU/Apple Silicon (llama.cpp).</td><td>Which format I’d pick for cloud GPU vs. my laptop: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>When you self-host an open-weights model (like Llama or Qwen), vLLM makes it 10× faster and cheaper using two clever tricks: Quantization (shrinking numbers from 16-bit to 4-bit) and PagedAttention (managing GPU memory like neat little puzzle pages with zero wasted gaps!).</p>
+  <ul><li>KV Cache remembers past tokens&#x27; K/V math so the model doesn&#x27;t redo all previous words on every single generated token.</li><li>Continuous Batching slips new users&#x27; prompts into the GPU as soon as an old user finishes (no waiting for the slowest reply!).</li><li>Quantization (FP16 -&gt; INT8/INT4) cuts GPU memory in half or quarters with tiny quality loss.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;KV Cache&quot;, &quot;plain&quot;: &quot;Saved Key &amp; Value vectors from already-read tokens so generating the next token is super fast.&quot;, &quot;ana&quot;: &quot;Like keeping bookmarked notes instead of re-reading Chapter 1 for every new sentence.&quot;, &quot;ex&quot;: &quot;Takes a LOT of GPU VRAM during long chats.&quot;}, {&quot;t&quot;: &quot;PagedAttention (vLLM)&quot;, &quot;plain&quot;: &quot;Splits each user&#x27;s KV cache into small fixed-size memory blocks (pages), just like OS RAM.&quot;, &quot;ana&quot;: &quot;Parking cars in neat grid spots instead of reserving huge empty lanes &#x27;just in case&#x27;.&quot;, &quot;ex&quot;: &quot;Eliminates wasted VRAM and boosts throughput massively.&quot;}, {&quot;t&quot;: &quot;Quantization&quot;, &quot;plain&quot;: &quot;Storing model weights with fewer bits (e.g., 16-bit -&gt; 8-bit or 4-bit numbers).&quot;, &quot;ana&quot;: &quot;Compressing a 10MB photo to a crisp 1MB JPEG.&quot;, &quot;ex&quot;: &quot;70B model shrinks from ~140GB VRAM to ~35GB at 4-bit.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how vLLM serves 100 concurrent users efficiently:&quot;, &quot;steps&quot;: [&quot;Quantize weights (FP16/FP8/INT4) to fit VRAM&quot;, &quot;Allocate small fixed KV-cache pages per user on demand&quot;, &quot;Group active requests using Continuous Batching&quot;, &quot;Free each user&#x27;s pages instantly when they finish&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d45-flow">
@@ -147,99 +157,105 @@ local_model = init_chat_model(
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: KV page-table frame allocator)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #380 · Insert Delete GetRandom O(1)</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #380 · Insert Delete GetRandom O(1)" data-diff="Easy-Med" data-xp="20" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #380 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/insert-delete-getrandom-o1/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: hash map + free-frame pool, O(1) page allocation &amp; release. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Page-Table Frame Allocator (Free Pool + Dict Mapping)</b><br>
-<b>How does PagedAttention manage KV memory in O(1)?</b><br>
-Maintain:<br>
-• <code>free_frames</code>: a stack/list of available physical frame IDs (<code>[0, 1, ..., total_frames - 1]</code>).<br>
-• <code>page_table</code>: a <code>dict</code> mapping <code>req_id → list of allocated frame IDs</code>.<br>
-When a request needs <code>k</code> pages: pop <code>k</code> frames from <code>free_frames</code> (if enough exist). When a request finishes: extend its frames back onto <code>free_frames</code> and delete it from <code>page_table</code> in <b>O(k)</b>!<br>
-<b>Interview trigger:</b> “Memory/block allocator / allocate and free resources in O(1)” → Free-list Stack + Dict Mapping!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: KV page-table frame allocator">
-<defs><marker id="ad45p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad45p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init free = [total-1 .. 0], table = {}</text><text x="185" y="50" text-anchor="middle" font-size="11.5">pop() gives lowest frame first</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② ("alloc", req, k): len(free) &gt;= k?</text><text x="185" y="126" text-anchor="middle" font-size="11.5">yes → pop k frames into table[req] (True)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ ("free", req): return frames to free</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop table[req] and push back to free</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_kv_pages(total_frames, ops)</code> where <code>free</code> starts with frames <code>0 .. total_frames - 1</code>. Process each operation in <code>ops</code>:<br>
-• <code>("alloc", req_id, k)</code>: if at least <code>k</code> free frames remain, allocate <code>k</code> frames to <code>req_id</code> (accumulating if <code>req_id</code> already has frames) and append <code>True</code> to results; otherwise allocate nothing and append <code>False</code>.<br>
-• <code>("free", req_id)</code>: release all frames held by <code>req_id</code> back to the free pool (ignore if unknown) and append <code>None</code> (or let’s only return booleans for <code>"alloc"</code> ops!). Return the list of boolean results for every <code>"alloc"</code> op.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>simulate_kv_pages(4, [(&quot;alloc&quot;,&quot;r1&quot;,3), (&quot;alloc&quot;,&quot;r2&quot;,2), (&quot;free&quot;,&quot;r1&quot;), (&quot;alloc&quot;,&quot;r2&quot;,2)])</code><br>  <code># r1 takes 3 (1 left) -&amp;gt; True; r2 wants 2 (only 1 left) -&amp;gt; False;</code><br>  <code># free r1 (4 left) -&amp;gt; r2 takes 2 -&amp;gt; True  =&amp;gt; [True, False, True]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Implement RandomizedSet supporting insert(val), remove(val), and get_random() — ALL in average O(1) time using a dense list plus value→index hash map.<br>
+  <b>Example 1:</b> <code>rs = RandomizedSet(); rs.insert(1) -&gt; True; rs.remove(2) -&gt; False; rs.get_random() -&gt; 1</code> <span class="mut">(Swap-with-last deletes from the middle of a list in O(1) with zero gaps.)</span><br>
+  <b>Example 2:</b> <code>rs.insert(1) -&gt; False (duplicate rejected)</code>
 </div>
-<pre><code>simulate_kv_pages(4, [("alloc","r1",3), ("alloc","r2",2), ("free","r1"), ("alloc","r2",2)])
-# r1 takes 3 (1 left) -&gt; True; r2 wants 2 (only 1 left) -&gt; False;
-# free r1 (4 left) -&gt; r2 takes 2 -&gt; True  =&gt; [True, False, True]</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: RandomizedSet.remove(20) from [10,20,30,40]&quot;, &quot;code&quot;: [&quot;idx, last = self.pos[val], self.arr[-1]&quot;, &quot;self.arr[idx] = last&quot;, &quot;self.pos[last] = idx&quot;, &quot;self.arr.pop(); del self.pos[val]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;idx&quot;: 1, &quot;last&quot;: 40}, &quot;note&quot;: &quot;Locate 20 at index 1 and tail 40.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;arr&quot;: [10, 40, 30, 40]}, &quot;note&quot;: &quot;Overwrite slot 1 with 40.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;pos&quot;: &quot;{10:0, 40:1, 30:2, 20:1}&quot;}, &quot;note&quot;: &quot;Update index of 40 BEFORE deleting 20.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;arr&quot;: [10, 40, 30], &quot;pos&quot;: &quot;{10:0, 40:1, 30:2}&quot;}, &quot;note&quot;: &quot;Pop tail &amp; delete 20 → O(1)!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import random
 
-<div data-run>
-<script type="text/plain" class="starter">def simulate_kv_pages(total_frames, ops):
-    pass</script>
-<script type="text/plain" class="tests">assert simulate_kv_pages(4, [("alloc","r1",3), ("alloc","r2",2), ("free","r1"), ("alloc","r2",2)]) == [True, False, True], "free restores pages"
-assert simulate_kv_pages(2, [("alloc","r1",1), ("alloc","r1",1), ("alloc","r1",1)]) == [True, True, False], "incremental alloc"
-assert simulate_kv_pages(3, [("free","missing"), ("alloc","r1",3)]) == [True], "free missing safe"
-assert simulate_kv_pages(0, [("alloc","r1",1)]) == [False], "no frames"</script>
-</div>
+class RandomizedSet:
+    def __init__(self):
+        pass
+    def insert(self, val):
+        pass
+    def remove(self, val):
+        pass
+    def get_random(self):
+        pass
+</script><script type="text/plain" class="tests">
+rs = RandomizedSet()
+assert rs.insert(1) is True and rs.insert(1) is False
+assert rs.insert(2) is True and rs.remove(1) is True
+assert rs.remove(1) is False and rs.get_random() == 2
+</script></div>
+<div data-hints="[&quot;Store values in self.arr = [] and their indices in self.pos = {}.&quot;, &quot;On remove(val): get idx = self.pos[val], grab last = self.arr[-1], put last at idx, update self.pos[last] = idx, pop tail, delete self.pos[val].&quot;, &quot;get_random() simply calls random.choice(self.arr) in O(1)!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Swap-With-Last O(1) Deletion&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1)/op&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Array + Index Map&quot;}, &quot;summary&quot;: &quot;Swap the removed block with the tail block and pop to eliminate gaps in O(1).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Pool holds [10, 20, 30, 40]. Map tracks each block’s slot index.&quot;, &quot;items&quot;: [10, 20, 30, 40], &quot;map&quot;: {&quot;10&quot;: 0, &quot;20&quot;: 1, &quot;30&quot;: 2, &quot;40&quot;: 3}, &quot;extra&quot;: &quot;remove(20)&quot;}, {&quot;caption&quot;: &quot;Look up 20 → slot 1. Grab last element 40 (slot 3).&quot;, &quot;items&quot;: [10, 20, 30, 40], &quot;bad&quot;: [1], &quot;active&quot;: [3], &quot;map&quot;: {&quot;10&quot;: 0, &quot;20&quot;: 1, &quot;30&quot;: 2, &quot;40&quot;: 3}, &quot;extra&quot;: &quot;swap slot 1 ↔ slot 3&quot;}, {&quot;caption&quot;: &quot;Copy 40 into slot 1 and update map[40] = 1.&quot;, &quot;items&quot;: [10, 40, 30, 40], &quot;active&quot;: [1], &quot;bad&quot;: [3], &quot;map&quot;: {&quot;10&quot;: 0, &quot;30&quot;: 2, &quot;40&quot;: 1}, &quot;extra&quot;: &quot;delete map[20]&quot;}, {&quot;caption&quot;: &quot;Pop the tail! Dense pool [10, 40, 30] — zero gaps, O(1) time!&quot;, &quot;items&quot;: [10, 40, 30], &quot;good&quot;: [0, 1, 2], &quot;map&quot;: {&quot;10&quot;: 0, &quot;40&quot;: 1, &quot;30&quot;: 2}, &quot;extra&quot;: &quot;DONE in O(1)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> To delete in O(1) from an array without leaving a hole, swap the target element with the very last element, update its index in the hash map, and pop the tail!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n) remove</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Plain list removal shifts O(n) elements.</p>
+    <pre><code>import random
+class RandomizedSet:
+    def __init__(self): self.arr = []
+    def insert(self, val):
+        if val in self.arr: return False
+        self.arr.append(val); return True
+    def remove(self, val):
+        if val not in self.arr: return False
+        self.arr.remove(val); return True
+    def get_random(self): return random.choice(self.arr)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Array + index map uses swap-with-last to keep all three operations O(1).</p>
+    <pre><code>import random
 
-<details><summary>💡 Hint</summary>Keep <code>free = list(range(total_frames - 1, -1, -1))</code> and <code>table = {}</code>. On <code>"alloc"</code>, check <code>if len(free) &gt;= k</code>, pop <code>k</code> frames into <code>table.setdefault(req, [])</code>, and append <code>True</code> (else <code>False</code>). On <code>"free"</code>, <code>free.extend(table.pop(req, []))</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def simulate_kv_pages(total_frames, ops):
-    free = list(range(total_frames - 1, -1, -1))
-    table = {}
-    out = []
-    for op in ops:
-        if op[0] == "alloc":
-            _, req, k = op
-            if len(free) &gt;= k:
-                frames = table.setdefault(req, [])
-                for _ in range(k):
-                    frames.append(free.pop())
-                out.append(True)
-            else:
-                out.append(False)
-        elif op[0] == "free":
-            _, req = op
-            free.extend(table.pop(req, []))
-    return out</code></pre>
-<ol>
-<li><b>All-or-nothing allocation</b> ensures a failed <code>alloc</code> never leaks partial frames.</li>
-<li><b>O(1) per page:</b> <code>free.pop()</code> and <code>free.extend()</code> avoid scanning memory bitmaps.</li>
-<li><b>Cost:</b> O(total allocated pages) time, O(total_frames) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_kv_pages(4, ops)">
-<defs><marker id="ad45t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad45t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r1", 3): len(free)=4 ≥ 3 → True</text><text x="185" y="46" text-anchor="middle" font-size="11.5">table["r1"]=[0,1,2], 1 frame left</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r2", 2): len(free)=1 &lt; 2 → False</text><text x="185" y="114" text-anchor="middle" font-size="11.5">free("r1") returns [0,1,2] → 4 frames left</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">alloc("r2", 2): len(free)=4 ≥ 2 → True</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [True, False, True]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+class RandomizedSet:
+    def __init__(self):
+        self.arr = []                   # dense list for O(1) random pick
+        self.pos = {}                   # value -&gt; index in self.arr
+    def insert(self, val):
+        if val in self.pos: return False
+        self.pos[val] = len(self.arr)
+        self.arr.append(val)
+        return True
+    def remove(self, val):
+        if val not in self.pos: return False
+        idx, last = self.pos[val], self.arr[-1]
+        self.arr[idx] = last            # overwrite target with tail
+        self.pos[last] = idx            # update moved tail index FIRST
+        self.arr.pop()
+        del self.pos[val]               # delete AFTER updating pos[last]
+        return True
+    def get_random(self):
+        return random.choice(self.arr)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Deleting self.pos[val] BEFORE updating self.pos[last] re-adds val right back into self.pos when val == last (the last item)!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How does continuous batching beat static batching in LLM serving?","o":["It uses 1-bit weights","It swaps finished requests out and new requests in on every token step","It disables KV caching","It runs on CPU only"],"a":1,"e":"Iteration-level scheduling keeps GPU cores busy instead of waiting on the longest reply."},{"q":"What problem does vLLM’s PagedAttention solve?","o":["Slow tokenization","KV cache memory fragmentation from pre-allocating max_model_len contiguously","Missing API keys","Prompt injection"],"a":1,"e":"PagedAttention allocates fixed-size KV pages on demand, eliminating 60–80% VRAM waste."},{"q":"Why does 4-bit quantization speed up token generation?","o":["It skips attention","Autoregressive decoding is memory-bandwidth bound; 4-bit moves 4× fewer bytes per token","It removes the tokenizer","It halves prompt length"],"a":1,"e":"Less memory traffic per token directly increases tokens/second."},{"q":"Why serve vLLM behind an OpenAI-compatible /v1 endpoint?","o":["So existing apps, LangChain, and fallback routers work by changing only base_url","Because vLLM cannot speak HTTP","To disable streaming","To skip authentication"],"a":0,"e":"Standard /v1 compatibility makes switching between hosted and self-hosted models seamless."}]'></div>

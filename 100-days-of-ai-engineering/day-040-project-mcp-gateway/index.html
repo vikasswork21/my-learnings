@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 35–39. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-24" data-to="2027-01-28" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 5 combines Week 6 into one production-grade MCP Server + Observable Gateway! Your AI client connects cleanly via MCP, while the gateway logs traces, caches prefixes, handles fallbacks, and protects rate limits.</p>
+  <ul><li>Every tool call travels through one observable gateway (trace ID, latency, cost).</li><li>If the primary model hits 429 or times out, automatic fallback keeps the demo alive!</li><li>Union-Find (Disjoint Set) is a super-neat graph tool for merging groups and counting how many separate groups exist in almost O(1) per merge.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Union-Find (DSU)&quot;, &quot;plain&quot;: &quot;A simple parent-array trick that tracks which items belong to the same connected group.&quot;, &quot;ana&quot;: &quot;Like sports team captains—two players are on the same team if they share the same captain!&quot;, &quot;ex&quot;: &quot;find(a) == find(b) checks connectivity in ~O(1).&quot;}, {&quot;t&quot;: &quot;Path Compression&quot;, &quot;plain&quot;: &quot;Shortcut inside find(x) that points every visited node straight to the root captain for blazing speed.&quot;, &quot;ana&quot;: &quot;Everyone saving the CEO&#x27;s direct number instead of asking their manager every time.&quot;, &quot;ex&quot;: &quot;parent[x] = find(parent[x])&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 5&#x27;s Observable MCP Gateway flow:&quot;, &quot;steps&quot;: [&quot;Client calls MCP tool through Gateway&quot;, &quot;Gateway checks rate limit &amp; assigns trace ID&quot;, &quot;Router calls primary model (with fallback if 429/5xx)&quot;, &quot;Log span latency, tokens &amp; cost to dashboard&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 5: MCP Server + Observable Gateway</h2>
 <div class="box key"><b>Goal.</b> Build a two-part production service: (1) a <code>FastMCP</code> server exposing 2 tools + 1 resource (logging to <code>stderr</code>), and (2) a FastAPI gateway with PII-scrubbed tracing spans, a sliding-window rate limiter, a circuit breaker with fallback, and SSE streaming.</div>
@@ -142,94 +152,91 @@ def ping_order(order_id: str) -&gt; str:
 <li><b>Slim crate:</b> Ready for Docker tomorrow — <i>Day 41 ship prep</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question: Union-Find (Disjoint Set) cluster counter</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #684 · Redundant Connection</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #684 · Redundant Connection" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #684 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/redundant-connection/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20–25 min · skills: Disjoint Set Union (Union-Find) with path compression. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Union-Find (Disjoint Set Union) in Python</b><br>
-<b>What is Union-Find?</b> When links arrive dynamically one edge at a time and you want to merge groups or check “are A and B in the same group?” in nearly <b>O(1)</b> time, Union-Find beats re-running BFS from scratch!<br>
-<b>How it works with Path Compression:</b><br>
-• Start with <code>parent = list(range(n))</code> (each node is its own boss) and <code>groups = n</code>.<br>
-• <code>find(x)</code>: follow <code>parent[x]</code> up to the root, flattening the path: <code>parent[x] = find(parent[x])</code>.<br>
-• <code>union(a, b)</code>: find roots <code>ra, rb</code>; if <code>ra != rb</code>, set <code>parent[rb] = ra</code> and decrement <code>groups -= 1</code>!<br>
-<b>Interview trigger:</b> “Dynamic connectivity / number of components as edges stream in / redundant connection” → Union-Find!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Union-Find with path compression">
-<defs><marker id="ad40p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad40p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init parent = [0, 1, ..., n−1], groups = n</text><text x="185" y="50" text-anchor="middle" font-size="11.5">every node starts in its own group</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② find(x): flatten path to root boss</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if parent[x] != x: parent[x] = find(parent[x])</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ union(u, v): merge if different roots</text><text x="185" y="202" text-anchor="middle" font-size="11.5">parent[rb] = ra; groups -= 1</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> gateway services (<code>0 .. n - 1</code>) and a list of bidirectional links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_connected_ds(n, edges)</code> using <b>Union-Find</b> to return the remaining number of disconnected groups after all edges are added. Return <code>0</code> if <code>n == 0</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>count_connected_ds(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})</code><br>  <code>count_connected_ds(3, [(0, 1), (1, 2), (0, 2)])  # 1  (redundant edge (0,2) ignored)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given edges added one by one to a graph of n nodes (1..n) that started as a tree, return the single redundant edge that creates a cycle (using Union-Find).<br>
+  <b>Example 1:</b> <code>find_redundant_connection([[1,2],[1,3],[2,3]]) -&gt; [2, 3]</code> <span class="mut">(Before [2,3], nodes 2 and 3 are already connected through node 1.)</span><br>
+  <b>Example 2:</b> <code>find_redundant_connection([[1,2],[2,3],[3,4],[1,4],[1,5]]) -&gt; [1, 4]</code>
 </div>
-<pre><code>count_connected_ds(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})
-count_connected_ds(3, [(0, 1), (1, 2), (0, 2)])  # 1  (redundant edge (0,2) ignored)</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def count_connected_ds(n, edges):
-    pass</script>
-<script type="text/plain" class="tests">assert count_connected_ds(5, [(0, 1), (1, 2), (3, 4)]) == 2, "two groups"
-assert count_connected_ds(3, [(0, 1), (1, 2), (0, 2)]) == 1, "redundant edge"
-assert count_connected_ds(4, []) == 4, "no edges"
-assert count_connected_ds(0, []) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Initialize <code>parent = list(range(n))</code> and <code>groups = n</code>. Write <code>find(x)</code> with path compression, then for each <code>u, v</code> in <code>edges</code> find <code>ru, rv = find(u), find(v)</code>; if <code>ru != rv</code>, set <code>parent[rv] = ru</code> and decrement <code>groups</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def count_connected_ds(n, edges):
-    parent = list(range(n))
-    groups = n
-
+<div data-trace="{&quot;title&quot;: &quot;Trace: find_redundant_connection([[1,2],[1,3],[2,3]])&quot;, &quot;code&quot;: [&quot;ru, rv = find(u), find(v)&quot;, &quot;if ru == rv: return [u, v]&quot;, &quot;parent[ru] = rv&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;edge&quot;: [1, 2], &quot;parent&quot;: [0, 2, 2, 3]}, &quot;note&quot;: &quot;Union(1,2) → root 2.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;edge&quot;: [1, 3], &quot;parent&quot;: [0, 2, 3, 3]}, &quot;note&quot;: &quot;Union(1,3) → root 3.&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;edge&quot;: [2, 3], &quot;ru&quot;: 3, &quot;rv&quot;: 3, &quot;return&quot;: [2, 3]}, &quot;note&quot;: &quot;Already share root 3 → CYCLE!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def find_redundant_connection(edges):
+    # Union-Find (DSU) with path compression
+    pass
+</script><script type="text/plain" class="tests">
+assert find_redundant_connection([[1,2],[1,3],[2,3]]) == [2, 3]
+assert find_redundant_connection([[1,2],[2,3],[3,4],[1,4],[1,5]]) == [1, 4]
+</script></div>
+<div data-hints="[&quot;Initialize parent = list(range(len(edges) + 1)).&quot;, &quot;Write find(x) with path compression: while parent[x] != x, point parent[x] = parent[parent[x]].&quot;, &quot;For each [u, v]: compute ru, rv = find(u), find(v). If ru == rv return [u, v]; else parent[ru] = rv.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Union-Find Cycle Check&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·α(n))&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Union-Find (DSU)&quot;}, &quot;summary&quot;: &quot;Merge endpoints with union(); if both already share a root, that edge forms a cycle.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start with 3 separate sets: {1}, {2}, {3}.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;sub&quot;: &quot;r:2&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120, &quot;sub&quot;: &quot;r:3&quot;}], &quot;edges&quot;: [], &quot;extra&quot;: &quot;3 clusters&quot;}, {&quot;caption&quot;: &quot;Add edge (1,2): roots differ (1≠2) → union! Now {1,2}, {3}.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120, &quot;sub&quot;: &quot;r:3&quot;}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;2 clusters&quot;}, {&quot;caption&quot;: &quot;Add edge (2,3): roots differ (1≠3) → union! Now {1,2,3}.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;r:1&quot;}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;1 cluster&quot;}, {&quot;caption&quot;: &quot;Add edge (1,3): find(1) == find(3) == 1! REDUNDANT CYCLE!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;r:1&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;r:1&quot;}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;3&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;ANSWER = [1, 3]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Each node starts in its own group. As you add edge (u, v), if find(u) == find(v) they are ALREADY connected — so this edge creates a redundant cycle!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Run DFS before adding each edge to test if endpoints are already connected.</p>
+    <pre><code>def find_redundant_connection(edges):
+    g = {}
+    def reach(u, target, seen):
+        if u == target: return True
+        seen.add(u)
+        return any(reach(v, target, seen) for v in g.get(u, []) if v not in seen)
+    for u, v in edges:
+        if u in g and v in g and reach(u, v, set()): return [u, v]
+        g.setdefault(u, []).append(v); g.setdefault(v, []).append(u)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·α(n))</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Union-Find with path compression detects the first cycle edge in near-constant time per edge.</p>
+    <pre><code>def find_redundant_connection(edges):
+    parent = list(range(len(edges) + 1))
     def find(x):
         while parent[x] != x:
-            parent[x] = parent[parent[x]]  # path halving
+            parent[x] = parent[parent[x]]   # path halving
             x = parent[x]
         return x
-
     for u, v in edges:
         ru, rv = find(u), find(v)
-        if ru != rv:
-            parent[rv] = ru
-            groups -= 1
-    return groups</code></pre>
-<ol>
-<li><b>Iterative path halving</b> avoids Python recursion-depth limits on deep chains while staying O(α(n)) ≈ O(1) amortized.</li>
-<li><b>Redundant edges</b> (<code>ru == rv</code>) do not decrement <code>groups</code>.</li>
-<li><b>Cost:</b> O(n + E · α(n)) time and O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_connected_ds(5, [(0,1),(1,2),(3,4)])">
-<defs><marker id="ad40t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad40t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init: parent=[0,1,2,3,4], groups=5</text><text x="185" y="46" text-anchor="middle" font-size="11.5">edge (0,1) → merge → groups=4</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">edge (1,2) → find(1)=0 ≠ 2 → merge → groups=3</text><text x="185" y="114" text-anchor="middle" font-size="11.5">edge (3,4) → merge → groups=2</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">All edges processed → return 2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">clusters: {0,1,2} and {3,4}</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+        if ru == rv:                        # already in same component!
+            return [u, v]
+        parent[ru] = rv                     # merge sets</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to allocate len(edges) + 1 slots crashes with IndexError on 1-indexed node IDs!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why log to stderr instead of stdout in a stdio FastMCP server?","o":["stderr is faster","stdout carries JSON-RPC protocol messages; stray prints corrupt it","Python forbids stdout","stderr encrypts logs"],"a":1,"e":"stdio transport uses stdout exclusively for JSON-RPC frames."},{"q":"Why keep rate-limiter and circuit-breaker logic in a pure Python module?","o":["So unit tests can verify exact failure thresholds and recovery in milliseconds","Because FastAPI cannot import classes","To skip typing","To disable tracing"],"a":0,"e":"Pure resilience modules are fast and deterministic to test in CI."},{"q":"Where is the cleanest place to scrub PII from traces in a multi-service setup?","o":["In the browser only","Inside the central gateway’s tracing middleware","Inside the database backup","Nowhere"],"a":1,"e":"Gateway middleware ensures every downstream span is scrubbed automatically."},{"q":"In Union-Find, what happens when an edge connects two nodes that already share the same root?","o":["The group count drops by 1","It is a redundant edge—group count stays unchanged","It raises ValueError","It resets parent"],"a":1,"e":"Only merging two distinct roots reduces the number of disconnected components."}]'></div>

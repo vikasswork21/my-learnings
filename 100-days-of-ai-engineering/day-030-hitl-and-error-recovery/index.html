@@ -27,6 +27,16 @@
 <tr><td>Idempotency key prevents duplicate side effects on retry/resume.</td><td>Why retrying a payment tool without an idempotency key is dangerous: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Real agents shouldn&#x27;t send emails, charge credit cards, or delete files automatically! HITL (Human-in-the-Loop) literally pauses the graph right before a risky action and asks a human &#x27;Approve or Edit?&#x27; before resuming.</p>
+  <ul><li>Safe read-only tools (search, lookup) can run automatically.</li><li>Risky write tools (refund, delete, email) pause for human approval using checkpoints.</li><li>Return clear error strings from failed tools so the agent can try a backup plan instead of crashing!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;HITL&quot;, &quot;plain&quot;: &quot;Human-in-the-Loop — pausing an AI workflow so a real person reviews/approves a critical action.&quot;, &quot;ana&quot;: &quot;Like a junior employee getting manager sign-off before wiring $10,000.&quot;, &quot;ex&quot;: &quot;interrupt() pauses LangGraph before issue_refund().&quot;}, {&quot;t&quot;: &quot;Graceful Recovery&quot;, &quot;plain&quot;: &quot;Handling tool errors cleanly by telling the AI what went wrong so it can adapt.&quot;, &quot;ana&quot;: &quot;A GPS saying &#x27;road closed, rerouting&#x27; instead of shutting off.&quot;, &quot;ex&quot;: &quot;return &#x27;Error: order ID not found — ask user to verify.&#x27;&quot;}, {&quot;t&quot;: &quot;Idempotency&quot;, &quot;plain&quot;: &quot;Making sure running the same risky action twice (e.g. after a retry) only charges/sends ONCE.&quot;, &quot;ana&quot;: &quot;Like an elevator button—pressing it 5 times doesn&#x27;t summon 5 elevators.&quot;, &quot;ex&quot;: &quot;Pass idempotency_key=&#x27;refund_ord_42&#x27;.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order a safe HITL refund flow:&quot;, &quot;steps&quot;: [&quot;Agent prepares refund tool call (amount, order_id)&quot;, &quot;Graph pauses &amp; saves checkpoint before running tool&quot;, &quot;Human clicks Approve or Edit in dashboard&quot;, &quot;Graph resumes from checkpoint &amp; runs refund once&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-hitl30">
@@ -178,102 +188,98 @@ def approve_refund(state):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: connected components in a graph)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #547 · Number of Provinces</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #547 · Number of Provinces" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #547 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-provinces/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: undirected graph, BFS/DFS connected components. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Connected Components in an Undirected Graph (Python)</b><br>
-<b>What is a Connected Component?</b> A maximal cluster of nodes where every node can reach every other node in that cluster (like isolated islands of agents or user threads).<br>
-<b>How to count components in O(V + E):</b><br>
-1. Keep one global <code>visited = set()</code> across the entire graph.<br>
-2. Loop over every node: if <code>node not in visited</code>, you found a <b>new island</b>! Increment <code>count += 1</code> and run BFS/DFS from <code>node</code> to mark its whole island visited.<br>
-<b>Interview trigger:</b> “Number of islands / connected components / friend circles / network clusters” → Loop + BFS/DFS with global <code>visited</code>!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Counting connected components">
-<defs><marker id="ad30p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad30p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Global visited = set(), count = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">iterate over every node in graph</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Unvisited node? count += 1 &amp; flood-fill!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">BFS/DFS marks every reachable neighbor in visited</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return count of isolated clusters</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time, O(V) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> agents numbered <code>0</code> to <code>n - 1</code> and a list of undirected communication links <code>edges</code> (pairs <code>(u, v)</code>), write <code>count_clusters(n, edges)</code> returning the number of connected components. If <code>n == 0</code>, return <code>0</code>. Isolated agents with no links count as their own cluster of size 1.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>count_clusters(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})</code><br>  <code>count_clusters(4, [(0, 1)])                  # 3  ({0,1}, {2}, {3})</code><br>  <code>count_clusters(0, [])                        # 0</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an n×n adjacency matrix is_connected where is_connected[i][j] == 1 means cities i and j are directly linked, return the total number of provinces (connected components).<br>
+  <b>Example 1:</b> <code>find_circle_num([[1,1,0],[1,1,0],[0,0,1]]) -&gt; 2</code> <span class="mut">(Cities {0, 1} form province #1 and city {2} forms province #2.)</span><br>
+  <b>Example 2:</b> <code>find_circle_num([[1,0,0],[0,1,0],[0,0,1]]) -&gt; 3</code>
 </div>
-<pre><code>count_clusters(5, [(0, 1), (1, 2), (3, 4)])  # 2  ({0,1,2} and {3,4})
-count_clusters(4, [(0, 1)])                  # 3  ({0,1}, {2}, {3})
-count_clusters(0, [])                        # 0</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: find_circle_num([[1,1,0],[1,1,0],[0,0,1]])&quot;, &quot;code&quot;: [&quot;seen = set(); count = 0&quot;, &quot;def dfs(u):&quot;, &quot;    seen.add(u)&quot;, &quot;    for v in range(n):&quot;, &quot;        if is_connected[u][v] and v not in seen: dfs(v)&quot;, &quot;for i in range(n):&quot;, &quot;    if i not in seen: count += 1; dfs(i)&quot;, &quot;return count&quot;], &quot;steps&quot;: [{&quot;line&quot;: 6, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;count&quot;: 1, &quot;seen&quot;: &quot;{0}&quot;}, &quot;note&quot;: &quot;City 0 unvisited → start province #1.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;u&quot;: 0, &quot;v&quot;: 1, &quot;seen&quot;: &quot;{0, 1}&quot;}, &quot;note&quot;: &quot;Follow edge 0–1 → mark 1 visited.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;skip&quot;: true}, &quot;note&quot;: &quot;City 1 already seen → skip.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;count&quot;: 2, &quot;seen&quot;: &quot;{0, 1, 2}&quot;}, &quot;note&quot;: &quot;City 2 unvisited → province #2!&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;Return 2 provinces!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def find_circle_num(is_connected):
+    # Launch DFS from every unvisited city and count launches
+    pass
+</script><script type="text/plain" class="tests">
+assert find_circle_num([[1,1,0],[1,1,0],[0,0,1]]) == 2
+assert find_circle_num([[1,0,0],[0,1,0],[0,0,1]]) == 3
+assert find_circle_num([[1,1,1],[1,1,1],[1,1,1]]) == 1
+</script></div>
+<div data-hints="[&quot;Keep a seen = set() of visited city indices.&quot;, &quot;Loop i from 0 to n-1: if i not in seen, increment provinces += 1 and run dfs(i).&quot;, &quot;Inside dfs(u), mark u seen and recurse on every j where is_connected[u][j] == 1 and j not in seen.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Counting Connected Components&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;DFS Flood-Fill&quot;}, &quot;summary&quot;: &quot;Start one DFS per unvisited node; each launch discovers one whole cluster.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;4 nodes, 2 isolated clusters. Start count = 0.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 265, &quot;y&quot;: 55}, {&quot;id&quot;: &quot;4&quot;, &quot;x&quot;: 310, &quot;y&quot;: 125}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;], [&quot;3&quot;, &quot;4&quot;]], &quot;extra&quot;: &quot;components = 0&quot;}, {&quot;caption&quot;: &quot;Node 1 is unvisited → launch DFS #1! Visits 1 and 2.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;C1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;C1&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 265, &quot;y&quot;: 55}, {&quot;id&quot;: &quot;4&quot;, &quot;x&quot;: 310, &quot;y&quot;: 125}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;3&quot;, &quot;4&quot;]], &quot;extra&quot;: &quot;components = 1&quot;}, {&quot;caption&quot;: &quot;Node 2 is already visited → skip.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;C1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 120, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;C1&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 265, &quot;y&quot;: 55, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;4&quot;, &quot;x&quot;: 310, &quot;y&quot;: 125}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;], [&quot;3&quot;, &quot;4&quot;]], &quot;extra&quot;: &quot;check node 3 next&quot;}, {&quot;caption&quot;: &quot;Node 3 is unvisited → launch DFS #2! Visits 3 and 4.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 85, &quot;y&quot;: 55, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;C1&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 165, &quot;y&quot;: 120, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;C1&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 265, &quot;y&quot;: 55, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;C2&quot;}, {&quot;id&quot;: &quot;4&quot;, &quot;x&quot;: 310, &quot;y&quot;: 125, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;C2&quot;}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;], [&quot;3&quot;, &quot;4&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;ANSWER = 2 components&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Loop over every node. Each time you meet an unvisited node, you discovered a brand-new component: increment count by 1 and flood-fill every node reachable from it.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Iterative BFS using a deque instead of recursion.</p>
+    <pre><code>from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import defaultdict, deque
-
-def count_clusters(n, edges):
-    pass</script>
-<script type="text/plain" class="tests">assert count_clusters(5, [(0, 1), (1, 2), (3, 4)]) == 2, "two clusters"
-assert count_clusters(4, [(0, 1)]) == 3, "isolated nodes count"
-assert count_clusters(3, [(0, 1), (1, 2), (2, 0)]) == 1, "cycle is 1 cluster"
-assert count_clusters(0, []) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Build an undirected adjacency list (add both <code>adj[u].append(v)</code> and <code>adj[v].append(u)</code>). Loop <code>i in range(n)</code>; if <code>i not in visited</code>, increment <code>count</code> and run BFS with a <code>deque</code> to mark all reachable nodes.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>from collections import defaultdict, deque
-
-def count_clusters(n, edges):
-    adj = defaultdict(list)
-    for u, v in edges:
-        adj[u].append(v)
-        adj[v].append(u)
-    visited = set()
-    clusters = 0
+def find_circle_num(is_connected):
+    n = len(is_connected); seen = set(); count = 0
     for i in range(n):
-        if i in visited:
-            continue
-        clusters += 1
-        q = deque([i])
-        visited.add(i)
-        while q:
-            u = q.popleft()
-            for v in adj[u]:
-                if v not in visited:
-                    visited.add(v)
-                    q.append(v)
-    return clusters</code></pre>
-<ol>
-<li><b>Undirected edges go both ways</b> so BFS reaches the whole cluster regardless of edge direction in input.</li>
-<li><b>Each unvisited node starts one cluster</b> and marks its entire component before the outer loop moves on.</li>
-<li><b>Cost:</b> O(V + E) time and O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: count_clusters(5, [(0,1),(1,2),(3,4)])">
-<defs><marker id="ad30t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad30t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0 (unvisited) → clusters=1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">BFS marks {0, 1, 2} in visited</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=1, i=2 already in visited → skip!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">i=3 (unvisited) → clusters=2 · BFS marks {3, 4}</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=4 already in visited → loop ends</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return 2</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+        if i not in seen:
+            count += 1; q = deque([i]); seen.add(i)
+            while q:
+                u = q.popleft()
+                for v in range(n):
+                    if is_connected[u][v] and v not in seen:
+                        seen.add(v); q.append(v)
+    return count</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>DFS flood-fill marks every reachable city per connected component.</p>
+    <pre><code>def find_circle_num(is_connected):
+    n = len(is_connected)
+    seen = set()
+    def dfs(u):
+        seen.add(u)
+        for v in range(n):
+            if is_connected[u][v] == 1 and v not in seen:
+                dfs(v)
+    provinces = 0
+    for i in range(n):
+        if i not in seen:               # found brand-new cluster!
+            provinces += 1
+            dfs(i)
+    return provinces</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Counting 0-entries in the matrix instead of connected components fails when paths connect cities indirectly (A–B–C).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does LangGraph’s interrupt() require a checkpointer?","o":["To increase model temperature","To persist the paused graph state by thread_id until a human resumes it","To skip tool validation","To compress tokens"],"a":1,"e":"The checkpointer saves the exact state so execution can resume minutes or hours later."},{"q":"How should an agent handle a recoverable tool error like an invalid order ID format?","o":["Crash the server with 500","Return a clear error message in ToolMessage so the LLM can fix its call or ask the user","Retry the exact same bad args 10 times","Delete the database"],"a":1,"e":"Actionable error observations let the agent self-correct gracefully."},{"q":"Why do write/payment tools need idempotency keys?","o":["To make prompts shorter","So retries or resumed steps never execute the side effect twice","To disable HITL","To speed up HNSW"],"a":1,"e":"Idempotency ensures duplicate calls with the same key apply the action at most once."},{"q":"What is the time complexity of counting connected components using BFS/DFS with a visited set?","o":["O(V²)","O(V + E)","O(V log V)","O(E²)"],"a":1,"e":"Each node and edge is visited at most once, giving O(V + E)."}]'></div>

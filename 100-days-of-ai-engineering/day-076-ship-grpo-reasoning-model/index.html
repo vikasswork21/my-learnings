@@ -62,6 +62,16 @@
   <div class="svg-lab-note" id="b76-note">Predict above, then toggle <b>Fallback Parser + Budget ✓</b> or drag <code>max_tokens</code>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you ship Project 10! Compare your reasoning model against a normal baseline: note BOTH how much accuracy jumped AND how many extra thinking tokens it spent. Great engineers measure accuracy-per-dollar!</p>
+  <ul><li>Report Pass@1 (first try accuracy) alongside average thinking tokens per question.</li><li>Save sample reasoning traces showing a problem the model got WRONG before and RIGHT after!</li><li>Watch out for bloated runaway thinking—cap max reasoning tokens.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Pass@1&quot;, &quot;plain&quot;: &quot;Percentage of problems solved correctly on the very FIRST try.&quot;, &quot;ana&quot;: &quot;Scoring a free throw on shot #1 instead of taking 10 tries.&quot;, &quot;ex&quot;: &quot;Before GRPO: 38% Pass@1 -&gt; After: 61% Pass@1.&quot;}, {&quot;t&quot;: &quot;Overthinking&quot;, &quot;plain&quot;: &quot;When a reasoning model loops endlessly second-guessing an easy question like &#x27;2 + 2&#x27;.&quot;, &quot;ana&quot;: &quot;Spending 5 minutes debating which pen to use to sign your name.&quot;, &quot;ex&quot;: &quot;Fixed by length penalty + max_tokens cap.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to evaluate a reasoning model honestly:&quot;, &quot;steps&quot;: [&quot;Compare Pass@1 on held-out unseen puzzles&quot;, &quot;Measure average thinking tokens &amp; latency per call&quot;, &quot;Inspect 3 before-vs-after reasoning traces&quot;, &quot;Document failure cases &amp; token-budget cap in README&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d76">
@@ -195,83 +205,82 @@ def split_reasoning(text: str) -&gt; dict[str, str]:
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our 1.5B–3B small language model struggled on multi-step structured reasoning tasks, but upgrading to a 70B API blew latency and cost budgets. <b>Task:</b> Improve reasoning accuracy on a compact model with objective proof. <b>Action:</b> Built a pure-Python unit-tested verifiable reward harness, ran <code>trl.GRPOTrainer</code> with LoRA, and benchmarked Base vs. SFT vs. GRPO on a 100-item holdout while tracking token length and parsing <code>&lt;think&gt;/&lt;answer&gt;</code> cleanly. <b>Result:</b> Achieved a clear <code>pass@1</code> jump on a single GPU with bounded inference latency.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: House Robber 1D DP)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #198 · House Robber</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #198 · House Robber" data-diff="Medium" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #198 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/house-robber/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 15 min · skills: O(1)-space linear DP, non-adjacent max sum. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — House Robber (O(1)-Space Linear DP)</b><br>
-<b>Problem:</b> Given non-negative values <code>nums</code>, pick a subset with <b>no two adjacent indices</b> to maximize total sum.<br>
-At index <code>i</code>, you have two choices:<br>
-• Skip <code>nums[i]</code> → keep <code>prev1</code> (best up to <code>i - 1</code>).<br>
-• Take <code>nums[i]</code> → <code>prev2 + nums[i]</code> (best up to <code>i - 2</code> plus current).<br>
-Update <code>prev2, prev1 = prev1, max(prev1, prev2 + x)</code> in <b>O(n)</b> time and <b>O(1)</b> space!<br>
-<b>Interview trigger:</b> “Max sum with no two adjacent elements” → Two-Variable Rolling DP!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: House Robber O(1) DP">
-<defs><marker id="ad76p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad76p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init prev2 = 0, prev1 = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">rolling window of last 2 DP states</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each x: cur = max(prev1, prev2 + x)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">skip x vs. take x + non-adjacent best</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Shift prev2, prev1 = prev1, cur</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return prev1 in O(n) time, O(1) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>max_non_adjacent(nums)</code> returning the maximum sum of non-adjacent elements in <code>nums</code>. Return <code>0</code> if empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)</code><br>  <code>max_non_adjacent([2, 1, 1, 2])     # 4   (2 + 2)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of non-negative house values `nums`, return the maximum money you can rob without ever robbing two adjacent houses.<br>
+  <b>Example 1:</b> <code>rob([2, 7, 9, 3, 1]) -&gt; 12</code> <span class="mut">(Rob houses 0, 2, and 4 → 2 + 9 + 1 = 12.)</span><br>
+  <b>Example 2:</b> <code>rob([1, 2, 3, 1]) -&gt; 4</code>
 </div>
-<pre><code>max_non_adjacent([2, 7, 9, 3, 1])  # 12  (2 + 9 + 1)
-max_non_adjacent([2, 1, 1, 2])     # 4   (2 + 2)</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def max_non_adjacent(nums):
-    pass</script>
-<script type="text/plain" class="tests">assert max_non_adjacent([2, 7, 9, 3, 1]) == 12, "2+9+1"
-assert max_non_adjacent([2, 1, 1, 2]) == 4, "skip two middle"
-assert max_non_adjacent([5]) == 5, "single"
-assert max_non_adjacent([]) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Initialize <code>prev2 = prev1 = 0</code>. For <code>x in nums</code>, compute <code>prev2, prev1 = prev1, max(prev1, prev2 + x)</code> and return <code>prev1</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>def max_non_adjacent(nums):
-    prev2 = prev1 = 0
+<div data-trace="{&quot;title&quot;: &quot;Trace: rob([2, 7, 9, 3, 1])&quot;, &quot;code&quot;: [&quot;prev2 = prev1 = 0&quot;, &quot;for x in nums:&quot;, &quot;    prev2, prev1 = prev1, max(prev1, prev2 + x)&quot;, &quot;return prev1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;prev2&quot;: 0, &quot;prev1&quot;: 2}, &quot;note&quot;: &quot;House 0: take 2.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;x&quot;: 7, &quot;prev2&quot;: 2, &quot;prev1&quot;: 7}, &quot;note&quot;: &quot;House 1: max(2, 7) = 7.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;x&quot;: 9, &quot;prev2&quot;: 7, &quot;prev1&quot;: 11}, &quot;note&quot;: &quot;House 2: max(7, 2+9) = 11!&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;x&quot;: 3, &quot;prev2&quot;: 11, &quot;prev1&quot;: 11}, &quot;note&quot;: &quot;House 3: skip 3 (11 &gt; 10).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;return&quot;: 12}, &quot;note&quot;: &quot;House 4: max(11, 11+1) = 12!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def rob(nums):
+    # At each house: max(skip prev1, take x + prev2)
+    pass
+</script><script type="text/plain" class="tests">
+assert rob([2, 7, 9, 3, 1]) == 12
+assert rob([1, 2, 3, 1]) == 4
+assert rob([5]) == 5
+assert rob([]) == 0
+</script></div>
+<div data-hints="[&quot;Maintain just two variables: prev2 = 0 (best 2 houses ago) and prev1 = 0 (best 1 house ago).&quot;, &quot;For each house value x: new_best = max(prev1, prev2 + x).&quot;, &quot;Shift forward: prev2, prev1 = prev1, new_best. Return prev1.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: House Robber DP ([2, 7, 9, 3, 1])&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;1D DP&quot;}, &quot;summary&quot;: &quot;dp[i] = max(skip: dp[i-1], take: nums[i] + dp[i-2]).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;House 0: take 2 → dp[0]=2. House 1: max(2, 7) → dp[1]=7.&quot;, &quot;items&quot;: [2, 7, 0, 0, 0], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;prev2=2, prev1=7&quot;}, {&quot;caption&quot;: &quot;House 2 (9): max(skip 7, take 9+2=11) → 11!&quot;, &quot;items&quot;: [2, 7, 11, 0, 0], &quot;good&quot;: [0, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;extra&quot;: &quot;rob 2 + 9 = 11&quot;}, {&quot;caption&quot;: &quot;House 3 (3): max(skip 11, take 3+7=10) → keep 11!&quot;, &quot;items&quot;: [2, 7, 11, 11, 0], &quot;active&quot;: [3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;extra&quot;: &quot;skip house 3&quot;}, {&quot;caption&quot;: &quot;House 4 (1): max(skip 11, take 1+11=12) → 12!&quot;, &quot;items&quot;: [2, 7, 11, 11, 12], &quot;good&quot;: [0, 2, 4], &quot;extra&quot;: &quot;ANSWER = 12 (2+9+1)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> At house `i`, you have exactly two choices: SKIP it (keep `dp[i-1]`), or ROB it (`nums[i] + dp[i-2]`). Take the larger!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Recursion branching rob/skip (exponential without memo).</p>
+    <pre><code>def rob(nums):
+    memo = {}
+    def f(i):
+        if i &gt;= len(nums): return 0
+        if i in memo: return memo[i]
+        memo[i] = max(f(i + 1), nums[i] + f(i + 2))
+        return memo[i]
+    return f(0)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Two-variable rolling DP runs in linear time and constant memory.</p>
+    <pre><code>def rob(nums):
+    prev2 = prev1 = 0                   # best totals at i-2 and i-1
     for x in nums:
         prev2, prev1 = prev1, max(prev1, prev2 + x)
     return prev1</code></pre>
-<ol>
-<li><b>Tuple swap</b> updates both rolling states simultaneously without a temporary variable.</li>
-<li><b>Handles <code>[]</code></b> cleanly by returning <code>0</code>.</li>
-<li><b>Cost:</b> O(n) time, O(1) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_non_adjacent([2,7,9,3,1])">
-<defs><marker id="ad76t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad76t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">x=2 → (0, 2); x=7 → (2, 7)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">x=9 → max(7, 2+9) = 11 → (7, 11)</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">x=3 → max(11, 7+3) = 11 → (11, 11)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">skips 3 to keep 11</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">x=1 → max(11, 11+1) = 12 → returns 12</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) time, O(1) space</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Summing all even indices vs all odd indices fails on [2, 1, 1, 2], where picking indices 0 and 3 gives 4!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why publish Base vs. SFT vs. GRPO side by side in Project 10?","o":["It isolates how much lift came from format SFT vs. verifiable RLVR reasoning","It hides training time","It disables vLLM","To skip holdout evals"],"a":0,"e":"3-way evaluation proves GRPO’s reasoning improvement objectively."},{"q":"Why parse <think>...</think> separately from <answer>...</answer> in serving?","o":["So APIs/UIs show clean answers upfront while keeping reasoning collapsible","Because JSON forbids XML","To double token count","To disable streaming"],"a":0,"e":"Progressive disclosure keeps UX clean without hiding reasoning traces."},{"q":"Why keep offline pytest tests for rewards.py in CI?","o":["They verify your reward logic deterministically without needing a GPU runner","GitHub Actions requires GPUs","To skip Model Cards","To disable LoRA"],"a":0,"e":"Pure-Python reward tests catch scoring bugs on every commit."},{"q":"What space complexity does House Robber DP achieve with prev2, prev1?","o":["O(1)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Only the last two states are needed at each step."}]'></div>

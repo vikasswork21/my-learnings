@@ -27,6 +27,16 @@
 <tr><td>Task states include input-required for HITL / clarification pauses.</td><td>Why long-running A2A tasks use async task IDs + SSE instead of 1 blocking call: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Think of MCP vs A2A as two different plugs: MCP connects an AI agent to TOOLS (like a database or GitHub), while A2A (Agent-to-Agent) lets TWO independent AI agents built by different teams discover each other and collaborate cleanly!</p>
+  <ul><li>Every A2A agent publishes a tiny JSON &#x27;Agent Card&#x27; describing what skills it offers.</li><li>Tasks move through clear states: submitted -&gt; working -&gt; input-required -&gt; completed.</li><li>Treat messages from outside agents as UNTRUSTED—validate permissions and sanitize inputs!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;A2A Protocol&quot;, &quot;plain&quot;: &quot;Agent-to-Agent open standard letting separate AI agents message, delegate, and collaborate.&quot;, &quot;ana&quot;: &quot;MCP = giving a worker a wrench. A2A = two workers texting to coordinate a job!&quot;, &quot;ex&quot;: &quot;Travel Agent asks Expense Agent to approve a flight.&quot;}, {&quot;t&quot;: &quot;Agent Card&quot;, &quot;plain&quot;: &quot;A small JSON profile saying an agent&#x27;s name, URL, auth rules, and supported skills.&quot;, &quot;ana&quot;: &quot;Like a business card for an AI agent.&quot;, &quot;ex&quot;: &quot;Hosted at /.well-known/agent.json&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how Agent A delegates work to Agent B via A2A:&quot;, &quot;steps&quot;: [&quot;Fetch Agent B&#x27;s Agent Card (skills &amp; auth)&quot;, &quot;Send structured Task request to Agent B&quot;, &quot;Poll/stream task status (working -&gt; completed)&quot;, &quot;Validate Agent B&#x27;s result before replying to user&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-a2a">
@@ -173,93 +183,110 @@ class AgentCard(BaseModel):
 </div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Clone Adjacency Graph)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #133 · Clone Graph</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #133 · Clone Graph" data-diff="Medium" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #133 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/clone-graph/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: graph traversal + old-to-new hash map, deep copying cyclic graphs. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Deep-Cloning a Graph (Hash Map + DFS/BFS)</b><br>
-<b>Why can’t you clone a cyclic agent/knowledge graph naively?</b> If Node A points to B and B points to A, naive recursion loops forever! Fix it with a single <code>clones = {}</code> dictionary mapping <code>old_node_id → new_node_copy</code>:<br>
-1. If <code>node</code> is already in <code>clones</code>, return <code>clones[node]</code> immediately.<br>
-2. Otherwise create the new node, store it in <code>clones[node]</code> <b>BEFORE</b> recursing on neighbors, then populate its neighbor list!<br>
-<b>Interview trigger:</b> “Deep copy a cyclic graph / linked list with random pointers” → <code>old → new</code> Hash Map + DFS/BFS!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Deep clone cyclic graph">
-<defs><marker id="ad64p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad64p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init clones = {} (old_id → new_list)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">store copy BEFORE recursing on neighbors</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Neighbor already in clones? reuse it!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">breaks cycles cleanly</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return independent deep-copied graph</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given an adjacency dictionary <code>adj</code> (e.g. <code>{"A": ["B"], "B": ["A", "C"], "C": []}</code>), write <code>clone_graph(adj)</code> returning a completely independent deep copy (mutating lists in the returned dict must not affect <code>adj</code>).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>c = clone_graph(g)</code><br>  <code>c[&quot;A&quot;].append(&quot;Z&quot;)  # g[&quot;A&quot;] must remain [&quot;B&quot;]!</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a reference to a Node(val, neighbors) in a connected undirected graph, return a deep copy (clone) of the graph using DFS + an old→new hash map.<br>
+  <b>Example 1:</b> <code>clone_graph(n1) -&gt; new node graph with identical structure and values, zero shared objects</code> <span class="mut">(Save clones[node] = clone BEFORE recursing so cycles immediately reuse the cached clone.)</span><br>
+  <b>Example 2:</b> <code>clone_graph(None) -&gt; None</code>
 </div>
-<pre><code>g = {"A": ["B"], "B": ["A"]}
-c = clone_graph(g)
-c["A"].append("Z")  # g["A"] must remain ["B"]!</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: clone_graph(1 &lt;-&gt; 2 &lt;-&gt; 3 &lt;-&gt; 1)&quot;, &quot;code&quot;: [&quot;if node in clones: return clones[node]&quot;, &quot;copy = Node(node.val)&quot;, &quot;clones[node] = copy&quot;, &quot;for nb in node.neighbors:&quot;, &quot;    copy.neighbors.append(dfs(nb))&quot;, &quot;return copy&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;node&quot;: 1, &quot;clones&quot;: &quot;{1: 1&#x27;}&quot;}, &quot;note&quot;: &quot;Register clone 1&#x27; BEFORE exploring.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;node&quot;: 2, &quot;clones&quot;: &quot;{1:1&#x27;, 2:2&#x27;}&quot;}, &quot;note&quot;: &quot;Create clone 2&#x27;.&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;node&quot;: 1, &quot;return&quot;: &quot;1&#x27;&quot;}, &quot;note&quot;: &quot;Cycle back to 1 hits cache immediately!&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: &quot;1&#x27;&quot;}, &quot;note&quot;: &quot;Deep clone complete!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+class Node:
+    def __init__(self, val=0, neighbors=None):
+        self.val = val
+        self.neighbors = neighbors if neighbors is not None else []
 
-<div data-run>
-<script type="text/plain" class="starter">def clone_graph(adj):
-    pass</script>
-<script type="text/plain" class="tests">g = {"A": ["B"], "B": ["A", "C"], "C": []}
-c = clone_graph(g)
-assert c == g and c is not g, "equal values, distinct dict"
-c["A"].append("Z")
-assert g["A"] == ["B"], "mutating clone does not mutate original"
-assert clone_graph({}) == {}, "empty graph"</script>
-</div>
+def clone_graph(node):
+    # Map old node -> new cloned node before recursing
+    pass
+</script><script type="text/plain" class="tests">
+a, b, c = Node(1), Node(2), Node(3)
+a.neighbors = [b, c]; b.neighbors = [a, c]; c.neighbors = [a, b]
+cl = clone_graph(a)
+assert cl is not a and cl.val == 1
+assert sorted(x.val for x in cl.neighbors) == [2, 3]
+assert all(x not in (a, b, c) for x in cl.neighbors)
+assert clone_graph(None) is None
+</script></div>
+<div data-hints="[&quot;If node is None, return None.&quot;, &quot;Keep clones = {} mapping original Node -&gt; new Node.&quot;, &quot;In dfs(u): if u in clones return clones[u]. Create copy, store clones[u] = copy, THEN clone neighbors.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Deep-Copy Graph (old → new Map)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;DFS + Hash Map&quot;}, &quot;summary&quot;: &quot;Register each clone in the map before exploring neighbors to break cycles.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Clone cyclic graph 1–2–3–1 starting at node 1.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;new 1&#x27;&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;], [&quot;2&quot;, &quot;3&quot;], [&quot;3&quot;, &quot;1&quot;]], &quot;map&quot;: {&quot;1&quot;: &quot;1&#x27;&quot;}, &quot;extra&quot;: &quot;save 1→1&#x27; first&quot;}, {&quot;caption&quot;: &quot;Recurse to neighbor 2 → create clone 2&#x27; and link 1&#x27;–2&#x27;.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&#x27;&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;new 2&#x27;&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;], [&quot;3&quot;, &quot;1&quot;]], &quot;map&quot;: {&quot;1&quot;: &quot;1&#x27;&quot;, &quot;2&quot;: &quot;2&#x27;&quot;}, &quot;extra&quot;: &quot;link 1&#x27;–2&#x27;&quot;}, {&quot;caption&quot;: &quot;Recurse to 3 → create 3&#x27;. Its neighbor 1 is IN MAP!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;HIT!&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;2&#x27;&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&#x27;&quot;}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;], [&quot;3&quot;, &quot;1&quot;, &quot;act&quot;]], &quot;map&quot;: {&quot;1&quot;: &quot;1&#x27;&quot;, &quot;2&quot;: &quot;2&#x27;&quot;, &quot;3&quot;: &quot;3&#x27;&quot;}, &quot;extra&quot;: &quot;return cached 1&#x27;&quot;}, {&quot;caption&quot;: &quot;Link 3&#x27;–1&#x27; using cached clone — entire cycle deep-copied cleanly!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 95, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&#x27;&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;2&#x27;&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 285, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&#x27;&quot;}], &quot;edges&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;], [&quot;3&quot;, &quot;1&quot;, &quot;good&quot;]], &quot;map&quot;: {&quot;1&quot;: &quot;1&#x27;&quot;, &quot;2&quot;: &quot;2&#x27;&quot;, &quot;3&quot;: &quot;3&#x27;&quot;}, &quot;extra&quot;: &quot;DONE · return 1&#x27;&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Store `old_node -&gt; new_clone` in a dictionary BEFORE recursing into neighbors. When a cycle points back to an already-created node, immediately return its clone from the map!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>Iterative BFS clone using a deque and clones dictionary.</p>
+    <pre><code>from collections import deque
+class Node:
+    def __init__(self, val=0, neighbors=None):
+        self.val = val; self.neighbors = neighbors if neighbors is not None else []
+def clone_graph(node):
+    if not node: return None
+    clones = {node: Node(node.val)}; q = deque([node])
+    while q:
+        u = q.popleft()
+        for nb in u.neighbors:
+            if nb not in clones:
+                clones[nb] = Node(nb.val); q.append(nb)
+            clones[u].neighbors.append(clones[nb])
+    return clones[node]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>Recursive DFS + old→new dictionary breaks cycles cleanly.</p>
+    <pre><code>class Node:
+    def __init__(self, val=0, neighbors=None):
+        self.val = val; self.neighbors = neighbors if neighbors is not None else []
 
-<details><summary>💡 Hint</summary>Initialize <code>clones = {}</code> and write <code>dfs(u)</code>: if <code>u in clones: return</code>; set <code>clones[u] = []</code>, then for each <code>v in adj.get(u, [])</code> append <code>v</code> to <code>clones[u]</code> and call <code>dfs(v)</code>. Loop over all keys in <code>adj</code> to cover disconnected components.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def clone_graph(adj):
-    clones = {}
-
+def clone_graph(node):
+    if not node: return None
+    clones = {}                         # old Node -&gt; cloned Node
     def dfs(u):
         if u in clones:
-            return
-        clones[u] = []
-        for v in adj.get(u, []):
-            clones[u].append(v)
-            dfs(v)
-
-    for node in adj:
-        dfs(node)
-    return clones</code></pre>
-<ol>
-<li><b><code>clones[u] = []</code> before recursing</b> breaks cycles immediately when <code>v</code> points back to <code>u</code>.</li>
-<li><b>Top-level loop</b> handles disconnected components as well.</li>
-<li><b>Cost:</b> O(V + E) time, O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: clone_graph">
-<defs><marker id="ad64t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad64t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">dfs("A"): clones["A"] = ["B"] → dfs("B")</text><text x="185" y="46" text-anchor="middle" font-size="11.5">new list created before recursing</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">dfs("B"): clones["B"] = ["A", "C"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dfs("A") hits clones → returns immediately!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">dfs("C"): clones["C"] = []</text><text x="185" y="184" text-anchor="middle" font-size="11.5">independent deep copy in O(V + E)</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+            return clones[u]            # already cloned -&gt; break cycle
+        copy = Node(u.val)
+        clones[u] = copy                # store BEFORE recursing!
+        for nb in u.neighbors:
+            copy.neighbors.append(dfs(nb))
+        return copy
+    return dfs(node)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Storing clones[u] = copy AFTER recursing into neighbors causes infinite RecursionError on any cycle!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How do MCP and A2A differ in an enterprise AI architecture?","o":["MCP connects an agent to tools/data; A2A connects independent peer agents to each other","They are identical","A2A replaces HTTP","MCP is only for GPUs"],"a":0,"e":"MCP is vertical (agent-to-tool); A2A is horizontal (agent-to-agent)."},{"q":"Where does an A2A agent publish its capabilities and auth requirements?","o":["In /.well-known/agent.json (the Agent Card)","Inside stdout logs","In a PNG image","In CSS"],"a":0,"e":"Standard Agent Card discovery lets clients inspect skills before sending tasks."},{"q":"What does the A2A `input-required` task state enable?","o":["Pausing cleanly for human clarification or missing info without failing the task","Deleting the database","Skipping authentication","Disabling SSE"],"a":0,"e":"Long-running tasks can pause for user/caller input and resume cleanly."},{"q":"Why insert `clones[u]` into the map BEFORE recursing on neighbors when cloning a graph?","o":["So cyclic back-edges find `u` in `clones` and terminate instead of looping infinitely","To sort neighbors","To save 1 byte","Python forbids post-insert"],"a":0,"e":"Pre-registration breaks cycles in O(V + E)."}]'></div>

@@ -18,6 +18,16 @@
 <p class="mut">Take the mixed quiz first, then flip the cards. Both are built from your Day 1–4 notes, so they stay in sync, and missed ones come back in your daily revision.</p>
 <div data-recap data-from="2026-12-21" data-to="2026-12-24" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you connect everything from Week 1 into your first real mini-project: a simple tool that estimates how many tokens a prompt uses and how much an AI call will cost.</p>
+  <ul><li>Always keep your core math logic (token count &amp; cost formula) separate from your command-line or web code.</li><li>Put model prices in a config dictionary/JSON file so adding a new model doesn&#x27;t require rewriting logic.</li><li>Handle bad input cleanly (like an unknown model name or negative tokens) instead of crashing weirdly!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Core Module&quot;, &quot;plain&quot;: &quot;A clean Python file containing only pure calculation logic (no printing, no web server).&quot;, &quot;ana&quot;: &quot;Like the engine of a car—you can put it in a taxi or a delivery van.&quot;, &quot;ex&quot;: &quot;playground_core.py used by both CLI and FastAPI.&quot;}, {&quot;t&quot;: &quot;Config (JSON)&quot;, &quot;plain&quot;: &quot;Keeping changing numbers (like prices) in a simple text data file instead of hardcoding them.&quot;, &quot;ana&quot;: &quot;Like a restaurant menu board you can update without rebuilding the kitchen.&quot;, &quot;ex&quot;: &quot;prices.json holding cost per 1M tokens.&quot;}, {&quot;t&quot;: &quot;Edge Case&quot;, &quot;plain&quot;: &quot;An unusual or tricky input (empty string, zero, missing key) that often breaks beginner code.&quot;, &quot;ana&quot;: &quot;Like testing if a bridge still holds when it rains heavily.&quot;, &quot;ex&quot;: &quot;Passing an unknown model name like &#x27;gpt-99&#x27;.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps of the LLM Playground cost estimator:&quot;, &quot;steps&quot;: [&quot;Receive user prompt text + model name&quot;, &quot;Estimate input and output token counts&quot;, &quot;Look up model price per million tokens&quot;, &quot;Calculate &amp; return total USD cost&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project: LLM Playground</h2>
 <div class="box key"><b>Goal.</b> A small tool where you paste a prompt, choose a model, and see the <mark>estimated tokens</mark> and <mark>cost</mark>. It reuses what you learned on Day 2 and is the <mark>first repo</mark> on your portfolio.</div>
@@ -135,101 +145,78 @@
 <li><b>Shelf:</b> a thick book with screenshots poking out, titled README. <i>(Explain)</i></li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question: the cost calculator</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1 · Two Sum</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1 · Two Sum" data-diff="Easy" data-xp="15" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Easy–medium · 15–20 min · this is the heart of your project. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Guards, <code>math.ceil</code> &amp; Pure Functions</b><br>
-<b>What is a pure function?</b> A function whose output depends only on its inputs and has no side effects (no printing, no network calls, no mutating globals)—making it trivial to unit-test.<br>
-<b>Python operations:</b><br>
-• Guard clause: <code>if any(v &lt; 0 for v in (expected, in_p, out_p)): raise ValueError(...)</code><br>
-• Ceiling division: <code>math.ceil(len(text) / 4)</code> rounds up partial tokens in <b>O(1)</b><br>
-• Float cleanup: <code>round(val, 6)</code> removes binary rounding artifacts<br>
-<b>Interview Pattern — <i>Validate-First Pure Core</i>:</b> Reject invalid inputs at line 1 before computing, and return a clean <code>dict</code>.<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Guard-first pure cost function">
-<defs><marker id="ad5p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad5p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard inputs: negative → ValueError</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if any(v &lt; 0 for v in (expected, in_p, out_p)): raise</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Estimate tokens: math.ceil(len(text) / 4)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">partial tokens still bill as a whole token</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="56" rx="10"/><text x="185" y="185" text-anchor="middle" font-size="13" font-weight="700">③ Compute &amp; round(…, 6)</text><text x="185" y="204" text-anchor="middle" font-size="11.5">cost = tokens * price / 1_000_000</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m)</code>. Estimate input tokens as <code>ceil(len(text) / 4)</code>. Prices are per million tokens. Return a dict with <code>tokens_in</code>, <code>cost_in</code>, <code>cost_out</code> and <code>total</code>, each cost rounded to 6 decimals. Raise <code>ValueError</code> if any number is negative.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>estimate_cost(&quot;a&quot; * 400, 500, 2, 8)</code><br>  <code># {&quot;tokens_in&quot;: 100, &quot;cost_in&quot;: 0.0002, &quot;cost_out&quot;: 0.004, &quot;total&quot;: 0.0042}</code><br>  <code>estimate_cost(&quot;abc&quot;, 10, 2, 8)[&quot;tokens_in&quot;]   # 1  (3 chars rounds up)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of integers nums and an integer target, return the indices [i, j] of the two distinct numbers that add up to target. Assume exactly one valid answer exists.<br>
+  <b>Example 1:</b> <code>two_sum([2, 11, 7, 15], 9) -&gt; [0, 2]</code> <span class="mut">(nums[0] + nums[2] == 2 + 7 == 9.)</span><br>
+  <b>Example 2:</b> <code>two_sum([3, 3], 6) -&gt; [0, 1]</code>
 </div>
-<pre><code>estimate_cost("a" * 400, 500, 2, 8)
-# {"tokens_in": 100, "cost_in": 0.0002, "cost_out": 0.004, "total": 0.0042}
-
-estimate_cost("abc", 10, 2, 8)["tokens_in"]   # 1  (3 chars rounds up)
-estimate_cost("", 0, 2, 8)["total"]           # 0.0
-estimate_cost("hi", -1, 2, 8)                 # ValueError</code></pre>
-<div data-run><script type="text/plain" class="starter">import math
-
-def estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m):
-    pass</script><script type="text/plain" class="tests">r = estimate_cost("a" * 400, 500, 2, 8)
-assert r["tokens_in"] == 100, "400 characters is about 100 tokens"
-assert abs(r["total"] - 0.0042) < 1e-9, "total should be 0.0042"
-assert estimate_cost("", 0, 2, 8)["total"] == 0, "empty input and no output costs nothing"
-assert estimate_cost("abc", 10, 2, 8)["tokens_in"] == 1, "round partial tokens up"
-try:
-    estimate_cost("hi", -1, 2, 8)
-    assert False, "negative values should raise ValueError"
-except ValueError:
-    pass</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Use <code>math.ceil(len(text) / 4)</code> for tokens. Cost per side is <code>tokens * price / 1_000_000</code>. Check <code>min(...) &lt; 0</code> first and raise before doing any maths.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import math
-
-def estimate_cost(text, expected_output_tokens, in_price_per_m, out_price_per_m):
-    if min(expected_output_tokens, in_price_per_m, out_price_per_m) &lt; 0:
-        raise ValueError("values must be non-negative")
-    tokens_in = math.ceil(len(text) / 4)
-    cost_in = tokens_in * in_price_per_m / 1_000_000
-    cost_out = expected_output_tokens * out_price_per_m / 1_000_000
-    return {
-        "tokens_in": tokens_in,
-        "cost_in": round(cost_in, 6),
-        "cost_out": round(cost_out, 6),
-        "total": round(cost_in + cost_out, 6),
-    }</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>Validate first</b> so bad input fails loudly instead of producing a negative bill.</li>
-<li><b>ceil</b> because a partial token still costs a whole token; 3 characters can’t be 0.75 of a token.</li>
-<li><b>Divide by 1,000,000</b> because prices are quoted per million tokens. Input and output are priced separately (Day 2).</li>
-<li><b>round(…, 6)</b> hides tiny floating-point noise like 0.0042000000000000006.</li>
-<li><b>Next:</b> swap the chars ÷ 4 line for a real tokenizer behind a flag, and read prices from <code>prices.json</code>.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: estimate_cost('a'*400, 500, 2, 8)">
-<defs><marker id="ad5t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad5t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: validate(500, 2, 8 ≥ 0) → OK</text><text x="185" y="46" text-anchor="middle" font-size="11.5">tokens_in = ceil(400 / 4) = 100</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: cost_in = 100 * 2 / 1e6 = 0.0002</text><text x="185" y="114" text-anchor="middle" font-size="11.5">cost_out = 500 * 8 / 1e6 = 0.004</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: total = round(0.0042, 6)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">{"tokens_in":100,"cost_in":0.0002,"cost_out":0.004,"total":0.0042}</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: two_sum([2, 11, 7, 15], 9)&quot;, &quot;code&quot;: [&quot;seen = {}&quot;, &quot;for i, x in enumerate(nums):&quot;, &quot;    need = target - x&quot;, &quot;    if need in seen:&quot;, &quot;        return [seen[need], i]&quot;, &quot;    seen[x] = i&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;seen&quot;: {}, &quot;target&quot;: 9}, &quot;note&quot;: &quot;Empty dictionary maps value → index.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;x&quot;: 2, &quot;need&quot;: 7, &quot;seen&quot;: {&quot;2&quot;: 0}}, &quot;note&quot;: &quot;7 not seen yet → save seen[2] = 0.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;x&quot;: 11, &quot;need&quot;: -2, &quot;seen&quot;: {&quot;2&quot;: 0, &quot;11&quot;: 1}}, &quot;note&quot;: &quot;-2 not seen yet → save seen[11] = 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;x&quot;: 7, &quot;need&quot;: 2, &quot;seen&quot;: {&quot;2&quot;: 0, &quot;11&quot;: 1}}, &quot;note&quot;: &quot;need = 2 IS in seen at index 0!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: [0, 2]}, &quot;note&quot;: &quot;Return [0, 2] because 2 + 7 = 9!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def two_sum(nums, target):
+    # Store seen values -> index so you can look up (target - x) in O(1)
+    pass
+</script><script type="text/plain" class="tests">
+assert two_sum([2, 11, 7, 15], 9) == [0, 2]
+assert two_sum([3, 2, 4], 6) == [1, 2]
+assert two_sum([3, 3], 6) == [0, 1]
+assert two_sum([-1, -2, -3, -4], -6) == [1, 3]
+</script></div>
+<div data-hints="[&quot;For each number x at index i, compute need = target - x.&quot;, &quot;Check if need is already a key in seen BEFORE inserting x.&quot;, &quot;If found, immediately return [seen[need], i]; otherwise set seen[x] = i.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Two Sum (Hash Map Lookup)&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Hash Map&quot;}, &quot;summary&quot;: &quot;Check for target - nums[i] in the map before saving the current number.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Target is 9. Start with empty map seen = {}.&quot;, &quot;items&quot;: [2, 11, 7, 15], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {}, &quot;extra&quot;: &quot;target = 9&quot;}, {&quot;caption&quot;: &quot;i=0, val=2: need 7. Not in seen → store seen[2] = 0.&quot;, &quot;items&quot;: [2, 11, 7, 15], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {&quot;2&quot;: 0}, &quot;extra&quot;: &quot;need = 9 - 2 = 7 (miss)&quot;}, {&quot;caption&quot;: &quot;i=1, val=11: need -2. Not in seen → store seen[11] = 1.&quot;, &quot;items&quot;: [2, 11, 7, 15], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;map&quot;: {&quot;2&quot;: 0, &quot;11&quot;: 1}, &quot;extra&quot;: &quot;need = 9 - 11 = -2 (miss)&quot;}, {&quot;caption&quot;: &quot;i=2, val=7: need 2. HIT! seen[2] is index 0!&quot;, &quot;items&quot;: [2, 11, 7, 15], &quot;good&quot;: [0, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;map&quot;: {&quot;2&quot;: 0, &quot;11&quot;: 1}, &quot;extra&quot;: &quot;need = 2 → HIT at 0!&quot;}, {&quot;caption&quot;: &quot;Return indices [0, 2] immediately (2 + 7 = 9).&quot;, &quot;items&quot;: [2, 11, 7, 15], &quot;good&quot;: [0, 2], &quot;map&quot;: {&quot;2&quot;: 0, &quot;11&quot;: 1}, &quot;extra&quot;: &quot;ANSWER = [0, 2]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> For each number x, compute its complement need = target - x. Check if need is already in your dictionary before inserting x.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Test every pair (i, j) with two nested loops.</p>
+    <pre><code>def two_sum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Look up the complement target - x in a hash map while scanning once.</p>
+    <pre><code>def two_sum(nums, target):
+    seen = {}                       # maps value -&gt; earlier index
+    for i, x in enumerate(nums):
+        need = target - x           # partner number required
+        if need in seen:            # O(1) dictionary lookup
+            return [seen[need], i]
+        seen[x] = i                 # store AFTER check to avoid reusing self</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Inserting seen[x] = i BEFORE checking if need in seen will falsely match an element with itself (like 3 + 3 = 6 at index 0).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why estimate tokens before calling a model?","o":["To make the model faster","To predict cost and check the prompt fits the window","To lower the temperature","To skip the API key"],"a":1,"e":"Tokens drive both cost and what fits (Day 2)."},{"q":"What should a portfolio README show first?","o":["A long history of the project","What it does, a demo and how to run it","Your CV","Only the licence"],"a":1,"e":"Reviewers decide fast: what, demo, how to run."},{"q":"Price is $2 per million tokens. 5,000 input tokens cost…","o":["$0.01","$0.10","$2.00","$0.0001"],"a":0,"e":"5,000 × 2 ÷ 1,000,000 = $0.01."},{"q":"Why write tests for a tiny cost calculator?","o":["Tests make code run faster","Money maths hides silent bugs, and tests keep it correct when you change things","GitHub requires tests","Tests replace the README"],"a":1,"e":"Rounding and unit mistakes are easy to miss without tests."}]'></div>

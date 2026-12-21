@@ -27,6 +27,16 @@
 <tr><td>Test-driven repair: write failing repro test → patch → run suite.</td><td>Why running only the 1 new test isn’t enough before finishing: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Coding agents (like Claude Code, Cursor, or Antigravity!) do much more than autocomplete lines—they read files, edit code, run tests inside a safe sandbox, read the error message, and fix their own bugs in a loop!</p>
+  <ul><li>SWE-Bench grades coding agents on REAL GitHub issues: does the patch actually pass the repo&#x27;s hidden test suite?</li><li>NEVER run AI-generated code directly on your unprotected host without sandboxing (Docker/microVM).</li><li>Giving the agent fast lint + test feedback turns a 30% solver into an 80% solver!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;SWE-Bench&quot;, &quot;plain&quot;: &quot;A famous benchmark grading AI agents on real-world GitHub bug fixes by running real unit tests.&quot;, &quot;ana&quot;: &quot;Grading a mechanic by whether the car actually starts—not by how good their speech sounds.&quot;, &quot;ex&quot;: &quot;Pass/fail determined purely by pytest.&quot;}, {&quot;t&quot;: &quot;Monotonic Stack&quot;, &quot;plain&quot;: &quot;A stack kept sorted (usually decreasing) to find the &#x27;next warmer/greater element&#x27; in O(n)!&quot;, &quot;ana&quot;: &quot;Waiting days stacked on a pile—the moment a warmer day arrives, it answers every cooler waiting day at once.&quot;, &quot;ex&quot;: &quot;Always push indices, not values!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a Code Agent fixes a real GitHub bug:&quot;, &quot;steps&quot;: [&quot;Search repo to locate relevant files &amp; tests&quot;, &quot;Plan minimal edit &amp; apply patch cleanly&quot;, &quot;Run tests inside an isolated sandbox container&quot;, &quot;Read any test failure output &amp; iterate until green&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d71-loop">
@@ -178,87 +188,84 @@ print(out.decode().strip())</code></pre>
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Daily Temperatures / Monotonic Stack)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #739 · Daily Temperatures</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #739 · Daily Temperatures" data-diff="Medium" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #739 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/daily-temperatures/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: monotonic decreasing stack, next greater element. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Monotonic Decreasing Stack (Next Greater Element)</b><br>
-<b>How do you find how many days until a warmer temperature (or next higher latency spike) in <code>O(n)</code>?</b><br>
-Instead of a nested <code>O(n²)</code> scan, keep a stack of <b>unresolved indices</b> whose temperatures are decreasing:<br>
-For each day <code>i</code> with temperature <code>t</code>:<br>
-While <code>stack</code> is non-empty and <code>temps[stack[-1]] &lt; t</code>:<br>
-Pop <code>prev = stack.pop()</code> and set <code>ans[prev] = i - prev</code>!<br>
-Then push <code>i</code>. Every index is pushed and popped at most once → <b>O(n)</b>!<br>
-<b>Interview trigger:</b> “Next greater element / days until warmer / span to next higher bar” → Monotonic Decreasing Stack!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Daily Temperatures monotonic stack">
-<defs><marker id="ad71p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad71p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init ans = [0]*n, st = [] (indices)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">unmatched days default to 0</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② While st and temps[st[-1]] &lt; t:</text><text x="185" y="126" text-anchor="middle" font-size="11.5">pop prev → ans[prev] = i - prev</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Push i onto stack; return ans</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>next_warmer(temps)</code> returning a list where <code>ans[i]</code> is the number of days you have to wait after day <code>i</code> to get a strictly warmer temperature (or <code>0</code> if none).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>next_warmer([73, 74, 75, 71, 69, 72, 76, 73])  # [1, 1, 4, 2, 1, 1, 0, 0]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of daily `temperatures`, return a list `answer` where answer[i] is the number of days you must wait after day i to get a warmer temperature (or 0 if none).<br>
+  <b>Example 1:</b> <code>daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]) -&gt; [1, 1, 4, 2, 1, 1, 0, 0]</code> <span class="mut">(Day 2 (75°) waits 4 days until day 6 (76°).)</span><br>
+  <b>Example 2:</b> <code>daily_temperatures([30, 20, 10]) -&gt; [0, 0, 0]</code>
 </div>
-<pre><code>next_warmer([73, 74, 75, 71, 69, 72, 76, 73])  # [1, 1, 4, 2, 1, 1, 0, 0]</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def next_warmer(temps):
-    pass</script>
-<script type="text/plain" class="tests">assert next_warmer([73, 74, 75, 71, 69, 72, 76, 73]) == [1, 1, 4, 2, 1, 1, 0, 0], "standard"
-assert next_warmer([30, 40, 50, 60]) == [1, 1, 1, 0], "increasing"
-assert next_warmer([60, 50, 40]) == [0, 0, 0], "decreasing"
-assert next_warmer([]) == [], "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Initialize <code>ans = [0] * len(temps)</code> and <code>st = []</code>. For <code>i, t in enumerate(temps)</code>, while <code>st and temps[st[-1]] &lt; t</code>: <code>p = st.pop(); ans[p] = i - p</code>, then <code>st.append(i)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def next_warmer(temps):
-    ans = [0] * len(temps)
-    st = []
-    for i, t in enumerate(temps):
-        while st and temps[st[-1]] &lt; t:
-            p = st.pop()
-            ans[p] = i - p
+<div data-trace="{&quot;title&quot;: &quot;Trace: daily_temperatures([73,74,75,71,76])&quot;, &quot;code&quot;: [&quot;for i, t in enumerate(temps):&quot;, &quot;    while st and temps[st[-1]] &lt; t:&quot;, &quot;        prev = st.pop()&quot;, &quot;        ans[prev] = i - prev&quot;, &quot;    st.append(i)&quot;, &quot;return ans&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;st&quot;: [0]}, &quot;note&quot;: &quot;Push day 0 (73°).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;ans&quot;: [1, 0, 0, 0, 0], &quot;st&quot;: [1]}, &quot;note&quot;: &quot;74° &gt; 73° → day 0 waited 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;ans&quot;: [1, 1, 0, 0, 0], &quot;st&quot;: [2]}, &quot;note&quot;: &quot;75° &gt; 74° → day 1 waited 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 4, &quot;ans&quot;: [1, 1, 2, 1, 0], &quot;st&quot;: [4]}, &quot;note&quot;: &quot;76° pops 71° (wait 1) and 75° (wait 2)!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def daily_temperatures(temperatures):
+    # Monotonic decreasing stack storing waiting day indices
+    pass
+</script><script type="text/plain" class="tests">
+assert daily_temperatures([73,74,75,71,69,72,76,73]) == [1,1,4,2,1,1,0,0]
+assert daily_temperatures([73,74,75,71,76]) == [1,1,2,1,0]
+assert daily_temperatures([30,20,10]) == [0,0,0]
+</script></div>
+<div data-hints="[&quot;Initialize ans = [0] * len(temperatures) and empty stack st = [].&quot;, &quot;For each (i, t): while st and temperatures[st[-1]] &lt; t, pop prev and set ans[prev] = i - prev.&quot;, &quot;Push current day index i onto st.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Monotonic Stack (Next Warmer Day)&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Monotonic Stack&quot;}, &quot;summary&quot;: &quot;Pop colder waiting indices the instant a warmer temperature arrives.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Temps [73, 74, 75, 71, 76]. Push day 0 (73).&quot;, &quot;items&quot;: [73, 74, 75, 71, 76], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;0:73°&quot;], &quot;extra&quot;: &quot;ans = [0,0,0,0,0]&quot;}, {&quot;caption&quot;: &quot;Day 1 (74° &gt; 73°): pop day 0 → wait 1-0 = 1 day! Push day 1.&quot;, &quot;items&quot;: [73, 74, 75, 71, 76], &quot;good&quot;: [0], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;1:74°&quot;], &quot;extra&quot;: &quot;ans = [1,0,0,0,0]&quot;}, {&quot;caption&quot;: &quot;Day 2 (75° &gt; 74°): pop day 1 → wait 1 day! Push 2, then 3 (71°).&quot;, &quot;items&quot;: [73, 74, 75, 71, 76], &quot;good&quot;: [0, 1], &quot;active&quot;: [2, 3], &quot;stack&quot;: [&quot;2:75°&quot;, &quot;3:71°&quot;], &quot;extra&quot;: &quot;ans = [1,1,0,0,0]&quot;}, {&quot;caption&quot;: &quot;Day 4 (76°): pops 71° (wait 1) AND 75° (wait 2)!&quot;, &quot;items&quot;: [73, 74, 75, 71, 76], &quot;good&quot;: [0, 1, 2, 3, 4], &quot;stack&quot;: [&quot;4:76°&quot;], &quot;extra&quot;: &quot;ANSWER = [1,1,2,1,0]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Store indices of waiting (unresolved) days on a stack. When a warmer day `i` arrives, pop every colder day from the stack — its wait time is simply `i - prev_idx`!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Scan forward from each day until finding a warmer value.</p>
+    <pre><code>def daily_temperatures(temperatures):
+    n = len(temperatures); ans = [0] * n
+    for i in range(n):
+        for j in range(i + 1, n):
+            if temperatures[j] &gt; temperatures[i]:
+                ans[i] = j - i; break
+    return ans</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Monotonic stack pops each waiting day once when a warmer day arrives.</p>
+    <pre><code>def daily_temperatures(temperatures):
+    ans = [0] * len(temperatures)
+    st = []                             # indices of unresolved colder days
+    for i, t in enumerate(temperatures):
+        while st and temperatures[st[-1]] &lt; t:
+            prev = st.pop()
+            ans[prev] = i - prev        # exact days waited
         st.append(i)
     return ans</code></pre>
-<ol>
-<li><b>Strict <code>&lt;</code></b> ensures equal temperatures do not count as warmer.</li>
-<li><b>Amortized O(1) per element:</b> each index enters and leaves <code>st</code> at most once.</li>
-<li><b>Cost:</b> O(n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: next_warmer([73, 74, 75, 71])">
-<defs><marker id="ad71t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad71t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">i=0(73) → st=[0]; i=1(74) pops 0 → ans[0]=1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">i=2(75) pops 1 → ans[1]=1, st=[2]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">i=3(71), i=4(69) &lt; 75 → st=[2, 3, 4]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">decreasing stack waits for warmer day</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">i=5(72) pops 4 &amp; 3; i=6(76) pops 5 &amp; 2!</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n) linear scan</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `&lt;=` pops equal temperatures (same temp is NOT strictly warmer!).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must coding agents run shell & test commands inside ephemeral sandboxes?","o":["To isolate untrusted code from host secrets, filesystem, and outbound network","To make Python run 10× faster","To skip writing diffs","To disable pytest"],"a":0,"e":"Network-disabled containers/microVMs prevent accidental or injected damage to the host."},{"q":"Why prefer search-replace diffs over rewriting entire files?","o":["Surgical diffs save tokens and prevent accidentally deleting untouched code","Git forbids full-file writes","Diffs bypass syntax errors","Python cannot write files"],"a":0,"e":"Targeted patches preserve surrounding code and comments."},{"q":"Why run BOTH new tests and existing regression tests after patching?","o":["To ensure fixing one bug did not break other callers (PASS-to-PASS)","To double CI cost","To avoid using rg","To skip linting"],"a":0,"e":"Full regression checks catch side-effect breakages."},{"q":"What makes Daily Temperatures O(n) with a Monotonic Stack?","o":["Each index is pushed once and popped at most once","It sorts temperatures first","It uses binary search per day","It uses O(1) space"],"a":0,"e":"Total stack operations across the entire array are at most 2n."}]'></div>

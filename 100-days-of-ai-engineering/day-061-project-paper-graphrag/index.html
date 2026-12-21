@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 56–60. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-02-14" data-to="2027-02-18" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Standard RAG searches isolated chunks—great for &#x27;What is our refund limit?&#x27; but weak on big multi-hop questions like &#x27;How do ALL our projects connect to Vendor X?&#x27; GraphRAG turns entities and relationships into a mini map (Knowledge Graph) you can walk across!</p>
+  <ul><li>Extract simple (Entity A -&gt; relation -&gt; Entity B) triples from documents.</li><li>Start tiny: a NetworkX graph in memory proves the idea in 30 lines before setting up Neo4j!</li><li>Always check for cycles when walking graph links so traversal never loops forever.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;GraphRAG&quot;, &quot;plain&quot;: &quot;Combining a Knowledge Graph (who connects to what) with vector RAG so AI answers multi-hop questions accurately.&quot;, &quot;ana&quot;: &quot;Vector RAG = reading index cards; GraphRAG = following the red strings on a detective&#x27;s corkboard!&quot;, &quot;ex&quot;: &quot;&#x27;Which teams share a dependency with the Billing API?&#x27;&quot;}, {&quot;t&quot;: &quot;Triple&quot;, &quot;plain&quot;: &quot;A simple 3-part fact: (Subject, Relation, Object).&quot;, &quot;ana&quot;: &quot;A tiny LEGO sentence linking two things together.&quot;, &quot;ex&quot;: &quot;(&#x27;Alice&#x27;, &#x27;leads&#x27;, &#x27;RAG Team&#x27;)&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a simple GraphRAG prototype answers a question:&quot;, &quot;steps&quot;: [&quot;Extract (Entity, Relation, Entity) triples from docs&quot;, &quot;Find starting entities mentioned in user query&quot;, &quot;Walk 1–2 hops across graph (+ pull chunk evidence)&quot;, &quot;Synthesize grounded answer with citations&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 8: Paper Reproduction + GraphRAG Prototype</h2>
 <div class="box key"><b>Goal.</b> Build two high-signal artifacts in one clean repo: (1) a <mark>60-line PyTorch paper reproduction</mark> (Scaled Dot-Product Attention or LoRA) verified against official PyTorch ops, and (2) a <mark>GraphRAG prototype</mark> extracting <code>(subject, relation, object)</code> triples into NetworkX + vector chunks for 2-hop QA.</div>
@@ -140,92 +150,97 @@ assert torch.allclose(my_sdpa(q, k, v), F.scaled_dot_product_attention(q, k, v),
 <li><b>Scorecard:</b> Proves GraphRAG beats vector-only on multi-hop — <i>Eval</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question (with today’s DSA: Cycle Detection in Directed Graph)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #1319 · Number of Operations to Make Network Connected</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1319 · Number of Operations to Make Network Connected" data-diff="Medium" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1319 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/number-of-operations-to-make-network-connected/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: 3-color DFS (<code>0=unvisited, 1=visiting, 2=done</code>), dependency validation. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 3-Color DFS Cycle Detection (Directed Graph)</b><br>
-<b>Why 3 colors instead of a single <code>visited</code> set?</b> In a directed graph, reaching an already-<i>finished</i> node (color <code>2</code>) is fine (a diamond DAG), whereas reaching a node currently on the <b>active recursion stack</b> (color <code>1</code>) means a <b>directed cycle</b>!<br>
-<b>How it works in O(V + E):</b><br>
-• <code>state[u] == 0</code>: unvisited; mark <code>1</code> (visiting), recurse on neighbors, then mark <code>2</code> (done).<br>
-• If any neighbor <code>v</code> has <code>state[v] == 1</code>, a back-edge exists → return <code>True</code> (cycle found)!<br>
-<b>Interview trigger:</b> “Detect cycle in a directed graph / circular dependency in knowledge graph or agent DAG” → 3-Color DFS!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 3-Color DFS cycle detection">
-<defs><marker id="ad61p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad61p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① state = [0]*n (0=new, 1=visiting, 2=done)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">run DFS from every unvisited node</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Neighbor state == 1? Cycle found!</text><text x="185" y="126" text-anchor="middle" font-size="11.5">state == 2 is safe (already finished)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Mark state[u] = 2 on backtrack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(V + E) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>has_cycle(n, edges)</code> where nodes are <code>0 .. n - 1</code> and <code>edges</code> is a list of directed edges <code>[u, v]</code>. Return <code>True</code> if the directed graph contains at least one cycle, else <code>False</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>has_cycle(3, [[0, 1], [1, 2], [2, 0]])  # True</code><br>  <code>has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # False (diamond DAG)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given n computers (0..n-1) and undirected cables `connections`, return the minimum number of cables to move so all computers are connected — or -1 if fewer than n - 1 cables exist.<br>
+  <b>Example 1:</b> <code>make_connected(4, [[0,1],[0,2],[1,2]]) -&gt; 1</code> <span class="mut">(Two components ({0,1,2} and {3}) need 1 rewired redundant cable.)</span><br>
+  <b>Example 2:</b> <code>make_connected(6, [[0,1],[0,2],[0,3],[1,2]]) -&gt; -1</code>
 </div>
-<pre><code>has_cycle(3, [[0, 1], [1, 2], [2, 0]])  # True
-has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # False (diamond DAG)</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def has_cycle(n, edges):
-    pass</script>
-<script type="text/plain" class="tests">assert has_cycle(3, [[0, 1], [1, 2], [2, 0]]) is True, "3-cycle"
-assert has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]]) is False, "diamond DAG"
-assert has_cycle(2, [[0, 0]]) is True, "self-loop"
-assert has_cycle(3, []) is False, "no edges"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Build <code>adj</code> and <code>state = [0] * n</code>. In <code>dfs(u)</code>, set <code>state[u] = 1</code>, check each <code>v</code> in <code>adj[u]</code> (if <code>state[v] == 1</code> return <code>True</code>; if <code>state[v] == 0 and dfs(v)</code> return <code>True</code>), then set <code>state[u] = 2</code> and return <code>False</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>def has_cycle(n, edges):
-    adj = [[] for _ in range(n)]
-    for u, v in edges:
-        adj[u].append(v)
-    state = [0] * n
-
+<div data-trace="{&quot;title&quot;: &quot;Trace: make_connected(4, [[0,1],[0,2],[1,2]])&quot;, &quot;code&quot;: [&quot;if len(connections) &lt; n - 1: return -1&quot;, &quot;comps = n&quot;, &quot;for u, v in connections:&quot;, &quot;    if union(u, v): comps -= 1&quot;, &quot;return comps - 1&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;comps&quot;: 4, &quot;edges&quot;: 3}, &quot;note&quot;: &quot;3 &gt;= 4 - 1 so enough cables exist.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;edge&quot;: [0, 1], &quot;comps&quot;: 3}, &quot;note&quot;: &quot;Merge 0 and 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;edge&quot;: [0, 2], &quot;comps&quot;: 2}, &quot;note&quot;: &quot;Merge 0 and 2.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;edge&quot;: [1, 2], &quot;skip&quot;: &quot;cycle&quot;, &quot;return&quot;: 1}, &quot;note&quot;: &quot;(1,2) is extra! Need 2 - 1 = 1 move.&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def make_connected(n, connections):
+    # If len(connections) < n - 1 return -1; else return components - 1
+    pass
+</script><script type="text/plain" class="tests">
+assert make_connected(4, [[0,1],[0,2],[1,2]]) == 1
+assert make_connected(6, [[0,1],[0,2],[0,3],[1,2],[1,3]]) == 2
+assert make_connected(6, [[0,1],[0,2],[0,3],[1,2]]) == -1
+</script></div>
+<div data-hints="[&quot;Connecting n nodes requires at least n - 1 total edges; return -1 immediately if len(connections) &lt; n - 1.&quot;, &quot;Use Union-Find starting with comps = n.&quot;, &quot;Each successful union(u, v) merges two groups (comps -= 1). Return comps - 1!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Cycle Edge &amp; Component Rewiring&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;DSU / DFS&quot;}, &quot;summary&quot;: &quot;Spot redundant cycle edges and count disconnected components to reconnect.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;4 nodes: triangle {0,1,2} plus isolated node 3.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;], [&quot;1&quot;, &quot;2&quot;], [&quot;0&quot;, &quot;2&quot;]], &quot;extra&quot;: &quot;need 1 cable to connect&quot;}, {&quot;caption&quot;: &quot;Edge (0,2) closes a triangle → EXTRA cycle edge!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;0&quot;, &quot;2&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;extra = 1 · components = 2&quot;}, {&quot;caption&quot;: &quot;Rewire extra edge (0,2) to link node 2 → node 3.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;1 cluster · connected!&quot;}, {&quot;caption&quot;: &quot;Minimum operations = components - 1 = 1!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;0&quot;, &quot;x&quot;: 75, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;1&quot;, &quot;x&quot;: 145, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;x&quot;: 215, &quot;y&quot;: 120, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 305, &quot;y&quot;: 84, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;0&quot;, &quot;1&quot;, &quot;good&quot;], [&quot;1&quot;, &quot;2&quot;, &quot;good&quot;], [&quot;2&quot;, &quot;3&quot;, &quot;good&quot;]], &quot;extra&quot;: &quot;ANSWER = 1&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> To connect C components you need C - 1 bridges. Any edge connecting two already-linked nodes is a redundant cycle edge you can safely rewire!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <p>DFS counts connected components after checking edge count.</p>
+    <pre><code>def make_connected(n, connections):
+    if len(connections) &lt; n - 1: return -1
+    g = [[] for _ in range(n)]
+    for u, v in connections: g[u].append(v); g[v].append(u)
+    seen = set(); comps = 0
     def dfs(u):
-        state[u] = 1
-        for v in adj[u]:
-            if state[v] == 1 or (state[v] == 0 and dfs(v)):
-                return True
-        state[u] = 2
-        return False
-
-    return any(state[i] == 0 and dfs(i) for i in range(n))</code></pre>
-<ol>
-<li><b>3-color states</b> distinguish active ancestors (<code>1</code>) from completed branches (<code>2</code>).</li>
-<li><b>Self-loops</b> <code>[0, 0]</code> are caught immediately because <code>state[0] == 1</code>.</li>
-<li><b>Cost:</b> O(V + E) time, O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: has_cycle">
-<defs><marker id="ad61t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad61t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">dfs(0) → state[0]=1 → dfs(1) → state[1]=1</text><text x="185" y="46" text-anchor="middle" font-size="11.5">active path [0, 1]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">dfs(2) → sees edge 2 → 0 where state[0]==1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">back-edge to visiting ancestor!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns True immediately in O(V + E)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">diamond DAGs hit state==2 and return False</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+        seen.add(u)
+        for v in g[u]:
+            if v not in seen: dfs(v)
+    for i in range(n):
+        if i not in seen: comps += 1; dfs(i)
+    return comps - 1</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V + E·α(V))</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>Union-Find counts components cleanly without building an adjacency list.</p>
+    <pre><code>def make_connected(n, connections):
+    if len(connections) &lt; n - 1:        # impossible without n-1 edges
+        return -1
+    parent = list(range(n))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]; x = parent[x]
+        return x
+    comps = n
+    for u, v in connections:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            parent[ru] = rv; comps -= 1 # merged two components
+    return comps - 1</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the early `len(connections) &lt; n - 1` guard returns a positive count even when there are NOT enough cables!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why check a custom PyTorch attention layer with torch.allclose(..., atol=1e-5)?","o":["To verify exact numerical agreement with PyTorch’s official reference op","To speed up GPU memory","To skip unit tests","To disable autograd"],"a":0,"e":"allclose catches missing scaling factors or wrong transpose dimensions immediately."},{"q":"When does GraphRAG outperform standard vector-only RAG?","o":["On single-keyword lookups","On multi-hop questions connecting entities across separate documents","When documents have 1 sentence","When latency must be 1 ms"],"a":1,"e":"Graph traversal bridges disconnected chunks via shared entity-relation edges."},{"q":"Why use Pydantic schemas when extracting knowledge-graph triples?","o":["To enforce consistent entity/relation structure before inserting into NetworkX/Neo4j","To compress images","To avoid Python dicts","To disable LLMs"],"a":0,"e":"Structured extraction keeps graph nodes and edges clean and queryable."},{"q":"In 3-color DFS, what does hitting a neighbor with state == 1 mean?","o":["A diamond DAG","A directed cycle (back-edge to an active ancestor)","An isolated node","A leaf node"],"a":1,"e":"state == 1 means the node is still on the active recursion stack."}]'></div>

@@ -50,6 +50,16 @@
   <div class="svg-lab-note" id="d34-note">Predict above, then toggle between <b>Blocking HTTP</b> and <b>Split /chat + /approve</b>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you ship Project 4! Before calling any agent &#x27;done&#x27;, package it with a clean FastAPI/CLI entry point, automated fake-tool tests, trace screenshots, and a short README explaining every safety guardrail.</p>
+  <ul><li>Every project earns its place in your portfolio with: 1 working demo, 1 diagram, 1 eval table.</li><li>In 0/1 Knapsack DP, each item has a cost (weight) and value—you pick the best subset fitting under a budget!</li><li>Think of it as a smarter version of Project 4: which eval cases give the MOST coverage inside a $5 test budget?</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;0/1 Knapsack&quot;, &quot;plain&quot;: &quot;Classic DP problem: each item can either be taken once (1) or skipped (0) to maximize value under a capacity limit.&quot;, &quot;ana&quot;: &quot;Packing a backpack with a 5 kg limit to fit the most useful items.&quot;, &quot;ex&quot;: &quot;dp[w] = max value achievable with budget w.&quot;}, {&quot;t&quot;: &quot;Backward Loop&quot;, &quot;plain&quot;: &quot;Looping budget from W down to cost so each item is only counted ONCE (not reused infinitely).&quot;, &quot;ana&quot;: &quot;Updating a checklist from the bottom so you don&#x27;t accidentally count the same item twice!&quot;, &quot;ex&quot;: &quot;for w in range(budget, cost - 1, -1): ...&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps to ship Project 4 cleanly:&quot;, &quot;steps&quot;: [&quot;Verify HITL pause/resume + step-cap tests pass&quot;, &quot;Run trajectory eval table and record metrics&quot;, &quot;Add architecture diagram &amp; setup steps to README&quot;, &quot;Tag release &amp; demo end-to-end flow&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d34-steps">
@@ -188,88 +198,89 @@ def approve(thread_id: str, approved: bool):
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> A teammate wanted to build an autonomous 5-agent swarm for a straightforward document-extraction task. <b>Task:</b> Steer toward the simplest reliable architecture without dismissing their enthusiasm. <b>Action:</b> I built a small 10-case comparison measuring latency, token cost, and accuracy between a single deterministic workflow and an agent loop. <b>Result:</b> The data showed the workflow was 3× faster and 95% accurate; we shipped the workflow for v0.1 and reserved agents for open-ended triage.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: pick highest-value eval cases within a token budget</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #416 · Partition Equal Subset Sum</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #416 · Partition Equal Subset Sum" data-diff="Easy-Med" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #416 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/partition-equal-subset-sum/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: 0/1 Knapsack dynamic programming. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 0/1 Knapsack Dynamic Programming (Python)</b><br>
-<b>What is 0/1 Knapsack?</b> You have items with <code>(cost, value)</code> and a maximum <code>budget</code>. Each item can be picked at most once (0 or 1). Greedy by value/cost can fail—<b>DP</b> finds the exact maximum value!<br>
-<b>How 1D DP solves it in O(n · budget):</b><br>
-Keep <code>dp = [0] * (budget + 1)</code> where <code>dp[b]</code> = max value using budget <code>b</code>.<br>
-For each <code>(cost, val)</code>, iterate <code>b</code> <b>backward</b> from <code>budget</code> down to <code>cost</code>:<br>
-<code>dp[b] = max(dp[b], dp[b - cost] + val)</code>.<br>
-<i>Why backward?</i> So each item is used at most once (0/1), not reused multiple times in the same row!<br>
-<b>Interview trigger:</b> “Maximize value / subset sum within capacity / budget, each item used once” → 0/1 Knapsack DP!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 0/1 Knapsack 1D DP">
-<defs><marker id="ad34p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad34p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dp = [0] * (budget + 1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">dp[b] = best value within budget b</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each (cost, val): loop b = budget .. cost</text><text x="185" y="126" text-anchor="middle" font-size="11.5">backward loop ensures each item used ≤ 1 time</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[b] = max(dp[b], dp[b − cost] + val)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[budget]</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given <code>cases</code> as a list of <code>(token_cost, impact_value)</code> tuples and an integer <code>budget</code>, write <code>max_eval_value(cases, budget)</code> returning the maximum total impact value achievable with total cost <code>&lt;= budget</code> (each case selected at most once). Return <code>0</code> if <code>budget &lt;= 0</code> or <code>cases</code> is empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>max_eval_value([(3, 4), (4, 5), (2, 3)], 5)  # 7  ((3,4) + (2,3) = cost 5, value 7)</code><br>  <code>max_eval_value([(6, 10)], 5)                 # 0  (exceeds budget)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of positive integers nums, return True if you can split nums into two subsets that have the exact same sum (0/1 Knapsack subset sum).<br>
+  <b>Example 1:</b> <code>can_partition([1, 5, 11, 5]) -&gt; True</code> <span class="mut">([1, 5, 5] and [11] both sum to 11.)</span><br>
+  <b>Example 2:</b> <code>can_partition([1, 2, 3, 5]) -&gt; False</code>
 </div>
-<pre><code>max_eval_value([(3, 4), (4, 5), (2, 3)], 5)  # 7  ((3,4) + (2,3) = cost 5, value 7)
-max_eval_value([(6, 10)], 5)                 # 0  (exceeds budget)</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def max_eval_value(cases, budget):
-    pass</script>
-<script type="text/plain" class="tests">assert max_eval_value([(3, 4), (4, 5), (2, 3)], 5) == 7, "pick 3+2"
-assert max_eval_value([(6, 10)], 5) == 0, "too expensive"
-assert max_eval_value([(2, 5), (3, 6)], 5) == 11, "both fit"
-assert max_eval_value([], 5) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Initialize <code>dp = [0] * (budget + 1)</code>. For each <code>cost, val</code> in <code>cases</code>, loop <code>for b in range(budget, cost - 1, -1): dp[b] = max(dp[b], dp[b - cost] + val)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>def max_eval_value(cases, budget):
-    if budget &lt;= 0 or not cases:
-        return 0
-    dp = [0] * (budget + 1)
-    for cost, val in cases:
-        if cost &gt; budget:
-            continue
-        for b in range(budget, cost - 1, -1):
-            dp[b] = max(dp[b], dp[b - cost] + val)
-    return dp[budget]</code></pre>
-<ol>
-<li><b>Backward inner loop</b> guarantees <code>dp[b - cost]</code> holds the previous item’s state, enforcing 0/1 selection.</li>
-<li><b>Cost:</b> O(n · budget) time and O(budget) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_eval_value([(3,4),(4,5),(2,3)], 5)">
-<defs><marker id="ad34t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad34t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Item (3, 4): dp = [0, 0, 0, 4, 4, 4]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">budgets 3..5 can afford value 4</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Item (4, 5): dp = [0, 0, 0, 4, 5, 5]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">at b=4,5 value 5 beats 4</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Item (2, 3): dp[5] = max(5, dp[3]+3 = 7)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">return dp[5] = 7</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: can_partition([2, 3, 5])&quot;, &quot;code&quot;: [&quot;target = sum(nums) // 2&quot;, &quot;dp = {0}&quot;, &quot;for x in nums:&quot;, &quot;    dp |= {s + x for s in dp}&quot;, &quot;    if target in dp: return True&quot;, &quot;return False&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;target&quot;: 5, &quot;dp&quot;: &quot;{0}&quot;}, &quot;note&quot;: &quot;Start with sum 0 reachable.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;dp&quot;: &quot;{0, 2}&quot;}, &quot;note&quot;: &quot;Add 2 → reachable {0, 2}.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 3, &quot;dp&quot;: &quot;{0, 2, 3, 5}&quot;}, &quot;note&quot;: &quot;Add 3 → 5 is NOW reachable!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Target 5 found → return True!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def can_partition(nums):
+    # If total is odd -> False. Otherwise check subset sum == total // 2
+    pass
+</script><script type="text/plain" class="tests">
+assert can_partition([1, 5, 11, 5]) is True
+assert can_partition([2, 3, 5]) is True
+assert can_partition([1, 2, 3, 5]) is False
+assert can_partition([2, 2]) is True
+</script></div>
+<div data-hints="[&quot;If sum(nums) is odd, an equal split is impossible — return False immediately.&quot;, &quot;Track a set of reachable sums starting with reachable = {0}.&quot;, &quot;For each x in nums, add {s + x for s in reachable} (using a copy so x is used once!).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: 0/1 Knapsack Reachable Sums&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·T)&quot;, &quot;space&quot;: &quot;O(T)&quot;, &quot;approach&quot;: &quot;0/1 Knapsack DP&quot;}, &quot;summary&quot;: &quot;Update dp[s] |= dp[s - x] backwards so each item is picked at most once.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Items=[2, 3, 5], target T=5. Only sum 0 is reachable initially.&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;], &quot;good&quot;: [0], &quot;extra&quot;: &quot;before items&quot;}, {&quot;caption&quot;: &quot;Process item 2: sum 2 becomes reachable!&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;T&quot;, &quot;F&quot;, &quot;F&quot;, &quot;F&quot;], &quot;good&quot;: [0, 2], &quot;extra&quot;: &quot;item = 2&quot;}, {&quot;caption&quot;: &quot;Process item 3: sums 3 (0+3) and 5 (2+3) become reachable!&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;T&quot;, &quot;T&quot;, &quot;F&quot;, &quot;T&quot;], &quot;good&quot;: [0, 2, 3, 5], &quot;extra&quot;: &quot;item = 3 → HIT T=5!&quot;}, {&quot;caption&quot;: &quot;dp[5] is True → subset {2, 3} hits target 5 exactly!&quot;, &quot;items&quot;: [&quot;T&quot;, &quot;F&quot;, &quot;T&quot;, &quot;T&quot;, &quot;F&quot;, &quot;T&quot;], &quot;good&quot;: [5], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Track which sums are reachable using a boolean DP table. For each item x, update backwards from target down to x so each item is used at most once!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Try include/skip recursively for every element.</p>
+    <pre><code>def can_partition(nums):
+    total = sum(nums)
+    if total % 2: return False
+    target = total // 2
+    def dfs(i, cur):
+        if cur == target: return True
+        if i == len(nums) or cur &gt; target: return False
+        return dfs(i + 1, cur + nums[i]) or dfs(i + 1, cur)
+    return dfs(0, 0)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·T)</span><span class="pill pill-space">Space: O(T)</span></div>
+    <p>0/1 Knapsack set DP merges duplicate reachable sums cleanly.</p>
+    <pre><code>def can_partition(nums):
+    total = sum(nums)
+    if total % 2 == 1:                  # odd total cannot split equally
+        return False
+    target = total // 2
+    dp = {0}                            # all reachable subset sums
+    for x in nums:
+        dp |= {s + x for s in dp if s + x &lt;= target}
+        if target in dp:                # early exit once target hits
+            return True
+    return False</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> In a 1D boolean array, looping forward `for s in range(x, target+1)` reuses the same item multiple times! Always loop backwards (or build a snapshot set).</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why expose /approve as a separate endpoint from /chat in an HITL agent API?","o":["HTTP requests time out in 30–60s while human approval can take minutes or hours","FastAPI only allows 1 route","To disable checkpoints","To double latency"],"a":0,"e":"Checkpointing lets /chat return pending_approval immediately and /approve resume later."},{"q":"Who should be allowed to call POST /approve on a refund action?","o":["Any unauthenticated user","Only authenticated staff/authorized reviewers","The LLM itself","Anyone with temperature=0"],"a":1,"e":"Always enforce role/authorization checks on /approve."},{"q":"Why iterate backward from budget down to cost in 1D 0/1 Knapsack?","o":["Python ranges only go backward","So each item is considered at most once instead of reused multiple times","To make time complexity O(n²)","To sort the input"],"a":1,"e":"Forward iteration would reuse the same item (unbounded knapsack); backward enforces 0/1."},{"q":"What metrics belong in your Support Agent project README?","o":["Only lines of code","Trajectory pass rate, average step count, and token cost","Raw API keys","Only a todo list"],"a":1,"e":"Showing trajectory accuracy alongside step/cost efficiency proves production readiness."}]'></div>

@@ -63,6 +63,16 @@
   <div class="svg-lab-note" id="rl93-note">Make a prediction above, or toggle <b>Unbounded</b> vs. <b>Semaphore(k)</b> and drag the <code>k</code> slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Live Coding Mock 2! Real AI backends rely heavily on caches, rate limiters, and versioned lookups (&#x27;what prompt config was active at timestamp t?&#x27;). Combine a dict (by key) with binary search (by sorted timestamp) and it&#x27;s super fast and clean!</p>
+  <ul><li>Store dict[key] = list of (timestamp, value) pairs (appended in increasing timestamp order!).</li><li>To query get(key, ts), binary search for the RIGHTMOST entry with timestamp &lt;= ts.</li><li>Zero sorting needed on write -&gt; O(1) set, O(log n) get!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Point-in-Time Lookup&quot;, &quot;plain&quot;: &quot;Finding the latest value that existed at or before a given timestamp.&quot;, &quot;ana&quot;: &quot;Checking what your bank balance was last Tuesday!&quot;, &quot;ex&quot;: &quot;TimeMap: set(&#x27;k&#x27;,&#x27;v1&#x27;,1), set(&#x27;k&#x27;,&#x27;v2&#x27;,5), get(&#x27;k&#x27;,3) -&gt; &#x27;v1&#x27;.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how TimeMap answers get(key, timestamp):&quot;, &quot;steps&quot;: [&quot;If key not in store -&gt; return &#x27;&#x27; immediately&quot;, &quot;Binary search sorted (ts, val) list for key&quot;, &quot;Keep updating best = val whenever arr[mid][0] &lt;= target&quot;, &quot;Move lo = mid + 1 to check for a newer valid value&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-rl-recall">
@@ -173,94 +183,97 @@ async def run_bounded(items: list, worker_fn, max_concurrency: int = 10):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Time-Based Key-Value Store)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #981 · Time Based Key-Value Store</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #981 · Time Based Key-Value Store" data-diff="Medium" data-xp="20" data-pat="Binary Search &amp; Bounds" data-pat-slug="binary-search"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #981 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/time-based-key-value-store/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: <code>defaultdict(list)</code> + parallel timestamp binary search (<code>bisect_right</code>). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Time-Based Key-Value Store (<code>bisect_right</code> on Monotonic Timestamps)</b><br>
-When <code>set(key, val, ts)</code> appends timestamps in strictly increasing order per key, maintain two parallel lists per key (or one list of <code>ts</code> and one of <code>val</code>):<br>
-• <code>set(k, v, ts)</code>: append <code>ts</code> to <code>times[k]</code> and <code>v</code> to <code>vals[k]</code> in <b>O(1)</b>.<br>
-• <code>get(k, ts)</code>: run <code>i = bisect_right(times[k], ts)</code>! If <code>i == 0</code>, no entry has <code>t &lt;= ts</code> (return <code>""</code>); else return <code>vals[k][i - 1]</code> in <b>O(log n)</b>!<br>
-<b>Interview trigger:</b> “Store key-value versions by timestamp and query latest value ≤ T” → Parallel Lists + <code>bisect_right</code>!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: TimeMap with bisect_right">
-<defs><marker id="ad93p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad93p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① set(k, v, ts): append to times[k] &amp; vals[k]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(1) append (timestamps are increasing)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② get(k, ts): i = bisect_right(times[k], ts)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">i is first index &gt; ts</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return "" if i == 0 else vals[k][i - 1]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(log n) per get</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_timemap(ops)</code> processing <code>("set", key, val, ts)</code> (timestamps strictly increasing per key) and <code>("get", key, ts)</code>, returning a list of strings for every <code>"get"</code> (<code>""</code> if no value exists with timestamp <code>&lt;= ts</code>).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🔍 Topic Masterclass: Binary Search &amp; Bounds (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>When data (or a yes/no answer) is sorted, check the middle item and throw away HALF the search space every single step.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like guessing a number between 1 and 100 using &quot;higher&quot; or &quot;lower&quot;. Start at 50—you instantly kill 50 wrong guesses in one question! Even 1 million items take only 20 checks.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: check every item from 0 to n-1 -&gt; O(n). Smart way: cut the range in half each step -&gt; O(log n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>sorted array, first/last occurrence, minimum valid capacity/rate, search in rotated list, find threshold</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>lo, hi = 0, len(a) - 1 · mid = (lo + hi) // 2 · bisect_left / bisect_right (from bisect)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>lo, hi = 0, len(nums) - 1
+while lo &lt;= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target: return mid
+    if nums[mid] &lt; target: lo = mid + 1
+    else: hi = mid - 1
+return -1</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>lo = mid  # Can infinite-loop when lo + 1 == hi!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>lo = mid + 1  # Always shrink the search range!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>simulate_timemap([(&quot;set&quot;,&quot;p&quot;,&quot;v1&quot;,1), (&quot;get&quot;,&quot;p&quot;,1), (&quot;get&quot;,&quot;p&quot;,3), (&quot;set&quot;,&quot;p&quot;,&quot;v2&quot;,4), (&quot;get&quot;,&quot;p&quot;,4), (&quot;get&quot;,&quot;p&quot;,0)])</code><br>  <code># [&quot;v1&quot;, &quot;v1&quot;, &quot;v2&quot;, &quot;&quot;]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Design a TimeMap supporting set(key, value, timestamp) (timestamps strictly increasing per key) and get(key, timestamp) returning the value with the largest saved timestamp &lt;= query (or &quot;&quot;).<br>
+  <b>Example 1:</b> <code>tm = TimeMap(); tm.set(&quot;m&quot;, &quot;v1&quot;, 1); tm.set(&quot;m&quot;, &quot;v2&quot;, 4); tm.get(&quot;m&quot;, 5) -&gt; &quot;v2&quot;</code> <span class="mut">(4 is the largest saved timestamp &lt;= 5.)</span><br>
+  <b>Example 2:</b> <code>tm.get(&quot;m&quot;, 0) -&gt; &quot;&quot;</code>
 </div>
-<pre><code>simulate_timemap([("set","p","v1",1), ("get","p",1), ("get","p",3), ("set","p","v2",4), ("get","p",4), ("get","p",0)])
-# ["v1", "v1", "v2", ""]</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">from collections import defaultdict
-from bisect import bisect_right
-
-def simulate_timemap(ops):
-    pass</script>
-<script type="text/plain" class="tests">assert simulate_timemap([("set","p","v1",1), ("get","p",1), ("get","p",3), ("set","p","v2",4), ("get","p",4), ("get","p",0)]) == ["v1", "v1", "v2", ""], "versions"
-assert simulate_timemap([("get","missing",5)]) == [""], "missing key"
-assert simulate_timemap([("set","a","x",2), ("set","a","y",5), ("get","a",4)]) == ["x"], "between timestamps"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>times = defaultdict(list)</code> and <code>vals = defaultdict(list)</code>. On <code>"set"</code>, append <code>ts</code> and <code>v</code>. On <code>"get"</code>, <code>i = bisect_right(times[k], ts)</code>; append <code>"" if i == 0 else vals[k][i - 1]</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>from collections import defaultdict
-from bisect import bisect_right
-
-def simulate_timemap(ops):
-    times, vals = defaultdict(list), defaultdict(list)
-    out = []
-    for op in ops:
-        if op[0] == "set":
-            _, k, v, ts = op
-            times[k].append(ts)
-            vals[k].append(v)
-        elif op[0] == "get":
-            _, k, ts = op
-            i = bisect_right(times[k], ts)
-            out.append("" if i == 0 else vals[k][i - 1])
-    return out</code></pre>
-<ol>
-<li><b>Parallel <code>times</code> &amp; <code>vals</code> lists</b> let <code>bisect_right</code> search plain ints cleanly without tuple-comparison quirks.</li>
-<li><b><code>i == 0</code> check</b> handles both missing keys and queries earlier than the first timestamp.</li>
-<li><b>Cost:</b> O(1) per <code>set</code>, O(log n) per <code>get</code>, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_timemap">
-<defs><marker id="ad93t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad93t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">set("p","v1",1), set("p","v2",4)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">times["p"]=[1, 4], vals["p"]=["v1", "v2"]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 3): bisect_right([1,4], 3) = 1</text><text x="185" y="114" text-anchor="middle" font-size="11.5">vals["p"][1 - 1] = "v1"</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">get("p", 0): bisect_right([1,4], 0) = 0 → ""</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(log n) per query</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: TimeMap.get(\&quot;m\&quot;, 5) on [(1,v1),(4,v2),(8,v3)]&quot;, &quot;code&quot;: [&quot;lo, hi, ans = 0, len(arr) - 1, \&quot;\&quot;&quot;, &quot;while lo &lt;= hi:&quot;, &quot;    mid = (lo + hi) // 2&quot;, &quot;    if arr[mid][0] &lt;= timestamp: ans = arr[mid][1]; lo = mid + 1&quot;, &quot;    else: hi = mid - 1&quot;, &quot;return ans&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;mid&quot;: 1, &quot;t&quot;: 4, &quot;ans&quot;: &quot;v2&quot;, &quot;lo&quot;: 2}, &quot;note&quot;: &quot;4 &lt;= 5 → save \&quot;v2\&quot; and try newer!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;mid&quot;: 2, &quot;t&quot;: 8, &quot;hi&quot;: 1}, &quot;note&quot;: &quot;8 &gt; 5 → go left.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: &quot;v2&quot;}, &quot;note&quot;: &quot;Loop ends → return \&quot;v2\&quot;!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+class TimeMap:
+    def __init__(self):
+        self.store = {}
+    def set(self, key, value, timestamp):
+        pass
+    def get(self, key, timestamp):
+        pass
+</script><script type="text/plain" class="tests">
+tm = TimeMap()
+tm.set("m", "v1", 1); tm.set("m", "v2", 4); tm.set("m", "v3", 8)
+assert tm.get("m", 5) == "v2" and tm.get("m", 4) == "v2"
+assert tm.get("m", 0) == "" and tm.get("missing", 5) == ""
+</script></div>
+<div data-hints="[&quot;Since timestamps arrive strictly increasing, set() just appends (timestamp, value) to self.store[key] in O(1).&quot;, &quot;In get(key, timestamp), binary-search arr = self.store.get(key, []).&quot;, &quot;Whenever arr[mid][0] &lt;= timestamp, save ans = arr[mid][1] and search right (lo = mid + 1).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Versioned KV Binary Search (get t=5)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)/get&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Map + BS&quot;}, &quot;summary&quot;: &quot;Find the rightmost saved timestamp &lt;= query timestamp.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Key \&quot;m\&quot; versions at timestamps [1, 4, 8, 12]. Query t = 5.&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;window&quot;: [0, 3], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 1, &quot;hi&quot;: 3}, &quot;extra&quot;: &quot;t=4 ≤ 5 (save v2!)&quot;}, {&quot;caption&quot;: &quot;Save candidate v2 and search right half [2..3] for newer ≤ 5.&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;good&quot;: [1], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 2, &quot;mid&quot;: 2, &quot;hi&quot;: 3}, &quot;extra&quot;: &quot;t=8 &gt; 5 → go left&quot;}, {&quot;caption&quot;: &quot;Range exhausted! Best saved candidate is timestamp 4 → \&quot;v2\&quot;.&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;good&quot;: [1], &quot;extra&quot;: &quot;ANSWER = \&quot;v2\&quot;&quot;}, {&quot;caption&quot;: &quot;Every historical query resolves in O(log n) without copying state!&quot;, &quot;items&quot;: [&quot;1:v1&quot;, &quot;4:v2&quot;, &quot;8:v3&quot;, &quot;12:v4&quot;], &quot;good&quot;: [1], &quot;extra&quot;: &quot;DONE · O(log n)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Timestamps arrive in strictly increasing order, so append `(t, val)` in O(1) to `store[key]`. On `get(key, t)`, binary-search the largest saved timestamp `&lt;= t`!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)/get</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Scan backward through saved versions linearly.</p>
+    <pre><code>class TimeMap:
+    def __init__(self): self.store = {}
+    def set(self, key, value, timestamp):
+        self.store.setdefault(key, []).append((timestamp, value))
+    def get(self, key, timestamp):
+        for t, v in reversed(self.store.get(key, [])):
+            if t &lt;= timestamp: return v
+        return &quot;&quot;</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(log n)/get</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Binary search rightmost timestamp &lt;= query in O(log n).</p>
+    <pre><code>class TimeMap:
+    def __init__(self):
+        self.store = {}                 # key -&gt; sorted [(ts, val), ...]
+    def set(self, key, value, timestamp):
+        self.store.setdefault(key, []).append((timestamp, value))
+    def get(self, key, timestamp):
+        arr = self.store.get(key, [])
+        lo, hi, ans = 0, len(arr) - 1, &quot;&quot;
+        while lo &lt;= hi:
+            mid = (lo + hi) // 2
+            if arr[mid][0] &lt;= timestamp:
+                ans = arr[mid][1]       # valid candidate; search newer
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        return ans</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to handle keys that were never set (or timestamps older than the first version) returns None instead of &quot;&quot;!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why does Token Bucket beat Sliding Window Log for high-RPM rate limiters?","o":["Token Bucket uses O(1) memory (2 floats) per tenant instead of storing every timestamp","Sliding Window cannot use deque","Token Bucket skips time checks","Python forbids lists"],"a":0,"e":"Storing (tokens, last_ts) scales to millions of users cleanly."},{"q":"Why use time.monotonic() instead of time.time() for rate-limiter elapsed time?","o":["time.time() can jump backwards on NTP clock syncs, whereas monotonic() never goes backward","monotonic() returns strings","time.time() is O(n)","monotonic() is async-only"],"a":0,"e":"Monotonic clocks prevent negative elapsed-time bugs."},{"q":"Why wrap asyncio.gather() tasks in asyncio.Semaphore(k)?","o":["To cap in-flight concurrency so you don’t exhaust sockets or trigger 429 bans","To run sequentially 1-by-1","To disable async","To sort results"],"a":0,"e":"Bounded concurrency maximizes throughput safely."},{"q":"In TimeMap, why use bisect_right(times[k], ts)?","o":["It finds the first index strictly greater than ts, so i - 1 is the latest timestamp <= ts","It sorts times[k]","It deletes old keys","It is O(1)"],"a":0,"e":"bisect_right gives i such that all elements before i are <= ts."}]'></div>

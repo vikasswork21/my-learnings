@@ -66,6 +66,16 @@
 <tr><td>“Min cost / number of ways / subsequence”</td><td>State + Recurrence + Base Case DP: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Coding Interview Sprint 2 covers the &#x27;big four&#x27; remaining patterns: Trees, Graphs, Heaps, and DP. Don&#x27;t memorize 500 problems—memorize 4 tiny 8-line templates and practice recognizing WHICH template fits!</p>
+  <ul><li>Trees/Graphs level-by-level -&gt; deque + loop for _ in range(len(q)).</li><li>Top K / shortest weighted path -&gt; heapq min-heap.</li><li>Count ways / min cost -&gt; DP table starting from base case 0.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Level-Order (BFS)&quot;, &quot;plain&quot;: &quot;Visiting a binary tree row by row from top to bottom using a queue.&quot;, &quot;ana&quot;: &quot;Reading a family tree one generation at a time.&quot;, &quot;ex&quot;: &quot;Snapshot level_size = len(q) BEFORE looping that row!&quot;}, {&quot;t&quot;: &quot;Template Thinking&quot;, &quot;plain&quot;: &quot;Learning 12 reusable coding skeletons instead of memorizing hundreds of separate answers.&quot;, &quot;ana&quot;: &quot;Learning 4 basic chords to play 100 songs!&quot;, &quot;ex&quot;: &quot;Snapshot len(q) -&gt; pop -&gt; push children.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how BFS processes one row of a Binary Tree:&quot;, &quot;steps&quot;: [&quot;Start queue q = deque([root]) (if root exists)&quot;, &quot;Save row_size = len(q) before popping&quot;, &quot;Pop exactly row_size nodes into current row list&quot;, &quot;Push their left/right children for the next row&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d81-schema">
@@ -182,97 +192,106 @@ def bfs_levels(root_idx: int, children_fn):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Binary Tree Level Order Traversal)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #102 · Binary Tree Level Order Traversal</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #102 · Binary Tree Level Order Traversal" data-diff="Medium" data-xp="20" data-pat="Binary Trees (DFS &amp; BFS)" data-pat-slug="trees"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #102 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/binary-tree-level-order-traversal/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#trees">⚔️ More Binary Trees (DFS &amp; BFS) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: <code>deque</code> BFS, level-size snapshot, index-based tree representation. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Level-Order Traversal on Array-Encoded Trees</b><br>
-Given a binary tree encoded as a level-order list (e.g. <code>[3, 9, 20, None, None, 15, 7]</code>), node at index <code>i</code> has:<br>
-• Left child at <code>2 * i + 1</code> (if <code>&lt; len(tree)</code> and not <code>None</code>)<br>
-• Right child at <code>2 * i + 2</code> (if <code>&lt; len(tree)</code> and not <code>None</code>)<br>
-Run BFS with <code>q = deque([0])</code> and snapshot <code>for _ in range(len(q)):</code> to collect each level’s values in <b>O(n)</b>!<br>
-<b>Interview trigger:</b> “Level-order / zigzag / right-side view of a binary tree” → <code>deque</code> + <code>len(q)</code>!<br>
-<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Level-order BFS traversal">
-<defs><marker id="ad81p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad81p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start q = deque([0]) if tree[0] not None</text><text x="185" y="50" text-anchor="middle" font-size="11.5">empty tree returns []</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Snapshot for _ in range(len(q)):</text><text x="185" y="126" text-anchor="middle" font-size="11.5">pop i, record tree[i], enqueue 2i+1 &amp; 2i+2</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Append level list to out</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>level_order(tree)</code> taking a level-order list (<code>None</code> for missing nodes) and returning a list of lists of values per depth level.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+<div class="gm-topic">
+  <h3>🌳 Topic Masterclass: Binary Trees (DFS &amp; BFS) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A branching hierarchy where every node has a value and at most two children: .left and .right. DFS goes deep down one branch first; BFS visits level by level.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a family tree or folder hierarchy. DFS opens the first folder all the way to the bottom; BFS looks at all folders on Desktop first before opening any of them.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Every node is visited exactly once in O(n) time. Base case &quot;if node is None: return ...&quot; stops recursion cleanly.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>depth/height, mirror/invert, level-order traversal, path sum, lowest common ancestor, serialize tree</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>if not node: return 0 · left = dfs(node.left) · right = dfs(node.right) · deque([root]) for BFS</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>def dfs(node):
+    if node is None:
+        return 0
+    left = dfs(node.left)
+    right = dfs(node.right)
+    return 1 + max(left, right)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return 1 + max(dfs(node.left), dfs(node.right))
+# Missing None base case -&gt; AttributeError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if node is None: return 0
+return 1 + max(dfs(node.left), dfs(node.right))</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>level_order([3, 9, 20, None, None, 15, 7])  # [[3], [9, 20], [15, 7]]</code><br>  <code>level_order([])                              # []</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given the root of a binary tree (TreeNode), return its level-order traversal as a list of lists — one list per depth row from top to bottom.<br>
+  <b>Example 1:</b> <code>level_order(TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))) -&gt; [[3], [9, 20], [15, 7]]</code> <span class="mut">(Snapshot len(queue) at the start of each iteration to group nodes by level.)</span><br>
+  <b>Example 2:</b> <code>level_order(None) -&gt; []</code>
 </div>
-<pre><code>level_order([3, 9, 20, None, None, 15, 7])  # [[3], [9, 20], [15, 7]]
-level_order([])                              # []</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: level_order(3 -&gt; (9, 20 -&gt; (15, 7)))&quot;, &quot;code&quot;: [&quot;while q:&quot;, &quot;    row = []&quot;, &quot;    for _ in range(len(q)):&quot;, &quot;        node = q.popleft(); row.append(node.val)&quot;, &quot;        if node.left: q.append(node.left)&quot;, &quot;        if node.right: q.append(node.right)&quot;, &quot;    levels.append(row)&quot;, &quot;return levels&quot;], &quot;steps&quot;: [{&quot;line&quot;: 6, &quot;vars&quot;: {&quot;row&quot;: [3], &quot;q&quot;: &quot;[9, 20]&quot;}, &quot;note&quot;: &quot;Level 0 emitted: [3].&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;row&quot;: [9, 20], &quot;q&quot;: &quot;[15, 7]&quot;}, &quot;note&quot;: &quot;Level 1 emitted: [9, 20].&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;row&quot;: [15, 7], &quot;q&quot;: &quot;[]&quot;}, &quot;note&quot;: &quot;Level 2 emitted: [15, 7].&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;return&quot;: &quot;[[3],[9,20],[15,7]]&quot;}, &quot;note&quot;: &quot;All rows grouped!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import deque
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
 
-def level_order(tree):
-    pass</script>
-<script type="text/plain" class="tests">assert level_order([3, 9, 20, None, None, 15, 7]) == [[3], [9, 20], [15, 7]], "3 levels"
-assert level_order([1]) == [[1]], "single root"
-assert level_order([1, 2, None, 3]) == [[1], [2], [3]], "left skewed"
-assert level_order([]) == [] and level_order([None]) == [], "empty"</script>
-</div>
+def level_order(root):
+    # BFS with level_size = len(q)
+    pass
+</script><script type="text/plain" class="tests">
+t = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))
+assert level_order(t) == [[3], [9, 20], [15, 7]]
+assert level_order(TreeNode(1)) == [[1]]
+assert level_order(None) == []
+</script></div>
+<div data-hints="[&quot;If root is None, return []. Start q = deque([root]) and levels = [].&quot;, &quot;Each outer loop iteration saves size = len(q) — the exact count of nodes on this row.&quot;, &quot;Pop `size` nodes, append their vals to `row`, and enqueue non-None children.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Level-Order BFS by Row&quot;, &quot;mode&quot;: &quot;tree&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;BFS Queue&quot;}, &quot;summary&quot;: &quot;Snapshot len(queue) per level to cleanly separate row 0, row 1, row 2.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Level 0: queue = [3] (size 1). Emit [3].&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 190, &quot;y&quot;: 44, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;9&quot;, &quot;x&quot;: 115, &quot;y&quot;: 92}, {&quot;id&quot;: &quot;20&quot;, &quot;x&quot;: 265, &quot;y&quot;: 92}, {&quot;id&quot;: &quot;15&quot;, &quot;x&quot;: 215, &quot;y&quot;: 140}, {&quot;id&quot;: &quot;7&quot;, &quot;x&quot;: 315, &quot;y&quot;: 140}], &quot;edges&quot;: [[&quot;3&quot;, &quot;9&quot;], [&quot;3&quot;, &quot;20&quot;], [&quot;20&quot;, &quot;15&quot;], [&quot;20&quot;, &quot;7&quot;]], &quot;stack&quot;: [&quot;3&quot;], &quot;extra&quot;: &quot;out = [[3]]&quot;}, {&quot;caption&quot;: &quot;Level 1: queue = [9, 20] (size 2). Pop both → emit [9, 20].&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 190, &quot;y&quot;: 44, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;9&quot;, &quot;x&quot;: 115, &quot;y&quot;: 92, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;20&quot;, &quot;x&quot;: 265, &quot;y&quot;: 92, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;15&quot;, &quot;x&quot;: 215, &quot;y&quot;: 140}, {&quot;id&quot;: &quot;7&quot;, &quot;x&quot;: 315, &quot;y&quot;: 140}], &quot;edges&quot;: [[&quot;3&quot;, &quot;9&quot;, &quot;act&quot;], [&quot;3&quot;, &quot;20&quot;, &quot;act&quot;], [&quot;20&quot;, &quot;15&quot;], [&quot;20&quot;, &quot;7&quot;]], &quot;stack&quot;: [&quot;9&quot;, &quot;20&quot;], &quot;extra&quot;: &quot;out = [[3],[9,20]]&quot;}, {&quot;caption&quot;: &quot;Level 2: queue = [15, 7] (size 2). Emit [15, 7].&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 190, &quot;y&quot;: 44, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;9&quot;, &quot;x&quot;: 115, &quot;y&quot;: 92, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;20&quot;, &quot;x&quot;: 265, &quot;y&quot;: 92, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;15&quot;, &quot;x&quot;: 215, &quot;y&quot;: 140, &quot;st&quot;: &quot;act&quot;}, {&quot;id&quot;: &quot;7&quot;, &quot;x&quot;: 315, &quot;y&quot;: 140, &quot;st&quot;: &quot;act&quot;}], &quot;edges&quot;: [[&quot;3&quot;, &quot;9&quot;, &quot;good&quot;], [&quot;3&quot;, &quot;20&quot;, &quot;good&quot;], [&quot;20&quot;, &quot;15&quot;, &quot;act&quot;], [&quot;20&quot;, &quot;7&quot;, &quot;act&quot;]], &quot;stack&quot;: [&quot;15&quot;, &quot;7&quot;], &quot;extra&quot;: &quot;out = [[3],[9,20],[15,7]]&quot;}, {&quot;caption&quot;: &quot;Queue empty! All 3 levels captured in exact order.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;3&quot;, &quot;x&quot;: 190, &quot;y&quot;: 44, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;9&quot;, &quot;x&quot;: 115, &quot;y&quot;: 92, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;20&quot;, &quot;x&quot;: 265, &quot;y&quot;: 92, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;15&quot;, &quot;x&quot;: 215, &quot;y&quot;: 140, &quot;st&quot;: &quot;good&quot;}, {&quot;id&quot;: &quot;7&quot;, &quot;x&quot;: 315, &quot;y&quot;: 140, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;3&quot;, &quot;9&quot;, &quot;good&quot;], [&quot;3&quot;, &quot;20&quot;, &quot;good&quot;], [&quot;20&quot;, &quot;15&quot;, &quot;good&quot;], [&quot;20&quot;, &quot;7&quot;, &quot;good&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = [[3],[9,20],[15,7]]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> At the start of every while-loop tick, `level_size = len(q)` tells you the exact number of nodes on the current level. Pop exactly that many and enqueue their children for the next level!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>DFS passing depth index and appending to levels[depth].</p>
+    <pre><code>class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
+def level_order(root):
+    levels = []
+    def dfs(n, d):
+        if not n: return
+        if d == len(levels): levels.append([])
+        levels[d].append(n.val)
+        dfs(n.left, d + 1); dfs(n.right, d + 1)
+    dfs(root, 0)
+    return levels</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>BFS queue snapshots each row size naturally.</p>
+    <pre><code>from collections import deque
 
-<details><summary>💡 Hint</summary>If <code>not tree or tree[0] is None: return []</code>. Use <code>q = deque([0])</code>. In each <code>while q:</code> iteration, loop <code>for _ in range(len(q)):</code>, pop <code>i</code>, append <code>tree[i]</code>, and enqueue <code>2*i + 1</code> / <code>2*i + 2</code> if in bounds and not <code>None</code>.</details>
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val; self.left = left; self.right = right
 
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>from collections import deque
-
-def level_order(tree):
-    if not tree or tree[0] is None:
-        return []
-    n = len(tree)
-    q = deque([0])
-    out = []
+def level_order(root):
+    if not root: return []
+    q, levels = deque([root]), []
     while q:
-        level = []
-        for _ in range(len(q)):
-            i = q.popleft()
-            level.append(tree[i])
-            for ch in (2 * i + 1, 2 * i + 2):
-                if ch &lt; n and tree[ch] is not None:
-                    q.append(ch)
-        out.append(level)
-    return out</code></pre>
-<ol>
-<li><b><code>for ch in (2 * i + 1, 2 * i + 2)</code></b> handles left and right children uniformly without duplicating bounds checks.</li>
-<li><b><code>len(q)</code> snapshot</b> isolates each tree depth cleanly.</li>
-<li><b>Cost:</b> O(n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: level_order([3,9,20,None,None,15,7])">
-<defs><marker id="ad81t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad81t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Depth 0: len(q)=1 → pop 0(3), push 1, 2</text><text x="185" y="46" text-anchor="middle" font-size="11.5">out = [[3]]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Depth 1: len(q)=2 → pop 1(9), 2(20) → push 5, 6</text><text x="185" y="114" text-anchor="middle" font-size="11.5">out = [[3], [9, 20]]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Depth 2: len(q)=2 → pop 5(15), 6(7)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [[3], [9, 20], [15, 7]]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
-</div>
+        row = []
+        for _ in range(len(q)):         # freeze current level width
+            node = q.popleft()
+            row.append(node.val)
+            if node.left: q.append(node.left)
+            if node.right: q.append(node.right)
+        levels.append(row)
+    return levels</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting the inner `for _ in range(len(q))` loop merges every depth into one flat list instead of rows!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use deque.popleft() instead of list.pop(0) in BFS?","o":["list.pop(0) is O(n) due to shifting, making BFS O(n²), while deque.popleft() is O(1)","deque is sorted","list has no pop method","deque uses zero memory"],"a":0,"e":"Always use collections.deque for O(1) FIFO queue operations."},{"q":"Why snapshot len(q) at the start of each level-order BFS iteration?","o":["So children appended during the loop aren’t mixed into the current depth level","To double queue size","To sort levels","To skip None nodes"],"a":0,"e":"Freezing the loop count to len(q) groups each depth cleanly."},{"q":"Why add a tie-breaker index (score, idx, dict_item) when pushing dicts into heapq?","o":["If two scores tie, Python tries to compare dicts with < and raises TypeError","heapq forbids tuples","To make pop O(n)","To sort descending"],"a":0,"e":"An integer tie-breaker prevents Python from comparing non-orderable dicts."},{"q":"What should you state aloud before coding any DP solution in an interview?","o":["The meaning of dp[i], the recurrence relation, and the base cases","Only variable names","The final answer","Only Big-O space"],"a":0,"e":"Confirming your state and recurrence early prevents off-by-one bugs."}]'></div>

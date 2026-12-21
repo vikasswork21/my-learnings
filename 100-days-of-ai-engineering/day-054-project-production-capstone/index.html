@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 49–53. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-02-07" data-to="2027-02-11" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 7 hardens your capstone into something a real company could actually deploy: security guardrails, PII redaction, rate limits, fallback routing, tracing, CI eval gates, and clear runbooks!</p>
+  <ul><li>Every step in your capstone pipeline has clear prerequisites (DAG — no circular loops!).</li><li>Run automated red-team + accuracy checks before tagging a release.</li><li>Make sure ONE broken component degrades gracefully instead of bringing the whole app down.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;DAG&quot;, &quot;plain&quot;: &quot;Directed Acyclic Graph — a flowchart of steps with arrows and ZERO loops.&quot;, &quot;ana&quot;: &quot;A cooking recipe moving strictly forward from prep -&gt; cook -&gt; serve.&quot;, &quot;ex&quot;: &quot;Ingest -&gt; Embed -&gt; Index -&gt; Serve.&quot;}, {&quot;t&quot;: &quot;Runbook&quot;, &quot;plain&quot;: &quot;A short checklist telling engineers exactly what to do when an alert fires at 2 AM.&quot;, &quot;ana&quot;: &quot;Like a pilot&#x27;s emergency checklist laminated in the cockpit.&quot;, &quot;ex&quot;: &quot;&#x27;If 429 spike: flip feature flag fallback_model=true.&#x27;&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 7&#x27;s production-hardening checklist:&quot;, &quot;steps&quot;: [&quot;Add auth, rate limiting &amp; PII redaction gateway&quot;, &quot;Wire tracing, cost dashboards &amp; p95 alerts&quot;, &quot;Add backup model fallback &amp; circuit breaker&quot;, &quot;Run CI eval gate + red-team regression suite&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 7: Production-Hardened Capstone Architecture</h2>
 <div class="box key"><b>Goal.</b> Assemble an enterprise-grade AI gateway service featuring: (1) pre-egress PII/DLP scrubbing, (2) bounded concurrency backpressure (<code>429 Retry-After</code>), (3) primary → backup region model failover, (4) per-request unit-cost logging + <code>/feedback</code> flywheel capture, and (5) a red-team attack suite.</div>
@@ -155,101 +165,101 @@ async def chat(prompt: str):
 <li><b>Red-team gauntlet:</b> Attacks every PR automatically — <i>Red-team CI</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question (with today’s DSA: Topological Sort / Kahn’s Algorithm)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #802 · Find Eventual Safe States</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #802 · Find Eventual Safe States" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #802 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-eventual-safe-states/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: DAG in-degree counting, BFS queue, cycle detection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Topological Sort (Kahn’s Algorithm)</b><br>
-<b>When do you use Topological Sort?</b> Whenever tasks have prerequisite dependencies (e.g., <code>[DLP, Cache, Retrieval, LLM, Audit]</code> or LangGraph/Airflow DAG steps) and you need a valid execution order—or to detect a dependency cycle!<br>
-<b>How Kahn’s Algorithm works in O(V + E):</b><br>
-1. Build adjacency list <code>adj[u]</code> and <code>indegree[v]</code> count for every task.<br>
-2. Push all tasks with <code>indegree == 0</code> (no unmet prerequisites) into a <code>deque</code>.<br>
-3. Pop <code>u</code>, append to <code>order</code>, and decrement <code>indegree[v]</code> for each neighbor <code>v</code>; whenever <code>indegree[v] == 0</code>, push <code>v</code>.<br>
-If <code>len(order) &lt; n</code>, a cycle exists (impossible)!<br>
-<b>Interview trigger:</b> “Schedule tasks with prerequisites / detect cycle in DAG” → Kahn’s Topological Sort!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Kahn's topological sort">
-<defs><marker id="ad54p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad54p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Build adj + indegree[0..n-1]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">edge (pre → task) increments indegree[task]</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Enqueue all tasks with indegree == 0</text><text x="185" y="126" text-anchor="middle" font-size="11.5">ready to run immediately</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Pop u → decrement neighbor indegrees</text><text x="185" y="202" text-anchor="middle" font-size="11.5">if len(order) &lt; n → cycle → return []</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>execution_order(num_tasks, deps)</code> where tasks are <code>0 .. num_tasks - 1</code> and each pair <code>[a, b]</code> in <code>deps</code> means task <code>a</code> must run <b>before</b> task <code>b</code>. Return a valid topological order list (break ties by smallest task ID using a min-heap or sorted queue for determinism, or standard BFS when unique). Return <code>[]</code> if a cycle makes completion impossible.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # [0, 1, 2, 3]</code><br>  <code>execution_order(2, [[0, 1], [1, 0]])                  # [] (cycle!)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a directed graph as adjacency list `graph` (where graph[i] lists outgoing edges from node i), return a sorted list of all safe nodes — nodes from which every path ends at a terminal node (no cycles).<br>
+  <b>Example 1:</b> <code>eventual_safe_nodes([[1,2],[2,3],[5],[0],[5],[],[]]) -&gt; [2, 4, 5, 6]</code> <span class="mut">(Nodes 0, 1, 3 can enter cycle 0→1→3→0; all others always reach terminal 5 or 6.)</span><br>
+  <b>Example 2:</b> <code>eventual_safe_nodes([[],[0]]) -&gt; [0, 1]</code>
 </div>
-<pre><code>execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]])  # [0, 1, 2, 3]
-execution_order(2, [[0, 1], [1, 0]])                  # [] (cycle!)</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: eventual_safe_nodes([[1,2],[0],[]])&quot;, &quot;code&quot;: [&quot;q = deque(i for i in range(n) if outdeg[i] == 0)&quot;, &quot;safe = []&quot;, &quot;while q:&quot;, &quot;    v = q.popleft(); safe.append(v)&quot;, &quot;    for u in rev[v]:&quot;, &quot;        outdeg[u] -= 1&quot;, &quot;        if outdeg[u] == 0: q.append(u)&quot;, &quot;return sorted(safe)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;outdeg&quot;: [2, 1, 0], &quot;q&quot;: [2]}, &quot;note&quot;: &quot;Node 2 is terminal (safe!).&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;v&quot;: 2, &quot;outdeg&quot;: [1, 1, 0]}, &quot;note&quot;: &quot;Peel 2 → node 0 drops to outdeg 1 (still reaches cycle).&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;return&quot;: [2]}, &quot;note&quot;: &quot;Cycle 0↔1 stuck → only [2] is safe!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+from collections import deque
 
-<div data-run>
-<script type="text/plain" class="starter">import heapq
+def eventual_safe_nodes(graph):
+    # Reverse edges and peel terminal nodes using Kahn's topological sort
+    pass
+</script><script type="text/plain" class="tests">
+assert eventual_safe_nodes([[1,2],[2,3],[5],[0],[5],[],[]]) == [2, 4, 5, 6]
+assert eventual_safe_nodes([[],[0]]) == [0, 1]
+assert eventual_safe_nodes([[1],[0]]) == []
+</script></div>
+<div data-hints="[&quot;Build reversed graph rev[v].append(u) and track outdeg[u] = len(graph[u]).&quot;, &quot;Enqueue every terminal node (outdeg == 0).&quot;, &quot;Pop safe node v; for each predecessor u in rev[v], decrement outdeg[u] and enqueue u if outdeg[u] == 0.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Safe DAG Nodes (Reverse Topo)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Topo Sort&quot;}, &quot;summary&quot;: &quot;Terminal nodes are safe; peel inward toward any node that only points to safe nodes.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Node D has out-degree 0 (safe!). Nodes B↔C form a loop.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;B&quot;]], &quot;stack&quot;: [&quot;D&quot;], &quot;extra&quot;: &quot;safe = {D}&quot;}, {&quot;caption&quot;: &quot;Peel D: A still has edge to B (not safe yet).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;out:1&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;B&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;queue empty!&quot;}, {&quot;caption&quot;: &quot;B and C wait on each other forever — neither reaches out-degree 0.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;risk&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;loop&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;loop&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;B&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;cycle traps A,B,C&quot;}, {&quot;caption&quot;: &quot;Only node D is guaranteed safe → return [D]!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;B&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;ANSWER = [D]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Reverse all edges! Terminal nodes now have in-degree 0. Run Kahn’s BFS to peel off every node whose paths all safely terminate.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>3-color DFS marks nodes safe only when every outgoing branch is safe.</p>
+    <pre><code>def eventual_safe_nodes(graph):
+    n = len(graph); state = [0] * n
+    def safe(u):
+        if state[u]: return state[u] == 2
+        state[u] = 1
+        if all(safe(v) for v in graph[u]):
+            state[u] = 2; return True
+        return False
+    return [i for i in range(n) if safe(i)]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <p>Reverse-edge Kahn’s BFS peels off every guaranteed-terminating node cleanly.</p>
+    <pre><code>from collections import deque
 
-def execution_order(num_tasks, deps):
-    pass</script>
-<script type="text/plain" class="tests">assert execution_order(4, [[0, 1], [0, 2], [1, 3], [2, 3]]) == [0, 1, 2, 3], "diamond DAG"
-assert execution_order(2, [[0, 1], [1, 0]]) == [], "cycle returns empty"
-assert execution_order(3, []) == [0, 1, 2], "no deps"
-assert execution_order(0, []) == [], "zero tasks"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Build <code>adj = [[] for _ in range(num_tasks)]</code> and <code>indeg = [0] * num_tasks</code>. For each <code>a, b</code> in <code>deps</code>, append <code>b</code> to <code>adj[a]</code> and increment <code>indeg[b]</code>. Push all <code>i</code> with <code>indeg[i] == 0</code> into a min-heap <code>h</code>, pop smallest, decrement neighbors, and push newly-zero neighbors.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>import heapq
-
-def execution_order(num_tasks, deps):
-    adj = [[] for _ in range(num_tasks)]
-    indeg = [0] * num_tasks
-    for a, b in deps:
-        adj[a].append(b)
-        indeg[b] += 1
-
-    heap = [i for i in range(num_tasks) if indeg[i] == 0]
-    heapq.heapify(heap)
-    order = []
-    while heap:
-        u = heapq.heappop(heap)
-        order.append(u)
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                heapq.heappush(heap, v)
-    return order if len(order) == num_tasks else []</code></pre>
-<ol>
-<li><b>Min-heap tie-breaking</b> ensures deterministic lexicographically smallest topological order.</li>
-<li><b>Cycle check</b> <code>len(order) == num_tasks</code> catches deadlocks automatically.</li>
-<li><b>Cost:</b> O((V + E) log V) time (or O(V + E) with a plain <code>deque</code>), O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: Kahn's algorithm">
-<defs><marker id="ad54t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad54t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">indeg = [0, 1, 1, 2] → heap = [0]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">pop 0 → unlock 1 and 2 → heap = [1, 2]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pop 1 → indeg[3]=1; pop 2 → indeg[3]=0</text><text x="185" y="114" text-anchor="middle" font-size="11.5">push 3 onto heap</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">pop 3 → order = [0, 1, 2, 3]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">len(order) == 4 → valid DAG!</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+def eventual_safe_nodes(graph):
+    n = len(graph)
+    rev = [[] for _ in range(n)]
+    outdeg = [0] * n
+    for u, nbrs in enumerate(graph):
+        outdeg[u] = len(nbrs)
+        for v in nbrs:
+            rev[v].append(u)            # reverse edge direction
+    q = deque(i for i in range(n) if outdeg[i] == 0)
+    safe = []
+    while q:
+        v = q.popleft()
+        safe.append(v)
+        for u in rev[v]:
+            outdeg[u] -= 1
+            if outdeg[u] == 0: q.append(u)
+    return sorted(safe)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to sort `safe` at the end fails order checks because BFS peels nodes by distance from terminals, not by node index!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why run DLP/PII redaction before both external LLM calls AND trace logging?","o":["So sensitive user data never leaks into third-party APIs or internal telemetry logs","To double token counts","To disable caching","To skip authentication"],"a":0,"e":"Scrubbing at ingress protects both external egress and internal observability stores."},{"q":"What HTTP status and header should bounded backpressure return when overloaded?","o":["200 OK","429 Too Many Requests with Retry-After","301 Redirect","404 Not Found"],"a":1,"e":"429 + Retry-After tells clients to back off cleanly instead of crashing workers."},{"q":"Why test region failover and red-team attacks in pytest/CI?","o":["To verify resilience and Attack Success Rate deterministically before deploying","Because production never fails","To avoid writing unit tests","To disable circuit breakers"],"a":0,"e":"Simulated outages and attack suites catch regressions on every PR."},{"q":"In Kahn’s topological sort, how do you detect a dependency cycle?","o":["indegree starts at 1","len(order) < num_tasks when the queue/heap empties","The graph has > 2 edges","The heap overflows"],"a":1,"e":"Nodes inside a cycle never reach indegree 0, leaving fewer than num_tasks in order."}]'></div>

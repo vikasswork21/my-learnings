@@ -26,6 +26,16 @@
 <li>Review Week 14 Final 5 Technical + 1 HR Q&amp;As below and prep 3 reverse-interview questions (20 min)</li>
 </ul>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Final Interview Prep! Take a deep breath—you don&#x27;t need to know EVERY fact in AI. Speak clearly, think out loud, admit what you don&#x27;t know, and connect answers back to REAL things you built across these 100 days!</p>
+  <ul><li>Rapid-fire check: RAG vs fine-tune? Temperature 0 vs 0.8? p50 vs p95? ACLs before RAG? Pass@1 vs pass^k?</li><li>Short confident answers beat rambling 6-minute monologues.</li><li>Word Search combines grid DFS + backtracking (mark visited temporarily, restore on return!).</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;In-Place Backtrack Mark&quot;, &quot;plain&quot;: &quot;Temporarily replacing grid[r][c] with &#x27;#&#x27; while exploring so you don&#x27;t reuse the same cell twice, then restoring it afterward!&quot;, &quot;ana&quot;: &quot;Putting a chalk X on a tile while walking, wiping it off on your way back.&quot;, &quot;ex&quot;: &quot;Saves allocating a separate visited set.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to answer ANY rapid-fire interview question cleanly:&quot;, &quot;steps&quot;: [&quot;Give the 1-sentence direct answer first&quot;, &quot;Add a simple everyday analogy or mechanism&quot;, &quot;Share 1 concrete trade-off or pitfall to watch for&quot;, &quot;Offer a quick example from a project you built&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-loop">
@@ -187,101 +197,93 @@ QUESTIONS = [
 <details><summary>Model structure (STAR / Pitch method)</summary><b>Core Pitch:</b> Over the past 100 days I’ve built and shipped 12 production-minded AI systems—from pre-ACL hybrid &amp; GraphRAG, MCP/A2A agent meshes, and vLLM/QLoRA/GRPO pipelines to DLP-scrubbed, chaos-tested gateways—always anchored in deterministic evals, unit economics, and clean Python. What excites me about your team is [specific product/scale challenge], and I’d love to bring that same eval-first, production-hardened discipline to ship reliable AI features fast.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Word Search Grid Backtracking)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #79 · Word Search</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #79 · Word Search" data-diff="Medium" data-xp="20" data-pat="Recursion &amp; Backtracking" data-pat-slug="recursion-backtracking"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #79 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/word-search/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#recursion-backtracking">⚔️ More Recursion &amp; Backtracking Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: 2D grid DFS backtracking with in-place visited marking. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Word Search in a 2D Grid (DFS Backtracking)</b><br>
-Search whether <code>word</code> can be formed by sequentially adjacent (up/down/left/right) cells without reusing the same cell twice.<br>
-At cell <code>(r, c)</code> matching <code>word[idx]</code>:<br>
-1. Temporarily mark <code>board[r][c] = "#"</code> (visited on current path).<br>
-2. Recurse on 4 neighbors for <code>idx + 1</code>.<br>
-3. <b>Restore</b> <code>board[r][c] = ch</code> on backtrack so other paths can use it!<br>
-<b>Interview trigger:</b> “Find word in 2D character grid without reusing cells” → Grid DFS + In-Place Restore!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Word Search grid backtracking">
-<defs><marker id="ad97p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad97p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Start dfs(r, c, 0) where board[r][c]==word[0]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if idx == len(word): return True</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Mark board[r][c] = "#" &amp; check 4 neighbors</text><text x="185" y="126" text-anchor="middle" font-size="11.5">prevents reusing the same cell</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Restore board[r][c] = tmp on backtrack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(R·C · 3^L) time, O(L) recursion space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>exist_word(board, word)</code> returning <code>True</code> if <code>word</code> exists in the 2D character grid <code>board</code> via horizontal/vertical steps without reusing cells, else <code>False</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🔁 Topic Masterclass: Recursion &amp; Backtracking (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Explore all possible choices like a tree: CHOOSE an option, EXPLORE deeper with recursion, then UN-CHOOSE (pop) it to try the next option.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like solving a maze with chalk. Pick a tunnel, draw a line as you walk, and if you hit a dead end, step back to the fork, erase your last mark, and try another tunnel.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Avoid copying the whole path list on every call by mutating one path list and popping on return (saving a copy only when saving a final answer).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>generate all subsets, permutations, combinations, balanced parentheses, word search in grid, N-queens</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>path.append(choice) -&gt; backtrack(...) -&gt; path.pop() -&gt; res.append(path[:])</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>def backtrack(start, path):
+    res.append(path[:])  # save COPY!
+    for i in range(start, len(nums)):
+        path.append(nums[i])
+        backtrack(i + 1, path)
+        path.pop()  # undo choice</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>res.append(path)  # Saves reference; ends up empty!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>res.append(path[:])  # Always save a COPY!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>exist_word([[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;E&quot;],[&quot;S&quot;,&quot;F&quot;,&quot;C&quot;,&quot;S&quot;],[&quot;A&quot;,&quot;D&quot;,&quot;E&quot;,&quot;E&quot;]], &quot;ABCCED&quot;)  # True</code><br>  <code>exist_word([[&quot;A&quot;,&quot;B&quot;],[&quot;C&quot;,&quot;D&quot;]], &quot;ABDC&quot;)                                     # True</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a 2D grid of letters `board` and string `word`, return True if `word` exists along a path of horizontally/vertically adjacent cells (each cell used at most once).<br>
+  <b>Example 1:</b> <code>exist([[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;E&quot;],[&quot;S&quot;,&quot;F&quot;,&quot;C&quot;,&quot;S&quot;],[&quot;A&quot;,&quot;D&quot;,&quot;E&quot;,&quot;E&quot;]], &quot;ABCCED&quot;) -&gt; True</code> <span class="mut">(Temporarily mark visited cell &quot;#&quot; and restore its original letter on backtrack.)</span><br>
+  <b>Example 2:</b> <code>exist([[&quot;A&quot;,&quot;B&quot;],[&quot;C&quot;,&quot;D&quot;]], &quot;ABCB&quot;) -&gt; False</code>
 </div>
-<pre><code>exist_word([["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "ABCCED")  # True
-exist_word([["A","B"],["C","D"]], "ABDC")                                     # True</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def exist_word(board, word):
-    pass</script>
-<script type="text/plain" class="tests">b = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
-assert exist_word([r[:] for r in b], "ABCCED") is True, "found"
-assert exist_word([r[:] for r in b], "SEE") is True, "bottom right"
-assert exist_word([r[:] for r in b], "ABCB") is False, "cannot reuse cell"
-assert exist_word([], "A") is False, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Copy or restore <code>board</code> cleanly. In <code>dfs(r, c, idx)</code>: if <code>idx == len(word): return True</code>; check bounds and <code>board[r][c] == word[idx]</code>; save <code>tmp = board[r][c]</code>, set <code>board[r][c] = "#"</code>, check <code>any(dfs(r+dr, c+dc, idx+1) for dr, dc in ...)</code>, then restore <code>board[r][c] = tmp</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>def exist_word(board, word):
-    if not word:
-        return True
-    if not board or not board[0]:
-        return False
+<div data-trace="{&quot;title&quot;: &quot;Trace: exist([[\&quot;A\&quot;,\&quot;B\&quot;],[\&quot;C\&quot;,\&quot;D\&quot;]], \&quot;ABD\&quot;)&quot;, &quot;code&quot;: [&quot;if i == len(word): return True&quot;, &quot;if out_of_bounds or b[r][c] != word[i]: return False&quot;, &quot;tmp, b[r][c] = b[r][c], \&quot;#\&quot;&quot;, &quot;found = any(dfs(r+dr, c+dc, i+1) for dr, dc in DIRS)&quot;, &quot;b[r][c] = tmp&quot;, &quot;return found&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;pos&quot;: &quot;(0,0)&quot;, &quot;ch&quot;: &quot;A&quot;, &quot;i&quot;: 0}, &quot;note&quot;: &quot;Matched \&quot;A\&quot;, mark visited.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;pos&quot;: &quot;(0,1)&quot;, &quot;ch&quot;: &quot;B&quot;, &quot;i&quot;: 1}, &quot;note&quot;: &quot;Matched \&quot;B\&quot;, mark visited.&quot;}, {&quot;line&quot;: 0, &quot;vars&quot;: {&quot;pos&quot;: &quot;(1,1)&quot;, &quot;ch&quot;: &quot;D&quot;, &quot;return&quot;: true}, &quot;note&quot;: &quot;Matched \&quot;D\&quot; → Word Found!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def exist(board, word):
+    # Backtracking DFS marking visited cell "#" then restoring
+    pass
+</script><script type="text/plain" class="tests">
+b = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+assert exist(b, "ABCCED") is True
+assert exist(b, "SEE") is True
+assert exist(b, "ABCB") is False
+</script></div>
+<div data-hints="[&quot;Try launching dfs(r, c, 0) from every cell in the grid.&quot;, &quot;Base case: if idx == len(word) return True. Reject out-of-bounds or board[r][c] != word[idx].&quot;, &quot;Save tmp = board[r][c], set board[r][c] = \&quot;#\&quot;, check all 4 neighbors, then restore board[r][c] = tmp!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Grid Word Search Backtracking (\&quot;AB\&quot;)&quot;, &quot;mode&quot;: &quot;backtrack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(m·n·3ᴸ)&quot;, &quot;space&quot;: &quot;O(L)&quot;, &quot;approach&quot;: &quot;DFS Backtrack&quot;}, &quot;summary&quot;: &quot;Mark visited cell on entry; undo mark on backtrack so other paths can reuse it.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start matching word=\&quot;ABC\&quot; at cell A (0,0). Mark visited.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;X&quot;, &quot;C&quot;], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;A&quot;], &quot;extra&quot;: &quot;need \&quot;B\&quot;&quot;}, {&quot;caption&quot;: &quot;Try neighbor X → mismatch! Immediately backtrack.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;X&quot;, &quot;C&quot;], &quot;good&quot;: [0], &quot;bad&quot;: [2], &quot;stack&quot;: [&quot;A&quot;], &quot;extra&quot;: &quot;prune X&quot;}, {&quot;caption&quot;: &quot;Try neighbor B → MATCH! Mark visited, now need \&quot;C\&quot;.&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;X&quot;, &quot;C&quot;], &quot;good&quot;: [0, 1], &quot;stack&quot;: [&quot;A&quot;, &quot;B&quot;], &quot;extra&quot;: &quot;need \&quot;C\&quot;&quot;}, {&quot;caption&quot;: &quot;Neighbor C matches last letter → return True!&quot;, &quot;items&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;X&quot;, &quot;C&quot;], &quot;good&quot;: [0, 1, 3], &quot;stack&quot;: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Try starting at any cell matching `word[0]`. Temporarily overwrite `board[r][c] = &quot;#&quot;` so the current path never reuses a cell, recurse in 4 directions, and restore the original letter when returning!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(R·C·3ᴸ)</span><span class="pill pill-space">Space: O(L)</span></div>
+    <p>Backtracking DFS using an explicit visited set.</p>
+    <pre><code>def exist(board, word):
     R, C = len(board), len(board[0])
-
+    def dfs(r, c, i, seen):
+        if i == len(word): return True
+        if not (0 &lt;= r &lt; R and 0 &lt;= c &lt; C) or (r, c) in seen or board[r][c] != word[i]: return False
+        seen.add((r, c))
+        ok = any(dfs(r+dr, c+dc, i+1, seen) for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)))
+        seen.remove((r, c)); return ok
+    return any(dfs(r, c, 0, set()) for r in range(R) for c in range(C))</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(R·C·3ᴸ)</span><span class="pill pill-space">Space: O(L)</span></div>
+    <p>In-place sentinel marking avoids hash-set allocation on every step.</p>
+    <pre><code>def exist(board, word):
+    R, C = len(board), len(board[0])
     def dfs(r, c, i):
-        if i == len(word):
-            return True
+        if i == len(word): return True
         if not (0 &lt;= r &lt; R and 0 &lt;= c &lt; C) or board[r][c] != word[i]:
             return False
         tmp = board[r][c]
-        board[r][c] = "#"
-        found = any(dfs(r + dr, c + dc, i + 1) for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)))
-        board[r][c] = tmp
+        board[r][c] = &quot;#&quot;               # mark cell used on current path
+        found = (dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1) or
+                 dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))
+        board[r][c] = tmp               # restore so other paths can reuse it
         return found
-
     return any(dfs(r, c, 0) for r in range(R) for c in range(C))</code></pre>
-<ol>
-<li><b>In-place <code>"#"</code> + restore</b> avoids allocating a <code>visited</code> set on every DFS path.</li>
-<li><b><code>any(...)</code> short-circuits</b> immediately once a valid path is found.</li>
-<li><b>Cost:</b> O(R · C · 3^L) time (where L = len(word)), O(L) stack space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: exist_word(..., 'ABCCED')">
-<defs><marker id="ad97t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad97t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">(0,0)'A' → (0,1)'B' → (0,2)'C' → (1,2)'C'</text><text x="185" y="46" text-anchor="middle" font-size="11.5">visited cells temporarily marked "#"</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">(2,2)'E' → (2,1)'D' → i == 6 == len(word)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">returns True!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Restores "#" back to original chars</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(R · C · 3^L) time, O(L) space</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to restore `board[r][c] = tmp` after a dead-end branch permanently hides that letter from later starting cells!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
-<div class="quiz" data-q='[{"q":"Why run a full timed dress rehearsal before real AI Engineer onsite loops?","o":["Pacing under 20-min coding and 45-min design clocks is a skill that requires timed practice","To memorize answers word for word","To skip portfolio links","To avoid behavioral prep"],"a":0,"e":"Timed practice prevents running out of time during coding traces or design deep-dives."},{"q":"How should you anchor theoretical ML/system answers in interviews?","o":["Tie them directly to metrics and trade-offs from systems you actually built","Quote Wikipedia definitions only","Avoid mentioning numbers","Say 'we' for everything"],"a":0,"e":"Concrete project proof makes answers credible and memorable."},{"q":"What do high-signal reverse-interview questions ask about?","o":["Eval harnesses, latency/cost bottlenecks, and deployment/incident practices","Only free lunch","Stock ticker only","No questions at all"],"a":0,"e":"Engineering-focused questions signal Staff-level production curiosity."},{"q":"In Word Search DFS, why restore `board[r][c] = tmp` after exploring neighbors?","o":["So other candidate paths starting from different cells can still use that cell","To sort the grid","To double memory","Python requires restoring grids"],"a":0,"e":"Backtracking unmarks the cell only for the current path when returning."}]'></div>
+<div class="quiz" data-q='[{"q":"Why run a full timed dress rehearsal before real AI Engineer onsite loops?","o":["Pacing under 20-min coding and 45-min design clocks is a skill that requires timed practice","To memorize answers word for word","To skip portfolio links","To avoid behavioral prep"],"a":0,"e":"Timed practice prevents running out of time during coding traces or design deep-dives."},{"q":"How should you anchor theoretical ML/system answers in interviews?","o":["Tie them directly to metrics and trade-offs from systems you actually built","Quote Wikipedia definitions only","Avoid mentioning numbers","Say &#39;we&#39; for everything"],"a":0,"e":"Concrete project proof makes answers credible and memorable."},{"q":"What do high-signal reverse-interview questions ask about?","o":["Eval harnesses, latency/cost bottlenecks, and deployment/incident practices","Only free lunch","Stock ticker only","No questions at all"],"a":0,"e":"Engineering-focused questions signal Staff-level production curiosity."},{"q":"In Word Search DFS, why restore `board[r][c] = tmp` after exploring neighbors?","o":["So other candidate paths starting from different cells can still use that cell","To sort the grid","To double memory","Python requires restoring grids"],"a":0,"e":"Backtracking unmarks the cell only for the current path when returning."}]'></div>
 
 <hr class="sec-sep">
 <h2>Outcome check</h2>

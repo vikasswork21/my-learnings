@@ -63,6 +63,16 @@
   <div class="svg-lab-note" id="p58-note">Make a prediction above, or toggle <b>Raw Stuffing</b> vs. <b>Offload + Compact</b> and drag the Turn slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Even with a 1-million-token context window, dumping EVERYTHING in makes models slower, pricier, and dumber (&#x27;context rot&#x27;). Context Engineering is the art of feeding the RIGHT compact facts at the RIGHT moment!</p>
+  <ul><li>Compaction = summarizing old resolved turns while keeping exact decisions and IDs intact.</li><li>Keep long-term user memories OUTSIDE the prompt (in a DB) and fetch only what matters right now.</li><li>Drop huge raw tool outputs after extracting the 3 key lines you actually need.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Context Engineering&quot;, &quot;plain&quot;: &quot;Carefully curating what enters the model&#x27;s limited attention budget on every single turn.&quot;, &quot;ana&quot;: &quot;Packing only the tools you need for today&#x27;s hike instead of carrying your whole garage.&quot;, &quot;ex&quot;: &quot;System rules + compact memory + top 5 facts + latest question.&quot;}, {&quot;t&quot;: &quot;Compaction&quot;, &quot;plain&quot;: &quot;Periodically compressing older conversation history into a short structured summary.&quot;, &quot;ana&quot;: &quot;Writing 5 bullet meeting notes instead of forwarding a 400-message chat log.&quot;, &quot;ex&quot;: &quot;Triggers when history hits 70% of window limit.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps of Context Compaction:&quot;, &quot;steps&quot;: [&quot;Detect token usage crossing threshold (e.g. 70%)&quot;, &quot;Keep latest few turns verbatim (recent clarity)&quot;, &quot;Summarize older turns preserving key facts/IDs&quot;, &quot;Verify final prompt fits cleanly with output reserve&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-p58-flow">
@@ -162,89 +172,87 @@ def compact_history(messages: list, keep_last: int = 6) -&gt; list:
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Merge Intervals)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Greedy & Intervals · Sort + Single Pass (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #57 · Insert Interval</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #57 · Insert Interval" data-diff="Medium" data-xp="20" data-pat="Greedy &amp; Intervals" data-pat-slug="greedy-intervals"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #57 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/insert-interval/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#greedy-intervals">⚔️ More Greedy &amp; Intervals Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: interval sorting, greedy overlap merging. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Merge Intervals (Sort + Greedy Merge)</b><br>
-<b>Why Merge Intervals?</b> When compacting overlapping memory spans, timestamped audio chunks, or GPU reservation windows, you sort intervals by <code>start</code> and merge any interval whose <code>start &lt;= last_end</code>!<br>
-<b>How it works in O(n log n):</b><br>
-1. Sort intervals by start time: <code>intervals.sort(key=lambda x: x[0])</code>.<br>
-2. Start <code>merged = [intervals[0][:]]</code>.<br>
-3. For each <code>[s, e]</code>: if <code>s &lt;= merged[-1][1]</code>, extend <code>merged[-1][1] = max(merged[-1][1], e)</code>; else append <code>[s, e]</code>.<br>
-<b>Interview trigger:</b> “Merge overlapping intervals / consolidate time ranges” → Sort by Start + Greedy Merge!<br>
-<b>Under the Hood (Python):</b> In Python, <code>list.sort()</code> and <code>sorted()</code> use <b>Timsort</b> (a hybrid merge+insertion sort) in <b>O(n log n)</b> worst-case time, and it is <b>stable</b> (preserves original order on ties). Sorting by index or end-time unlocks single-pass greedy decisions.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Merge overlapping intervals">
-<defs><marker id="ad58p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad58p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Sort intervals by start time</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(n log n) puts overlapping spans adjacent</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Overlap if s &lt;= merged[-1][1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">update end = max(merged[-1][1], e)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Disjoint? append new [s, e]</text><text x="185" y="202" text-anchor="middle" font-size="11.5">returns non-overlapping sorted list</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>merge_intervals(intervals)</code> that takes a list of closed intervals <code>[start, end]</code> (e.g., <code>[[1, 3], [2, 6], [8, 10]]</code>) and returns a sorted list of merged non-overlapping intervals. Return <code>[]</code> if empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sort the items by the key that makes the locally optimal choice safe (e.g., end time for intervals, probability descending for Top-p), then scan once in <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>📅 Topic Masterclass: Greedy &amp; Intervals (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Sort items smartly first (often by start or end time), then make the single best local choice at each step without looking back.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like packing meetings into a calendar. Always pick the meeting that finishes EARLIEST so your afternoon stays as free as possible for more meetings.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: trying every combination of intervals -&gt; O(2ⁿ). Smart way: sort once (O(n log n)) + one clean scan (O(n)).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>merge overlapping intervals, max non-overlapping meetings, min meeting rooms, stock profit, jump game</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>intervals.sort(key=lambda x: x[0]) · last_end = merged[-1][1] · if start &lt;= last_end: overlap!</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>intervals.sort(key=lambda x: x[0])
+merged = [intervals[0]]
+for s, e in intervals[1:]:
+    if s &lt;= merged[-1][1]:
+        merged[-1][1] = max(merged[-1][1], e)
+    else:
+        merged.append([s, e])
+return merged</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>merged[-1][1] = e  # Bug if new interval ends EARLIER!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>merged[-1][1] = max(merged[-1][1], e)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])  # [[1, 6], [8, 10], [15, 18]]</code><br>  <code>merge_intervals([[1, 4], [4, 5]])                     # [[1, 5]]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given sorted, non-overlapping `intervals` and a `new_interval` [s, e], insert new_interval in order and merge any overlapping spans in O(n) time.<br>
+  <b>Example 1:</b> <code>insert([[1,3],[6,9]], [2,5]) -&gt; [[1,5],[6,9]]</code> <span class="mut">([1,3] overlaps [2,5] so they fuse into [1,5]; [6,9] stays separate.)</span><br>
+  <b>Example 2:</b> <code>insert([], [5,7]) -&gt; [[5,7]]</code>
 </div>
-<pre><code>merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])  # [[1, 6], [8, 10], [15, 18]]
-merge_intervals([[1, 4], [4, 5]])                     # [[1, 5]]</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def merge_intervals(intervals):
-    pass</script>
-<script type="text/plain" class="tests">assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]], "standard merge"
-assert merge_intervals([[1, 4], [4, 5]]) == [[1, 5]], "touching closed intervals"
-assert merge_intervals([[5, 7], [1, 3]]) == [[1, 3], [5, 7]], "unsorted input"
-assert merge_intervals([]) == [], "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Guard <code>if not intervals: return []</code>. Sort a copy by <code>x[0]</code>, seed <code>merged = [list(sorted_iv[0])]</code>, and for each <code>s, e</code> check <code>if s &lt;= merged[-1][1]</code> to extend <code>merged[-1][1]</code>, else append <code>[s, e]</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Checking all subsets or pairs without sorting takes <b>O(2ⁿ)</b> or <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Greedy & Intervals · Sort + Single Pass)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def merge_intervals(intervals):
-    if not intervals:
-        return []
-    ivs = sorted(intervals, key=lambda x: x[0])
-    merged = [list(ivs[0])]
-    for s, e in ivs[1:]:
-        if s &lt;= merged[-1][1]:
+<div data-trace="{&quot;title&quot;: &quot;Trace: insert([[1,3],[6,9]], [2,5])&quot;, &quot;code&quot;: [&quot;while i &lt; n and ivs[i][1] &lt; ns: out.append(ivs[i]); i += 1&quot;, &quot;while i &lt; n and ivs[i][0] &lt;= ne:&quot;, &quot;    ns, ne = min(ns, ivs[i][0]), max(ne, ivs[i][1]); i += 1&quot;, &quot;out.append([ns, ne])&quot;, &quot;return out + ivs[i:]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;iv&quot;: [1, 3], &quot;ns&quot;: 1, &quot;ne&quot;: 5}, &quot;note&quot;: &quot;1 &lt;= 5 → absorb [1,3] into [1,5].&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;out&quot;: [[1, 5]]}, &quot;note&quot;: &quot;6 &gt; 5 so overlap phase ends; emit [1,5].&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: [[1, 5], [6, 9]]}, &quot;note&quot;: &quot;Append remaining [6, 9]!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def insert(intervals, new_interval):
+    # Three clean phases: before, overlap-merge, after
+    pass
+</script><script type="text/plain" class="tests">
+assert insert([[1,3],[6,9]], [2,5]) == [[1,5],[6,9]]
+assert insert([[1,2],[3,5],[6,7],[8,10],[12,16]], [4,8]) == [[1,2],[3,10],[12,16]]
+assert insert([], [5,7]) == [[5,7]]
+</script></div>
+<div data-hints="[&quot;Phase 1: while i &lt; n and intervals[i][1] &lt; new_s, append intervals[i].&quot;, &quot;Phase 2: while i &lt; n and intervals[i][0] &lt;= new_e, absorb new_s = min(...) and new_e = max(...).&quot;, &quot;Append [new_s, new_e], then Phase 3: append all remaining intervals.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Insert &amp; Merge Interval [2, 5]&quot;, &quot;mode&quot;: &quot;intervals&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;3-Phase Sweep&quot;}, &quot;summary&quot;: &quot;Copy before-spans, absorb all overlapping spans, then copy after-spans.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Existing: [1,3], [6,9]. New span to insert: [2,5].&quot;, &quot;items&quot;: [[1, 3], [2, 5], [6, 9]], &quot;active&quot;: [1], &quot;extra&quot;: &quot;new = [2, 5]&quot;}, {&quot;caption&quot;: &quot;[1,3] overlaps [2,5] → expand to [min(1,2), max(3,5)] = [1,5].&quot;, &quot;items&quot;: [[1, 5], [6, 9]], &quot;active&quot;: [0], &quot;extra&quot;: &quot;merged = [1, 5]&quot;}, {&quot;caption&quot;: &quot;[6,9] starts at 6 &gt; 5 → no overlap! Emit [1,5] then [6,9].&quot;, &quot;items&quot;: [[1, 5], [6, 9]], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;after phase&quot;}, {&quot;caption&quot;: &quot;Done in one clean O(n) pass!&quot;, &quot;items&quot;: [[1, 5], [6, 9]], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;ANSWER = [[1,5], [6,9]]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Split existing intervals into three simple bands: (1) completely before new, (2) overlapping new (absorb min start &amp; max end), and (3) completely after new.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Append new_interval, sort, and run Merge Intervals.</p>
+    <pre><code>def insert(intervals, new_interval):
+    merged = []
+    for s, e in sorted(intervals + [new_interval]):
+        if merged and s &lt;= merged[-1][1]:
             merged[-1][1] = max(merged[-1][1], e)
-        else:
-            merged.append([s, e])
+        else: merged.append([s, e])
     return merged</code></pre>
-<ol>
-<li><b>Non-mutating:</b> <code>sorted(...)</code> + <code>list(...)</code> avoids mutating the caller’s nested lists.</li>
-<li><b><code>max(merged[-1][1], e)</code></b> handles intervals completely contained inside the previous one (e.g., <code>[1, 10]</code> followed by <code>[2, 5]</code>).</li>
-<li><b>Cost:</b> O(n log n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: merge_intervals">
-<defs><marker id="ad58t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad58t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Sorted: [[1,3], [2,6], [8,10], [15,18]]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">merged = [[1, 3]]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">[2,6]: 2 ≤ 3 → merge to [1, max(3,6)=6]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">merged = [[1, 6]]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">[8,10] and [15,18] have s &gt; prev_end</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [[1,6], [8,10], [15,18]]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Sorting values directly when you need original indices (sort <code>range(n)</code> with <code>key=vals.__getitem__</code> instead).<br>2. Modifying a list while iterating.
-</div>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>3-phase linear sweep skips unnecessary re-sorting.</p>
+    <pre><code>def insert(intervals, new_interval):
+    out, i, n = [], 0, len(intervals)
+    ns, ne = new_interval
+    while i &lt; n and intervals[i][1] &lt; ns:       # strictly before
+        out.append(intervals[i]); i += 1
+    while i &lt; n and intervals[i][0] &lt;= ne:      # overlapping band
+        ns = min(ns, intervals[i][0])
+        ne = max(ne, intervals[i][1])
+        i += 1
+    out.append([ns, ne])
+    return out + intervals[i:]                  # strictly after</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `&lt; ne` instead of `&lt;= ne` in Phase 2 fails to merge touching intervals like [2, 5] and [5, 7]!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is context rot in long-running AI agents?","o":["Disk corruption","Accuracy degradation and latency growth as noisy/stale tool outputs fill the context window","Tokenization failure","Missing API keys"],"a":1,"e":"Large noisy contexts dilute attention even within 128k–1M token limits."},{"q":"How should an agent handle a 5,000-line log returned by a tool?","o":["Paste all 5,000 lines into chat history","Offload the raw log to storage/disk and keep a concise summary + pointer in context","Delete the log","Re-run the tool 5 times"],"a":1,"e":"Offloading keeps active context lean while preserving access to details if needed."},{"q":"Why keep the static system/tool prefix untouched during rolling compaction?","o":["To preserve provider prompt-cache hits on subsequent turns","Because strings are immutable in Python","To disable memory","To double token cost"],"a":0,"e":"Appending compacted summaries after the static prefix keeps prefix caching intact."},{"q":"In Merge Intervals, why sort by start time first?","o":["So all overlapping intervals become adjacent in a single O(n) pass","To sort by length","To make it O(n²)","To remove duplicates only"],"a":0,"e":"Sorting by start guarantees any interval that can overlap the current merged span comes next."}]'></div>

@@ -26,6 +26,16 @@
 <li>Add multi-stage non-root <code>Dockerfile</code>, GitHub Actions CI gate, Architecture diagram &amp; tag <code>v1.0</code> (25 min)</li>
 </ul>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Today you ship Project 7 and rehearse explaining its architecture like a senior engineer! Practice telling the 2-minute story: Problem -&gt; Architecture -&gt; Trade-offs -&gt; Failure Modes -&gt; Real Eval Numbers.</p>
+  <ul><li>Interviewers care more about WHY you chose a trade-off than memorizing tool names.</li><li>Always be ready to explain: &#x27;What broke, how did you measure it, and how did you fix it?&#x27;</li><li>Dijkstra finds the lowest-latency route across your multi-region / multi-hop gateway.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Trade-off&quot;, &quot;plain&quot;: &quot;What you gain vs what you give up when picking one design over another.&quot;, &quot;ana&quot;: &quot;Faster delivery = slightly higher cost; smaller model = cheaper but slightly lower quality.&quot;, &quot;ex&quot;: &quot;&#x27;We traded +80ms latency for +18% recall via reranking.&#x27;&quot;}, {&quot;t&quot;: &quot;Critical Path&quot;, &quot;plain&quot;: &quot;The single slowest chain of steps that determines total response time.&quot;, &quot;ana&quot;: &quot;If baking takes 30m and frosting takes 5m, total time depends on the 30m bake.&quot;, &quot;ex&quot;: &quot;Find it immediately via traces / Dijkstra.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order your 2-minute Capstone Architecture pitch:&quot;, &quot;steps&quot;: [&quot;State the user problem &amp; measurable target&quot;, &quot;Walk through the end-to-end architecture diagram&quot;, &quot;Explain 2 key trade-offs (quality vs cost/latency)&quot;, &quot;Share eval scores, guardrails &amp; lessons learned&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-crut">
@@ -184,102 +194,92 @@ def test_primary_outage_fails_over():
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Our prototype AI assistant worked in demos but lacked PII protection, failover, and cost visibility for enterprise launch. <b>Task:</b> Production-harden the service to meet strict latency, security, and budget SLAs. <b>Action:</b> Designed a stateless FastAPI gateway with Presidio PII scrubbing, 429 backpressure, multi-region circuit-breaker failover, a per-tenant cost ledger, a <code>/feedback</code> flywheel endpoint, and CI chaos + red-team tests. <b>Result:</b> Shipped <code>v1.0</code> with zero PII leaks in red-team probes, sub-second failover recovery, and full per-request cost visibility.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Dijkstra’s Shortest Path)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log k)</span>
-  <span class="pill pill-space">Optimal Space: O(k)</span>
+<h2>Coding Question · LC #787 · Cheapest Flights Within K Stops</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #787 · Cheapest Flights Within K Stops" data-diff="Easy-Med" data-xp="20" data-pat="Graphs (BFS, DFS, Topo &amp; DSU)" data-pat-slug="graphs"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #787 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: weighted graph, min-heap (<code>heapq</code>), shortest latency routing. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Dijkstra’s Shortest Path (Min-Heap Greedy Expansion)</b><br>
-<b>Why Dijkstra’s Algorithm?</b> In a multi-region AI network, hops between regions have positive network latencies (<code>ms &gt;= 0</code>). BFS only handles unweighted graphs; <b>Dijkstra</b> finds the minimum-latency path from <code>src</code> to <code>dst</code> in <b>O((V + E) log V)</b>!<br>
-<b>How it works:</b><br>
-1. Track <code>dist[node] = inf</code> (with <code>dist[src] = 0</code>) and push <code>(0, src)</code> onto a min-heap.<br>
-2. Pop the smallest <code>(d, u)</code>. If <code>d &gt; dist[u]</code>, skip (stale heap entry). If <code>u == dst</code>, return <code>d</code>!<br>
-3. For each neighbor <code>(v, w)</code>: if <code>d + w &lt; dist[v]</code>, update <code>dist[v] = d + w</code> and push <code>(dist[v], v)</code>.<br>
-<b>Interview trigger:</b> “Shortest path / minimum latency in a weighted graph with non-negative edges” → Dijkstra + Min-Heap!<br>
-<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Dijkstra shortest latency path">
-<defs><marker id="ad55p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad55p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dist[src] = 0, heap = [(0, src)]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">all other distances start at inf</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop min (d, u); skip if d &gt; dist[u]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if u == dst: return d immediately</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Relax edges: d + w &lt; dist[v] → push</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return -1 if dst unreachable</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Given <code>n</code> regions (<code>0 .. n - 1</code>) and directed latency edges <code>edges = [[u, v, ms], ...]</code> (with <code>ms &gt;= 0</code>), write <code>min_latency_path(n, edges, src, dst)</code> returning the minimum total latency from <code>src</code> to <code>dst</code>, or <code>-1</code> if unreachable.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+<div class="gm-topic">
+  <h3>🧭 Topic Masterclass: Graphs (BFS, DFS, Topo &amp; DSU) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A network of nodes (places) connected by edges (roads). We usually store it as an adjacency list dict: each node maps to a list of its neighbors.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a metro map. BFS finds the stop with the FEWEST hops (expands like ripples in water); DFS follows one line all the way to the end; Topological Sort orders tasks with prerequisites.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Always track a visited set! Without it, cycles trap your loop forever. Marking visited when PUSHING (not popping) stops duplicate work -&gt; O(V + E).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>shortest hops/path, connected islands/clusters, cycle detection, prerequisites/dependencies, clone network, Dijkstra</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>adj = defaultdict(list) · seen = set() · deque for BFS · 3 colors (0/1/2) for directed cycle · DSU find/union</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>q = deque([start])
+seen = {start}
+while q:
+    node = q.popleft()
+    for nxt in adj[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            q.append(nxt)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgot seen set -&gt; infinite loop on cycles!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>if nxt not in seen:
+    seen.add(nxt)
+    q.append(nxt)</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3)  # 45 (0-&amp;gt;1-&amp;gt;2-&amp;gt;3)</code><br>  <code>min_latency_path(3, [[0,1,5]], 0, 2)                                # -1</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given n cities, directed flights [from, to, price], src, dst, and max stops k, return the cheapest price from src to dst with AT MOST k intermediate stops (or -1 if unreachable).<br>
+  <b>Example 1:</b> <code>find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1) -&gt; 200</code> <span class="mut">(0 → 1 → 2 uses 1 stop and costs 200, beating direct flight 500.)</span><br>
+  <b>Example 2:</b> <code>find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 0) -&gt; 500</code>
 </div>
-<pre><code>min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3)  # 45 (0-&gt;1-&gt;2-&gt;3)
-min_latency_path(3, [[0,1,5]], 0, 2)                                # -1</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">import heapq
-
-def min_latency_path(n, edges, src, dst):
-    pass</script>
-<script type="text/plain" class="tests">assert min_latency_path(4, [[0,1,10], [0,2,50], [1,2,15], [2,3,20]], 0, 3) == 45, "multi-hop cheaper"
-assert min_latency_path(3, [[0,1,5]], 0, 2) == -1, "unreachable"
-assert min_latency_path(2, [[0,1,7]], 0, 0) == 0, "src equals dst"
-assert min_latency_path(3, [[0,1,5], [1,2,5], [0,2,12]], 0, 2) == 10, "relax edge"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Build <code>adj = [[] for _ in range(n)]</code>. Keep <code>dist = [float("inf")] * n</code>, <code>dist[src] = 0</code>, and <code>pq = [(0, src)]</code>. Pop <code>(d, u)</code>; skip if <code>d &gt; dist[u]</code>; return <code>d</code> if <code>u == dst</code>; relax neighbors <code>(v, w)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
-<pre><code>import heapq
-
-def min_latency_path(n, edges, src, dst):
-    adj = [[] for _ in range(n)]
-    for u, v, w in edges:
-        adj[u].append((v, w))
-
-    dist = [float("inf")] * n
+<div data-trace="{&quot;title&quot;: &quot;Trace: find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1)&quot;, &quot;code&quot;: [&quot;dist = [inf] * n; dist[src] = 0&quot;, &quot;for _ in range(k + 1):&quot;, &quot;    nxt = dist[:]&quot;, &quot;    for u, v, w in flights:&quot;, &quot;        if dist[u] + w &lt; nxt[v]: nxt[v] = dist[u] + w&quot;, &quot;    dist = nxt&quot;, &quot;return -1 if dist[dst] == inf else dist[dst]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;dist&quot;: [0, &quot;inf&quot;, &quot;inf&quot;]}, &quot;note&quot;: &quot;Start at city 0.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;round&quot;: 1, &quot;dist&quot;: [0, 100, 500]}, &quot;note&quot;: &quot;After 1 flight: 1=100, 2=500.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;round&quot;: 2, &quot;dist&quot;: [0, 100, 200]}, &quot;note&quot;: &quot;After 2 flights (1 stop): 2 drops to 200!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: 200}, &quot;note&quot;: &quot;Cheapest valid route = 200!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def find_cheapest_price(n, flights, src, dst, k):
+    # Relax all edges k + 1 rounds using a snapshot copy (Bellman-Ford)
+    pass
+</script><script type="text/plain" class="tests">
+assert find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 1) == 200
+assert find_cheapest_price(3, [[0,1,100],[1,2,100],[0,2,500]], 0, 2, 0) == 500
+assert find_cheapest_price(2, [[0,1,50]], 1, 0, 0) == -1
+</script></div>
+<div data-hints="[&quot;At most k stops means at most k + 1 flight edges.&quot;, &quot;Initialize dist = [float(\&quot;inf\&quot;)] * n with dist[src] = 0.&quot;, &quot;Each round copy nxt = dist[:] so you never chain two flights in a single round, then relax every edge.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Bounded-Hop Shortest Path (K = 1)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(K·E)&quot;, &quot;space&quot;: &quot;O(V)&quot;, &quot;approach&quot;: &quot;Bellman-Ford / BFS&quot;}, &quot;summary&quot;: &quot;Relax edges one hop round at a time so routes never exceed K stops.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at src=A (cost 0). Goal=C with at most K=1 stop (2 edges).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;sub&quot;: &quot;∞&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;sub&quot;: &quot;∞&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 500]], &quot;extra&quot;: &quot;round 0 (0 stops)&quot;}, {&quot;caption&quot;: &quot;Round 1 (1 edge): B=100, C=500.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;100&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;500&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;act&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;act&quot;, 500]], &quot;extra&quot;: &quot;direct C = 500&quot;}, {&quot;caption&quot;: &quot;Round 2 (1 stop): A→B→C costs 100+100 = 200 &lt; 500!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;100&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;200!&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 500]], &quot;extra&quot;: &quot;relax C: 500 → 200&quot;}, {&quot;caption&quot;: &quot;Budget K=1 exhausted. Cheapest valid route = 200!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 190, &quot;y&quot;: 48, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;100&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 305, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;200&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;good&quot;, 100], [&quot;B&quot;, &quot;C&quot;, &quot;good&quot;, 100], [&quot;A&quot;, &quot;C&quot;, &quot;&quot;, 500]], &quot;extra&quot;: &quot;ANSWER = 200&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Relax all edges up to K+1 rounds using a snapshot copy of the previous distances so each round strictly adds at most 1 extra flight/hop.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(E^(k+1))</span><span class="pill pill-space">Space: O(k)</span></div>
+    <p>Recursive DFS limited by remaining stops.</p>
+    <pre><code>def find_cheapest_price(n, flights, src, dst, k):
+    g = [[] for _ in range(n)]
+    for u, v, w in flights: g[u].append((v, w))
+    best = [float(&quot;inf&quot;)]
+    def dfs(u, stops, cost):
+        if u == dst: best[0] = min(best[0], cost); return
+        if stops &lt; 0 or cost &gt;= best[0]: return
+        for v, w in g[u]: dfs(v, stops - 1, cost + w)
+    dfs(src, k, 0)
+    return -1 if best[0] == float(&quot;inf&quot;) else best[0]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(K·E)</span><span class="pill pill-space">Space: O(V)</span></div>
+    <p>Snapshot Bellman-Ford runs exactly k + 1 relaxation rounds.</p>
+    <pre><code>def find_cheapest_price(n, flights, src, dst, k):
+    INF = float(&quot;inf&quot;)
+    dist = [INF] * n
     dist[src] = 0
-    pq = [(0, src)]
-    while pq:
-        d, u = heapq.heappop(pq)
-        if d &gt; dist[u]:
-            continue
-        if u == dst:
-            return d
-        for v, w in adj[u]:
-            nd = d + w
-            if nd &lt; dist[v]:
-                dist[v] = nd
-                heapq.heappush(pq, (nd, v))
-    return -1</code></pre>
-<ol>
-<li><b>Lazy deletion</b> (<code>if d &gt; dist[u]: continue</code>) avoids needing decrease-key on Python’s <code>heapq</code>.</li>
-<li><b>Early return</b> on <code>u == dst</code> stops as soon as the shortest path to target is finalized.</li>
-<li><b>Cost:</b> O((V + E) log V) time, O(V + E) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: min_latency_path">
-<defs><marker id="ad55t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad55t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Pop (0, 0) → push (10, 1) and (50, 2)</text><text x="185" y="46" text-anchor="middle" font-size="11.5">dist = [0, 10, 50, inf]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Pop (10, 1) → 10+15=25 &lt; 50 → push (25, 2)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dist[2] improved from 50 to 25!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Pop (25, 2) → push (45, 3) → pop (45, 3)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns 45 in O((V+E) log V)</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
-</div>
+    for _ in range(k + 1):              # k stops = k + 1 edges
+        nxt = dist[:]                   # snapshot prevents same-round chaining
+        for u, v, w in flights:
+            if dist[u] + w &lt; nxt[v]:
+                nxt[v] = dist[u] + w
+        dist = nxt
+    return -1 if dist[dst] == INF else dist[dst]</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Updating dist[v] directly instead of snapshot nxt[v] cheats the stop limit by chaining multiple flights in one round!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why run a chaos failover drill in CI/staging before launching v1.0?","o":["To verify circuit breakers and backup region routing actually work under fault","To delete production databases","To skip unit tests","To double latency"],"a":0,"e":"Untested fallback paths silently rot; chaos drills prove RTO under failure."},{"q":"What does Attack Success Rate (ASR) measure in red-teaming?","o":["Tokens per second","Percentage of adversarial attack probes that bypass your guardrails (lower is better)","Cache hit rate","GPU temperature"],"a":1,"e":"Tracking ASR quantifies security posture across releases."},{"q":"Why put a unit-economics table + architecture diagram in your Project 7 README?","o":["Hiring managers immediately see measurable cost, latency, and resilience rigor","It replaces code","It disables Docker","It avoids CI"],"a":0,"e":"Concrete numbers and visuals distinguish production-grade projects."},{"q":"Why does Dijkstra’s algorithm use `if d > dist[u]: continue` in Python?","o":["To skip stale entries pushed before a shorter path was found","To allow negative edge weights","To sort edges","To avoid using a heap"],"a":0,"e":"Lazy deletion keeps heapq implementation simple and O((V+E) log V)."}]'></div>

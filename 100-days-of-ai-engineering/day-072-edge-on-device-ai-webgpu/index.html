@@ -27,6 +27,16 @@
 <tr><td>Hybrid routing: local 1B–3B handles 70% easy tasks; cloud handles 30% hard.</td><td>One task ideal for local on-device SLM vs. cloud frontier model: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Not every AI needs a cloud datacenter! Edge AI runs tiny smart models (1B–8B quantized) RIGHT on a phone, laptop, or browser tab—meaning zero API bills, instant offline speed, and total privacy (data never leaves the device!).</p>
+  <ul><li>Tools like llama.cpp, CoreML, and WebGPU squeeze small quantized models into consumer RAM.</li><li>Trade-off: tiny models can&#x27;t do everything—use them for classification, summaries, drafting, or offline chat.</li><li>Hybrid pattern: handle 80% simple work on-device, call the big cloud model only for hard 20%!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;llama.cpp&quot;, &quot;plain&quot;: &quot;A super-fast C++ engine that runs quantized open-weights LLMs locally on laptops and CPUs/Macs.&quot;, &quot;ana&quot;: &quot;Like VLC player, but for AI model files (.gguf).&quot;, &quot;ex&quot;: &quot;Powers Ollama &amp; LM Studio under the hood.&quot;}, {&quot;t&quot;: &quot;WebGPU&quot;, &quot;plain&quot;: &quot;Lets websites run AI models directly on the user&#x27;s own graphics card inside the browser.&quot;, &quot;ana&quot;: &quot;No server bill—every visitor brings their own tiny GPU!&quot;, &quot;ex&quot;: &quot;Works completely offline once weights cache.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to decide On-Device vs Cloud AI:&quot;, &quot;steps&quot;: [&quot;Check privacy/offline needs (must data stay local?)&quot;, &quot;Test if a small 1B–4B quantized model passes quality&quot;, &quot;Check target device RAM &amp; battery latency&quot;, &quot;Route hard edge cases to cloud fallback if needed&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d72-loop">
@@ -168,91 +178,101 @@ resp = local.chat.completions.create(
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Min Stack)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1381 · Design a Stack With Increment Operation</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1381 · Design a Stack With Increment Operation" data-diff="Medium" data-xp="20" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #1381 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/design-a-stack-with-increment-operation/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: auxiliary state stack, O(1) push/pop/top/getMin. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Min Stack (Paired Running-Minimum Stack)</b><br>
-<b>How do you support <code>push</code>, <code>pop</code>, <code>top</code>, AND <code>getMin</code> all in <code>O(1)</code> time?</b><br>
-Store pairs <code>(val, current_min)</code> on the stack (or maintain a parallel <code>mins</code> stack)!<br>
-Whenever you push <code>x</code>: <code>new_min = x if not st else min(x, st[-1][1])</code>, push <code>(x, new_min)</code>.<br>
-When you pop, the previous running minimum is automatically sitting right at <code>st[-1][1]</code> in <b>O(1)</b>!<br>
-<b>Interview trigger:</b> “Stack with O(1) getMin / getMax” → Paired Running-Min Stack!<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: O(1) Min Stack">
-<defs><marker id="ad72p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad72p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push (x, min(x, prev_min))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">every frame remembers min up to itself</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Pop removes top tuple in O(1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">previous min instantly restored below</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ getMin() returns st[-1][1] in O(1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(1) time per op, O(n) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>simulate_min_stack(ops)</code> processing operations <code>("push", x)</code>, <code>("pop",)</code>, <code>("top",)</code>, and <code>("min",)</code>, returning a list of integer results for every <code>"top"</code> and <code>"min"</code> operation.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>simulate_min_stack([(&quot;push&quot;,-2), (&quot;push&quot;,0), (&quot;push&quot;,-3), (&quot;min&quot;,), (&quot;pop&quot;,), (&quot;top&quot;,), (&quot;min&quot;,)])</code><br>  <code># [-3, 0, -2]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Design CustomStack(max_size) supporting push(x), pop() (returns -1 if empty), and increment(k, val) (adds val to bottom k elements) — ALL in O(1) time using lazy increments.<br>
+  <b>Example 1:</b> <code>s = CustomStack(3); s.push(1); s.push(2); s.increment(2, 100); s.pop() -&gt; 102; s.pop() -&gt; 101</code> <span class="mut">(Save pending +100 at index k-1 and pass it down when popping.)</span><br>
+  <b>Example 2:</b> <code>s.pop() -&gt; -1 (when empty)</code>
 </div>
-<pre><code>simulate_min_stack([("push",-2), ("push",0), ("push",-3), ("min",), ("pop",), ("top",), ("min",)])
-# [-3, 0, -2]</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def simulate_min_stack(ops):
-    pass</script>
-<script type="text/plain" class="tests">assert simulate_min_stack([("push",-2), ("push",0), ("push",-3), ("min",), ("pop",), ("top",), ("min",)]) == [-3, 0, -2], "standard"
-assert simulate_min_stack([("push",5), ("min",), ("push",2), ("min",), ("pop",), ("min",)]) == [5, 2, 5], "restore prev min"
-assert simulate_min_stack([("push",1), ("top",)]) == [1], "single"
-assert simulate_min_stack([]) == [], "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>st = []</code> storing <code>(val, cur_min)</code>. On <code>"push"</code>, <code>m = x if not st else min(x, st[-1][1]); st.append((x, m))</code>. On <code>"pop"</code>, <code>st.pop()</code>. On <code>"top"</code>, append <code>st[-1][0]</code>. On <code>"min"</code>, append <code>st[-1][1]</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def simulate_min_stack(ops):
-    st = []
-    out = []
-    for op in ops:
-        if op[0] == "push":
-            x = op[1]
-            st.append((x, x if not st else min(x, st[-1][1])))
-        elif op[0] == "pop":
-            st.pop()
-        elif op[0] == "top":
-            out.append(st[-1][0])
-        elif op[0] == "min":
-            out.append(st[-1][1])
-    return out</code></pre>
-<ol>
-<li><b>Snapshot minimum</b> in each stack tuple so popping automatically restores the prior minimum.</li>
-<li><b>Zero rescanning:</b> every operation runs in strict <code>O(1)</code> time.</li>
-<li><b>Cost:</b> O(1) per operation, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: simulate_min_stack">
-<defs><marker id="ad72t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad72t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">push(-2),(0),(-3) → [(-2,-2),(0,-2),(-3,-3)]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">min() reads -3</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pop() removes (-3, -3)</text><text x="185" y="114" text-anchor="middle" font-size="11.5">top of stack is now (0, -2)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">top() → 0, min() → -2</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns [-3, 0, -2] in O(1)/op</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: CustomStack(3) increment(2, 100) then pop()&quot;, &quot;code&quot;: [&quot;idx = min(k, len(self.st)) - 1&quot;, &quot;if idx &gt;= 0: self.inc[idx] += val&quot;, &quot;bonus = self.inc.pop()&quot;, &quot;if self.inc: self.inc[-1] += bonus&quot;, &quot;return self.st.pop() + bonus&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;st&quot;: [1, 2, 3], &quot;inc&quot;: [0, 100, 0]}, &quot;note&quot;: &quot;Tagged +100 at slot 1 in O(1)!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;pop&quot;: 3, &quot;inc&quot;: [0, 100]}, &quot;note&quot;: &quot;Pop 3+0 = 3.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;pop&quot;: 102, &quot;inc&quot;: [100]}, &quot;note&quot;: &quot;Pop 2+100 = 102, passed +100 down!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;pop&quot;: 101, &quot;inc&quot;: []}, &quot;note&quot;: &quot;Pop 1+100 = 101!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+class CustomStack:
+    def __init__(self, max_size):
+        pass
+    def push(self, x):
+        pass
+    def pop(self):
+        pass
+    def increment(self, k, val):
+        pass
+</script><script type="text/plain" class="tests">
+s = CustomStack(3)
+s.push(1); s.push(2); s.push(3); s.push(4)
+s.increment(2, 100)
+assert s.pop() == 3 and s.pop() == 102 and s.pop() == 101 and s.pop() == -1
+</script></div>
+<div data-hints="[&quot;Maintain self.st = [] and a parallel self.inc = [] of pending increments (0 on push).&quot;, &quot;On increment(k, val), only touch idx = min(k, len(self.st)) - 1: add self.inc[idx] += val.&quot;, &quot;On pop(), grab bonus = self.inc.pop(), propagate it to self.inc[-1] if non-empty, return self.st.pop() + bonus!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Bounded Stack + Lazy Increment&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1)/op&quot;, &quot;space&quot;: &quot;O(maxSize)&quot;, &quot;approach&quot;: &quot;Lazy Stack&quot;}, &quot;summary&quot;: &quot;Record pending increments at the top affected slot and pass down on pop.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Push 1, 2, 3 (maxSize=3). Pending inc = [0, 0, 0].&quot;, &quot;items&quot;: [1, 2, 3], &quot;active&quot;: [0, 1, 2], &quot;stack&quot;: [&quot;1(+0)&quot;, &quot;2(+0)&quot;, &quot;3(+0)&quot;], &quot;extra&quot;: &quot;size = 3/3&quot;}, {&quot;caption&quot;: &quot;increment(2, 100): ONLY touch slot 1 → inc = [0, +100, 0]!&quot;, &quot;items&quot;: [1, 2, 3], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;1(+0)&quot;, &quot;2(+100)&quot;, &quot;3(+0)&quot;], &quot;extra&quot;: &quot;O(1) lazy tag!&quot;}, {&quot;caption&quot;: &quot;pop(): returns 3 + 0 = 3. Top is now slot 1 with +100.&quot;, &quot;items&quot;: [1, 2], &quot;good&quot;: [1], &quot;stack&quot;: [&quot;1(+0)&quot;, &quot;2(+100)&quot;], &quot;extra&quot;: &quot;popped 3&quot;}, {&quot;caption&quot;: &quot;pop(): returns 2 + 100 = 102 and carries +100 down to slot 0!&quot;, &quot;items&quot;: [1], &quot;good&quot;: [0], &quot;stack&quot;: [&quot;1(+100)&quot;], &quot;extra&quot;: &quot;carried +100 down!&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Keep a parallel `inc` array. On increment(k, val), only add `val` to `inc[k-1]`. When popping index `i`, apply `inc[i]` and carry it down to `inc[i-1]`!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(k) increment</span><span class="pill pill-space">Space: O(maxSize)</span></div>
+    <p>Loop over bottom k elements on every increment().</p>
+    <pre><code>class CustomStack:
+    def __init__(self, max_size): self.cap = max_size; self.st = []
+    def push(self, x):
+        if len(self.st) &lt; self.cap: self.st.append(x)
+    def pop(self): return self.st.pop() if self.st else -1
+    def increment(self, k, val):
+        for i in range(min(k, len(self.st))): self.st[i] += val</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(maxSize)</span></div>
+    <p>Lazy increment array defers additions until pop().</p>
+    <pre><code>class CustomStack:
+    def __init__(self, max_size):
+        self.cap = max_size
+        self.st = []
+        self.inc = []                   # pending lazy bonus per slot
+    def push(self, x):
+        if len(self.st) &lt; self.cap:
+            self.st.append(x)
+            self.inc.append(0)
+    def pop(self):
+        if not self.st: return -1
+        bonus = self.inc.pop()
+        if self.inc:                    # carry bonus down to element below
+            self.inc[-1] += bonus
+        return self.st.pop() + bonus
+    def increment(self, k, val):
+        idx = min(k, len(self.st)) - 1
+        if idx &gt;= 0:
+            self.inc[idx] += val</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting `if idx &gt;= 0:` crashes when increment() is called on an empty stack!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What are the three biggest advantages of on-device SLM inference?","o":["Zero marginal API cost, offline capability, and 100% local data privacy","Infinite context length","No RAM usage","Replaces all cloud models"],"a":0,"e":"Local models run privately offline at $0 per token."},{"q":"Why does an 8B Q4_K_M GGUF model (~5 GB) run smoothly on a 16 GB laptop where FP16 (~16 GB) fails?","o":["Q4_K_M leaves ~11 GB headroom for the OS and KV cache instead of thrashing swap","Q4_K_M skips attention","FP16 is slower on disk only","GGUF disables tokenizers"],"a":0,"e":"Unified RAM must hold OS, model weights, and KV cache simultaneously."},{"q":"What is the main UX trade-off of WebGPU in-browser LLMs?","o":["First-visit 1–2 GB model weight download before offline caching kicks in","WebGPU cannot run in Chrome","Zero privacy","Requires a Python server"],"a":0,"e":"Initial weight download latency matters for first-time visitors."},{"q":"How does Min Stack achieve O(1) getMin() after pop()?","o":["Each stack entry stores (val, running_min_up_to_here)","It sorts the stack on every pop","It scans the stack in O(n)","It uses a binary tree"],"a":0,"e":"Storing the running minimum per frame restores prior mins automatically on pop."}]'></div>

@@ -57,6 +57,16 @@
   <div class="svg-lab-note" id="ec-note">Predict above, then toggle <b>Cheap Model A</b> vs <b>Strong Model B</b> and drag the Turns slider.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Cool AI isn&#x27;t enough—it has to make business sense! Unit economics asks one crisp question: &#x27;How much money do we earn (or save) per request vs how much tokens + GPUs + engineer hours cost?&#x27;</p>
+  <ul><li>Start with APIs (Buy) to prove users actually love the feature fast.</li><li>Self-host open-weights (Build) only when volume is massive or privacy rules force it.</li><li>Don&#x27;t forget hidden costs: engineer maintenance, evals, GPUs sitting idle at 3 AM!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Unit Economics&quot;, &quot;plain&quot;: &quot;Revenue/value minus exact AI cost for ONE single user request or customer.&quot;, &quot;ana&quot;: &quot;Checking if selling lemonade for $1 makes profit after paying $0.40 for lemons &amp; cups.&quot;, &quot;ex&quot;: &quot;If each $5/mo user burns $12 in GPT-4o tokens -&gt; fix immediately!&quot;}, {&quot;t&quot;: &quot;Build vs Buy&quot;, &quot;plain&quot;: &quot;Deciding whether to rent a managed API or run your own self-hosted GPU cluster.&quot;, &quot;ana&quot;: &quot;Taking Uber (API) vs owning a car + paying mechanic &amp; parking (self-host).&quot;, &quot;ex&quot;: &quot;Low traffic -&gt; API wins. Huge steady traffic -&gt; self-host wins.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to evaluate Build vs Buy for an AI feature:&quot;, &quot;steps&quot;: [&quot;Calculate cost per request using current API + caching&quot;, &quot;Add total volume &amp; privacy/latency constraints&quot;, &quot;Include GPU idle + engineer ops cost for self-hosting&quot;, &quot;Pick simplest option with positive unit economics&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-orcb">
@@ -172,84 +182,83 @@ def estimate_task_cost(p: Pricing, cached_in: int, fresh_in: int, out: int, turn
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: 0/1 Knapsack Budget Optimization)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #494 · Target Sum</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #494 · Target Sum" data-diff="Easy-Med" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #494 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/target-sum/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: 1D Dynamic Programming, budget-constrained optimization. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — 0/1 Knapsack (1D DP Array)</b><br>
-<b>When do you use 0/1 Knapsack?</b> You have a fixed budget <code>B</code> (GPU dollars, latency ms, or token budget) and <code>n</code> candidate features/tools, each with a <code>cost[i]</code> and business <code>value[i]</code>. You can include each item at most once (0 or 1). Maximize total value within <code>B</code>!<br>
-<b>Why iterate capacity BACKWARDS in 1D DP?</b><br>
-Define <code>dp[w] = max value with budget w</code>. For each item <code>(c, v)</code>, loop <code>w</code> from <code>B</code> down to <code>c</code>: <code>dp[w] = max(dp[w], dp[w - c] + v)</code>. Iterating backwards guarantees each item is used at most once!<br>
-<b>Interview trigger:</b> “Pick subset within max weight/budget/capacity to maximize value” → 0/1 Knapsack DP!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: 0/1 Knapsack 1D DP">
-<defs><marker id="ad52p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad52p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init dp = [0] * (budget + 1)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">0 value for 0 budget</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② For each (cost, val): loop w = B .. cost</text><text x="185" y="126" text-anchor="middle" font-size="11.5">reverse loop prevents reusing same item</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ dp[w] = max(dp[w], dp[w - cost] + val)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[budget] in O(n · B)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>max_roi(costs, values, budget)</code> where <code>costs[i]</code> is an integer cost and <code>values[i]</code> is the integer ROI value of feature <code>i</code>. Return the maximum total ROI achievable without exceeding <code>budget</code>. Return <code>0</code> if <code>budget &lt;= 0</code> or lists are empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>max_roi([2, 3, 4], [4, 5, 7], 5)   # 9 (items 0 and 1: cost 2+3=5, value 4+5=9)</code><br>  <code>max_roi([5, 6], [10, 12], 4)       # 0 (nothing fits)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of non-negative integers nums and integer target, count how many ways you can assign &quot;+&quot; or &quot;-&quot; before each number so their sum equals target.<br>
+  <b>Example 1:</b> <code>find_target_sum_ways([1, 1, 1, 1, 1], 3) -&gt; 5</code> <span class="mut">(Any 4 pluses and 1 minus gives +4 - 1 = 3 (5 choices for the minus).)</span><br>
+  <b>Example 2:</b> <code>find_target_sum_ways([1], 1) -&gt; 1</code>
 </div>
-<pre><code>max_roi([2, 3, 4], [4, 5, 7], 5)   # 9 (items 0 and 1: cost 2+3=5, value 4+5=9)
-max_roi([5, 6], [10, 12], 4)       # 0 (nothing fits)</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def max_roi(costs, values, budget):
-    pass</script>
-<script type="text/plain" class="tests">assert max_roi([2, 3, 4], [4, 5, 7], 5) == 9, "combine two items"
-assert max_roi([1, 3, 4, 5], [1, 4, 5, 7], 7) == 9, "3+4=7 -> 4+5=9"
-assert max_roi([5, 6], [10, 12], 4) == 0, "none fit"
-assert max_roi([], [], 10) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Create <code>dp = [0] * (budget + 1)</code>. Loop <code>for c, v in zip(costs, values):</code>, and inside loop <code>for w in range(budget, c - 1, -1): dp[w] = max(dp[w], dp[w - c] + v)</code>. Return <code>dp[budget]</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>def max_roi(costs, values, budget):
-    if budget &lt;= 0 or not costs:
-        return 0
-    dp = [0] * (budget + 1)
-    for c, v in zip(costs, values):
-        for w in range(budget, c - 1, -1):
-            dp[w] = max(dp[w], dp[w - c] + v)
-    return dp[budget]</code></pre>
-<ol>
-<li><b>Backward inner loop</b> ensures <code>dp[w - c]</code> comes from the previous item’s row, enforcing 0/1 selection.</li>
-<li><b>1D array</b> compresses space from <code>O(n · B)</code> down to <code>O(B)</code>.</li>
-<li><b>Cost:</b> O(n · budget) time, O(budget) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: max_roi([2,3,4], [4,5,7], 5)">
-<defs><marker id="ad52t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad52t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Item (2, 4): dp = [0, 0, 4, 4, 4, 4]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">any budget ≥ 2 gets value 4</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Item (3, 5): dp[5] = max(4, dp[2]+5) = 9</text><text x="185" y="114" text-anchor="middle" font-size="11.5">dp = [0, 0, 4, 5, 5, 9]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Item (4, 7): dp[5] = max(9, dp[1]+7) = 9</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns dp[5] = 9</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: find_target_sum_ways([1, 1, 1], 1)&quot;, &quot;code&quot;: [&quot;dp = {0: 1}&quot;, &quot;for x in nums:&quot;, &quot;    nxt = {}&quot;, &quot;    for s, c in dp.items():&quot;, &quot;        nxt[s + x] = nxt.get(s + x, 0) + c&quot;, &quot;        nxt[s - x] = nxt.get(s - x, 0) + c&quot;, &quot;    dp = nxt&quot;, &quot;return dp.get(target, 0)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;dp&quot;: &quot;{0: 1}&quot;}, &quot;note&quot;: &quot;Base state: 1 way to sum to 0.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;dp&quot;: &quot;{-1:1, 1:1}&quot;}, &quot;note&quot;: &quot;After 1st item: ±1.&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;dp&quot;: &quot;{-2:1, 0:2, 2:1}&quot;}, &quot;note&quot;: &quot;After 2nd item: 0 merges 2 ways!&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: {&quot;dp&quot;: &quot;{-3:1,-1:3,1:3,3:1}&quot;, &quot;return&quot;: 3}, &quot;note&quot;: &quot;3 ways hit target 1!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def find_target_sum_ways(nums, target):
+    # Track dict {running_sum: count_of_ways} across each number
+    pass
+</script><script type="text/plain" class="tests">
+assert find_target_sum_ways([1, 1, 1, 1, 1], 3) == 5
+assert find_target_sum_ways([1, 1, 1], 1) == 3
+assert find_target_sum_ways([1], 1) == 1
+assert find_target_sum_ways([0, 0, 1], 1) == 4
+</script></div>
+<div data-hints="[&quot;Start with dp = {0: 1} (one way to reach sum 0 before picking any numbers).&quot;, &quot;For each x in nums, build a fresh dict nxt = {} spreading each (s, cnt) to s + x and s - x.&quot;, &quot;Assign dp = nxt and return dp.get(target, 0) at the end.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Subset Count DP (nums=[1,1,1], target=1)&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·S)&quot;, &quot;space&quot;: &quot;O(S)&quot;, &quot;approach&quot;: &quot;Knapsack DP&quot;}, &quot;summary&quot;: &quot;Track a dictionary of {running_sum: count_of_ways} and expand one item at a time.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Before any item: 1 way to be at sum 0.&quot;, &quot;items&quot;: [1, 1, 1], &quot;map&quot;: {&quot;0&quot;: 1}, &quot;extra&quot;: &quot;target = 1&quot;}, {&quot;caption&quot;: &quot;Item 1 (+1 or -1): sums {-1: 1, +1: 1}.&quot;, &quot;items&quot;: [1, 1, 1], &quot;active&quot;: [0], &quot;map&quot;: {&quot;-1&quot;: 1, &quot;1&quot;: 1}, &quot;extra&quot;: &quot;2 branches&quot;}, {&quot;caption&quot;: &quot;Item 2: {-2: 1, 0: 2, +2: 1} (sum 0 merged!).&quot;, &quot;items&quot;: [1, 1, 1], &quot;active&quot;: [1], &quot;map&quot;: {&quot;-2&quot;: 1, &quot;0&quot;: 2, &quot;2&quot;: 1}, &quot;extra&quot;: &quot;merge identical sums&quot;}, {&quot;caption&quot;: &quot;Item 3: {-3:1, -1:3, +1:3, +3:1} → 3 ways to hit target=1!&quot;, &quot;items&quot;: [1, 1, 1], &quot;good&quot;: [2], &quot;map&quot;: {&quot;-3&quot;: 1, &quot;-1&quot;: 3, &quot;1&quot;: 3, &quot;3&quot;: 1}, &quot;extra&quot;: &quot;ANSWER = 3 ways&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Notice choosing +x or -x maps directly to a subset-sum count DP: accumulate dp[sum] = ways to reach `sum` after processing the first i items.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Branch +/- recursively for every element.</p>
+    <pre><code>def find_target_sum_ways(nums, target):
+    def dfs(i, cur):
+        if i == len(nums): return 1 if cur == target else 0
+        return dfs(i + 1, cur + nums[i]) + dfs(i + 1, cur - nums[i])
+    return dfs(0, 0)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·S)</span><span class="pill pill-space">Space: O(S)</span></div>
+    <p>Rolling dictionary DP merges identical running totals cleanly (handles 0s automatically!).</p>
+    <pre><code>def find_target_sum_ways(nums, target):
+    dp = {0: 1}                         # running_sum -&gt; number of ways
+    for x in nums:
+        nxt = {}
+        for s, cnt in dp.items():
+            nxt[s + x] = nxt.get(s + x, 0) + cnt
+            nxt[s - x] = nxt.get(s - x, 0) + cnt
+        dp = nxt                        # replace with next layer
+    return dp.get(target, 0)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `nxt[s + x] = cnt` instead of `+= cnt` overwrites colliding sums and loses ways (especially when x == 0)!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why should teams optimize cost per resolved outcome rather than raw $/1M tokens?","o":["A cheap model that fails and triggers human escalations destroys unit economics","Output tokens are always free","Prompt caching increases cost","TCO excludes engineering time"],"a":0,"e":"Failed automation creates expensive retries and human support escalations."},{"q":"Which cost optimization should you usually apply BEFORE fine-tuning a custom model?","o":["Buy 8 H100 GPUs","Reorder static prefixes for prompt caching and route simple queries to a mini model","Disable evals","Remove JSON schemas"],"a":1,"e":"Prompt caching and model routing take hours to ship and cut 60–80% of cost immediately."},{"q":"When does self-hosting vLLM beat pay-per-token APIs on TCO?","o":["At 100 requests/day","When high, steady 24/7 volume keeps GPU utilization high enough to cover lease + SRE ops","When GPUs sit idle 90% of the time","Never"],"a":1,"e":"Pay-per-token wins for bursty/low traffic; dedicated GPUs win at high steady utilization or strict residency."},{"q":"In 1D 0/1 Knapsack DP, why iterate budget w backwards from budget down to cost?","o":["To avoid reusing the same item multiple times in one round","To sort the items","Python range() requires negative steps","To make it O(n²) space"],"a":0,"e":"Backward iteration reads dp[w - c] from the previous item state."}]'></div>

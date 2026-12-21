@@ -18,6 +18,16 @@
 <p class="mut">Mixed quiz and flip cards from Days 42–46. Missed questions link back to their day.</p>
 <div data-recap data-from="2027-01-31" data-to="2027-02-04" data-n="8"></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 6 fine-tunes and quantizes a small open-weights model on a real domain dataset! First establish a baseline score with the untuned model so you can PROVE your fine-tuning actually helped.</p>
+  <ul><li>Always save the untuned base model&#x27;s eval score FIRST (otherwise you have nothing to compare against!).</li><li>Split data cleanly into train vs eval (never evaluate on data the model memorized).</li><li>After training, compare BOTH accuracy AND latency/cost against your prompt-only baseline.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Train / Eval Split&quot;, &quot;plain&quot;: &quot;Keeping a separate unseen test slice to verify the model learned general skill instead of memorizing.&quot;, &quot;ana&quot;: &quot;Practicing on homework problems, getting graded on unseen exam questions.&quot;, &quot;ex&quot;: &quot;80% train / 20% held-out eval.&quot;}, {&quot;t&quot;: &quot;Overfitting&quot;, &quot;plain&quot;: &quot;When a model memorizes training examples word-for-word and gets WORSE on new unseen inputs.&quot;, &quot;ana&quot;: &quot;Memorizing answers by question number instead of learning the subject.&quot;, &quot;ex&quot;: &quot;Train loss drops near 0 while eval loss goes UP!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 6&#x27;s fine-tuning experiment workflow:&quot;, &quot;steps&quot;: [&quot;Curate &amp; decontaminate train/eval JSONL split&quot;, &quot;Score untuned base model on eval (baseline)&quot;, &quot;Train LoRA/QLoRA adapter &amp; merge weights&quot;, &quot;Quantize &amp; re-score on exact same eval set&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>Part B · Project 6: Fine-Tuned &amp; Quantized Domain Model</h2>
 <div class="box key"><b>Goal.</b> Take an open-weights 3B–8B model (e.g., Qwen 2.5 or Llama 3.1), curate &amp; deduplicate 500–1,000 domain JSON/reasoning pairs, run <b>QLoRA SFT + DPO</b>, merge the adapter, and compare accuracy + latency against the untuned base model.</div>
@@ -150,86 +160,87 @@ merged.save_pretrained("./outputs/domain-merged")</code></pre>
 <li><b>Wind tunnel:</b> Serves via vLLM and proves the lift — <i>Eval on vLLM</i>.</li></ol></div>
 
 <hr class="sec-sep">
-<h2>Coding question (with today’s DSA: Top-K Frequent Tokens via Heap)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #347 · Top K Frequent Elements</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #347 · Top K Frequent Elements" data-diff="Easy-Med" data-xp="20" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #347 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: hash map counting, min-heap / <code>heapq.nlargest</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Top-K Frequent Elements (Counter + Heap)</b><br>
-<b>Why use a Heap for Top-K?</b> When curating a vocabulary or inspecting dataset token bias across millions of tokens, sorting all <code>u</code> unique tokens takes <code>O(u log u)</code>. Keeping a size-<code>k</code> min-heap (or <code>heapq.nlargest</code>) runs in <b>O(u log k)</b>!<br>
-<b>How it works:</b><br>
-1. Count frequencies with <code>collections.Counter(tokens)</code> in <code>O(n)</code>.<br>
-2. Push <code>(freq, token)</code> onto a min-heap of max size <code>k</code> (popping whenever <code>len(heap) &gt; k</code>), or use <code>heapq.nlargest(k, counts.items(), key=lambda x: x[1])</code>.<br>
-<b>Interview trigger:</b> “Top K most frequent / K largest / K closest” → Counter + Heap!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Top-K frequent tokens with Counter and Heap">
-<defs><marker id="ad47p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad47p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Count frequencies: Counter(tokens)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">O(n) pass builds token → freq map</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Maintain size-k min-heap of (freq, tok)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">if len(heap) &gt; k: heappop() evicts smallest</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Extract top k sorted by (-freq, tok)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n + u log k) time</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>top_k_tokens(tokens, k)</code> returning the <code>k</code> most frequent tokens ordered from highest frequency to lowest (break ties alphabetically so output is deterministic). Return <code>[]</code> if <code>k &lt;= 0</code> or <code>tokens</code> is empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
+h = []
+for x in nums:
+    heapq.heappush(h, x)
+    if len(h) &gt; k:
+        heapq.heappop(h)
+return h  # Top K largest!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
+heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>top_k_tokens([&quot;json&quot;, &quot;api&quot;, &quot;json&quot;, &quot;rag&quot;, &quot;api&quot;, &quot;json&quot;], 2)  # [&quot;json&quot;, &quot;api&quot;]</code><br>  <code>top_k_tokens([&quot;b&quot;, &quot;a&quot;, &quot;c&quot;], 2)                                # [&quot;a&quot;, &quot;b&quot;] (all freq 1, alphabetical)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of integers nums and integer k, return the k most frequent elements (in any order).<br>
+  <b>Example 1:</b> <code>sorted(top_k_frequent([1,1,1,2,2,3], 2)) -&gt; [1, 2]</code> <span class="mut">(1 appears 3×, 2 appears 2×, 3 appears 1×.)</span><br>
+  <b>Example 2:</b> <code>top_k_frequent([7], 1) -&gt; [7]</code>
 </div>
-<pre><code>top_k_tokens(["json", "api", "json", "rag", "api", "json"], 2)  # ["json", "api"]
-top_k_tokens(["b", "a", "c"], 2)                                # ["a", "b"] (all freq 1, alphabetical)</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def top_k_tokens(tokens, k):
-    pass</script>
-<script type="text/plain" class="tests">assert top_k_tokens(["json", "api", "json", "rag", "api", "json"], 2) == ["json", "api"], "top 2"
-assert top_k_tokens(["b", "a", "c"], 2) == ["a", "b"], "tie break alphabetically"
-assert top_k_tokens(["x"], 0) == [], "k=0"
-assert top_k_tokens([], 3) == [], "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Count with <code>Counter(tokens)</code>. Use <code>heapq.nsmallest(k, counts.items(), key=lambda item: (-item[1], item[0]))</code> to pick the top <code>k</code> by highest frequency and alphabetical tie-break in <code>O(u log k)</code>!</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>from collections import Counter
+<div data-trace="{&quot;title&quot;: &quot;Trace: top_k_frequent([1,1,1,2,2,3], 2)&quot;, &quot;code&quot;: [&quot;h = []&quot;, &quot;for val, freq in counts.items():&quot;, &quot;    heapq.heappush(h, (freq, val))&quot;, &quot;    if len(h) &gt; k: heapq.heappop(h)&quot;, &quot;return [val for _, val in h]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;h&quot;: &quot;[(2,2), (3,1)]&quot;}, &quot;note&quot;: &quot;Pushed (3,1) and (2,2).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;push&quot;: &quot;(1,3)&quot;, &quot;pop&quot;: &quot;(1,3)&quot;, &quot;h&quot;: &quot;[(2,2), (3,1)]&quot;}, &quot;note&quot;: &quot;Size 3 &gt; 2 → pop lowest freq (1,3).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: [2, 1]}, &quot;note&quot;: &quot;Remaining heap holds top-2 values!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
 import heapq
 
-def top_k_tokens(tokens, k):
-    if k &lt;= 0 or not tokens:
-        return []
-    counts = Counter(tokens)
-    top = heapq.nsmallest(k, counts.items(), key=lambda item: (-item[1], item[0]))
-    return [tok for tok, _ in top]</code></pre>
-<ol>
-<li><b><code>Counter(tokens)</code></b> counts all tokens in <code>O(n)</code>.</li>
-<li><b><code>heapq.nsmallest</code> with <code>(-freq, tok)</code></b> finds the top <code>k</code> in <code>O(u log k)</code> and breaks frequency ties alphabetically.</li>
-<li><b>Cost:</b> O(n + u log k) time, O(u) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: top_k_tokens">
-<defs><marker id="ad47t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad47t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Counter: {"json": 3, "api": 2, "rag": 1}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">keys: (-3,"json"), (-2,"api"), (-1,"rag")</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">heapq.nsmallest(k=2) keeps 2 best</text><text x="185" y="114" text-anchor="middle" font-size="11.5">("json", 3) and ("api", 2)</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Extract tokens → ["json", "api"]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">deterministic &amp; O(n + u log k)</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
-</details>
+def top_k_frequent(nums, k):
+    # Count frequencies in a dict, then keep top k with a min-heap
+    pass
+</script><script type="text/plain" class="tests">
+assert sorted(top_k_frequent([1,1,1,2,2,3], 2)) == [1, 2]
+assert top_k_frequent([7], 1) == [7]
+assert sorted(top_k_frequent([4,4,4,1,1,2,2,2,2], 2)) == [2, 4]
+</script></div>
+<div data-hints="[&quot;First count frequencies into counts = {}.&quot;, &quot;Push (freq, val) into a min-heap h; whenever len(h) &gt; k, pop the smallest frequency.&quot;, &quot;Return [val for _, val in h].&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Top-K Frequent Tokens (k = 2)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log k)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Hash Map + Heap&quot;}, &quot;summary&quot;: &quot;Count frequencies first, then keep only the K highest-count pairs in a min-heap.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Input counts from hash map: A→3, B→1, C→4, D→2. Need top k=2.&quot;, &quot;items&quot;: [&quot;A:3&quot;, &quot;B:1&quot;, &quot;C:4&quot;, &quot;D:2&quot;], &quot;map&quot;: {&quot;A&quot;: 3, &quot;B&quot;: 1, &quot;C&quot;: 4, &quot;D&quot;: 2}, &quot;extra&quot;: &quot;k = 2&quot;}, {&quot;caption&quot;: &quot;Push A:3 and B:1 into min-heap. Weakest at root: B:1.&quot;, &quot;items&quot;: [&quot;B:1&quot;, &quot;A:3&quot;], &quot;active&quot;: [0], &quot;extra&quot;: &quot;heap size = 2&quot;}, {&quot;caption&quot;: &quot;See C:4 (&gt; B:1) → pop B:1, push C:4! Heap = [A:3, C:4].&quot;, &quot;items&quot;: [&quot;A:3&quot;, &quot;C:4&quot;], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;evict B:1 · keep A, C&quot;}, {&quot;caption&quot;: &quot;See D:2 (&lt; A:3) → skip! Final top-2: [A, C].&quot;, &quot;items&quot;: [&quot;A:3&quot;, &quot;C:4&quot;], &quot;good&quot;: [0, 1], &quot;extra&quot;: &quot;ANSWER = [C, A]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Step 1 counts every token in O(n). Step 2 keeps a min-heap of size K holding (count, token) so the smallest frequency gets kicked out whenever a bigger one arrives.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Sort all unique elements by frequency descending and slice [:k].</p>
+    <pre><code>def top_k_frequent(nums, k):
+    counts = {}
+    for x in nums: counts[x] = counts.get(x, 0) + 1
+    return sorted(counts, key=lambda x: -counts[x])[:k]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Frequency dict + size-k min-heap avoids sorting all unique tokens.</p>
+    <pre><code>import heapq
 
+def top_k_frequent(nums, k):
+    counts = {}
+    for x in nums:
+        counts[x] = counts.get(x, 0) + 1
+    h = []                              # min-heap of (freq, value)
+    for val, freq in counts.items():
+        heapq.heappush(h, (freq, val))
+        if len(h) &gt; k:                  # drop lowest frequency item
+            heapq.heappop(h)
+    return [val for _, val in h]</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Putting (val, freq) instead of (freq, val) into the heap sorts by value instead of frequency!</div>
+</details>
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why run eval.py on the untuned base model before QLoRA training?","o":["To warm up the tokenizer","To establish a baseline score on the exact same held-out test set","To delete the training data","To skip decontamination"],"a":1,"e":"You can only prove fine-tuning helped by comparing against the untuned baseline on a clean holdout."},{"q":"What does merge_and_unload() do to a LoRA adapter?","o":["Deletes the base model","Folds (α/r)BA into W0 so serving has zero adapter overhead","Converts text to audio","Runs DPO automatically"],"a":1,"e":"Merging combines the adapter delta into the base weights for standard zero-overhead inference."},{"q":"Why is a too-high learning rate dangerous during DPO?","o":["It speeds up tokenization","It can collapse the policy model into repetitive text or forget general skills","It disables LoRA","It increases VRAM 10×"],"a":1,"e":"DPO uses very small learning rates (e.g., 5e-6) to gently steer preferences without breaking the SFT model."},{"q":"Why use a heap instead of full sorting for Top-K frequent tokens?","o":["Sorting is O(u log u) while a size-k heap is O(u log k)","Heaps do not need counts","Sorting fails on strings","Heaps use zero memory"],"a":0,"e":"When k << u (unique tokens), a bounded heap avoids sorting the entire tail."}]'></div>

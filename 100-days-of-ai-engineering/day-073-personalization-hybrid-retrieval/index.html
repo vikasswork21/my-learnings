@@ -27,6 +27,16 @@
 <tr><td>MMR / exploration prevents showing 10 near-duplicate items.</td><td>How cold-start works for a brand-new user with 0 click history: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Recommendation systems (like YouTube or Spotify) narrow 10 million items down to your top 10 in under 50ms using a 2-stage funnel: fast Retrieval grabs the top 200 candidates, then a smart Ranker picks the exact best 10 personalized for YOU!</p>
+  <ul><li>Stage 1 (Candidate Generation): blazing fast, narrow 10M -&gt; 200.</li><li>Stage 2 (Ranking): richer features (freshness, clicks, user taste), narrow 200 -&gt; 10.</li><li>Always add diversity so users don&#x27;t see 10 near-identical items in a row!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Two-Stage Funnel&quot;, &quot;plain&quot;: &quot;Fast coarse filter first, then slower accurate ranker on only the top finalists.&quot;, &quot;ana&quot;: &quot;Resume screen first (1000 -&gt; 20), then full interviews (20 -&gt; 1).&quot;, &quot;ex&quot;: &quot;Same exact pattern used in RAG (retrieve 20 -&gt; rerank 5)!&quot;}, {&quot;t&quot;: &quot;Kth Largest&quot;, &quot;plain&quot;: &quot;The item that would sit in position k from the top if the list were sorted biggest-first.&quot;, &quot;ana&quot;: &quot;In [10, 4, 8, 2], the 2nd largest is 8.&quot;, &quot;ex&quot;: &quot;Keep a min-heap of size k -&gt; answer is h[0]!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order a real-time personalized recommendation request:&quot;, &quot;steps&quot;: [&quot;Load compact user profile / recent clicks&quot;, &quot;Retrieve ~200 candidates (hybrid vector + popular)&quot;, &quot;Score &amp; rank candidates with personalization features&quot;, &quot;Apply diversity/business rules &amp; return top 10&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d73-loop">
@@ -156,89 +166,82 @@ def decayed_score(base_sim: float, age_days: float, half_life: float = 14.0) -&g
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Kth Largest Element)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Heaps / Priority Queues · Top-K (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n log k)</span>
-  <span class="pill pill-space">Optimal Space: O(k)</span>
+<h2>Coding Question · LC #215 · Kth Largest Element in an Array</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #215 · Kth Largest Element in an Array" data-diff="Medium" data-xp="20" data-pat="Heaps &amp; Priority Queues" data-pat-slug="heaps"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #215 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#heaps">⚔️ More Heaps &amp; Priority Queues Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: size-<code>k</code> Min-Heap, <code>O(n log k)</code> streaming selection. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Kth Largest Element (Size-K Min-Heap)</b><br>
-<b>How do you find the <code>k</code>-th largest score in a stream of 1M items without sorting all 1M?</b><br>
-Keep a <b>Min-Heap</b> of size <code>k</code>:<br>
-1. Push each score <code>x</code> onto <code>heap</code>.<br>
-2. Whenever <code>len(heap) &gt; k</code>, <code>heapq.heappop(heap)</code> evicts the <i>smallest</i> element!<br>
-At the end, the <code>k</code> largest elements remain in the heap—and the smallest of those <code>k</code> (<code>heap[0]</code>) is the exact <b>k-th largest</b>!<br>
-<b>Interview trigger:</b> “Kth largest element in array/stream” → Size-K Min-Heap!<br>
-<b>Under the Hood (Python):</b> Python's <code>heapq</code> implements a <b>binary min-heap</b> on top of a regular <code>list</code> (parent at <code>i</code>, children at <code>2i+1</code>, <code>2i+2</code>). <code>heapify()</code> runs in <b>O(n)</b>, while <code>heappush</code>/<code>heappop</code> take <b>O(log k)</b>. For a max-heap, negate numeric keys (<code>-score</code>).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Kth largest element with size-k Min-Heap">
-<defs><marker id="ad73p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad73p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Push each x onto min-heap h</text><text x="185" y="50" text-anchor="middle" font-size="11.5">heapq.heappush(h, x)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② If len(h) &gt; k: heappop(h)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">evicts smaller items, keeps top k</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return h[0] (root of min-heap)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n log k) time, O(k) space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>kth_largest(nums, k)</code> returning the <code>k</code>-th largest element in <code>nums</code> (1-indexed, counting duplicates, e.g. <code>[3,2,3,1,2,4,5,5,6]</code> with <code>k=4</code> → <code>4</code>).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Sorting the whole array takes <b>O(n log n)</b>. When you only need the <b>Top-K</b> or streaming min/max, a size-<code>k</code> heap keeps memory at <b>O(k)</b> and time at <b>O(n log k)</b>.
+<div class="gm-topic">
+  <h3>⛰️ Topic Masterclass: Heaps &amp; Priority Queues (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A heap is a smart bucket that ALWAYS keeps the smallest item right at the top (index 0), ready to grab in O(log n) time. In Python, heapq is a min-heap.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a hospital ER waiting room. People do not get seen strictly first-come-first-served—the most urgent case always jumps right to the front.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sorting the whole list after every insert -&gt; O(n² log n). Smart way: heapq.heappush / heappop -&gt; O(log n) per update.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>top K largest/smallest, Kth largest, merge K sorted lists, running median, task scheduler, Dijkstra shortest path</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>import heapq · heapq.heappush(h, x) · heapq.heappop(h) · h[0] (peek min) · negate (-x) for max-heap</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>import heapq
+h = []
+for x in nums:
+    heapq.heappush(h, x)
+    if len(h) &gt; k:
+        heapq.heappop(h)
+return h  # Top K largest!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code># Forgetting heapq is a MIN-heap!
+heapq.heappop(h)  # Returns SMALLEST, not largest</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code># Push -x for max-heap, or keep size-k min-heap!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>kth_largest([3, 2, 1, 5, 6, 4], 2)        # 5</code><br>  <code>kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4)  # 4</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an unsorted integer list nums and integer k, return the kth largest element in the array (not the kth distinct element).<br>
+  <b>Example 1:</b> <code>find_kth_largest([3, 2, 1, 5, 6, 4], 2) -&gt; 5</code> <span class="mut">(Sorted descending: [6, 5, 4, 3, 2, 1]; 2nd largest is 5.)</span><br>
+  <b>Example 2:</b> <code>find_kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) -&gt; 4</code>
 </div>
-<pre><code>kth_largest([3, 2, 1, 5, 6, 4], 2)        # 5
-kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4)  # 4</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: find_kth_largest([3, 2, 1, 5, 6], 2)&quot;, &quot;code&quot;: [&quot;h = []&quot;, &quot;for x in nums:&quot;, &quot;    heapq.heappush(h, x)&quot;, &quot;    if len(h) &gt; k: heapq.heappop(h)&quot;, &quot;return h[0]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;h&quot;: [2, 3]}, &quot;note&quot;: &quot;Pushed 3, 2.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;pop&quot;: 1, &quot;h&quot;: [2, 3]}, &quot;note&quot;: &quot;Popped smallest 1.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 5, &quot;pop&quot;: 2, &quot;h&quot;: [3, 5]}, &quot;note&quot;: &quot;Popped smallest 2.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 6, &quot;pop&quot;: 3, &quot;h&quot;: [5, 6], &quot;return&quot;: 5}, &quot;note&quot;: &quot;Root 5 is 2nd largest!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import heapq
 
-<div data-run>
-<script type="text/plain" class="starter">import heapq
+def find_kth_largest(nums, k):
+    # Maintain a min-heap of size k; return heap[0]
+    pass
+</script><script type="text/plain" class="tests">
+assert find_kth_largest([3,2,1,5,6,4], 2) == 5
+assert find_kth_largest([3,2,3,1,2,4,5,5,6], 4) == 4
+assert find_kth_largest([1], 1) == 1
+</script></div>
+<div data-hints="[&quot;Keep a min-heap h of size AT MOST k.&quot;, &quot;For each x in nums: push x, and if len(h) &gt; k pop the smallest.&quot;, &quot;After scanning all numbers, h holds the k largest items and h[0] is the kth largest!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Kth Largest via Size-K Min-Heap (k=2)&quot;, &quot;mode&quot;: &quot;heap&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n log k)&quot;, &quot;space&quot;: &quot;O(k)&quot;, &quot;approach&quot;: &quot;Min-Heap&quot;}, &quot;summary&quot;: &quot;Evict the smallest whenever size &gt; K; the root left at the end is Kth largest.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Array [3, 2, 1, 5, 6]. Need k = 2 largest.&quot;, &quot;items&quot;: [3, 2, 1, 5, 6], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;push 3, 2 → [2, 3]&quot;}, {&quot;caption&quot;: &quot;Push 1 → size 3 &gt; k! Pop smallest (1). Keep [2, 3].&quot;, &quot;items&quot;: [2, 3], &quot;bad&quot;: [0], &quot;extra&quot;: &quot;popped 1&quot;}, {&quot;caption&quot;: &quot;Push 5 → size 3 &gt; k! Pop smallest (2). Keep [3, 5].&quot;, &quot;items&quot;: [3, 5], &quot;active&quot;: [0, 1], &quot;extra&quot;: &quot;popped 2&quot;}, {&quot;caption&quot;: &quot;Push 6 → pop 3. Final heap [5, 6] → root is 5!&quot;, &quot;items&quot;: [5, 6], &quot;good&quot;: [0], &quot;extra&quot;: &quot;ANSWER = 5 (2nd largest)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Push elements into a min-heap. Whenever heap size exceeds K, pop the smallest item. After scanning all n numbers, the Kth largest sits right at heap[0]!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Sort the full array and index [-k].</p>
+    <pre><code>def find_kth_largest(nums, k):
+    return sorted(nums)[-k]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
+    <p>Size-k min-heap discards smaller values as it scans.</p>
+    <pre><code>import heapq
 
-def kth_largest(nums, k):
-    pass</script>
-<script type="text/plain" class="tests">assert kth_largest([3, 2, 1, 5, 6, 4], 2) == 5, "2nd largest"
-assert kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) == 4, "with duplicates"
-assert kth_largest([7], 1) == 7, "single"
-assert kth_largest([-1, -5, -2], 2) == -2, "negatives"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>h = []</code>. For each <code>x</code> in <code>nums</code>: <code>heapq.heappush(h, x)</code>, and if <code>len(h) &gt; k: heapq.heappop(h)</code>. Return <code>h[0]</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Sorting the entire collection on every query or at the end takes <b>O(n log n)</b> time and <b>O(n)</b> space.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Heaps / Priority Queues · Top-K)</span><span class="pill pill-time">Time: O(n log k)</span><span class="pill pill-space">Space: O(k)</span></div>
-<pre><code>import heapq
-
-def kth_largest(nums, k):
-    h = []
+def find_kth_largest(nums, k):
+    h = []                              # min-heap holds top k elements
     for x in nums:
         heapq.heappush(h, x)
-        if len(h) &gt; k:
+        if len(h) &gt; k:                  # evict weakest item
             heapq.heappop(h)
     return h[0]</code></pre>
-<ol>
-<li><b>Bounded memory:</b> only <code>k</code> elements ever live in <code>h</code>, making it ideal for streaming.</li>
-<li><b><code>h[0]</code></b> is the minimum of the <code>k</code> largest items = the exact <code>k</code>-th largest.</li>
-<li><b>Cost:</b> O(n log k) time, O(k) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: kth_largest([3,2,1,5,6,4], 2)">
-<defs><marker id="ad73t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad73t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Push 3, 2 → h=[2,3]; push 1 → pop 1 → [2,3]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">keeps 2 largest seen so far</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">Push 5 → pop 2; push 6 → pop 3; push 4 → pop 4</text><text x="185" y="114" text-anchor="middle" font-size="11.5">h settles at [5, 6]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Return h[0] = 5</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(n log k) time, O(k) space</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Expecting <code>heapq</code> to be a max-heap (it is min-only in Python).<br>2. Putting uncomparable dicts in a tuple <code>(score, dict)</code> without a tie-breaker index.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using `heapq.nlargest` works too, but manually implementing the bounded min-heap shows interviewers you understand the O(k) memory invariant!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use Two-Tower ANN retrieval before a cross-encoder reranker?","o":["Two-Tower narrows millions of items to ~200 in 10 ms so the heavy reranker only scores 200","Cross-encoders cannot run in Python","Two-Tower ignores embeddings","ANN disables filtering"],"a":0,"e":"Multi-stage funnels balance web-scale speed with high-precision ranking."},{"q":"What does exponential time decay do in personalization?","o":["Weights recent clicks higher than stale months-old clicks","Deletes the database","Removes cold-start users","Sorts alphabetically"],"a":0,"e":"exp(-lambda * age_days) adapts smoothly as user interests evolve."},{"q":"Why apply MMR diversity after relevance scoring?","o":["To prevent returning 10 near-duplicate items and balance relevance with novelty","To slow down retrieval","To skip ACL filters","To disable exploration"],"a":0,"e":"MMR improves user satisfaction by surfacing distinct options."},{"q":"Why does a size-k Min-Heap find the Kth largest element cleanly?","o":["Evicting the smallest whenever len > k leaves the k largest items, with the Kth largest at h[0]","It sorts in O(1)","It uses O(n²) space","It only works for k=1"],"a":0,"e":"Bounded min-heaps run in O(n log k) time and O(k) space."}]'></div>

@@ -27,6 +27,16 @@
 <tr><td>Chat SFT format: JSONL rows of <code>{"messages": [...]}</code>.</td><td>Minimum clean examples to start an SFT experiment (hundreds–thousands): ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Should you tweak the prompt, add RAG, OR fine-tune the model? Think of it as a ladder—always climb the cheapest rung FIRST! Prompting is free and fast; RAG adds fresh private facts; fine-tuning changes style, format, or teaches a small model to imitate a big one (distillation).</p>
+  <ul><li>Rung 1: Better Prompting (minutes, $0 setup).</li><li>Rung 2: RAG (hours, adds live/private knowledge &amp; citations).</li><li>Rung 3: Fine-Tuning (days, locks in tone, tight JSON format, or distills a big model into a tiny cheap one!).</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Fine-Tuning&quot;, &quot;plain&quot;: &quot;Continuing to train a pre-trained model on your own examples so it learns a specific style, format, or skill.&quot;, &quot;ana&quot;: &quot;Sending a general doctor to specialty residency for cardiology.&quot;, &quot;ex&quot;: &quot;Fine-tuning Llama-8B on 2,000 SQL examples.&quot;}, {&quot;t&quot;: &quot;Distillation&quot;, &quot;plain&quot;: &quot;Training a small, fast, cheap &#x27;student&#x27; model to imitate answers produced by a giant &#x27;teacher&#x27; model.&quot;, &quot;ana&quot;: &quot;A master chef writing simplified recipe cards for a fast line cook.&quot;, &quot;ex&quot;: &quot;GPT-4o generates 5,000 labeled examples to train a tiny 3B model.&quot;}, {&quot;t&quot;: &quot;Backtracking&quot;, &quot;plain&quot;: &quot;Exploring combinations by trying an option, recursing deeper, and undoing (popping) it to try the next.&quot;, &quot;ana&quot;: &quot;Testing every topping combo for pizza by checking box on -&gt; explore -&gt; uncheck box.&quot;, &quot;ex&quot;: &quot;Subsets of [1,2] -&gt; [[],[1],[1,2],[2]].&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the AI Customization Ladder from cheapest/fastest to heaviest:&quot;, &quot;steps&quot;: [&quot;Prompt Engineering (clear rules &amp; few-shot examples)&quot;, &quot;RAG (retrieve private, fresh facts with citations)&quot;, &quot;Fine-Tuning (teach custom tone, skill, or format)&quot;, &quot;Pre-training from scratch (rare — costs millions!)&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d42-flow">
@@ -146,91 +156,82 @@ print(json.dumps(row))</code></pre>
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: backtracking — subsets)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Graphs · BFS / DFS / Topo / Dijkstra (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(V + E)</span>
-  <span class="pill pill-space">Optimal Space: O(V)</span>
+<h2>Coding Question · LC #78 · Subsets</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #78 · Subsets" data-diff="Easy-Med" data-xp="20" data-pat="Recursion &amp; Backtracking" data-pat-slug="recursion-backtracking"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #78 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/subsets/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#recursion-backtracking">⚔️ More Recursion &amp; Backtracking Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: recursion, backtracking decision tree (include vs. skip). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Backtracking (Subsets / Decision Tree in Python)</b><br>
-<b>What is Backtracking?</b> Exploring all valid combinations by making a choice at index <code>i</code> (e.g., <b>include</b> <code>items[i]</code> or <b>skip</b> <code>items[i]</code>), recursing deeper, and <b>undoing</b> the choice (<code>path.pop()</code>) when returning!<br>
-<b>How Subsets works in O(n · 2ⁿ):</b><br>
-• At index <code>i == len(items)</code>: append a <i>copy</i> <code>list(path)</code> to <code>res</code>!<br>
-• Branch 1 (skip): <code>dfs(i + 1)</code>.<br>
-• Branch 2 (pick): <code>path.append(items[i]); dfs(i + 1); path.pop()</code>.<br>
-<b>Interview trigger:</b> “Generate all subsets / combinations / permutations / feature ablations” → Backtracking!<br>
-<b>Under the Hood (Python):</b> Represent graphs in Python as an <b>adjacency list</b> (<code>defaultdict(list)</code>), which uses <b>O(V + E)</b> space instead of an O(V²) matrix. Always pair BFS (<code>deque</code>) with a <code>visited</code> <code>set</code> marked <b>when pushing</b>, not when popping.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Backtracking include vs skip tree">
-<defs><marker id="ad42p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad42p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Base case: i == len(items)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">append path[:] copy (never append path directly!)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Branch 1 (skip items[i]): dfs(i + 1)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">explores all combinations without items[i]</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Branch 2 (pick): append → dfs(i+1) → pop()</text><text x="185" y="202" text-anchor="middle" font-size="11.5">pop() undoes the pick cleanly (backtracks)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> To run an ablation study over prompt/RAG features <code>features</code> (a list of distinct strings), write <code>all_feature_sets(features)</code> using backtracking to return all <code>2ⁿ</code> subsets. Return them sorted by length first, then lexicographically (e.g., <code>[]</code> first, then 1-element subsets, etc.).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Use <b>BFS</b> for unweighted shortest paths / level-by-level expansion, <b>DFS</b> for cycle detection / connected components, and <b>Kahn's Topological Sort</b> for dependency DAGs.
+<div class="gm-topic">
+  <h3>🔁 Topic Masterclass: Recursion &amp; Backtracking (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Explore all possible choices like a tree: CHOOSE an option, EXPLORE deeper with recursion, then UN-CHOOSE (pop) it to try the next option.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like solving a maze with chalk. Pick a tunnel, draw a line as you walk, and if you hit a dead end, step back to the fork, erase your last mark, and try another tunnel.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Avoid copying the whole path list on every call by mutating one path list and popping on return (saving a copy only when saving a final answer).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>generate all subsets, permutations, combinations, balanced parentheses, word search in grid, N-queens</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>path.append(choice) -&gt; backtrack(...) -&gt; path.pop() -&gt; res.append(path[:])</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>def backtrack(start, path):
+    res.append(path[:])  # save COPY!
+    for i in range(start, len(nums)):
+        path.append(nums[i])
+        backtrack(i + 1, path)
+        path.pop()  # undo choice</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>res.append(path)  # Saves reference; ends up empty!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>res.append(path[:])  # Always save a COPY!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>all_feature_sets([&quot;rag&quot;, &quot;cot&quot;])</code><br>  <code># [[], [&quot;cot&quot;], [&quot;rag&quot;], [&quot;cot&quot;, &quot;rag&quot;]]  (each inner subset sorted, then sorted by (len, items))</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of unique integers nums, return all possible subsets (the power set) using backtracking.<br>
+  <b>Example 1:</b> <code>subsets([1, 2]) -&gt; [[], [1], [1, 2], [2]]</code> <span class="mut">(Each item is either included or skipped, giving 2^2 = 4 subsets.)</span><br>
+  <b>Example 2:</b> <code>subsets([]) -&gt; [[]]</code>
 </div>
-<pre><code>all_feature_sets(["rag", "cot"])
-# [[], ["cot"], ["rag"], ["cot", "rag"]]  (each inner subset sorted, then sorted by (len, items))</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def all_feature_sets(features):
-    pass</script>
-<script type="text/plain" class="tests">assert all_feature_sets(["rag", "cot"]) == [[], ["cot"], ["rag"], ["cot", "rag"]], "2 features -> 4 subsets"
-assert all_feature_sets(["a"]) == [[], ["a"]], "1 feature"
-assert all_feature_sets([]) == [[]], "empty -> [ [] ]"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Sort <code>items = sorted(features)</code> first so every subset built in order is already sorted. Run backtracking <code>dfs(i, path)</code>, then return <code>sorted(res, key=lambda s: (len(s), s))</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Exploring all paths with unmemoized recursion or revisiting nodes without a <code>visited</code> set causes exponential blowup or infinite loops.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Graphs · BFS / DFS / Topo / Dijkstra)</span><span class="pill pill-time">Time: O(V + E)</span><span class="pill pill-space">Space: O(V)</span></div>
-<pre><code>def all_feature_sets(features):
-    items = sorted(features)
+<div data-trace="{&quot;title&quot;: &quot;Trace: subsets([1, 2])&quot;, &quot;code&quot;: [&quot;res.append(path[:])&quot;, &quot;for i in range(start, len(nums)):&quot;, &quot;    path.append(nums[i])&quot;, &quot;    dfs(i + 1)&quot;, &quot;    path.pop()&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;path&quot;: [], &quot;res&quot;: &quot;[[]]&quot;}, &quot;note&quot;: &quot;Save empty subset [].&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;i&quot;: 0, &quot;path&quot;: [1], &quot;res&quot;: &quot;[[],[1]]&quot;}, &quot;note&quot;: &quot;Choose 1 → save [1].&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;path&quot;: [1, 2], &quot;res&quot;: &quot;[[],[1],[1,2]]&quot;}, &quot;note&quot;: &quot;Choose 2 → save [1, 2].&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;path&quot;: [], &quot;res&quot;: &quot;[[],[1],[1,2],[2]]&quot;}, &quot;note&quot;: &quot;Pop back, try 2 alone → done!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def subsets(nums):
+    # Backtrack: append copy of path, try each index >= start, pop to undo
+    pass
+</script><script type="text/plain" class="tests">
+res = subsets([1, 2, 3])
+assert len(res) == 8 and sorted(map(sorted, res)) == sorted([[], [1], [2], [3], [1,2], [1,3], [2,3], [1,2,3]])
+assert subsets([]) == [[]]
+</script></div>
+<div data-hints="[&quot;Keep res = [] and path = []. Inside dfs(start), immediately save res.append(path[:]).&quot;, &quot;Loop i from start to len(nums) - 1: append nums[i], call dfs(i + 1), then path.pop().&quot;, &quot;Making a copy path[:] is crucial so later pops do not erase saved results!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Backtracking Subsets ([1, 2])&quot;, &quot;mode&quot;: &quot;backtrack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·2ⁿ)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Backtracking&quot;}, &quot;summary&quot;: &quot;Choose → explore deeper → undo (pop) to cover all 2ⁿ combinations.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Start at index 0 with empty path []. Save [] to results.&quot;, &quot;items&quot;: [1, 2], &quot;active&quot;: [0], &quot;stack&quot;: [], &quot;extra&quot;: &quot;out = [[]]&quot;}, {&quot;caption&quot;: &quot;Choose 1 → recurse. Save [1] to results.&quot;, &quot;items&quot;: [1, 2], &quot;good&quot;: [0], &quot;stack&quot;: [&quot;1&quot;], &quot;extra&quot;: &quot;out = [[], [1]]&quot;}, {&quot;caption&quot;: &quot;Choose 2 → recurse. Save [1, 2] to results.&quot;, &quot;items&quot;: [1, 2], &quot;good&quot;: [0, 1], &quot;stack&quot;: [&quot;1&quot;, &quot;2&quot;], &quot;extra&quot;: &quot;out = [[], [1], [1,2]]&quot;}, {&quot;caption&quot;: &quot;Backtrack: pop 2, pop 1, now try skipping 1 and choosing 2!&quot;, &quot;items&quot;: [1, 2], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;2&quot;], &quot;extra&quot;: &quot;out = [[], [1], [1,2], [2]]&quot;}, {&quot;caption&quot;: &quot;All 2² = 4 subsets generated cleanly!&quot;, &quot;items&quot;: [1, 2], &quot;good&quot;: [0, 1], &quot;stack&quot;: [], &quot;extra&quot;: &quot;DONE · 4 subsets&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> At each element index, make one clean branch: include it in path, recurse to index+1, then pop it to restore state and explore skipping it.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·2ⁿ)</span><span class="pill pill-space">Space: O(n·2ⁿ)</span></div>
+    <p>Iterative doubling: for each x, duplicate every existing subset with x appended.</p>
+    <pre><code>def subsets(nums):
+    res = [[]]
+    for x in nums:
+        res += [s + [x] for s in res]
+    return res</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·2ⁿ)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Backtracking choose→explore→undo builds all 2ⁿ subsets with minimal working state.</p>
+    <pre><code>def subsets(nums):
     res, path = [], []
-
-    def dfs(i):
-        if i == len(items):
-            res.append(path[:])
-            return
-        dfs(i + 1)          # skip items[i]
-        path.append(items[i])
-        dfs(i + 1)          # pick items[i]
-        path.pop()          # backtrack
-
+    def dfs(start):
+        res.append(path[:])             # snapshot copy of current path
+        for i in range(start, len(nums)):
+            path.append(nums[i])        # choose
+            dfs(i + 1)                  # explore
+            path.pop()                  # undo (backtrack)
     dfs(0)
-    return sorted(res, key=lambda s: (len(s), s))</code></pre>
-<ol>
-<li><b>Always append a copy (<code>path[:]</code>)</b>—appending <code>path</code> directly would leave every entry pointing to the same mutated empty list!</li>
-<li><b>Cost:</b> O(n · 2ⁿ) time and space (there are <code>2ⁿ</code> subsets of average length <code>n/2</code>).</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: all_feature_sets(['rag','cot'])">
-<defs><marker id="ad42t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad42t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">items = ["cot", "rag"] · skip both → []</text><text x="185" y="46" text-anchor="middle" font-size="11.5">skip "cot", pick "rag" → ["rag"]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">pick "cot", skip "rag" → ["cot"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">pick both → ["cot", "rag"]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Sort by (len(s), s)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">[[], ["cot"], ["rag"], ["cot", "rag"]]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Marking a node visited on <code>popleft()</code> instead of on <code>append()</code> (causes duplicate queue entries).<br>2. Forgetting disconnected components or self-loops.
-</div>
+    return res</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Writing res.append(path) instead of res.append(path[:]) saves references to the same list — leaving you with [[], [], [], []]!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"When should you choose RAG instead of fine-tuning?","o":["When you need a shorter prompt","When the model needs fresh, changing, or citable external facts","When you want a specific JSON tone only","Never"],"a":1,"e":"RAG handles changing facts and citations; fine-tuning teaches style, format, and behavior."},{"q":"What is knowledge distillation?","o":["Deleting old model weights","Training a fast small student model on filtered outputs from a strong teacher model","Using 4-bit quantization only","Running binary search"],"a":1,"e":"Distillation transfers frontier quality into a cheaper, faster student model."},{"q":"Why must you filter teacher-generated synthetic examples before SFT?","o":["To make the file bigger","So the student model does not learn the teacher’s occasional mistakes","Python requires sorted JSONL","To disable evals"],"a":1,"e":"Clean, eval-filtered training data is essential for SFT quality."},{"q":"Why append path[:] instead of path in backtracking?","o":["path[:] is faster","Without copying, every entry in res points to the same list that ends up empty after pop()","Python forbids append(path)","To sort automatically"],"a":1,"e":"Lists are mutable references; always snapshot with path[:] or list(path)."}]'></div>

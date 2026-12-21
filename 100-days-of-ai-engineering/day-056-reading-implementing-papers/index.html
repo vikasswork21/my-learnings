@@ -64,6 +64,16 @@
   <div class="svg-lab-note" id="p56-note">Make a prediction above, or switch between <b>Linear Read</b> and <b>Pass 1–3</b> to see signal vs. time.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>AI moves fast, so reading research papers is a superpower—and you don&#x27;t need a PhD! Never read Page 1 to Page 20 straight through. Use the 3-Pass Trick: skim title/diagrams first, read the core method next, then implement a tiny toy version in Python!</p>
+  <ul><li>Pass 1 (5 min): Title, Abstract, Figure 1, Conclusion -&gt; understand the big idea.</li><li>Pass 2 (20 min): Method section &amp; ablation table -&gt; see which piece actually drove the gain.</li><li>Pass 3: Code a tiny 30-line toy version to lock the intuition forever!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Ablation Table&quot;, &quot;plain&quot;: &quot;A paper table turning off one feature at a time to prove which part actually mattered.&quot;, &quot;ana&quot;: &quot;Tasting soup with and without salt to prove salt made it better.&quot;, &quot;ex&quot;: &quot;Without reranker: recall drops 78% -&gt; 61%.&quot;}, {&quot;t&quot;: &quot;Edit Distance&quot;, &quot;plain&quot;: &quot;Minimum single-character inserts, deletes, or swaps to turn word A into word B.&quot;, &quot;ana&quot;: &quot;How spell-check knows &#x27;teh&#x27; is 1 edit away from &#x27;the&#x27;!&quot;, &quot;ex&quot;: &quot;edit(&#x27;cat&#x27;, &#x27;bat&#x27;) = 1 swap.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 3-Pass method for reading an AI paper:&quot;, &quot;steps&quot;: [&quot;Skim Title, Abstract, Figure 1 &amp; Conclusion&quot;, &quot;Read Method diagram &amp; Ablation table carefully&quot;, &quot;Check limitations &amp; real compute cost&quot;, &quot;Build a tiny 20–40 line Python toy prototype&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-p56-flow">
@@ -160,90 +170,91 @@ class LoRALinear(nn.Module):
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Edit Distance / Levenshtein DP)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #72 · Edit Distance</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #72 · Edit Distance" data-diff="Medium" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #72 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/edit-distance/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: 2D/1D Dynamic Programming, string alignment &amp; eval metrics. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Edit Distance (Levenshtein 2D DP)</b><br>
-<b>Where does Edit Distance show up in AI?</b> Measuring how much a user edited an AI draft (implicit feedback!), fuzzy deduplication, and OCR/ASR Word Error Rate!<br>
-<b>How it works in O(m · n):</b><br>
-Define <code>dp[i][j]</code> = min edits (insert, delete, replace) to turn <code>a[:i]</code> into <code>b[:j]</code>:<br>
-• Base cases: <code>dp[i][0] = i</code>, <code>dp[0][j] = j</code>.<br>
-• If <code>a[i-1] == b[j-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code> (free match!).<br>
-• Else: <code>1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])</code> (delete, insert, replace).<br>
-<b>Interview trigger:</b> “Minimum operations (insert/delete/replace) to transform string A into B” → Edit Distance DP!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Edit Distance 2D DP">
-<defs><marker id="ad56p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad56p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init row 0 = [0..n], col 0 = [0..m]</text><text x="185" y="50" text-anchor="middle" font-size="11.5">cost of transforming empty prefix</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Equal chars? copy diagonal dp[i-1][j-1]</text><text x="185" y="126" text-anchor="middle" font-size="11.5">zero cost when a[i-1] == b[j-1]</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Else 1 + min(top, left, diag)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return dp[m][n] in O(m · n)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>edit_distance(a, b)</code> returning the minimum number of single-character insertions, deletions, or substitutions required to transform string <code>a</code> into string <code>b</code>.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>edit_distance(&quot;lora&quot;, &quot;dora&quot;)    # 1 (replace &#x27;l&#x27; -&gt; &#x27;d&#x27;)</code><br>  <code>edit_distance(&quot;kitten&quot;, &quot;sitting&quot;) # 3</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given two strings word1 and word2, return the minimum number of operations (insert, delete, or replace one character) required to convert word1 into word2.<br>
+  <b>Example 1:</b> <code>min_distance(&quot;horse&quot;, &quot;ros&quot;) -&gt; 3</code> <span class="mut">(horse → rorse → rose → ros (3 edits).)</span><br>
+  <b>Example 2:</b> <code>min_distance(&quot;ab&quot;, &quot;ac&quot;) -&gt; 1</code>
 </div>
-<pre><code>edit_distance("lora", "dora")    # 1 (replace 'l' -> 'd')
-edit_distance("kitten", "sitting") # 3</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def edit_distance(a, b):
-    pass</script>
-<script type="text/plain" class="tests">assert edit_distance("lora", "dora") == 1, "single replace"
-assert edit_distance("kitten", "sitting") == 3, "classic example"
-assert edit_distance("", "abc") == 3, "empty source"
-assert edit_distance("same", "same") == 0, "identical"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep a 1D row <code>dp = list(range(len(b) + 1))</code>. For each char <code>ca</code> in <code>a</code>, build <code>ndp = [dp[0] + 1]</code> and for <code>j, cb</code> in <code>enumerate(b, 1)</code>, append <code>dp[j - 1]</code> if <code>ca == cb</code> else <code>1 + min(dp[j], ndp[-1], dp[j - 1])</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>def edit_distance(a, b):
-    dp = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        ndp = [i]
-        for j, cb in enumerate(b, 1):
-            if ca == cb:
-                ndp.append(dp[j - 1])
+<div data-trace="{&quot;title&quot;: &quot;Trace: min_distance(\&quot;ab\&quot;, \&quot;ac\&quot;)&quot;, &quot;code&quot;: [&quot;if word1[i-1] == word2[j-1]: dp[i][j] = dp[i-1][j-1]&quot;, &quot;else: dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;j&quot;: 1, &quot;dp[1][1]&quot;: 0}, &quot;note&quot;: &quot;\&quot;a\&quot; == \&quot;a\&quot; → free (cost 0).&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;i&quot;: 1, &quot;j&quot;: 2, &quot;dp[1][2]&quot;: 1}, &quot;note&quot;: &quot;\&quot;a\&quot; → \&quot;ac\&quot;: insert c (cost 1).&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;i&quot;: 2, &quot;j&quot;: 2, &quot;dp[2][2]&quot;: 1}, &quot;note&quot;: &quot;\&quot;ab\&quot; → \&quot;ac\&quot;: replace b→c (cost 1)!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def min_distance(word1, word2):
+    # 2D DP: match copies diag; mismatch = 1 + min(insert, delete, replace)
+    pass
+</script><script type="text/plain" class="tests">
+assert min_distance("horse", "ros") == 3
+assert min_distance("intention", "execution") == 5
+assert min_distance("ab", "ac") == 1
+assert min_distance("", "abc") == 3
+</script></div>
+<div data-hints="[&quot;Base cases: dp[i][0] = i (delete all) and dp[0][j] = j (insert all).&quot;, &quot;If word1[i-1] == word2[j-1], copy dp[i-1][j-1] for free!&quot;, &quot;Else take 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Edit Distance DP Row (\&quot;ab\&quot; → \&quot;ac\&quot;)&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(m·n)&quot;, &quot;space&quot;: &quot;O(m·n)&quot;, &quot;approach&quot;: &quot;2D DP&quot;}, &quot;summary&quot;: &quot;Equal chars are free (diagonal); mismatches cost 1 + min(left, up, diag).&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Base row \&quot;\&quot; → \&quot;\&quot;, \&quot;a\&quot;, \&quot;ab\&quot;: needs 0, 1, 2 insertions.&quot;, &quot;items&quot;: [0, 1, 2], &quot;active&quot;: [0, 1, 2], &quot;extra&quot;: &quot;row \&quot;\&quot; vs \&quot;ab\&quot;&quot;}, {&quot;caption&quot;: &quot;Char \&quot;a\&quot; matches \&quot;a\&quot; → copy diagonal 0! (\&quot;a\&quot;→\&quot;ab\&quot; = 1).&quot;, &quot;items&quot;: [1, 0, 1], &quot;good&quot;: [1], &quot;extra&quot;: &quot;row \&quot;a\&quot; vs \&quot;ab\&quot;&quot;}, {&quot;caption&quot;: &quot;Char \&quot;c\&quot; vs \&quot;a\&quot;: 1 + min(2, 0, 1) = 1.&quot;, &quot;items&quot;: [2, 1, 1], &quot;active&quot;: [1], &quot;extra&quot;: &quot;c ≠ a → replace&quot;}, {&quot;caption&quot;: &quot;Char \&quot;c\&quot; vs \&quot;b\&quot;: 1 + min(1, 1, 0) = 1! Return 1 edit!&quot;, &quot;items&quot;: [2, 1, 1], &quot;good&quot;: [2], &quot;extra&quot;: &quot;ANSWER = 1 (replace b→c)&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If chars match, copy diagonal cost for free. Otherwise pay 1 + min(insert=left, delete=up, replace=diagonal).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(3^(m+n))</span><span class="pill pill-space">Space: O(m+n)</span></div>
+    <p>Recursive 3-way edit branching (exponential without memoization).</p>
+    <pre><code>def min_distance(word1, word2):
+    memo = {}
+    def f(i, j):
+        if (i, j) in memo: return memo[(i, j)]
+        if i == 0: return j
+        if j == 0: return i
+        if word1[i-1] == word2[j-1]: return f(i-1, j-1)
+        memo[(i, j)] = 1 + min(f(i-1, j), f(i, j-1), f(i-1, j-1))
+        return memo[(i, j)]
+    return f(len(word1), len(word2))</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(m·n)</span><span class="pill pill-space">Space: O(m·n)</span></div>
+    <p>Bottom-up 2D Edit Distance table.</p>
+    <pre><code>def min_distance(word1, word2):
+    m, n = len(word1), len(word2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1): dp[i][0] = i # deletions
+    for j in range(n + 1): dp[0][j] = j # insertions
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if word1[i - 1] == word2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]     # free match
             else:
-                ndp.append(1 + min(dp[j], ndp[-1], dp[j - 1]))
-        dp = ndp
-    return dp[-1]</code></pre>
-<ol>
-<li><b>Rolling 1D row</b> cuts memory from <code>O(m · n)</code> down to <code>O(n)</code> while keeping the exact transitions.</li>
-<li><b>Three operations:</b> <code>dp[j]</code> = delete, <code>ndp[-1]</code> = insert, <code>dp[j-1]</code> = replace.</li>
-<li><b>Cost:</b> O(m · n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: edit_distance('lora', 'dora')">
-<defs><marker id="ad56t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad56t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">Init dp = [0, 1, 2, 3, 4] for "dora"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">prefix "" → "dora" costs 0..4</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">ca='l' ≠ 'd': ndp = [1, 1, 2, 3, 4]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">1 replace turns "l" into "d"</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">'o', 'r', 'a' match diagonally → +0 cost</text><text x="185" y="184" text-anchor="middle" font-size="11.5">final dp[-1] = 1</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[m][n]</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to initialize the first row and first column leaves 0s everywhere instead of insert/delete base costs!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What is the goal of Pass 1 in Keshav’s 3-pass paper reading method?","o":["Verify every mathematical proof","Decide in ~10 minutes whether the paper is relevant and worth deeper passes","Run a 100-epoch GPU training job","Memorize all references"],"a":1,"e":"Pass 1 reads title, abstract, figures, and conclusion to filter papers fast."},{"q":"Why overfit 1 tiny batch before launching a full training run?","o":["It verifies forward shapes, loss sign, and gradient flow in seconds","It prevents overfitting on test data","It replaces validation sets","It disables CUDA"],"a":0,"e":"If loss cannot drop on 4 examples, there is a bug in your implementation."},{"q":"Why annotate tensor shapes like (B, T, D) beside PyTorch operations?","o":["PyTorch silently broadcasts mismatched shapes instead of raising an error","Python requires shape comments to compile","It speeds up matmul 2×","It shrinks VRAM"],"a":0,"e":"Explicit shape contracts catch subtle broadcasting bugs early."},{"q":"What is the time complexity of Levenshtein Edit Distance DP on strings of length m and n?","o":["O(m + n)","O(m · n)","O(2^n)","O(1)"],"a":1,"e":"We fill an m × n DP grid (using O(n) rolling space)."}]'></div>

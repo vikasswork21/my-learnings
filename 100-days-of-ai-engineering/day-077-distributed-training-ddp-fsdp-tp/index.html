@@ -63,6 +63,16 @@
   <div class="svg-lab-note" id="v77-note">Predict above, then switch to <b>FSDP / ZeRO-3</b> and slide GPUs from 4 → 8 → 16.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>How do you fit a giant 70B+ model when it won&#x27;t fit on ONE GPU? You split the work across multiple GPUs! DDP copies the whole model (faster data); FSDP slices weights/states across GPUs (saves memory); TP splits individual math layers (fastest serving!).</p>
+  <ul><li>DDP (Data Parallel): every GPU holds a full copy, reads different batches, averages gradients.</li><li>FSDP (Fully Sharded): splits model weights across GPUs so huge models fit comfortably.</li><li>TP (Tensor Parallel): splits single matrices across GPUs connected by ultra-fast NVLink.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;DDP&quot;, &quot;plain&quot;: &quot;Distributed Data Parallel — copy the model onto N GPUs, feed each GPU different data, sync updates.&quot;, &quot;ana&quot;: &quot;4 cooks each with a full cookbook, chopping different baskets of veggies.&quot;, &quot;ex&quot;: &quot;Simplest way to speed up small/medium model training.&quot;}, {&quot;t&quot;: &quot;FSDP&quot;, &quot;plain&quot;: &quot;Fully Sharded Data Parallel — slice weights across GPUs so no single GPU runs out of memory.&quot;, &quot;ana&quot;: &quot;4 friends carrying one heavy sofa together (each holds one corner!).&quot;, &quot;ex&quot;: &quot;Standard tool for training 7B–70B+ models.&quot;}, {&quot;t&quot;: &quot;Tensor Parallelism (TP)&quot;, &quot;plain&quot;: &quot;Splitting a single matrix multiplication across multiple GPUs at the same time.&quot;, &quot;ana&quot;: &quot;Splitting one giant addition problem left-half / right-half across two people.&quot;, &quot;ex&quot;: &quot;vLLM flag: --tensor-parallel-size 4&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the distributed scaling ladder as models grow bigger:&quot;, &quot;steps&quot;: [&quot;Fits on 1 GPU -&gt; Single GPU + mixed precision&quot;, &quot;Slow training -&gt; DDP (copy model, split data batches)&quot;, &quot;Too big for 1 GPU -&gt; FSDP (shard weights across GPUs)&quot;, &quot;Low-latency huge serving -&gt; Tensor Parallel + NVLink&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d77">
@@ -178,86 +188,82 @@ def init_ddp():
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Subarray Sum Equals K)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #560 · Subarray Sum Equals K</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #560 · Subarray Sum Equals K" data-diff="Medium" data-xp="20" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #560 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: prefix sum + frequency hash map, <code>O(n)</code> subarray counting. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Prefix Sum + Hash Map (Subarray Sum Equals K)</b><br>
-<b>Why doesn’t Sliding Window work when arrays have negative numbers?</b> With negatives, expanding or shrinking the window isn’t monotonic!<br>
-Instead, use <b>Prefix Sums + Hash Map</b>:<br>
-Let <code>pref</code> be the running sum up to index <code>i</code>. Any earlier prefix <code>pref - k</code> means the subarray between them sums to <code>k</code>!<br>
-Initialize <code>seen = {0: 1}</code> (empty prefix sum 0 occurs once!), then at each <code>x</code>:<br>
-<code>pref += x</code> → <code>ans += seen.get(pref - k, 0)</code> → <code>seen[pref] = seen.get(pref, 0) + 1</code>.<br>
-<b>Interview trigger:</b> “Count contiguous subarrays summing to K (with negatives allowed)” → Prefix Sum + Hash Map!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Subarray Sum Equals K">
-<defs><marker id="ad77p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad77p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Init seen = {0: 1}, pref = 0, ans = 0</text><text x="185" y="50" text-anchor="middle" font-size="11.5">{0: 1} handles subarrays starting at index 0</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② pref += x; ans += seen.get(pref - k, 0)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">check BEFORE adding current pref to seen</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ seen[pref] = seen.get(pref, 0) + 1</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) time &amp; space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>subarray_sum_k(nums, k)</code> returning the total number of continuous subarrays whose sum equals <code>k</code> (array may contain negative numbers and zeros).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>subarray_sum_k([1, 1, 1], 2)     # 2</code><br>  <code>subarray_sum_k([1, -1, 0], 0)    # 3  ([1,-1], [0], [1,-1,0])</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an integer list nums (which MAY contain negative numbers and zeros) and integer k, return the total number of contiguous subarrays whose sum equals k.<br>
+  <b>Example 1:</b> <code>subarray_sum([1, 2, 1, 2], 3) -&gt; 3</code> <span class="mut">(Subarrays [1,2], [2,1], and [1,2] all sum to 3.)</span><br>
+  <b>Example 2:</b> <code>subarray_sum([1, -1, 0], 0) -&gt; 3</code>
 </div>
-<pre><code>subarray_sum_k([1, 1, 1], 2)     # 2
-subarray_sum_k([1, -1, 0], 0)    # 3  ([1,-1], [0], [1,-1,0])</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">def subarray_sum_k(nums, k):
-    pass</script>
-<script type="text/plain" class="tests">assert subarray_sum_k([1, 1, 1], 2) == 2, "two windows"
-assert subarray_sum_k([1, -1, 0], 0) == 3, "negatives and zero"
-assert subarray_sum_k([3, 4, 7, 2, -3, 1, 4, 2], 7) == 4, "mixed"
-assert subarray_sum_k([], 0) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Initialize <code>seen = {0: 1}</code>, <code>pref = 0</code>, <code>ans = 0</code>. For <code>x in nums</code>: <code>pref += x</code>, <code>ans += seen.get(pref - k, 0)</code>, <code>seen[pref] = seen.get(pref, 0) + 1</code>. Return <code>ans</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def subarray_sum_k(nums, k):
-    seen = {0: 1}
-    pref = ans = 0
-    for x in nums:
-        pref += x
-        ans += seen.get(pref - k, 0)
-        seen[pref] = seen.get(pref, 0) + 1
+<div data-trace="{&quot;title&quot;: &quot;Trace: subarray_sum([1, 2, 1, 2], 3)&quot;, &quot;code&quot;: [&quot;seen = {0: 1}; cur = ans = 0&quot;, &quot;for x in nums:&quot;, &quot;    cur += x&quot;, &quot;    ans += seen.get(cur - k, 0)&quot;, &quot;    seen[cur] = seen.get(cur, 0) + 1&quot;, &quot;return ans&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;cur&quot;: 1, &quot;ans&quot;: 0, &quot;seen&quot;: &quot;{0:1, 1:1}&quot;}, &quot;note&quot;: &quot;Need -2 (0 hits).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;cur&quot;: 3, &quot;ans&quot;: 1, &quot;seen&quot;: &quot;{0:1, 1:1, 3:1}&quot;}, &quot;note&quot;: &quot;Need 0 → HIT! ([1,2]).&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;cur&quot;: 4, &quot;ans&quot;: 2, &quot;seen&quot;: &quot;{0:1, 1:1, 3:1, 4:1}&quot;}, &quot;note&quot;: &quot;Need 1 → HIT! ([2,1]).&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;cur&quot;: 6, &quot;return&quot;: 3}, &quot;note&quot;: &quot;Need 3 → HIT! ([1,2]). Total = 3!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def subarray_sum(nums, k):
+    # Prefix sum + frequency dict (start with {0: 1})
+    pass
+</script><script type="text/plain" class="tests">
+assert subarray_sum([1, 2, 1, 2], 3) == 3
+assert subarray_sum([1, 1, 1], 2) == 2
+assert subarray_sum([1, -1, 0], 0) == 3
+assert subarray_sum([3], 3) == 1
+</script></div>
+<div data-hints="[&quot;Initialize seen = {0: 1} so subarrays starting at index 0 are counted!&quot;, &quot;Accumulate running prefix sum cur += x.&quot;, &quot;Add seen.get(cur - k, 0) to ans BEFORE incrementing seen[cur].&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Subarray Sum = K (Prefix Map, K = 3)&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Prefix + Hash Map&quot;}, &quot;summary&quot;: &quot;Add freq[prefix - K] to count whenever you update prefix sum.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Init seen={0: 1} (empty prefix). Array=[1, 2, 1, 2], K=3.&quot;, &quot;items&quot;: [1, 2, 1, 2], &quot;map&quot;: {&quot;0&quot;: 1}, &quot;extra&quot;: &quot;prefix=0 · count=0&quot;}, {&quot;caption&quot;: &quot;i=0 (+1): prefix=1. Need 1-3=-2 (0 hits). Save 1→1.&quot;, &quot;items&quot;: [1, 2, 1, 2], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;map&quot;: {&quot;0&quot;: 1, &quot;1&quot;: 1}, &quot;extra&quot;: &quot;prefix=1 · count=0&quot;}, {&quot;caption&quot;: &quot;i=1 (+2): prefix=3. Need 3-3=0 → HIT (1)! Save 3→1.&quot;, &quot;items&quot;: [1, 2, 1, 2], &quot;good&quot;: [0, 1], &quot;pointers&quot;: {&quot;i&quot;: 1}, &quot;map&quot;: {&quot;0&quot;: 1, &quot;1&quot;: 1, &quot;3&quot;: 1}, &quot;extra&quot;: &quot;count = 1 ([1,2])&quot;}, {&quot;caption&quot;: &quot;i=2 (+1): prefix=4. Need 4-3=1 → HIT (1)! Count = 2!&quot;, &quot;items&quot;: [1, 2, 1, 2], &quot;good&quot;: [1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;map&quot;: {&quot;0&quot;: 1, &quot;1&quot;: 1, &quot;3&quot;: 1, &quot;4&quot;: 1}, &quot;extra&quot;: &quot;count = 2 ([2,1])&quot;}, {&quot;caption&quot;: &quot;i=3 (+2): prefix=6. Need 6-3=3 → HIT (1)! Return 3!&quot;, &quot;items&quot;: [1, 2, 1, 2], &quot;good&quot;: [2, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;map&quot;: {&quot;0&quot;: 1, &quot;1&quot;: 1, &quot;3&quot;: 1, &quot;4&quot;: 1, &quot;6&quot;: 1}, &quot;extra&quot;: &quot;ANSWER = 3 ([1,2])&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> If current prefix sum is `S`, any earlier prefix sum equal to `S - K` marks a subarray summing to exactly `K`. Store how often each prefix sum occurred (starting with `{0: 1}`).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Check every subarray start i and expand end j.</p>
+    <pre><code>def subarray_sum(nums, k):
+    ans = 0
+    for i in range(len(nums)):
+        cur = 0
+        for j in range(i, len(nums)):
+            cur += nums[j]
+            if cur == k: ans += 1
     return ans</code></pre>
-<ol>
-<li><b><code>seen = {0: 1}</code></b> counts subarrays starting at index 0 where <code>pref == k</code>.</li>
-<li><b>Lookup before insert</b> prevents empty subarrays from matching when <code>k == 0</code>.</li>
-<li><b>Cost:</b> O(n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: subarray_sum_k([1,-1,0], 0)">
-<defs><marker id="ad77t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad77t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">x=1: pref=1, seen[1]=0 → ans=0, seen={0:1,1:1}</text><text x="185" y="46" text-anchor="middle" font-size="11.5">x=-1: pref=0 → seen[0]=1 → ans=1, seen[0]=2</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">x=0: pref=0 → seen[0]=2 → ans=1+2=3!</text><text x="185" y="114" text-anchor="middle" font-size="11.5">counts [1,-1], [0], and [1,-1,0]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns 3 in O(n)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">works with negatives &amp; zeros</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Prefix sum + hash map handles negative numbers and zeros in one pass.</p>
+    <pre><code>def subarray_sum(nums, k):
+    seen = {0: 1}                       # empty prefix sum=0 seen once
+    cur = ans = 0
+    for x in nums:
+        cur += x
+        ans += seen.get(cur - k, 0)     # count valid earlier prefixes
+        seen[cur] = seen.get(cur, 0) + 1
+    return ans</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> A sliding window FAILS when nums has negative numbers! Only prefix sum + hash map works for general integers.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Which parallelism strategy should you use in vLLM to serve a 70B model on 4× GPUs in one NVLink node?","o":["Tensor Parallelism (--tensor-parallel-size 4)","DDP only","CPU offloading only","Single-GPU FP32"],"a":0,"e":"TP splits weight matrices across NVLink GPUs for low-latency serving."},{"q":"How does FSDP let you train models larger than a single GPU’s VRAM?","o":["It shards parameters, gradients, and optimizer states across GPUs","It deletes the optimizer","It skips backward pass","It forces batch size 1 on CPU"],"a":0,"e":"FSDP all-gathers layer weights on demand and discards them right after."},{"q":"Why must Tensor Parallelism stay within a single NVLink node?","o":["TP syncs activations via All-Reduce twice per transformer layer, stalling over slow Ethernet","Ethernet blocks PyTorch","NVLink is only for storage","GPUs cannot talk over TCP"],"a":0,"e":"High-frequency All-Reduce requires ultra-fast intra-node interconnects."},{"q":"Why does Sliding Window fail on Subarray Sum Equals K when negative numbers exist?","o":["Adding elements can decrease the sum, breaking window monotonicity","Python lists forbid negatives","Prefix sums are O(n²)","Hash maps cannot store 0"],"a":0,"e":"Prefix Sum + Hash Map handles positives, negatives, and zeros in O(n)."}]'></div>

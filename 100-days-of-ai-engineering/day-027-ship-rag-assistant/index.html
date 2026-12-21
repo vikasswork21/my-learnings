@@ -21,6 +21,16 @@
 <h2>1 · The gist</h2>
 <div class="box key">A RAG demo only becomes portfolio-grade when you <mark>measure its retrieval &amp; faithfulness</mark>, cache frequent queries, and expose a clean <mark>FastAPI endpoint</mark> with verified citations.</div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>When shipping your RAG assistant to real users, caching saves tons of money and latency—if someone asks the same question twice, return the saved answer instantly! Just remember to include tenant_id in the cache key so Company A never sees Company B&#x27;s answer.</p>
+  <ul><li>LRU Cache = Least Recently Used. When the cache fills up, kick out the item untouched the longest!</li><li>Python&#x27;s OrderedDict makes LRU super beginner-friendly: move_to_end(key) marks it fresh, popitem(last=False) drops the oldest.</li><li>Always scope cache keys by user/tenant permissions!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;LRU Cache&quot;, &quot;plain&quot;: &quot;A fixed-size fast memory that automatically evicts the item that hasn&#x27;t been used for the longest time.&quot;, &quot;ana&quot;: &quot;Like a small desk—keep the books you just read on top, put the dustiest one back on the shelf.&quot;, &quot;ex&quot;: &quot;maxsize=1000 recent RAG answers.&quot;}, {&quot;t&quot;: &quot;Tenant Isolation&quot;, &quot;plain&quot;: &quot;Keeping every customer&#x27;s data and cache entries strictly separated.&quot;, &quot;ana&quot;: &quot;Separate locked lockers in a gym—never share one locker key!&quot;, &quot;ex&quot;: &quot;cache_key = f&#x27;{tenant_id}:{question}&#x27;&quot;}, {&quot;t&quot;: &quot;Cache Hit Rate&quot;, &quot;plain&quot;: &quot;Percentage of requests served instantly from cache instead of calling the LLM again.&quot;, &quot;ana&quot;: &quot;How often you already know the answer without looking it up.&quot;, &quot;ex&quot;: &quot;40% cache hit = 40% cheaper LLM bill!&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a safe cached RAG request runs:&quot;, &quot;steps&quot;: [&quot;Build cache key with tenant_id + normalized query&quot;, &quot;Check LRU cache — if HIT, return immediately!&quot;, &quot;If MISS, run retrieval + LLM generation&quot;, &quot;Store answer in cache (evict oldest if full)&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-ship27">
@@ -195,115 +205,111 @@ def ask(req: AskReq):
 <details><summary>Model structure (STAR method)</summary><b>Situation:</b> Stakeholder wanted 100% accuracy and instant speed on a RAG assistant over 50-page PDFs. <b>Task:</b> Explain why stuffing entire PDFs or running heavy rerankers on everything hurts speed and accuracy. <b>Action:</b> Used a clear analogy (reading the table of contents + index cards before answering) and showed measured latency vs. accuracy numbers from the eval suite. <b>Result:</b> Aligned on a two-stage hybrid retriever + LRU cache that hit sub-2s replies with 95% faithfulness.</details></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: LRU cache for RAG queries</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #146 · LRU Cache</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #146 · LRU Cache" data-diff="Easy-Med" data-xp="20" data-pat="Linked Lists" data-pat-slug="linked-list"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #146 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/lru-cache/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#linked-list">⚔️ More Linked Lists Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: <code>collections.OrderedDict</code>, O(1) LRU eviction. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>collections.OrderedDict</code> (O(1) LRU Cache)</b><br>
-<b>What is an LRU Cache?</b> A fixed-capacity key-value store that evicts the <b>Least Recently Used</b> item when full. Both <code>get(key)</code> and <code>put(key, val)</code> must run in <b>O(1)</b>.<br>
-<b>How Python’s <code>OrderedDict</code> makes it clean:</b><br>
-• <code>od.move_to_end(key)</code> marks <code>key</code> as most-recently-used in <b>O(1)</b>.<br>
-• <code>od.popitem(last=False)</code> evicts the oldest (front) item in <b>O(1)</b>.<br>
-<b>Interview trigger:</b> “Design an LRU Cache with O(1) get and put” → <code>OrderedDict</code> (or HashMap + Doubly Linked List).<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: OrderedDict LRU cache">
-<defs><marker id="ad27p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad27p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① get(key): miss → return None</text><text x="185" y="50" text-anchor="middle" font-size="11.5">hit → od.move_to_end(key); return od[key]</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② put(key, val): set od[key] &amp; move_to_end</text><text x="185" y="126" text-anchor="middle" font-size="11.5">refreshes recency even on key update</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ len(od) &gt; capacity? popitem(last=False)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">evicts oldest unused entry in O(1)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write a class <code>QueryCache(capacity)</code> using <code>OrderedDict</code> with <code>get(key)</code> (returns value or <code>None</code> if missing, marking hit as most recently used) and <code>put(key, value)</code> (inserts/updates and evicts the least recently used entry if over <code>capacity</code>). If <code>capacity &lt;= 0</code>, store nothing.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🔗 Topic Masterclass: Linked Lists (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A chain of node objects where each node holds a value and a pointer (.next) to the next node. Unlike lists, nodes do not sit side by side in memory.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a treasure hunt: each clue only tells you where the next clue is hidden. To find clue #5, you must walk from clue #1.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: copying nodes into a Python list wastes O(n) extra memory. Smart way: carefully re-point .next links (using a dummy head!) in O(1) extra space.</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>reverse list, middle node, detect cycle, merge two sorted lists, remove nth from end, LRU cache</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>dummy = Node(0, head) · slow = fast = head · prev, cur = None, head · cur.next</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>prev, cur = None, head
+while cur:
+    nxt = cur.next
+    cur.next = prev
+    prev = cur
+    cur = nxt
+return prev</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>cur.next = prev
+cur = cur.next  # Lost rest of the list!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>nxt = cur.next  # Save next FIRST!
+cur.next = prev
+cur = nxt</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>c = QueryCache(2)</code><br>  <code>c.put(&quot;a&quot;, 1); c.put(&quot;b&quot;, 2)</code><br>  <code>c.get(&quot;a&quot;)       # 1  (&quot;a&quot; is now most recent, &quot;b&quot; is oldest)</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Design an LRUCache(capacity) with get(key) (returns value or -1 and marks recently used) and put(key, value) (inserts/updates and evicts the least recently used key when full), both in O(1) time.<br>
+  <b>Example 1:</b> <code>c = LRUCache(2); c.put(1,1); c.put(2,2); c.get(1) -&gt; 1; c.put(3,3); c.get(2) -&gt; -1</code> <span class="mut">(Accessing key 1 moved it to MRU, so key 2 was evicted when key 3 arrived.)</span><br>
+  <b>Example 2:</b> <code>c = LRUCache(1); c.put(1,10); c.put(2,20); c.get(1) -&gt; -1</code>
 </div>
-<pre><code>c = QueryCache(2)
-c.put("a", 1); c.put("b", 2)
-c.get("a")       # 1  ("a" is now most recent, "b" is oldest)
-c.put("c", 3)    # evicts "b"!
-c.get("b")       # None</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: LRUCache(2) put(1,1), put(2,2), get(1), put(3,3)&quot;, &quot;code&quot;: [&quot;if key in self.od:&quot;, &quot;    self.od.move_to_end(key); return self.od[key]&quot;, &quot;self.od[key] = value; self.od.move_to_end(key)&quot;, &quot;if len(self.od) &gt; self.cap:&quot;, &quot;    self.od.popitem(last=False)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;od&quot;: &quot;{1:1, 2:2}&quot;}, &quot;note&quot;: &quot;LRU is 1 (left), MRU is 2 (right).&quot;}, {&quot;line&quot;: 1, &quot;vars&quot;: {&quot;get&quot;: 1, &quot;od&quot;: &quot;{2:2, 1:1}&quot;}, &quot;note&quot;: &quot;get(1) HIT → moves 1 to MRU. Now 2 is oldest!&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;od&quot;: &quot;{2:2, 1:1, 3:3}&quot;}, &quot;note&quot;: &quot;put(3,3) exceeds capacity 2.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;evicted&quot;: 2, &quot;od&quot;: &quot;{1:1, 3:3}&quot;}, &quot;note&quot;: &quot;Evicted LRU key 2 in O(1)!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+from collections import OrderedDict
 
-<div data-run>
-<script type="text/plain" class="starter">from collections import OrderedDict
-
-class QueryCache:
+class LRUCache:
     def __init__(self, capacity):
         pass
-
     def get(self, key):
         pass
-
     def put(self, key, value):
-        pass</script>
-<script type="text/plain" class="tests">c = QueryCache(2)
-c.put("a", 1); c.put("b", 2)
-assert c.get("a") == 1, "hit a"
-c.put("c", 3)
-assert c.get("b") is None, "b evicted"
-assert c.get("a") == 1 and c.get("c") == 3, "a and c kept"
-c.put("a", 10)
-assert c.get("a") == 10, "updated a"
-z = QueryCache(0); z.put("x", 1)
-assert z.get("x") is None, "zero capacity"</script>
-</div>
+        pass
+</script><script type="text/plain" class="tests">
+c = LRUCache(2)
+c.put(1, 1); c.put(2, 2)
+assert c.get(1) == 1
+c.put(3, 3)
+assert c.get(2) == -1
+assert c.get(3) == 3
+c.put(4, 4)
+assert c.get(1) == -1 and c.get(4) == 4
+</script></div>
+<div data-hints="[&quot;Python OrderedDict is a built-in hash map + doubly linked list!&quot;, &quot;On get(key): return -1 if missing, otherwise call self.od.move_to_end(key) and return value.&quot;, &quot;On put(key, val): set &amp; move_to_end(key); if len &gt; capacity, call self.od.popitem(last=False).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: LRU Cache (Cap = 2)&quot;, &quot;mode&quot;: &quot;queue&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1)/op&quot;, &quot;space&quot;: &quot;O(cap)&quot;, &quot;approach&quot;: &quot;Hash Map + DLL&quot;}, &quot;summary&quot;: &quot;Left is Least Recently Used (next to evict); right is Most Recently Used.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;put(A,1): cache adds A as MRU.&quot;, &quot;items&quot;: [&quot;put A&quot;, &quot;put B&quot;, &quot;get A&quot;, &quot;put C&quot;], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;A&quot;], &quot;map&quot;: {&quot;A&quot;: 1}, &quot;extra&quot;: &quot;cap = 2&quot;}, {&quot;caption&quot;: &quot;put(B,2): B enters at MRU. A slides toward LRU edge.&quot;, &quot;items&quot;: [&quot;put A&quot;, &quot;put B&quot;, &quot;get A&quot;, &quot;put C&quot;], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;A&quot;, &quot;B&quot;], &quot;map&quot;: {&quot;A&quot;: 1, &quot;B&quot;: 2}, &quot;extra&quot;: &quot;LRU=A · MRU=B&quot;}, {&quot;caption&quot;: &quot;get(A): CACHE HIT! Move A to MRU — now B is oldest!&quot;, &quot;items&quot;: [&quot;put A&quot;, &quot;put B&quot;, &quot;get A&quot;, &quot;put C&quot;], &quot;good&quot;: [2], &quot;stack&quot;: [&quot;B&quot;, &quot;A&quot;], &quot;map&quot;: {&quot;A&quot;: 1, &quot;B&quot;: 2}, &quot;extra&quot;: &quot;hit A → move to right&quot;}, {&quot;caption&quot;: &quot;put(C,3): full! Evict LRU (B) from left, insert C at right.&quot;, &quot;items&quot;: [&quot;put A&quot;, &quot;put B&quot;, &quot;get A&quot;, &quot;put C&quot;], &quot;bad&quot;: [1], &quot;good&quot;: [3], &quot;stack&quot;: [&quot;A&quot;, &quot;C&quot;], &quot;map&quot;: {&quot;A&quot;: 1, &quot;C&quot;: 3}, &quot;extra&quot;: &quot;evicted B · keep {A, C}&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> A hash map gives O(1) lookup by key; a doubly linked list (or OrderedDict) tracks recency so moving a hit to MRU and evicting LRU both take O(1).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n)/op</span><span class="pill pill-space">Space: O(cap)</span></div>
+    <p>Track access order in a plain list (remove() is O(n)).</p>
+    <pre><code>class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity; self.d = {}; self.order = []
+    def get(self, key):
+        if key not in self.d: return -1
+        self.order.remove(key); self.order.append(key)
+        return self.d[key]
+    def put(self, key, value):
+        if key in self.d: self.order.remove(key)
+        elif len(self.d) == self.cap:
+            del self.d[self.order.pop(0)]
+        self.d[key] = value; self.order.append(key)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(cap)</span></div>
+    <p>OrderedDict pairs a hash map with a doubly linked list for O(1) get, put, and eviction.</p>
+    <pre><code>from collections import OrderedDict
 
-<details><summary>💡 Hint</summary>Store <code>self.cap = capacity</code> and <code>self.od = OrderedDict()</code>. On <code>get</code>, if present call <code>self.od.move_to_end(key)</code>. On <code>put</code>, if <code>self.cap &lt;= 0: return</code>, set and move to end, then if <code>len(self.od) &gt; self.cap</code> call <code>self.od.popitem(last=False)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>from collections import OrderedDict
-
-class QueryCache:
+class LRUCache:
     def __init__(self, capacity):
         self.cap = capacity
-        self.od = OrderedDict()
-
+        self.od = OrderedDict()         # left=LRU, right=MRU
     def get(self, key):
         if key not in self.od:
-            return None
-        self.od.move_to_end(key)
+            return -1
+        self.od.move_to_end(key)        # mark most recently used in O(1)
         return self.od[key]
-
     def put(self, key, value):
-        if self.cap &lt;= 0:
-            return
+        if key in self.od:
+            self.od.move_to_end(key)
         self.od[key] = value
-        self.od.move_to_end(key)
         if len(self.od) &gt; self.cap:
-            self.od.popitem(last=False)</code></pre>
-<ol>
-<li><b><code>move_to_end(key)</code></b> keeps the most recently accessed key at the tail in O(1).</li>
-<li><b><code>popitem(last=False)</code></b> pops from the head (oldest unused key) in O(1).</li>
-<li><b>Cost:</b> O(1) time per <code>get</code>/<code>put</code>, O(capacity) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: QueryCache(2)">
-<defs><marker id="ad27t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad27t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">put("a",1), put("b",2) → order: ["a", "b"]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">"a" is oldest (head), "b" is newest (tail)</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">get("a") → moves "a" to end → ["b", "a"]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">now "b" is the least recently used!</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">put("c",3) → len=3 &gt; 2 → popitem(last=False)</text><text x="185" y="184" text-anchor="middle" font-size="11.5">evicts "b" → order: ["a", "c"]</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+            self.od.popitem(last=False) # evict oldest (leftmost) key</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to move an UPDATED key to MRU inside put() evicts a freshly updated key!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why must tenant_id be part of the RAG query cache key?","o":["To use more RAM","So Tenant B never receives Tenant A’s cached private answer","OrderedDict requires tuples","To disable BM25"],"a":1,"e":"Tenant-scoped keys prevent cross-tenant data leaks."},{"q":"What happens if you re-index updated documents without clearing the query cache?","o":["Queries run faster and stay accurate","Users receive stale answers from deleted or outdated docs","FastAPI crashes","HNSW stops working"],"a":1,"e":"Always invalidate or version-tag cache keys when the document index updates."},{"q":"Why return citations as a structured list in POST /ask?","o":["So frontends can render clickable source links without regex hacks","It reduces JSON size","It skips Pydantic","It eliminates retrieval"],"a":0,"e":"Structured citations make answers verifiable in the UI."},{"q":"What is the time complexity of OrderedDict.move_to_end and popitem(last=False)?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":2,"e":"OrderedDict uses a doubly linked list + dict under the hood for O(1) LRU ops."}]'></div>

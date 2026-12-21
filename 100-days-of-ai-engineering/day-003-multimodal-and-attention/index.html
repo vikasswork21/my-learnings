@@ -26,6 +26,16 @@
 <tr><td>Attention = each token takes a weighted blend of information from all tokens.</td><td>A sentence where a word needs context to make sense: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Modern AI models understand BOTH words and images by turning everything into numbers—and using &#x27;attention&#x27; to figure out which earlier pieces matter most right now.</p>
+  <ul><li>Text becomes word chunks, images become small grid squares (patches), and audio becomes sound slices—all turned into numbers!</li><li>Attention is just a smart spotlight: if a sentence says &#x27;The bank was closed because of the river,&#x27; attention shines on &#x27;river&#x27; to know it means riverbank, not money bank.</li><li>Every attention step does one simple thing: give higher weight to relevant words, then take a weighted average.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Multimodal&quot;, &quot;plain&quot;: &quot;A single AI model that can read more than one type of input—like text, images, audio, and PDFs.&quot;, &quot;ana&quot;: &quot;Like a person who can read a book, look at a photo, AND listen to a voice note.&quot;, &quot;ex&quot;: &quot;Sending a photo of your fridge and asking &#x27;What can I cook?&#x27;&quot;}, {&quot;t&quot;: &quot;Query (Q)&quot;, &quot;plain&quot;: &quot;What the current word is LOOKING FOR in the sentence.&quot;, &quot;ana&quot;: &quot;Like typing a question into a search bar.&quot;, &quot;ex&quot;: &quot;The word &#x27;it&#x27; asks: &#x27;Which noun am I referring to?&#x27;&quot;}, {&quot;t&quot;: &quot;Key (K)&quot;, &quot;plain&quot;: &quot;A label each word holds up advertising what it IS about.&quot;, &quot;ana&quot;: &quot;Like the title on a book spine.&quot;, &quot;ex&quot;: &quot;The word &#x27;river&#x27; advertises: &#x27;I am a nature/place noun.&#x27;&quot;}, {&quot;t&quot;: &quot;Value (V)&quot;, &quot;plain&quot;: &quot;The actual information a word shares once its Key matches the Query.&quot;, &quot;ana&quot;: &quot;Like the pages INSIDE the book after you pull it off the shelf.&quot;, &quot;ex&quot;: &quot;High attention weight -&gt; blend more of that word&#x27;s Value.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Put the 4 steps of how Attention decides what a word pays attention to in order:&quot;, &quot;steps&quot;: [&quot;Compare Query with every Key (similarity score)&quot;, &quot;Turn scores into weights summing to 1 (softmax)&quot;, &quot;Multiply each Value by its weight&quot;, &quot;Add them up to get the new context-aware meaning&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: inputs, sliced into pieces, mapped to numbers, attention, reply">
@@ -254,103 +264,79 @@ print(model.invoke([msg]).content)</code></pre>
 <tr><td>Count the objects of one kind</td><td>&nbsp;</td><td>&nbsp;</td></tr></table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: attention in pure Python</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Arrays & Prefix Sum · Lists & Vectors (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #1672 · Richest Customer Wealth</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #1672 · Richest Customer Wealth" data-diff="Easy" data-xp="10" data-pat="Arrays &amp; Prefix Sum" data-pat-slug="arrays"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #1672 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/richest-customer-wealth/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#arrays">⚔️ More Arrays &amp; Prefix Sum Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20–25 min · skills: lists, comprehensions, <code>math</code>. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python Lists, <code>zip()</code> &amp; Comprehensions (Paired Vector Pattern)</b><br>
-<b>What is <code>zip(a, b)</code>?</b> It pairs elements from two lists side-by-side (<code>(a[0], b[0]), (a[1], b[1]), ...</code>) without needing index variables <code>i</code>.<br>
-<b>Python operations &amp; cost:</b><br>
-• Dot product: <code>sum(x * y for x, y in zip(q, k))</code> → <b>O(d)</b> time, <b>O(1)</b> extra space<br>
-• List comprehension: <code>[math.exp(x - m) for x in xs]</code> → builds a transformed list in <b>O(n)</b><br>
-• Safe max-shift: subtract <code>max(xs)</code> before <code>math.exp()</code> so large scores never overflow<br>
-<b>Interview Pattern — <i>Normalize → Pairwise Combine → Accumulate</i>:</b> Use <code>zip()</code> whenever two lists align by position (vectors, weights + rows, coordinates).<br>
-<b>Under the Hood (Python):</b> Python lists store references to objects; list comprehensions and <code>zip()</code> run in C-speed loops inside CPython, making them faster and cleaner than manual index loops. Watch out for floating-point edge cases (zero norms, overflow in <code>exp()</code>).</div>
-<svg data-steps viewBox="0 0 370 250" role="img" aria-label="Animated pattern: Pairwise dot product and weighted blend">
-<defs><marker id="ad3p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad3p)"><path d="M185 68V92"/><path d="M185 152V176"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="58" rx="10"/><text x="185" y="34" text-anchor="middle" font-size="13" font-weight="700">① Score each key: dot(q, k) / √d</text><text x="185" y="54" text-anchor="middle" font-size="11.5">sum(a*b for a, b in zip(q, k)) / math.sqrt(len(q))</text>
-<rect class="s2 svg-pulse" x="25" y="94" width="320" height="58" rx="10"/><text x="185" y="118" text-anchor="middle" font-size="13" font-weight="700">② Safe softmax(scores)</text><text x="185" y="138" text-anchor="middle" font-size="11.5">subtract max(scores) → exp → divide by sum</text>
-<rect class="s3 svg-pulse" x="25" y="178" width="320" height="58" rx="10"/><text x="185" y="202" text-anchor="middle" font-size="13" font-weight="700">③ Blend values: Σ weight[i] * V[i]</text><text x="185" y="222" text-anchor="middle" font-size="11.5">accumulate column-by-column into out</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>softmax(xs)</code> that turns a list of scores into probabilities that sum to 1. Then write <code>attention(q, K, V)</code> for one query: score each key as <code>dot(q, k) / sqrt(len(q))</code>, apply softmax, and return the weighted sum of the value rows.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Pair aligned sequences with <code>zip(a, b)</code>, accumulate running totals with a single pass (prefix sum), and guard denominators against zero.
+<div class="gm-topic">
+  <h3>📊 Topic Masterclass: Arrays &amp; Prefix Sum (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python list stores items in order, side by side, each with an index starting at 0. A running total (prefix sum) lets you remember the sum so far instead of adding items over and over.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a row of numbered lockers in a hallway. You can jump straight to Locker #4 instantly (O(1)), and if you keep a running score on a notepad as you walk past, you never have to re-walk from Locker #0.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: re-sum a slice from scratch inside a loop -&gt; O(n²). Smart way: update one running variable (total += x) in a single pass -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>running total, subarray sum, range sum, max/min in list, in-place filter, trim from the end</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>nums[i] (O(1)) · len(nums) (O(1)) · nums.append(x) (O(1) avg) · nums.pop() (O(1)) · prefix sum: total += x</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>total = 0
+for x in nums:
+    total += x
+    # update your answer using total</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>for i in range(len(nums) + 1):  # Off-by-one!
+    total += nums[i]</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>for x in nums:  # Safer: loop directly
+    total += x</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code># scores = [1, 0, 1] / sqrt(2) = [0.707, 0, 0.707]</code><br>  <code># weights = softmax(scores) = [0.401, 0.198, 0.401]</code><br>  <code>attention(q, K, V)   # [6.017, 3.983]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a 2D list accounts where accounts[i] holds the money customer i has in each bank, return the wealth of the richest customer (the largest row sum).<br>
+  <b>Example 1:</b> <code>maximum_wealth([[1, 5], [7, 3], [3, 5]]) -&gt; 10</code> <span class="mut">(Row sums are 6, 10, and 8; the largest is 10.)</span><br>
+  <b>Example 2:</b> <code>maximum_wealth([[2, 8, 7], [7, 1, 3]]) -&gt; 17</code>
 </div>
-<pre><code>q = [1, 0]
-K = [[1, 0], [0, 1], [1, 1]]
-V = [[10, 0], [0, 10], [5, 5]]
-
-# scores = [1, 0, 1] / sqrt(2) = [0.707, 0, 0.707]
-# weights = softmax(scores) = [0.401, 0.198, 0.401]
-attention(q, K, V)   # [6.017, 3.983]
-
-softmax([0, 0])      # [0.5, 0.5]</code></pre>
-<div data-run><script type="text/plain" class="starter">import math
-
-def softmax(xs):
+<div data-trace="{&quot;title&quot;: &quot;Trace: maximum_wealth([[1,5], [7,3], [3,5]])&quot;, &quot;code&quot;: [&quot;best = 0&quot;, &quot;for row in accounts:&quot;, &quot;    total = sum(row)&quot;, &quot;    if total &gt; best:&quot;, &quot;        best = total&quot;, &quot;return best&quot;], &quot;steps&quot;: [{&quot;line&quot;: 0, &quot;vars&quot;: {&quot;best&quot;: 0}, &quot;note&quot;: &quot;Start with best wealth = 0.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;row&quot;: [1, 5], &quot;total&quot;: 6, &quot;best&quot;: 0}, &quot;note&quot;: &quot;Row 0 totals 6.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;best&quot;: 6}, &quot;note&quot;: &quot;6 &gt; 0 → update best to 6.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;row&quot;: [7, 3], &quot;total&quot;: 10, &quot;best&quot;: 6}, &quot;note&quot;: &quot;Row 1 totals 10.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;best&quot;: 10}, &quot;note&quot;: &quot;10 &gt; 6 → new winner 10!&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;row&quot;: [3, 5], &quot;total&quot;: 8, &quot;best&quot;: 10}, &quot;note&quot;: &quot;Row 2 totals 8 (not &gt; 10).&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 10}, &quot;note&quot;: &quot;Return richest wealth 10.&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def maximum_wealth(accounts):
+    # Sum each row and return the maximum row sum
     pass
-
-def attention(q, K, V):
-    pass</script><script type="text/plain" class="tests">w = softmax([0, 0])
-assert all(abs(x - 0.5) < 1e-9 for x in w), "equal scores should give equal weights"
-assert abs(sum(softmax([1, 2, 3])) - 1) < 1e-9, "weights must sum to 1"
-out = attention([1, 0], [[1, 0], [0, 1], [1, 1]], [[10, 0], [0, 10], [5, 5]])
-assert abs(out[0] - 6.0167) < 0.01 and abs(out[1] - 3.9833) < 0.01, "expected about [6.017, 3.983]"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Dot product: <code>sum(a * b for a, b in zip(q, k))</code>. For softmax, compute <code>math.exp(x)</code> for each score and divide by the total. The output’s j-th number is <code>sum(w[i] * V[i][j])</code> over all rows i.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Recomputing prefix/vector sums from index 0 inside an outer loop takes <b>O(n²)</b> instead of <b>O(n)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Arrays & Prefix Sum · Lists & Vectors)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>import math
-
-def softmax(xs):
-    m = max(xs)
-    exps = [math.exp(x - m) for x in xs]
-    total = sum(exps)
-    return [e / total for e in exps]
-
-def attention(q, K, V):
-    d = len(q)
-    scores = [sum(a * b for a, b in zip(q, k)) / math.sqrt(d) for k in K]
-    w = softmax(scores)
-    return [sum(w[i] * V[i][j] for i in range(len(V))) for j in range(len(V[0]))]</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>Dot product</b> measures how similar the Query is to each Key. Bigger means a better match.</li>
-<li><b>Divide by √d</b> keeps scores from growing with vector size, so softmax doesn’t saturate.</li>
-<li><b>softmax</b> turns scores into weights that sum to 1. Subtracting the max first avoids overflow in <code>exp</code> and doesn’t change the result.</li>
-<li><b>Weighted sum of Values:</b> keys that match get more say, so the output leans toward their values. Here keys 1 and 3 match best, so the output sits between <code>[10,0]</code> and <code>[5,5]</code>.</li>
-<li><b>Cost:</b> one query costs O(n·d) for n keys. Every token is a query, so all tokens cost O(n²·d). This is why long inputs and big images get slow and costly (Day 2).</li>
-</ol>
-<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: attention(q, K, V)">
-<defs><marker id="ad3t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad3t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Step 1: q = [1, 0], √d = 1.414</text><text x="185" y="48" text-anchor="middle" font-size="11.5">dots = [1, 0, 1] → scaled = [0.707, 0.0, 0.707]</text>
-<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">Step 2: softmax(scaled)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">weights = [0.402, 0.197, 0.402] (sum = 1.0)</text>
-<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">Step 3: blend V rows</text><text x="185" y="189" text-anchor="middle" font-size="11.5">0.402*[10,0] + 0.197*[0,10] + 0.402*[5,5]</text>
-<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Result: [6.03, 3.98]</text>
-</svg>
-<div class="box why"><b>What do real models add?</b> Learned matrices that create Q, K and V from each token, many heads in parallel, and batch matrix maths instead of Python loops.</div>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Division by zero when a norm or sum is <code>0</code>.<br>2. Numerical overflow in <code>math.exp(x)</code> without subtracting <code>max(x)</code> first.
-</div>
+</script><script type="text/plain" class="tests">
+assert maximum_wealth([[1, 5], [7, 3], [3, 5]]) == 10
+assert maximum_wealth([[2, 8, 7], [7, 1, 3]]) == 17
+assert maximum_wealth([[1, 2, 3], [3, 2, 1]]) == 6
+assert maximum_wealth([[42]]) == 42
+</script></div>
+<div data-hints="[&quot;Each inner list represents one customer — compute sum(row) to get their total.&quot;, &quot;Track best = 0 (or max(best, row_total)) as you loop through every row.&quot;, &quot;In Python, max(sum(row) for row in accounts) expresses the exact same O(m·n) pass cleanly.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Row Accumulation (Attention Score Intuition)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(m·n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Row Sum + Max&quot;}, &quot;summary&quot;: &quot;Reduce each row into one total score and keep the highest score seen.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;We have 3 rows of scores to accumulate: [1,5], [7,3], [3,5].&quot;, &quot;items&quot;: [&quot;[1,5]&quot;, &quot;[7,3]&quot;, &quot;[3,5]&quot;], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;r&quot;: 0}, &quot;extra&quot;: &quot;best = 0&quot;}, {&quot;caption&quot;: &quot;Row 0: 1 + 5 = 6. Update best from 0 to 6.&quot;, &quot;items&quot;: [6, &quot;[7,3]&quot;, &quot;[3,5]&quot;], &quot;good&quot;: [0], &quot;pointers&quot;: {&quot;r&quot;: 0}, &quot;extra&quot;: &quot;sum=6 → best=6&quot;}, {&quot;caption&quot;: &quot;Row 1: 7 + 3 = 10. New winner! Update best to 10.&quot;, &quot;items&quot;: [6, 10, &quot;[3,5]&quot;], &quot;good&quot;: [1], &quot;pointers&quot;: {&quot;r&quot;: 1}, &quot;extra&quot;: &quot;sum=10 → best=10&quot;}, {&quot;caption&quot;: &quot;Row 2: 3 + 5 = 8. Less than 10, so best stays 10.&quot;, &quot;items&quot;: [6, 10, 8], &quot;active&quot;: [2], &quot;good&quot;: [1], &quot;pointers&quot;: {&quot;r&quot;: 2}, &quot;extra&quot;: &quot;sum=8 &lt; 10 · keep 10&quot;}, {&quot;caption&quot;: &quot;All rows scanned — return maximum wealth 10.&quot;, &quot;items&quot;: [6, 10, 8], &quot;good&quot;: [1], &quot;extra&quot;: &quot;ANSWER = 10&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Each row is independent: sum its entries with one pass, compare against your running best, and keep the winner.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(m·n + m log m)</span><span class="pill pill-space">Space: O(m)</span></div>
+    <p>Store every customer total in a list, sort it, and return the last element.</p>
+    <pre><code>def maximum_wealth(accounts):
+    totals = [sum(row) for row in accounts]
+    totals.sort()
+    return totals[-1]</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(m·n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Track the highest row sum in a single variable without sorting or extra lists.</p>
+    <pre><code>def maximum_wealth(accounts):
+    best = 0                    # highest row sum seen
+    for row in accounts:
+        total = sum(row)        # add all entries in this row
+        if total &gt; best:
+            best = total        # update running max
+    return best</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Returning accounts[i] (the row itself) instead of sum(accounts[i]) (the integer total) is the #1 quick slip.</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"How can one model handle text and images?","o":["A separate model per input, glued together","Everything becomes tokens and numbers in a shared space","Images are always turned into text captions first","Images skip the layers"],"a":1,"e":"Pieces of any modality become embeddings and go through the same layers."},{"q":"In attention, what is the Key?","o":["The final answer","A label that Queries are matched against","The temperature setting","A token counter"],"a":1,"e":"Query is matched against Keys; the content comes from the Values."},{"q":"Why divide scores by √d?","o":["To speed up the code","To keep softmax from saturating","To make weights negative","To reduce parameters"],"a":1,"e":"Large dot products would push softmax to near 0 or 1."},{"q":"Image width and height both double. Patch tokens become about…","o":["2×","4×","8×","unchanged"],"a":1,"e":"Tokens = (width ÷ patch) × (height ÷ patch), so doubling both gives 4×."}]'></div>

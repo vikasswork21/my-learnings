@@ -27,6 +27,16 @@
 <tr><td>Generate, check, decide: retry with the error, ask the model to fix it, or reject.</td><td>How many tries I would allow, and why: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Asking an LLM &#x27;please reply in JSON&#x27; works 85% of the time—and crashes your app the other 15%. Structured Output + Pydantic forces the AI to follow an exact contract (like a form with required boxes and types).</p>
+  <ul><li>Define a Pydantic class with exact field names, types (str, float, date), and rules (amount &gt; 0).</li><li>Always validate! If validation fails, send the error message back and retry (max 2–3 tries).</li><li>Remember: VALID shape does NOT guarantee CORRECT facts (e.g., $480 instead of $840 still passes shape checks!).</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Schema&quot;, &quot;plain&quot;: &quot;A blueprint describing the exact fields, types, and allowed values an output must have.&quot;, &quot;ana&quot;: &quot;Like a tax form with labeled boxes (only numbers allowed in Box 1!).&quot;, &quot;ex&quot;: &quot;merchant: str, amount: float &gt; 0&quot;}, {&quot;t&quot;: &quot;Pydantic&quot;, &quot;plain&quot;: &quot;A Python library that automatically checks if data matches your schema and reports clear errors if not.&quot;, &quot;ana&quot;: &quot;Like a strict bouncer checking every ticket against the guest list.&quot;, &quot;ex&quot;: &quot;Receipt.model_validate_json(reply)&quot;}, {&quot;t&quot;: &quot;Valid vs Correct&quot;, &quot;plain&quot;: &quot;Valid = right format/types. Correct = actually matches the true answer in the input.&quot;, &quot;ana&quot;: &quot;Spelling a wrong phone number with 10 digits is valid, not correct!&quot;, &quot;ex&quot;: &quot;amount=12.0 passes float&gt;0 even if receipt said 120.0.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the Structured Output extract-validate-retry loop:&quot;, &quot;steps&quot;: [&quot;Define Pydantic schema (fields + rules)&quot;, &quot;Call LLM requesting that JSON shape&quot;, &quot;Validate reply with Pydantic&quot;, &quot;If invalid, retry with error (cap max tries)&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: from schema to a decision">
@@ -212,103 +222,85 @@ run()})</script>
 <p>Then answer in one line: which failures would a retry fix, and which need a reject or a person?</p>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: the worst burst of retries</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Sliding Window & Two Pointers (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(1)</span>
+<h2>Coding Question · LC #643 · Maximum Average Subarray I</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #643 · Maximum Average Subarray I" data-diff="Easy" data-xp="15" data-pat="Two Pointers &amp; Sliding Window" data-pat-slug="two-pointers"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #643 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#two-pointers">⚔️ More Two Pointers &amp; Sliding Window Questions</a>
+  </div>
 </div>
-<p class="mut">Easy · 15 min · skills: sliding window (fixed size). <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Fixed-Size Sliding Window on a Python <code>list</code></b><br>
-<b>What is a Sliding Window?</b> A contiguous subarray <code>arr[i-k+1 : i+1]</code> of fixed length <code>k</code> that moves one step right at a time.<br>
-<b>Why not re-sum?</b> Calling <code>sum(arr[i:i+k])</code> at every step repeats work and takes <b>O(n·k)</b>. Instead, compute the first window once (<code>cur = sum(arr[:k])</code>), then slide:<br>
-<code>cur += arr[i] - arr[i - k]</code> (add the entering right item, subtract the leaving left item) → <b>O(1)</b> per step, <b>O(n)</b> total!<br>
-<b>Interview trigger:</b> “Max/min sum or average of any <i>k consecutive</i> elements” → Fixed Sliding Window.<br>
-<b>Under the Hood (Python):</b> In Python, <code>list</code> is a contiguous array of object pointers (over-allocated for O(1) amortized <code>append()</code>), so scanning from both ends or maintaining a sliding window avoids O(n²) slicing/shifting. Use <code>deque</code> if you pop from the left.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Fixed sliding window">
-<defs><marker id="ad10p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad10p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Guard &amp; first window: sum(retries[:k])</text><text x="185" y="50" text-anchor="middle" font-size="11.5">if k &lt; 1 or k &gt; len(retries): return None</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Slide i from k to len(retries) − 1</text><text x="185" y="126" text-anchor="middle" font-size="11.5">cur += retries[i] − retries[i − k]</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Track best = max(best, cur)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(n) total time, O(1) extra space</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Your extraction job logs how many retries each request needed, in order: <code>retries[i]</code> is the number of retries for request <code>i</code> (0 means it passed first time). Write <code>worst_window(retries, k)</code> that returns the largest total number of retries over any <b>k consecutive</b> requests, so you can spot the worst burst of failures. If <code>k</code> is less than 1 or larger than the list, return <code>None</code>. Use a sliding window, not a fresh sum for every window.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  When a brute-force nested loop checks every pair or subarray in <b>O(n²)</b>, ask: <i>can two pointers or a sliding window shrink/expand monotonically in one O(n) pass?</i>
+<div class="gm-topic">
+  <h3>🪟 Topic Masterclass: Two Pointers &amp; Sliding Window (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>Instead of two nested loops checking every pair/slice, keep two index markers (left and right) that walk smoothly across the list or string in one pass.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like reading a sentence through a cardboard cutout window. To move to the next chunk, slide the right edge forward and tuck the left edge in—you do not re-read the whole page.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: nested loops try every (left, right) pair -&gt; O(n²). Smart way: move left and right forward at most n times each -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>longest/shortest substring, contiguous window of size k, sorted pair sum, remove duplicates in-place, palindrome</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>left = 0 · for right in range(len(s)): · while bad_window: left += 1 · best = max(best, right - left + 1)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>left = 0
+for right, x in enumerate(items):
+    # add x to window
+    while window_is_invalid():
+        # remove items[left] from window
+        left += 1
+    best = max(best, right - left + 1)</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>while left &lt; right:
+    # forgot to move left or right -&gt; infinite loop!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>while left &lt; right:
+    if too_big: right -= 1
+    else: left += 1</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)</code><br>  <code>worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)</code><br>  <code>worst_window([5], 1)                         # 5</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of integers nums and an integer k, find a contiguous subarray of length k that has the maximum average value and return that average (float).<br>
+  <b>Example 1:</b> <code>find_max_average([1, 12, -5, -6, 50, 3], 4) -&gt; 12.75</code> <span class="mut">(Window [12, -5, -6, 50] sums to 51; 51 / 4 = 12.75.)</span><br>
+  <b>Example 2:</b> <code>find_max_average([5], 1) -&gt; 5.0</code>
 </div>
-<pre><code>worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)   # 4   (the windows 1+0+3, 0+3+1 and 3+1+0 all total 4)
-worst_window([1, 1, 1], 3)                   # 3   (k equals the list length: one window)
-worst_window([5], 1)                         # 5
-worst_window([2, 3], 3)                      # None  (k is larger than the list)
-worst_window([1, 2], 0)                      # None  (k must be at least 1)</code></pre>
-<div data-run><script type="text/plain" class="starter">def worst_window(retries, k):
-    pass</script><script type="text/plain" class="tests">from itertools import product
-
-assert worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3) == 4, "example"
-assert worst_window([1, 1, 1], 3) == 3, "k equals the length"
-assert worst_window([5], 1) == 5, "single item"
-assert worst_window([2, 3], 3) is None, "k larger than the list"
-assert worst_window([1, 2], 0) is None, "k below 1"
-assert worst_window([], 1) is None, "empty list"
-assert worst_window([0, 0, 0, 0], 2) == 0, "all zeros"
-
-def brute(r, k):
-    if k < 1 or k > len(r):
-        return None
-    return max(sum(r[i:i + k]) for i in range(len(r) - k + 1))
-
-for n in range(0, 7):
-    for combo in product(range(3), repeat=n):
-        r = list(combo)
-        for k in range(-1, 9):
-            assert worst_window(r, k) == brute(r, k), "matches brute force for %r with k=%d" % (r, k)</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Add up the first k items once. Then slide the window one step at a time: add the item that enters on the right and subtract the item that leaves on the left. Keep the largest total you have seen.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using two nested loops (<code>for i ... for j ...</code>) to re-evaluate every subarray or pair from scratch takes <b>O(n²)</b> time.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Sliding Window & Two Pointers)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
-<pre><code>def worst_window(retries, k):
-    if k &lt; 1 or k &gt; len(retries):
-        return None
-    window = sum(retries[:k])
-    best = window
-    for i in range(k, len(retries)):
-        window += retries[i] - retries[i - k]
-        best = max(best, window)
-    return best</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>The slow way.</b> Summing k items for every window costs O(n × k).</li>
-<li><b>The slide.</b> Moving the window one step to the right changes just two items: <code>retries[i]</code> enters and <code>retries[i - k]</code> leaves. Update the running total with those two and you never re-add the middle.</li>
-<li><b>Start.</b> Compute the first window once, <code>sum(retries[:k])</code>, and treat it as the best so far.</li>
-<li><b>Edge cases.</b> A k below 1, or larger than the list, has no window, so return <code>None</code>. When k equals the length there is exactly one window and the loop body never runs.</li>
-<li><b>Cost:</b> O(n) time and O(1) extra space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: worst_window([0, 2, 1, 0, 3, 1, 0, 0], 3)">
-<defs><marker id="ad10t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad10t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Init [0, 2, 1]: cur = 3, best = 3</text><text x="185" y="48" text-anchor="middle" font-size="11.5">first window of k=3 computed once</text>
-<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">i=3 (+0, −0) → [2, 1, 0]: cur = 3</text><text x="185" y="119" text-anchor="middle" font-size="11.5">i=4 (+3, −2) → [1, 0, 3]: cur = 4 → best = 4</text>
-<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">i=5 (+1, −1) → [0, 3, 1]: cur = 4</text><text x="185" y="189" text-anchor="middle" font-size="11.5">i=6 (+0, −0) → [3, 1, 0]: cur = 4</text>
-<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">i=7 (+0, −3) → [1, 0, 0]: cur = 1 · return 4</text>
-</svg>
-<div class="box why"><b>Where you will use this.</b> Rate limits and budgets are often “tokens or errors in the last k requests”. A running window total answers that without rescanning. Tomorrow’s variable-size window (longest unique substring) changes the size as it goes.</div>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>if</code> instead of <code>while</code> when shrinking a variable-size window.<br>2. Slicing <code>arr[l:r]</code> inside the loop (copies O(k) elements and degrades O(n) to O(n·k)).
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: find_max_average([2, 1, 5, 1, 3], 3)&quot;, &quot;code&quot;: [&quot;win = sum(nums[:k])&quot;, &quot;best = win&quot;, &quot;for i in range(k, len(nums)):&quot;, &quot;    win += nums[i] - nums[i - k]&quot;, &quot;    best = max(best, win)&quot;, &quot;return best / k&quot;], &quot;steps&quot;: [{&quot;line&quot;: 1, &quot;vars&quot;: {&quot;win&quot;: 8, &quot;best&quot;: 8}, &quot;note&quot;: &quot;First window [2, 1, 5] sums to 8.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;i&quot;: 3, &quot;win&quot;: 7, &quot;best&quot;: 8}, &quot;note&quot;: &quot;Drop 2, add 1 → win = 7.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;i&quot;: 4, &quot;win&quot;: 9, &quot;best&quot;: 9}, &quot;note&quot;: &quot;Drop 1, add 3 → win = 9! New best!&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;return&quot;: 3.0}, &quot;note&quot;: &quot;Return 9 / 3 = 3.0.&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def find_max_average(nums, k):
+    # Use a fixed-size sliding window sum
+    pass
+</script><script type="text/plain" class="tests">
+assert abs(find_max_average([1, 12, -5, -6, 50, 3], 4) - 12.75) < 1e-6
+assert abs(find_max_average([2, 1, 5, 1, 3, 2], 3) - 3.0) < 1e-6
+assert abs(find_max_average([5], 1) - 5.0) < 1e-6
+assert abs(find_max_average([-1, -2, -3], 2) - (-1.5)) < 1e-6
+</script></div>
+<div data-hints="[&quot;Compute the first window sum once: win = sum(nums[:k]) and set best = win.&quot;, &quot;Slide right from i = k to len(nums) - 1: win += nums[i] - nums[i - k].&quot;, &quot;Update best = max(best, win). Divide by k ONLY once at the end!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Fixed Sliding Window (k = 3)&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(1)&quot;, &quot;approach&quot;: &quot;Sliding Window&quot;}, &quot;summary&quot;: &quot;Maintain one running window sum: subtract the element leaving left, add the one entering right.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Initial window [0..2]: 2 + 1 + 5 = 8. Best = 8.&quot;, &quot;items&quot;: [2, 1, 5, 1, 3, 2], &quot;window&quot;: [0, 2], &quot;active&quot;: [0, 1, 2], &quot;extra&quot;: &quot;winSum = 8 · best = 8&quot;}, {&quot;caption&quot;: &quot;Slide right: drop 2, add 1 → winSum = 8 - 2 + 1 = 7.&quot;, &quot;items&quot;: [2, 1, 5, 1, 3, 2], &quot;window&quot;: [1, 3], &quot;bad&quot;: [0], &quot;active&quot;: [3], &quot;extra&quot;: &quot;winSum = 7 · best = 8&quot;}, {&quot;caption&quot;: &quot;Slide right: drop 1, add 3 → winSum = 7 - 1 + 3 = 9! New best!&quot;, &quot;items&quot;: [2, 1, 5, 1, 3, 2], &quot;window&quot;: [2, 4], &quot;good&quot;: [2, 3, 4], &quot;extra&quot;: &quot;winSum = 9 · best = 9&quot;}, {&quot;caption&quot;: &quot;Slide right: drop 5, add 2 → winSum = 9 - 5 + 2 = 6.&quot;, &quot;items&quot;: [2, 1, 5, 1, 3, 2], &quot;window&quot;: [3, 5], &quot;bad&quot;: [2], &quot;active&quot;: [5], &quot;extra&quot;: &quot;winSum = 6 · best = 9&quot;}, {&quot;caption&quot;: &quot;Best window sum is 9 → maximum average = 9 / 3 = 3.0.&quot;, &quot;items&quot;: [2, 1, 5, 1, 3, 2], &quot;good&quot;: [2, 3, 4], &quot;extra&quot;: &quot;ANSWER = 3.0&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Consecutive windows share k-1 elements. Slide right by subtracting the old left element and adding the new right element instead of re-summing.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n·k)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Re-sum every k-element slice from scratch.</p>
+    <pre><code>def find_max_average(nums, k):
+    best = float(&quot;-inf&quot;)
+    for i in range(len(nums) - k + 1):
+        best = max(best, sum(nums[i:i + k]))
+    return best / k</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(1)</span></div>
+    <p>Slide one window total forward: add the entering right value and drop the leaving left value.</p>
+    <pre><code>def find_max_average(nums, k):
+    win = sum(nums[:k])                 # initial window sum
+    best = win
+    for i in range(k, len(nums)):
+        win += nums[i] - nums[i - k]    # O(1) slide step
+        if win &gt; best:
+            best = win
+    return best / k                     # divide only once at the end</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Initializing best = 0 breaks on all-negative inputs like [-1, -2, -3]. Always initialize best = sum(nums[:k])!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why use structured-output support instead of asking for JSON in the prompt?","o":["It makes the model smarter","The shape is part of the call, so your code gets data in the schema you defined","It removes the need for any validation","It is always cheaper"],"a":1,"e":"Asking politely can fail. A schema makes the shape part of the request, and you still validate the result."},{"q":"A reply passes every rule, but the amount is the wrong number. What does that show?","o":["The schema is broken","Valid does not mean correct","Pydantic failed to run","The model can never be used"],"a":1,"e":"Validation checks the shape, not the truth. Check against the source, add consistency checks and run evals."},{"q":"A reply fails validation because of the date format. What is a sensible next step?","o":["Send the error back and retry, with a cap on attempts","Retry forever until it works","Ignore the error and use it anyway","Crash the app"],"a":0,"e":"Feeding the error back often fixes format problems. Cap the tries, then reject clearly."},{"q":"Which choice limits a category field to a fixed list of values?","o":["A fixed list of allowed values (an enum or Literal)","A plain string","An optional string","A list of numbers"],"a":0,"e":"An enum or Literal makes the validator reject invented values like lunch."}]'></div>

@@ -63,6 +63,16 @@
   <div class="svg-lab-note" id="p57-note">Make a prediction above, or toggle <b>Standard</b> vs. <b>Speculative</b> and adjust draft length <b>K</b>.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Why are LLMs slow when writing long answers? Because they generate 1 token at a time! Speculative Decoding speeds it up 2–3× with ZERO quality loss: a tiny fast &#x27;draft&#x27; model guesses 5 words ahead, and the big smart model checks all 5 at once in one parallel glance!</p>
+  <ul><li>Verification in parallel is cheap; generating 1-by-1 is expensive—Speculative Decoding exploits that gap!</li><li>If the big model agrees with 4 of the 5 guessed words, you got 4 tokens in the time of 1!</li><li>KV Cache Compression (GQA, FP8 KV) shrinks memory so long contexts stay fast and affordable.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Speculative Decoding&quot;, &quot;plain&quot;: &quot;A tiny fast model drafts several words; the big model verifies them all in parallel—exact same quality, 2–3× faster!&quot;, &quot;ana&quot;: &quot;An assistant typing a draft email and the boss quickly approving 90% of it at once.&quot;, &quot;ex&quot;: &quot;Zero accuracy loss because wrong drafts get rejected.&quot;}, {&quot;t&quot;: &quot;GQA (Grouped-Query Attention)&quot;, &quot;plain&quot;: &quot;Sharing Key/Value heads across several Query heads to drastically shrink KV-cache memory.&quot;, &quot;ana&quot;: &quot;4 teammates sharing 1 reference notebook instead of printing 4 copies.&quot;, &quot;ex&quot;: &quot;Used in Llama 3, Mistral, Qwen.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order one cycle of Speculative Decoding:&quot;, &quot;steps&quot;: [&quot;Tiny fast draft model predicts k tokens quickly&quot;, &quot;Big target model scores ALL k tokens in 1 parallel pass&quot;, &quot;Accept matching prefix of tokens in exact order&quot;, &quot;Resample only the first rejected token &amp; repeat&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-p57-flow">
@@ -162,91 +172,90 @@ out = model.generate(**inputs, assistant_model=draft, max_new_tokens=64)</code><
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Longest Increasing Subsequence)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Dynamic Programming · Memo & Tabulation (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n·m)</span>
-  <span class="pill pill-space">Optimal Space: O(n·m)</span>
+<h2>Coding Question · LC #300 · Longest Increasing Subsequence</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #300 · Longest Increasing Subsequence" data-diff="Medium" data-xp="20" data-pat="Dynamic Programming (DP)" data-pat-slug="dp"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #300 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/longest-increasing-subsequence/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 25 min · skills: patience sorting + <code>bisect_left</code>, <code>O(n log n)</code> DP. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Longest Increasing Subsequence (LIS in O(n log n))</b><br>
-<b>Why O(n log n) instead of O(n²)?</b> Classic DP checks all <code>j &lt; i</code> (<code>O(n²)</code>). Instead, maintain <code>tails[k]</code> = the <b>smallest possible ending value</b> of an increasing subsequence of length <code>k + 1</code>!<br>
-Because <code>tails</code> is always strictly sorted:<br>
-For each <code>x</code> in <code>nums</code>, find <code>idx = bisect_left(tails, x)</code>:<br>
-• If <code>idx == len(tails)</code>, append <code>x</code> (we extended the longest sequence!).<br>
-• Else, replace <code>tails[idx] = x</code> (keep a smaller tail so future numbers can extend more easily!).<br>
-<b>Interview trigger:</b> “Longest strictly increasing subsequence in O(n log n)” → <code>tails</code> + <code>bisect_left</code>!<br>
-<b>Under the Hood (Python):</b> DP optimizes recursion when subproblems <b>overlap</b>. In Python, top-down memoization with <code>@functools.lru_cache(None)</code> is fast to write, while bottom-up 1D/2D table DP avoids recursion-limit (1000) issues and can compress space.</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: LIS with bisect_left">
-<defs><marker id="ad57p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad57p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Maintain sorted tails = []</text><text x="185" y="50" text-anchor="middle" font-size="11.5">tails[k] = min tail of length k+1</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② i = bisect_left(tails, x)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">strictly increasing uses bisect_left</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Append if i == len(tails) else tails[i]=x</text><text x="185" y="202" text-anchor="middle" font-size="11.5">return len(tails) in O(n log n)</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>lis_length(nums)</code> returning the length of the longest <b>strictly increasing</b> subsequence in <code>nums</code> in <code>O(n log n)</code> time. Return <code>0</code> if <code>nums</code> is empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Define the <b>state</b> (what parameters uniquely identify a subproblem), the <b>transition</b> (choices from smaller states), and the <b>base case</b>.
+<div class="gm-topic">
+  <h3>🧠 Topic Masterclass: Dynamic Programming (DP) (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>DP is just &quot;smart recursion with a notepad&quot;. Break a big problem into smaller overlapping subproblems, solve each one ONCE, and save its answer so you never redo the same work.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>If I ask &quot;What is 1+1+1+1+1?&quot;, you count 5. If I write &quot;+1&quot; on the end, you do not re-count from 1—you remember 5 and say 6! That is DP.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: plain recursion recomputes the same state millions of times -&gt; O(2ⁿ). Smart way: cache/tabulate each state once -&gt; O(n) or O(n·m).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>how many ways, min/max cost, can we reach, coin change, climbing stairs, longest common subsequence, house robber</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>Define dp[i] in ONE plain sentence · Base case · Transition rule · Loop small -&gt; big (or @cache)</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>dp = [0] * (n + 1)
+dp[0], dp[1] = 1, 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+return dp[n]</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>dp = [0] * n
+return dp[n]  # IndexError: need n + 1 slots!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>dp = [0] * (n + 1)
+return dp[n]  # Slot n exists cleanly</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>lis_length([10, 9, 2, 5, 3, 7, 101, 18])  # 4  ([2, 3, 7, 18])</code><br>  <code>lis_length([7, 7, 7])                     # 1</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given an integer list nums, return the length of the longest strictly increasing subsequence.<br>
+  <b>Example 1:</b> <code>length_of_lis([10, 9, 2, 5, 3, 7, 101, 18]) -&gt; 4</code> <span class="mut">([2, 3, 7, 101] has length 4.)</span><br>
+  <b>Example 2:</b> <code>length_of_lis([3, 1, 2, 5, 4]) -&gt; 3</code>
 </div>
-<pre><code>lis_length([10, 9, 2, 5, 3, 7, 101, 18])  # 4  ([2, 3, 7, 18])
-lis_length([7, 7, 7])                     # 1</code></pre>
+<div data-trace="{&quot;title&quot;: &quot;Trace: length_of_lis([3, 1, 2, 5, 4])&quot;, &quot;code&quot;: [&quot;tails = []&quot;, &quot;for x in nums:&quot;, &quot;    i = bisect.bisect_left(tails, x)&quot;, &quot;    if i == len(tails): tails.append(x)&quot;, &quot;    else: tails[i] = x&quot;, &quot;return len(tails)&quot;], &quot;steps&quot;: [{&quot;line&quot;: 4, &quot;vars&quot;: {&quot;x&quot;: 1, &quot;tails&quot;: [1]}, &quot;note&quot;: &quot;1 replaces 3 (better smaller tail).&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 2, &quot;tails&quot;: [1, 2]}, &quot;note&quot;: &quot;2 &gt; 1 → extend length to 2!&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;x&quot;: 5, &quot;tails&quot;: [1, 2, 5]}, &quot;note&quot;: &quot;5 &gt; 2 → extend length to 3!&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;x&quot;: 4, &quot;tails&quot;: [1, 2, 4], &quot;return&quot;: 3}, &quot;note&quot;: &quot;4 improves tail; max length = 3!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+import bisect
 
-<div data-run>
-<script type="text/plain" class="starter">from bisect import bisect_left
+def length_of_lis(nums):
+    # Patience sorting + bisect_left for O(n log n) — or 1D DP for O(n²)
+    pass
+</script><script type="text/plain" class="tests">
+assert length_of_lis([10,9,2,5,3,7,101,18]) == 4
+assert length_of_lis([3,1,2,5,4]) == 3
+assert length_of_lis([7,7,7,7]) == 1
+assert length_of_lis([]) == 0
+</script></div>
+<div data-hints="[&quot;Simple DP: dp[i] = 1 + max(dp[j]) for all j &lt; i with nums[j] &lt; nums[i].&quot;, &quot;O(n log n) upgrade: maintain a `tails` list where tails[k] is the smallest ending value of any increasing subsequence of length k+1.&quot;, &quot;For each x, find idx = bisect_left(tails, x): append if at end, else replace tails[idx] = x.&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Longest Increasing Subsequence (DP)&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n²)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;1D DP&quot;}, &quot;summary&quot;: &quot;nums = [3, 1, 2, 5, 4]. Each dp[i] builds on any smaller value to its left.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Every element alone is a subsequence of length 1.&quot;, &quot;items&quot;: [1, 1, 1, 1, 1], &quot;active&quot;: [0], &quot;extra&quot;: &quot;nums = [3, 1, 2, 5, 4]&quot;}, {&quot;caption&quot;: &quot;i=2 (val 2): extends 1 (dp=1) → dp[2] = 2!&quot;, &quot;items&quot;: [1, 1, 2, 1, 1], &quot;good&quot;: [1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;extra&quot;: &quot;chain: 1 → 2&quot;}, {&quot;caption&quot;: &quot;i=3 (val 5): extends 2 (dp=2) → dp[3] = 3!&quot;, &quot;items&quot;: [1, 1, 2, 3, 1], &quot;good&quot;: [1, 2, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;extra&quot;: &quot;chain: 1 → 2 → 5&quot;}, {&quot;caption&quot;: &quot;i=4 (val 4): extends 2 (dp=2) → dp[4] = 3! Max dp = 3.&quot;, &quot;items&quot;: [1, 1, 2, 3, 3], &quot;good&quot;: [3, 4], &quot;extra&quot;: &quot;ANSWER = 3&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> dp[i] = length of longest increasing subsequence ending at i. Scan earlier j &lt; i where nums[j] &lt; nums[i] and take 1 + max(dp[j]).</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Classic 1D DP checking every earlier index j &lt; i.</p>
+    <pre><code>def length_of_lis(nums):
+    if not nums: return 0
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] &lt; nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Patience sorting keeps the smallest tail for each subsequence length.</p>
+    <pre><code>import bisect
 
-def lis_length(nums):
-    pass</script>
-<script type="text/plain" class="tests">assert lis_length([10, 9, 2, 5, 3, 7, 101, 18]) == 4, "standard LIS"
-assert lis_length([7, 7, 7]) == 1, "strictly increasing"
-assert lis_length([1, 2, 3, 4]) == 4, "already sorted"
-assert lis_length([]) == 0, "empty"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Keep <code>tails = []</code>. For each <code>x</code> in <code>nums</code>, compute <code>i = bisect_left(tails, x)</code>. If <code>i == len(tails)</code>, <code>tails.append(x)</code>; else <code>tails[i] = x</code>. Return <code>len(tails)</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Plain recursion recomputes the same subproblem exponentially many times (<b>O(2ⁿ)</b>).</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Dynamic Programming · Memo & Tabulation)</span><span class="pill pill-time">Time: O(n·m)</span><span class="pill pill-space">Space: O(n·m)</span></div>
-<pre><code>from bisect import bisect_left
-
-def lis_length(nums):
-    tails = []
+def length_of_lis(nums):
+    tails = []                          # tails[k] = min end of len k+1 IS
     for x in nums:
-        i = bisect_left(tails, x)
+        i = bisect.bisect_left(tails, x) # strict increasing -&gt; bisect_left
         if i == len(tails):
             tails.append(x)
         else:
-            tails[i] = x
+            tails[i] = x                # lower tail helps future extensions
     return len(tails)</code></pre>
-<ol>
-<li><b><code>bisect_left</code></b> enforces <i>strict</i> inequality (equal values overwrite instead of extending).</li>
-<li><b>Greedy tail shrinking:</b> replacing <code>tails[i]</code> with a smaller <code>x</code> never hurts existing lengths and helps future elements extend.</li>
-<li><b>Cost:</b> O(n log n) time, O(n) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: lis_length([10,9,2,5,3,7])">
-<defs><marker id="ad57t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad57t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">10 → [10]; 9 → [9]; 2 → [2]; 5 → [2, 5]</text><text x="185" y="46" text-anchor="middle" font-size="11.5">smaller starts replace larger ones</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">3 → bisect_left=1 → tails = [2, 3]</text><text x="185" y="114" text-anchor="middle" font-size="11.5">7 → append → [2, 3, 7]</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">101 → [2,3,7,101]; 18 → [2,3,7,18]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">returns len(tails) = 4</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Forgetting base cases or off-by-one table indices.<br>2. Exceeding Python's default recursion limit (1000) without bottom-up iteration.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using bisect_right instead of bisect_left allows equal elements like [7, 7, 7] to count as strictly increasing!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Why is autoregressive LLM decoding memory-bandwidth-bound?","o":["Each generated token requires reading all model weights from VRAM","Tokenizers run on disk","Attention is O(1)","GPUs lack floating-point units"],"a":0,"e":"At low batch sizes, GPU compute cores wait on VRAM weight reads for each single token."},{"q":"How does speculative decoding speed up generation without losing quality?","o":["It skips the target model completely","A tiny draft model proposes K tokens verified in 1 parallel pass with lossless rejection sampling","It quantizes weights to 1-bit","It drops punctuation"],"a":1,"e":"Parallel verification preserves the exact target model probability distribution."},{"q":"How does Grouped-Query Attention (GQA) reduce VRAM usage?","o":["By sharing Key/Value heads across groups of Query heads","By removing positional embeddings","By disabling KV caching","By using 32-bit floats"],"a":0,"e":"Fewer K/V heads shrink the KV cache 4–8× for long contexts and larger batches."},{"q":"What is the time complexity of LIS using `tails` + `bisect_left`?","o":["O(n²)","O(n log n)","O(n)","O(log n)"],"a":1,"e":"n elements × O(log n) binary search per element = O(n log n)."}]'></div>

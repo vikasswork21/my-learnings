@@ -27,6 +27,16 @@
 <tr><td>Cap the number of requests in flight.</td><td>A job of mine with many independent requests: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Real networks drop packets, time out, and return HTTP 429 (&#x27;slow down!&#x27;). Today you learn the 4 habits that make AI apps feel fast AND survive real-world failures.</p>
+  <ul><li>Streaming shows words as they arrive so users don&#x27;t stare at a blank spinner for 10 seconds.</li><li>Retry ONLY temporary errors (429, 500, 503, timeout)—never retry a bad API key (401)!</li><li>Exponential backoff waits 1s -&gt; 2s -&gt; 4s (+ tiny random jitter) so retries don&#x27;t stampede the server.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;HTTP 429&quot;, &quot;plain&quot;: &quot;Rate-limit error meaning &#x27;You sent too many requests too fast—wait a bit and try again.&#x27;&quot;, &quot;ana&quot;: &quot;Like a coffee shop asking you to wait 2 minutes because 100 people ordered at once.&quot;, &quot;ex&quot;: &quot;Retry 429 with backoff; don&#x27;t hammer immediately.&quot;}, {&quot;t&quot;: &quot;Backoff + Jitter&quot;, &quot;plain&quot;: &quot;Waiting longer between each retry (1s, 2s, 4s) plus a tiny random offset.&quot;, &quot;ana&quot;: &quot;Like cars merging smoothly instead of everyone honking at the exact same second.&quot;, &quot;ex&quot;: &quot;wait = (2 ** attempt) + random.uniform(0, 0.5)&quot;}, {&quot;t&quot;: &quot;Semaphore&quot;, &quot;plain&quot;: &quot;A ticket counter that limits how many async requests can run at the exact same time.&quot;, &quot;ana&quot;: &quot;Like a parking lot gate with only 5 spots.&quot;, &quot;ex&quot;: &quot;asyncio.Semaphore(5) prevents 200 simultaneous calls.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the 4 steps when an LLM API call fails:&quot;, &quot;steps&quot;: [&quot;Catch the error before timeout hangs forever&quot;, &quot;Check if temporary (429/5xx) or permanent (401)&quot;, &quot;If temporary, sleep with backoff + jitter&quot;, &quot;Retry (up to max 3 times), else return clean message&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: send with a timeout, stream the answer, classify any error, wait and retry, then succeed or give a clear message">
@@ -238,114 +248,83 @@ ML.$('#rts').onclick=ev=>{const v=ev.target.dataset.s;if(!v)return;s=v;if(e)sim(
 <p>Then answer in one line: which failures should have been retried, which should have failed fast, and what did your app actually do?</p>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: is the streamed JSON complete?</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #20 · Valid Parentheses</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #20 · Valid Parentheses" data-diff="Easy" data-xp="15" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-easy">LC #20 · Easy</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/valid-parentheses/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Easy · 15 min · skills: stack. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Python <code>list</code> as a Stack (LIFO: Last-In, First-Out)</b><br>
-<b>What is a Stack?</b> Imagine a stack of plates: you can only add a plate to the top (<b>push</b>) or take the top plate off (<b>pop</b>). The last item pushed is the first item popped (LIFO).<br>
-<b>Python operations &amp; cost:</b><br>
-• Create: <code>stack = []</code><br>
-• Push / Pop / Peek top: <code>stack.append(x)</code>, <code>stack.pop()</code>, <code>stack[-1]</code> → all <b>O(1)</b>!<br>
-• Pair lookup: <code>pairs = {")": "(", "]": "[", "}": "{"}</code><br>
-<b>Interview trigger:</b> “Valid parentheses / nested brackets / undo history / expression parsing” → LIFO Stack in <b>O(n)</b> time.<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: LIFO stack for bracket matching">
-<defs><marker id="ad14p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad14p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Opener (, [, { → stack.append(ch)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">most recently opened sits at stack[-1]</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② Closer ), ], } → check stack.pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">empty or mismatch? return False immediately</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ End of string → return not stack</text><text x="185" y="202" text-anchor="middle" font-size="11.5">leftover openers mean stream was cut off</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> A stream can stop halfway, leaving you with an incomplete JSON answer. Before you try to parse it, run a quick check. Write <code>brackets_balanced(text)</code> that returns <code>True</code> if every opening bracket <code>(</code> <code>[</code> <code>{</code> in the text is closed by the matching closing bracket in the right order, and <code>False</code> otherwise. Ignore every other character. An empty string is balanced. Use a stack.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2]}&#x27;)    # True</code><br>  <code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2&#x27;)      # False  (the stream was cut off: two brackets never closed)</code><br>  <code>brackets_balanced(&#x27;{&quot;a&quot;: [1, 2}&#x27;)     # False  (the ] was never closed before the })</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a string s containing only &quot;(&quot;, &quot;)&quot;, &quot;{&quot;, &quot;}&quot;, &quot;[&quot; and &quot;]&quot;, return True if the brackets are properly opened and closed in the exact right order.<br>
+  <b>Example 1:</b> <code>is_valid(&quot;{[()]}&quot;) -&gt; True</code> <span class="mut">(Every closer matches the most recently opened bracket.)</span><br>
+  <b>Example 2:</b> <code>is_valid(&quot;([)]&quot;) -&gt; False</code>
 </div>
-<pre><code>brackets_balanced('{"a": [1, 2]}')    # True
-brackets_balanced('{"a": [1, 2')      # False  (the stream was cut off: two brackets never closed)
-brackets_balanced('{"a": [1, 2}')     # False  (the ] was never closed before the })
-brackets_balanced('}{')               # False  (a closing bracket with nothing open)
-brackets_balanced('')                 # True</code></pre>
-<div data-run><script type="text/plain" class="starter">def brackets_balanced(text):
-    pass</script><script type="text/plain" class="tests">from itertools import product
-
-assert brackets_balanced('{"a": [1, 2]}') is True, "complete JSON"
-assert brackets_balanced('{"a": [1, 2') is False, "cut off"
-assert brackets_balanced('{"a": [1, 2}') is False, "wrong closer"
-assert brackets_balanced('}{') is False, "closer before any opener"
-assert brackets_balanced('') is True, "empty is balanced"
-assert brackets_balanced('no brackets here') is True, "other characters are ignored"
-assert brackets_balanced('([{}])') is True, "nested"
-assert brackets_balanced('([)]') is False, "crossed"
-assert brackets_balanced('((') is False, "never closed"
-assert brackets_balanced('())') is False, "too many closers"
-
-def reference(text):
-    s = "".join(c for c in text if c in "()[]{}")
-    while True:
-        t = s.replace("()", "").replace("[]", "").replace("{}", "")
-        if t == s:
-            return s == ""
-        s = t
-
-for n in range(0, 7):
-    for combo in product("()[]{}", repeat=n):
-        text = "".join(combo)
-        assert brackets_balanced(text) == reference(text), "matches the reference for %r" % (text,)
-
-for text in ["a(b[c]d)e", "x(", "x)", "{a:[b,(c)]}", "{a:[b,(c])}"]:
-    assert brackets_balanced(text) == reference(text), "mixed text %r" % (text,)</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Walk through the text. Push every opening bracket onto a stack. When you see a closing bracket, the top of the stack must be its matching opener: pop it, and if the stack is empty or the top does not match, return False. At the end, the text is balanced only if the stack is empty.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>def brackets_balanced(text):
-    pairs = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for ch in text:
-        if ch in "([{":
-            stack.append(ch)
-        elif ch in pairs:
-            if not stack or stack.pop() != pairs[ch]:
-                return False
-    return not stack</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>Last opened, first closed.</b> That is exactly how a stack behaves, so the top of the stack is always the bracket that must be closed next.</li>
-<li><b>Openers go on, closers check.</b> A closer must match the top of the stack. If the stack is empty (a closer with nothing open) or the top is a different kind of bracket, the text is broken.</li>
-<li><b>The final check is the stream check.</b> After the loop, a non-empty stack means something was opened and never closed. A stream that was cut off halfway ends exactly like this.</li>
-<li><b>Edge cases.</b> An empty string and text with no brackets leave the stack empty, so they count as balanced. <code>}{</code> fails on the first character.</li>
-<li><b>Cost:</b> one pass, so O(n) time, and O(n) extra space in the worst case, for example <code>((((</code>.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: brackets_balanced on truncated JSON">
-<defs><marker id="ad14t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad14t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">Input: '{"a": [1, 2}' (mismatched / cut)</text><text x="185" y="48" text-anchor="middle" font-size="11.5">see '{' → stack = ['{']</text>
-<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">see '[' → stack = ['{', '[']</text><text x="185" y="119" text-anchor="middle" font-size="11.5">ignore 'a', ':', '1', ',', '2'</text>
-<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">see '}' → pairs['}'] is '{', but stack[-1] is '['</text><text x="185" y="189" text-anchor="middle" font-size="11.5">mismatch! return False immediately</text>
-<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">Valid '{"a": [1, 2]}' pops '[' then '{' → stack=[] → True</text>
-</svg>
-<div class="box why"><b>A limit to know about.</b> This simple version also counts brackets inside quoted strings, such as <code>{"a": "(smile"}</code>. In real code, just call <code>json.loads</code> inside a try block and treat the error as an incomplete answer. This check is a quick, cheap pre-filter, and it is the classic stack exercise.</div>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+<div data-trace="{&quot;title&quot;: &quot;Trace: is_valid(\&quot;{[()]}\&quot;)&quot;, &quot;code&quot;: [&quot;pairs = {\&quot;)\&quot;:\&quot;(\&quot;, \&quot;]\&quot;:\&quot;[\&quot;, \&quot;}\&quot;:\&quot;{\&quot;}&quot;, &quot;st = []&quot;, &quot;for ch in s:&quot;, &quot;    if ch in pairs:&quot;, &quot;        if not st or st.pop() != pairs[ch]: return False&quot;, &quot;    else: st.append(ch)&quot;, &quot;return not st&quot;], &quot;steps&quot;: [{&quot;line&quot;: 5, &quot;vars&quot;: {&quot;ch&quot;: &quot;{&quot;, &quot;st&quot;: [&quot;{&quot;]}, &quot;note&quot;: &quot;Opener → push \&quot;{\&quot;.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;ch&quot;: &quot;[&quot;, &quot;st&quot;: [&quot;{&quot;, &quot;[&quot;]}, &quot;note&quot;: &quot;Opener → push \&quot;[\&quot;.&quot;}, {&quot;line&quot;: 5, &quot;vars&quot;: {&quot;ch&quot;: &quot;(&quot;, &quot;st&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;]}, &quot;note&quot;: &quot;Opener → push \&quot;(\&quot;. &quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;)&quot;, &quot;st&quot;: [&quot;{&quot;, &quot;[&quot;]}, &quot;note&quot;: &quot;Closer \&quot;)\&quot; matches top \&quot;(\&quot; → pop!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;]&quot;, &quot;st&quot;: [&quot;{&quot;]}, &quot;note&quot;: &quot;Closer \&quot;]\&quot; matches top \&quot;[\&quot; → pop!&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;ch&quot;: &quot;}&quot;, &quot;st&quot;: []}, &quot;note&quot;: &quot;Closer \&quot;}\&quot; matches top \&quot;{\&quot; → pop!&quot;}, {&quot;line&quot;: 6, &quot;vars&quot;: {&quot;return&quot;: true}, &quot;note&quot;: &quot;Stack is empty → valid!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+def is_valid(s):
+    # Push openers onto a stack; match closers against the top
+    pass
+</script><script type="text/plain" class="tests">
+assert is_valid("{[()]}") is True
+assert is_valid("()[]{}") is True
+assert is_valid("([)]") is False
+assert is_valid("(") is False
+</script></div>
+<div data-hints="[&quot;Create a map of closers to openers: pairs = {\&quot;)\&quot;: \&quot;(\&quot;, \&quot;]\&quot;: \&quot;[\&quot;, \&quot;}\&quot;: \&quot;{\&quot;}.&quot;, &quot;If ch is an opener, push it. If ch is a closer, fail if stack is empty or stack.pop() != pairs[ch].&quot;, &quot;At the end return len(stack) == 0 so unclosed openers fail too!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Balanced Brackets (Stack)&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Stack&quot;}, &quot;summary&quot;: &quot;Push openers; every closer must match and pop the most recent opener.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Scan \&quot;{[()]}\&quot;. First char \&quot;{\&quot; is an opener → push.&quot;, &quot;items&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;, &quot;)&quot;, &quot;]&quot;, &quot;}&quot;], &quot;active&quot;: [0], &quot;pointers&quot;: {&quot;i&quot;: 0}, &quot;stack&quot;: [&quot;{&quot;], &quot;extra&quot;: &quot;opener → push&quot;}, {&quot;caption&quot;: &quot;Next \&quot;[\&quot; and \&quot;(\&quot; are openers → push both.&quot;, &quot;items&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;, &quot;)&quot;, &quot;]&quot;, &quot;}&quot;], &quot;active&quot;: [1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;stack&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;], &quot;extra&quot;: &quot;3 open brackets&quot;}, {&quot;caption&quot;: &quot;Closer \&quot;)\&quot; matches top \&quot;(\&quot; → pop!&quot;, &quot;items&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;, &quot;)&quot;, &quot;]&quot;, &quot;}&quot;], &quot;good&quot;: [2, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;stack&quot;: [&quot;{&quot;, &quot;[&quot;], &quot;extra&quot;: &quot;match ( ) ✓&quot;}, {&quot;caption&quot;: &quot;Closer \&quot;]\&quot; matches top \&quot;[\&quot; → pop!&quot;, &quot;items&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;, &quot;)&quot;, &quot;]&quot;, &quot;}&quot;], &quot;good&quot;: [1, 2, 3, 4], &quot;pointers&quot;: {&quot;i&quot;: 4}, &quot;stack&quot;: [&quot;{&quot;], &quot;extra&quot;: &quot;match [ ] ✓&quot;}, {&quot;caption&quot;: &quot;Closer \&quot;}\&quot; matches top \&quot;{\&quot; → stack is EMPTY! Valid = True.&quot;, &quot;items&quot;: [&quot;{&quot;, &quot;[&quot;, &quot;(&quot;, &quot;)&quot;, &quot;]&quot;, &quot;}&quot;], &quot;good&quot;: [0, 1, 2, 3, 4, 5], &quot;pointers&quot;: {&quot;i&quot;: 5}, &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = True&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Push opening brackets onto a stack. When a closing bracket arrives, the stack top MUST be its exact matching opener — Last Opened, First Closed.</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Repeatedly remove &quot;()&quot;, &quot;[]&quot;, &quot;{}&quot; substrings until none remain.</p>
+    <pre><code>def is_valid(s):
+    while &quot;()&quot; in s or &quot;[]&quot; in s or &quot;{}&quot; in s:
+        s = s.replace(&quot;()&quot;, &quot;&quot;).replace(&quot;[]&quot;, &quot;&quot;).replace(&quot;{}&quot;, &quot;&quot;)
+    return s == &quot;&quot;</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Validate nesting order in a single linear pass using a stack.</p>
+    <pre><code>def is_valid(s):
+    pairs = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
+    st = []                                 # open brackets waiting to close
+    for ch in s:
+        if ch in pairs:                     # closing bracket
+            if not st or st.pop() != pairs[ch]:
+                return False                # mismatch or missing opener
+        else:
+            st.append(ch)                   # opening bracket
+    return not st                           # True iff nothing left unclosed</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Forgetting to check `not st` before popping crashes on inputs starting with &quot;)&quot; — and forgetting `return not st` misses leftover openers like &quot;((&quot;!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"What does streaming improve?","o":["The total time to generate the answer","How soon the first text appears, so the app feels faster","The model’s accuracy","The token price"],"a":1,"e":"The total time stays the same. The time to first token drops to about a second."},{"q":"Which error should you NOT retry?","o":["429 Too Many Requests","503 service unavailable","401 bad API key","A timeout"],"a":2,"e":"A bad key will not fix itself. Fail fast with a clear message."},{"q":"Why add jitter to a backoff wait?","o":["To make retries slower","So many clients do not all retry at the same instant","To avoid paying for tokens","To bypass the rate limit"],"a":1,"e":"Random variation spreads retries out, so they do not cause a second wave of 429s."},{"q":"Why cap the number of concurrent requests in a big batch?","o":["To use more tokens","To stay under the provider’s rate limit","Because async cannot run many tasks","To make answers longer"],"a":1,"e":"Unlimited concurrency triggers 429s. A cap such as 5 to 10 keeps most of the speed without the errors."}]'></div>

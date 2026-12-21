@@ -27,6 +27,16 @@
 <tr><td>A template has fixed structure and placeholders for what changes.</td><td>Which parts of my prompt are fixed, and which are placeholders: ________</td></tr>
 </table></div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Messy prompts mixed together like a giant paragraph confuse the model. Good engineers organize every prompt into 4 clear labeled blocks (the 4 Pillars) and wrap untrusted user text inside delimiters so data isn&#x27;t mistaken for instructions!</p>
+  <ul><li>The 4 Pillars: Instruction (what to do), Context (background info), Input (text to process), Output Format (exact shape).</li><li>Delimiters (like &lt;text&gt;...&lt;/text&gt; or triple quotes) put a fence around untrusted user input.</li><li>Put reusable prompts in versioned templates so you can test and update them cleanly like code.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;4 Pillars (ICDO)&quot;, &quot;plain&quot;: &quot;Instruction, Context, Input/Data, and Output format — the four building blocks of every clear prompt.&quot;, &quot;ana&quot;: &quot;Like a recipe card: Goal, Pantry Info, Ingredients, Plating Style.&quot;, &quot;ex&quot;: &quot;Separate &#x27;Summarize in 3 bullets&#x27; from the pasted article.&quot;}, {&quot;t&quot;: &quot;Delimiter&quot;, &quot;plain&quot;: &quot;Clear boundary markers (XML tags or triple quotes) separating your rules from raw user data.&quot;, &quot;ana&quot;: &quot;Like putting quotation marks around someone else&#x27;s words.&quot;, &quot;ex&quot;: &quot;&lt;document&gt; user text here &lt;/document&gt;&quot;}, {&quot;t&quot;: &quot;Template&quot;, &quot;plain&quot;: &quot;A fixed prompt layout with {placeholder} slots you fill in safely at runtime.&quot;, &quot;ana&quot;: &quot;Like a fill-in-the-blank email form.&quot;, &quot;ex&quot;: &quot;&#x27;Translate {text} into {lang}.&#x27;&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order the parts of a clean prompt from top to bottom:&quot;, &quot;steps&quot;: [&quot;System rules (role &amp; hard constraints)&quot;, &quot;Context (labelled background documents)&quot;, &quot;Instruction (exact task to perform)&quot;, &quot;Input (wrapped inside delimiters)&quot;, &quot;Output format (exact shape/JSON)&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <svg data-steps viewBox="0 0 370 470" role="img" aria-label="Flowchart: where each part goes in a prompt, from system rules to output format">
@@ -233,167 +243,108 @@ ML.$('#dlc').onclick=e=>{const m=e.target.dataset.m;if(!m)return;const x=M[m];o.
 <p>Then answer in one line: which part made the biggest difference, and which part could you not feel?</p>
 
 <hr class="sec-sep">
-<h2>9 · Coding question: a min stack for prompt costs</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Stack & Queues · Monotonic / Deque (Master DSA Pattern)</span>
-  <span class="pill pill-med">Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #155 · Min Stack</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #155 · Min Stack" data-diff="Easy-Med" data-xp="15" data-pat="Stacks, Queues &amp; Deques" data-pat-slug="stack-queue"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #155 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/min-stack/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#stack-queue">⚔️ More Stacks, Queues &amp; Deques Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 20 min · skills: stack with an extra stack. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Parallel Auxiliary Stack (Python O(1) Min Stack)</b><br>
-<b>Why does a single <code>min_val</code> variable fail?</b> If you push <code>500, 320, 410</code> and then <code>pop()</code> the <code>320</code>, a single variable forgets what the previous minimum (<code>500</code>) was—forcing an <b>O(n)</b> rescan.<br>
-<b>How the Parallel Stack solves it in O(1):</b> Keep two synchronized Python lists:<br>
-• <code>self.vals = []</code> stores the actual items.<br>
-• <code>self.mins = []</code> stores the <i>running minimum at that exact depth</i>: <code>min(x, self.mins[-1])</code>.<br>
-• On <code>pop()</code>, pop both lists; on <code>cheapest()</code>, return <code>self.mins[-1]</code> in <b>O(1)</b>.<br>
-<b>Interview trigger:</b> “Design a stack that supports push, pop, top, and getMin/getMax in O(1)” → Parallel Auxiliary Stack.<br>
-<b>Under the Hood (Python):</b> Python's <code>list</code> works as an <b>O(1) LIFO stack</b> (<code>append</code>/<code>pop</code>), while <code>collections.deque</code> is a doubly-linked list of blocks giving <b>O(1) FIFO</b> <code>append</code> and <code>popleft</code> (unlike <code>list.pop(0)</code> which shifts every element in O(n)).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Parallel Min Stack">
-<defs><marker id="ad15p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad15p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① push(x): vals.append(x)</text><text x="185" y="50" text-anchor="middle" font-size="11.5">mins.append(x if not mins else min(x, mins[-1]))</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② pop(): mins.pop(); return vals.pop()</text><text x="185" y="126" text-anchor="middle" font-size="11.5">restores previous minimum automatically</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ cheapest(): return mins[-1] in O(1)</text><text x="185" y="202" text-anchor="middle" font-size="11.5">top of mins is always the current minimum</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> You try prompt versions one after another and keep a log of each version’s token cost, so rolling back an experiment is a <code>pop</code>. Write a class <code>CostLog</code> with <code>push(tokens)</code>, <code>pop()</code> (removes and returns the latest cost), <code>top()</code> (the latest cost) and <code>cheapest()</code> (the smallest cost still in the log). Every method must take O(1) time. <code>pop</code>, <code>top</code> and <code>cheapest</code> raise <code>IndexError</code> when the log is empty.</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Spot a Stack when you need the <i>most recent unresolved item</i> (brackets, undo, monotonic next-greater). Spot a Queue/Deque when items expire in arrival order (sliding window, BFS, rate limiters).
+<div class="gm-topic">
+  <h3>🥞 Topic Masterclass: Stacks, Queues &amp; Deques (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Stack is Last-In First-Out (LIFO): whatever you added last comes off first. A Queue is First-In First-Out (FIFO): whoever arrived first leaves first. A Deque lets you add/remove from both ends in O(1).</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Stack = a pile of plates (take the top plate first). Queue = a chai-stall line (first person in line gets served first).</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: queue.pop(0) on a Python list shifts every remaining item -&gt; O(n) each time. Smart way: collections.deque().popleft() -&gt; O(1).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>matching brackets, undo/history, next greater/smaller element, level-by-level BFS, rate limiter window, recent events</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>stack = [] · stack.append(x) · stack.pop() · from collections import deque · q.append(x) · q.popleft()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>stack = []
+for ch in text:
+    if ch in &quot;([{&quot;:
+        stack.append(ch)
+    elif not stack or not matches(stack.pop(), ch):
+        return False
+return len(stack) == 0</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>return True  # Forgot unclosed openers still in stack!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>return len(stack) == 0  # Every opener was closed!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>log = CostLog()</code><br>  <code>log.push(500); log.push(320); log.push(410)</code><br>  <code>log.cheapest()     # 320</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Design a MinStack class supporting push(val), pop(), top(), and get_min() — ALL in O(1) time.<br>
+  <b>Example 1:</b> <code>ms = MinStack(); ms.push(5); ms.push(2); ms.push(4); ms.pop(); ms.get_min() -&gt; 2</code> <span class="mut">(Each frame saves the minimum seen at or below it.)</span><br>
+  <b>Example 2:</b> <code>ms = MinStack(); ms.push(-2); ms.push(0); ms.push(-3); ms.get_min() -&gt; -3</code>
 </div>
-<pre><code>log = CostLog()
-log.push(500); log.push(320); log.push(410)
-log.cheapest()     # 320
-log.pop()          # 410  (the latest experiment is rolled back)
-log.cheapest()     # 320
-log.pop()          # 320  (the cheapest one is rolled back too)
-log.cheapest()     # 500  (the old minimum comes back)
-log.top()          # 500</code></pre>
-<div data-run><script type="text/plain" class="starter">class CostLog:
+<div data-trace="{&quot;title&quot;: &quot;Trace: MinStack push(5), push(2), push(4), pop()&quot;, &quot;code&quot;: [&quot;self.st.append(val)&quot;, &quot;cur = min(val, self.mins[-1]) if self.mins else val&quot;, &quot;self.mins.append(cur)&quot;, &quot;self.st.pop(); self.mins.pop()&quot;, &quot;return self.mins[-1]&quot;], &quot;steps&quot;: [{&quot;line&quot;: 2, &quot;vars&quot;: {&quot;st&quot;: [5], &quot;mins&quot;: [5]}, &quot;note&quot;: &quot;push(5): min so far is 5.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;st&quot;: [5, 2], &quot;mins&quot;: [5, 2]}, &quot;note&quot;: &quot;push(2): 2 &lt; 5, new min is 2.&quot;}, {&quot;line&quot;: 2, &quot;vars&quot;: {&quot;st&quot;: [5, 2, 4], &quot;mins&quot;: [5, 2, 2]}, &quot;note&quot;: &quot;push(4): min stays 2.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;st&quot;: [5, 2], &quot;mins&quot;: [5, 2]}, &quot;note&quot;: &quot;pop(): removes top frame from BOTH stacks.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: 2}, &quot;note&quot;: &quot;get_min() reads 2 in O(1)!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
+class MinStack:
     def __init__(self):
+        # Maintain main stack and running min stack
         pass
-
-    def push(self, tokens):
+    def push(self, val):
         pass
-
     def pop(self):
         pass
-
     def top(self):
         pass
-
-    def cheapest(self):
-        pass</script><script type="text/plain" class="tests">import random
-
-log = CostLog()
-log.push(500)
-log.push(320)
-log.push(410)
-assert log.cheapest() == 320, "cheapest of three"
-assert log.top() == 410, "top is the latest"
-assert log.pop() == 410, "pop returns the latest"
-assert log.cheapest() == 320, "still 320"
-assert log.pop() == 320, "pop the cheapest"
-assert log.cheapest() == 500, "the old minimum comes back"
-assert log.top() == 500, "top after pops"
-
-log = CostLog()
-log.push(2)
-log.push(2)
-assert log.pop() == 2 and log.cheapest() == 2, "a duplicate minimum must survive one pop"
-assert log.pop() == 2, "second pop"
-
-for name in ("pop", "top", "cheapest"):
-    try:
-        getattr(CostLog(), name)()
-        raised = False
-    except IndexError:
-        raised = True
-    assert raised, name + " on an empty log raises IndexError"
-
-log = CostLog()
-log.push(5)
-log.pop()
-try:
-    log.cheapest()
-    raised = False
-except IndexError:
-    raised = True
-assert raised, "empty again after a pop"
-
-rng = random.Random(7)
-for trial in range(200):
-    log, model = CostLog(), []
-    for step in range(60):
-        if model and rng.random() < 0.4:
-            assert log.pop() == model.pop(), "pop matches the model"
-        else:
-            v = rng.randint(1, 9)
-            log.push(v)
-            model.append(v)
-        if model:
-            assert log.top() == model[-1], "top matches"
-            assert log.cheapest() == min(model), "cheapest matches"</script></div>
-<details><summary>💡 Hint (open only after trying)</summary>Keep two lists. The first holds the costs. The second holds, for each depth, the cheapest cost so far. When you push, the new minimum is the smaller of the new cost and the previous minimum. When you pop, pop both lists, and the previous minimum is automatically back on top.</details>
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Using <code>list.pop(0)</code> for a queue or scanning backward to find the next greater/smaller element takes <b>O(n²)</b>.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Stack & Queues · Monotonic / Deque)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>class CostLog:
+    def get_min(self):
+        pass
+</script><script type="text/plain" class="tests">
+ms = MinStack()
+ms.push(5); ms.push(2); ms.push(4)
+assert ms.get_min() == 2
+assert ms.top() == 4
+ms.pop()
+assert ms.get_min() == 2
+ms.pop()
+assert ms.get_min() == 5
+</script></div>
+<div data-hints="[&quot;Keep two parallel lists: self.st and self.mins.&quot;, &quot;On push(val), append val to self.st, and append min(val, self.mins[-1]) if self.mins else val.&quot;, &quot;On pop(), pop from both lists. get_min() simply returns self.mins[-1] in O(1)!&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Min Stack (Running Minimum Pair)&quot;, &quot;mode&quot;: &quot;stack&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(1)/op&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Auxiliary Min Stack&quot;}, &quot;summary&quot;: &quot;Each stack frame remembers the minimum value at or below it.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;push(5): stack=[5], min stack=[5]. Current min = 5.&quot;, &quot;items&quot;: [&quot;push 5&quot;, &quot;push 2&quot;, &quot;push 4&quot;, &quot;pop&quot;, &quot;getMin&quot;], &quot;active&quot;: [0], &quot;stack&quot;: [&quot;5 | min:5&quot;], &quot;extra&quot;: &quot;getMin() = 5&quot;}, {&quot;caption&quot;: &quot;push(2): 2 &lt; 5, so new running min is 2!&quot;, &quot;items&quot;: [&quot;push 5&quot;, &quot;push 2&quot;, &quot;push 4&quot;, &quot;pop&quot;, &quot;getMin&quot;], &quot;active&quot;: [1], &quot;stack&quot;: [&quot;5 | min:5&quot;, &quot;2 | min:2&quot;], &quot;extra&quot;: &quot;getMin() = 2&quot;}, {&quot;caption&quot;: &quot;push(4): 4 &gt; 2, so running min stays 2.&quot;, &quot;items&quot;: [&quot;push 5&quot;, &quot;push 2&quot;, &quot;push 4&quot;, &quot;pop&quot;, &quot;getMin&quot;], &quot;active&quot;: [2], &quot;stack&quot;: [&quot;5 | min:5&quot;, &quot;2 | min:2&quot;, &quot;4 | min:2&quot;], &quot;extra&quot;: &quot;getMin() = 2&quot;}, {&quot;caption&quot;: &quot;pop(): removes 4 in O(1). Top frame still knows min = 2!&quot;, &quot;items&quot;: [&quot;push 5&quot;, &quot;push 2&quot;, &quot;push 4&quot;, &quot;pop&quot;, &quot;getMin&quot;], &quot;bad&quot;: [3], &quot;stack&quot;: [&quot;5 | min:5&quot;, &quot;2 | min:2&quot;], &quot;extra&quot;: &quot;popped 4&quot;}, {&quot;caption&quot;: &quot;getMin() reads the top frame’s saved min in O(1): returns 2!&quot;, &quot;items&quot;: [&quot;push 5&quot;, &quot;push 2&quot;, &quot;push 4&quot;, &quot;pop&quot;, &quot;getMin&quot;], &quot;good&quot;: [4], &quot;stack&quot;: [&quot;5 | min:5&quot;, &quot;2 | min:2&quot;], &quot;extra&quot;: &quot;ANSWER = 2&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Keep a twin min-stack where every level stores the smallest value seen up to that depth. When you pop the main stack, you pop the min-stack too — no rescanning needed!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n) get_min</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Store only one list and scan with min(self.st) on every query.</p>
+    <pre><code>class MinStack:
     def __init__(self):
-        self.items = []
-        self.mins = []
-
-    def push(self, tokens):
-        self.items.append(tokens)
-        self.mins.append(tokens if not self.mins else min(tokens, self.mins[-1]))
-
+        self.st = []
+    def push(self, val):
+        self.st.append(val)
     def pop(self):
-        if not self.items:
-            raise IndexError("pop from an empty log")
-        self.mins.pop()
-        return self.items.pop()
-
+        self.st.pop()
     def top(self):
-        if not self.items:
-            raise IndexError("top of an empty log")
-        return self.items[-1]
-
-    def cheapest(self):
-        if not self.mins:
-            raise IndexError("cheapest of an empty log")
-        return self.mins[-1]</code></pre>
-<b>How it works</b>
-<ol>
-<li><b>Remember the minimum at every depth.</b> The second list stores “the cheapest cost so far” next to each item, so the answer to <code>cheapest()</code> is always its last entry.</li>
-<li><b>Why one variable is not enough.</b> If you kept a single <code>min</code> variable, popping the cheapest cost would lose the next-cheapest, and you could only recover it by scanning everything, which is O(n). The parallel stack gives the old minimum back for free.</li>
-<li><b>The duplicate trap.</b> Pushing 2 twice and popping once must still report 2. Using <code>min(tokens, self.mins[-1])</code> keeps a copy of the minimum for each push, so duplicates survive.</li>
-<li><b>Edge cases.</b> An empty log raises <code>IndexError</code>, like a normal Python list.</li>
-<li><b>Cost:</b> every method is O(1) time, and the extra space is O(n), one extra number per item.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 260" role="img" aria-label="Animated trace: CostLog push and pop">
-<defs><marker id="ad15t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad15t)"><path d="M185 60V78"/><path d="M185 130V148"/><path d="M185 200V218"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="52" rx="9"/><text x="185" y="30" text-anchor="middle" font-size="12.5" font-weight="700">push(500) → vals=[500], mins=[500]</text><text x="185" y="48" text-anchor="middle" font-size="11.5">cheapest() = 500</text>
-<rect class="s2 svg-pulse" x="20" y="80" width="330" height="50" rx="9"/><text x="185" y="101" text-anchor="middle" font-size="12.5" font-weight="700">push(320), push(410)</text><text x="185" y="119" text-anchor="middle" font-size="11.5">vals=[500,320,410], mins=[500,320,320]</text>
-<rect class="s3 svg-pulse" x="20" y="150" width="330" height="50" rx="9"/><text x="185" y="171" text-anchor="middle" font-size="12.5" font-weight="700">pop() → returns 410 · mins=[500,320]</text><text x="185" y="189" text-anchor="middle" font-size="11.5">cheapest() is still 320</text>
-<rect class="s4 svg-pulse" x="20" y="220" width="330" height="36" rx="9"/><text x="185" y="242" text-anchor="middle" font-size="12" font-weight="700">pop() → returns 320 · cheapest() restores to 500!</text>
-</svg>
-<div class="box why"><b>Stretch (the other half of today’s DSA slot): next greater element.</b> For each number in a list, find the next larger number to its right. Walk the list and keep a stack of numbers still waiting for a bigger one. When a new number is larger than the top, pop the top and record the new number as its answer. Each number is pushed and popped at most once, so the whole job is O(n).</div>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Using <code>list.pop(0)</code> instead of <code>deque.popleft()</code>.<br>2. Forgetting to check <code>if stack:</code> before peeking <code>stack[-1]</code>.
-</div>
+        return self.st[-1]
+    def get_min(self):
+        return min(self.st)</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(1)/op</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Twin stack stores the running minimum at every depth so all four operations stay O(1).</p>
+    <pre><code>class MinStack:
+    def __init__(self):
+        self.st = []                # actual pushed values
+        self.mins = []              # running min at each stack height
+    def push(self, val):
+        self.st.append(val)
+        m = min(val, self.mins[-1]) if self.mins else val
+        self.mins.append(m)         # snapshot best min at this depth
+    def pop(self):
+        self.st.pop()
+        self.mins.pop()             # keep both stacks synchronized
+    def top(self):
+        return self.st[-1]
+    def get_min(self):
+        return self.mins[-1]        # instant O(1) lookup</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using a single `cur_min` variable breaks as soon as you pop the minimum — you forget the previous minimum!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
 <div class="quiz" data-q='[{"q":"Which part of a prompt says what the answer should look like?","o":["Instruction","Context","Input","Output format"],"a":3,"e":"The output format covers length, layout and fields. Without it the model chooses a format for you."},{"q":"Why wrap user-supplied text in delimiters and label it as data?","o":["It saves tokens","So the model can tell material to read from commands to follow","It makes the model more creative","The API requires it"],"a":1,"e":"Labelled data gives the model a clear line between the text to work on and your instructions. It reduces, but does not remove, the risk of hidden commands."},{"q":"Where should long documents go in a prompt?","o":["After the question","Before the question and instructions, each labelled","Anywhere, because order never matters","Only in the system prompt"],"a":1,"e":"Material first and the question after it usually works better, and labels let the answer name its source."},{"q":"How do you write a literal curly brace in a template where braces are placeholders?","o":["Put a backslash before it","Double it, like {{ and }}","Use square brackets","You cannot"],"a":1,"e":"Doubled braces tell the template engine to print one literal brace instead of looking for a placeholder."}]'></div>

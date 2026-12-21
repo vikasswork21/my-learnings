@@ -67,6 +67,16 @@
   <div class="svg-lab-note" id="pk-note">Predict above, then vary <code>p</code> and <code>k</code> to see why production agents need high single-step reliability.</div>
 </div>
 
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>A single lucky run doesn&#x27;t prove an agent is reliable! Modern agentic benchmarks (like τ-bench) run the same task MULTIPLE times and check pass^k—does the agent succeed ALL k times in a row?</p>
+  <ul><li>pass@k = succeeds at least ONCE in k tries (great for code generation where you pick the passing patch).</li><li>pass^k = succeeds EVERY SINGLE TIME in k tries (what production customer support actually needs!).</li><li>Even an 80% reliable agent drops to 0.8⁴ = 41% pass^4!</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;pass@k vs pass^k&quot;, &quot;plain&quot;: &quot;pass@k = at least 1 success in k tries. pass^k = ALL k tries succeed cleanly.&quot;, &quot;ana&quot;: &quot;Shooting hoops: pass@5 = made 1 basket; pass^5 = swished 5 in a row!&quot;, &quot;ex&quot;: &quot;Production workflows care deeply about pass^k.&quot;}, {&quot;t&quot;: &quot;Canonical Key&quot;, &quot;plain&quot;: &quot;A normalized fingerprint that puts equivalent items into the same dictionary bucket.&quot;, &quot;ana&quot;: &quot;Sorting letters of &#x27;eat&#x27; and &#x27;tea&#x27; -&gt; both become &#x27;aet&#x27;!&quot;, &quot;ex&quot;: &quot;key = &#x27;&#x27;.join(sorted(word))&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how to evaluate a production agent reliably:&quot;, &quot;steps&quot;: [&quot;Define strict end-state + policy pass checks&quot;, &quot;Run every task multiple trials (e.g. k=5)&quot;, &quot;Compute both pass@1 and consistency (pass^k)&quot;, &quot;Fix the flakiness drivers causing intermittent fails&quot;]}"></div>
+<!-- GM-AI-END -->
+
 <hr class="sec-sep">
 <h2>2 · The picture to remember</h2>
 <div class="svg-lab" id="lab-d78">
@@ -172,90 +182,83 @@ def task_pass_at_k(trial_outcomes: list[bool]) -&gt; float:
 </table></div>
 
 <hr class="sec-sep">
-<h2>9 · Coding question (with today’s DSA: Group Anagrams)</h2>
-<div class="tuf-meta">
-  <span class="pill pill-pat">Pattern: Hashing · Frequency & Lookup Map (Master DSA Pattern)</span>
-  <span class="pill pill-easy">Easy–Medium</span>
-  <span class="pill pill-time">Optimal Time: O(n)</span>
-  <span class="pill pill-space">Optimal Space: O(n)</span>
+<h2>Coding Question · LC #49 · Group Anagrams</h2>
+<!-- GM-DSA-START -->
+<div data-quest data-title="LC #49 · Group Anagrams" data-diff="Medium" data-xp="20" data-pat="Hashing &amp; Frequency Maps" data-pat-slug="hashing"></div>
+<div class="gm-ext-links">
+  <div class="gm-ext-head"><b>🌐 Practice This Exact Problem on LeetCode</b><span class="pill pill-med">LC #49 · Medium</span></div>
+  <p class="gm-ext-desc">Solve it right below in Python, or open LeetCode to submit &amp; check runtime/memory optimization.</p>
+  <div class="gm-ext-btns">
+    <a class="ext-btn ext-lc" href="https://leetcode.com/problems/group-anagrams/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+    <a class="ext-btn ext-arena" href="../../dsa/#hashing">⚔️ More Hashing &amp; Frequency Maps Questions</a>
+  </div>
 </div>
-<p class="mut">Medium · 15 min · skills: canonical hash keys, <code>defaultdict(list)</code> grouping. <b>Attempt it first</b>, then the hint, then the solution.</p>
-<div class="box def dsa-card"><b>DSA Deep-Dive (Medium Depth) — Group Anagrams (Canonical Key + <code>defaultdict</code>)</b><br>
-<b>How do you group strings that are permutations of each other in <code>O(N · K log K)</code> (or <code>O(N · K)</code>)?</b><br>
-Two strings are anagrams if and only if they have the same <b>canonical signature</b>:<br>
-• Sorted tuple/string key: <code>"".join(sorted(w))</code> (super clean in Python, <code>O(K log K)</code> per word), OR<br>
-• 26-letter frequency tuple for lowercase ASCII (<code>O(K)</code> per word).<br>
-Group words with <code>groups = defaultdict(list)</code> and return <code>list(groups.values())</code>!<br>
-<b>Interview trigger:</b> “Group equivalent items / anagrams by canonical signature” → Canonical Key + <code>defaultdict(list)</code>!<br>
-<b>Under the Hood (Python):</b> CPython implements <code>dict</code> and <code>set</code> as <b>compact open-addressed hash tables</b>. Average lookup/insert is <b>O(1)</b>, and since Python 3.7+ <code>dict</code> preserves insertion order (helpful for deterministic tie-breaks and LRU-like patterns).</div>
-<svg data-steps viewBox="0 0 370 230" role="img" aria-label="Animated pattern: Group Anagrams with Canonical Key">
-<defs><marker id="ad78p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad78p)"><path d="M185 62V84"/><path d="M185 138V160"/></g>
-<rect class="s1 svg-pulse" x="25" y="10" width="320" height="52" rx="10"/><text x="185" y="32" text-anchor="middle" font-size="13" font-weight="700">① Compute key = tuple(sorted(word))</text><text x="185" y="50" text-anchor="middle" font-size="11.5">or 26-char count tuple for O(K)</text>
-<rect class="s2 svg-pulse" x="25" y="86" width="320" height="52" rx="10"/><text x="185" y="108" text-anchor="middle" font-size="13" font-weight="700">② groups[key].append(word)</text><text x="185" y="126" text-anchor="middle" font-size="11.5">defaultdict(list) groups matches in O(1)</text>
-<rect class="s3 svg-pulse" x="25" y="162" width="320" height="52" rx="10"/><text x="185" y="184" text-anchor="middle" font-size="13" font-weight="700">③ Return list(groups.values())</text><text x="185" y="202" text-anchor="middle" font-size="11.5">O(N · K log K) time</text>
-</svg>
-<div class="box key dsa-card"><b>Task.</b> Write <code>group_anagrams(strs)</code> grouping anagrams together. Return a list of groups (tests will normalize group/item order when checking).</div>
-<div class="box ana dsa-card">
-  <b>Intuition &amp; Pattern Recognition (Pattern-First Approach):</b><br>
-  Whenever you repeatedly search a list (<code>x in list</code> is <b>O(n)</b>) or need to group/count items, trade <b>O(n)</b> space for a hash map/set to drop total time from <b>O(n²)</b> to <b>O(n)</b>.
+<div class="gm-topic">
+  <h3>🗂️ Topic Masterclass: Hashing &amp; Frequency Maps (Beginner Guide)</h3>
+  <div class="gm-topic-grid">
+    <div class="gm-mini-box"><b>🟣 What is it? (Zero Jargon)</b>A Python dict (dictionary) maps keys to values, and a set stores unique items. Both use hashing to jump straight to an item in ~O(1) average time instead of scanning the whole list.</div>
+    <div class="gm-mini-box"><b>🟢 Real-Life Analogy</b>Like a coat-check desk with labeled hooks. Hand over the ticket name (&quot;cat&quot;), and the attendant grabs it immediately instead of checking every single coat one by one.</div>
+    <div class="gm-mini-box"><b>⚡ Slow Way vs. Smart Way</b>Slow way: checking &quot;if x in my_list&quot; inside a loop -&gt; O(n²). Smart way: store seen items in a dict/set for instant O(1) lookup -&gt; O(n).</div>
+    <div class="gm-mini-box"><b>🔍 When to Spot It (Keywords)</b>count frequency, duplicates, seen before, group by, pair that sums to target, lookup by ID/name</div>
+  </div>
+  <div class="gm-mini-box" style="margin:.45em 0"><b>🧰 Python Toolbox</b><code>counts = {} · counts.get(k, 0) + 1 · seen = set() · k in counts (O(1) avg) · counts.items()</code></div>
+  <details style="margin:.45em 0"><summary>📋 Universal Starter Recipe (fill in the blanks)</summary><pre><code>counts = {}
+for item in items:
+    counts[item] = counts.get(item, 0) + 1
+# Now look up any item in O(1)!</code></pre></details>
+  <div class="gm-bugs">
+    <div class="gm-bug-bad"><b>❌ Common Beginner Bug</b><pre><code>counts[word] += 1  # Crashes with KeyError!</code></pre></div>
+    <div class="gm-bug-ok"><b>✅ Clean Fix</b><pre><code>counts[word] = counts.get(word, 0) + 1  # Safe!</code></pre></div>
+  </div>
 </div>
-<div class="tuf-ex">
-  <b>Example Walkthrough:</b><br>
-  <code>group_anagrams([&quot;eat&quot;,&quot;tea&quot;,&quot;tan&quot;,&quot;ate&quot;,&quot;nat&quot;,&quot;bat&quot;])</code><br>  <code># [[&quot;eat&quot;,&quot;tea&quot;,&quot;ate&quot;], [&quot;tan&quot;,&quot;nat&quot;], [&quot;bat&quot;]]</code>
+<div class="box key dsa-card">
+  <b>Problem Statement.</b> Given a list of strings `strs`, group all anagrams together using a canonical hash key and return the list of groups.<br>
+  <b>Example 1:</b> <code>group_anagrams([&quot;eat&quot;,&quot;tea&quot;,&quot;tan&quot;,&quot;ate&quot;,&quot;nat&quot;,&quot;bat&quot;]) -&gt; [[&quot;eat&quot;,&quot;tea&quot;,&quot;ate&quot;],[&quot;tan&quot;,&quot;nat&quot;],[&quot;bat&quot;]]</code> <span class="mut">(Anagrams share the exact same sorted letter tuple key.)</span><br>
+  <b>Example 2:</b> <code>group_anagrams([&quot;&quot;]) -&gt; [[&quot;&quot;]]</code>
 </div>
-<pre><code>group_anagrams(["eat","tea","tan","ate","nat","bat"])
-# [["eat","tea","ate"], ["tan","nat"], ["bat"]]</code></pre>
-
-<div data-run>
-<script type="text/plain" class="starter">from collections import defaultdict
-
+<div data-trace="{&quot;title&quot;: &quot;Trace: group_anagrams([\&quot;eat\&quot;,\&quot;tea\&quot;,\&quot;tan\&quot;,\&quot;ate\&quot;])&quot;, &quot;code&quot;: [&quot;groups = {}&quot;, &quot;for w in strs:&quot;, &quot;    key = \&quot;\&quot;.join(sorted(w))&quot;, &quot;    groups.setdefault(key, []).append(w)&quot;, &quot;return list(groups.values())&quot;], &quot;steps&quot;: [{&quot;line&quot;: 3, &quot;vars&quot;: {&quot;w&quot;: &quot;eat&quot;, &quot;key&quot;: &quot;aet&quot;, &quot;groups&quot;: &quot;{aet:[eat]}&quot;}, &quot;note&quot;: &quot;New bucket \&quot;aet\&quot;.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;w&quot;: &quot;tea&quot;, &quot;key&quot;: &quot;aet&quot;, &quot;groups&quot;: &quot;{aet:[eat,tea]}&quot;}, &quot;note&quot;: &quot;Joins bucket \&quot;aet\&quot;.&quot;}, {&quot;line&quot;: 3, &quot;vars&quot;: {&quot;w&quot;: &quot;tan&quot;, &quot;key&quot;: &quot;ant&quot;, &quot;groups&quot;: &quot;{aet:[eat,tea], ant:[tan]}&quot;}, &quot;note&quot;: &quot;New bucket \&quot;ant\&quot;.&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: {&quot;return&quot;: &quot;[[\&quot;eat\&quot;,\&quot;tea\&quot;,\&quot;ate\&quot;],[\&quot;tan\&quot;]]&quot;}, &quot;note&quot;: &quot;All anagrams grouped!&quot;}]}"></div>
+<div data-run><script type="text/plain" class="starter">
 def group_anagrams(strs):
-    pass</script>
-<script type="text/plain" class="tests">res = group_anagrams(["eat","tea","tan","ate","nat","bat"])
-assert sorted(sorted(g) for g in res) == [["ate","eat","tea"], ["bat"], ["nat","tan"]], "standard"
-assert group_anagrams([""]) == [[""]], "empty string"
-assert group_anagrams([]) == [], "empty list"</script>
-</div>
-
-<details><summary>💡 Hint</summary>Use <code>groups = defaultdict(list)</code>. For each <code>s in strs</code>, append <code>s</code> to <code>groups["".join(sorted(s))]</code>, then return <code>list(groups.values())</code>.</details>
-
-<details><summary>✅ Solution + explanation (Brute Force → Optimal)</summary>
-<div class="tuf-app brute">
-  <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force</span><span class="pill pill-time">Naive Baseline</span></div>
-  <p>Scanning the list linearly for each element or query takes <b>O(n²)</b> time as inputs grow.</p>
-</div>
-<div class="tuf-app opt">
-  <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Optimal (Hashing · Frequency & Lookup Map)</span><span class="pill pill-time">Time: O(n)</span><span class="pill pill-space">Space: O(n)</span></div>
-<pre><code>from collections import defaultdict
-
-def group_anagrams(strs):
-    groups = defaultdict(list)
-    for s in strs:
-        groups["".join(sorted(s))].append(s)
+    # Map canonical signature key -> list of original words
+    pass
+</script><script type="text/plain" class="tests">
+g = group_anagrams(["eat","tea","tan","ate","nat","bat"])
+assert sorted(sorted(x) for x in g) == sorted([["ate","eat","tea"],["nat","tan"],["bat"]])
+assert group_anagrams([""]) == [[""]]
+</script></div>
+<div data-hints="[&quot;Two words are anagrams iff \&quot;\&quot;.join(sorted(w)) is identical.&quot;, &quot;Use groups.setdefault(key, []).append(w) to bucket every word.&quot;, &quot;Return list(groups.values()).&quot;]"></div>
+<details><summary>✅ Complete Solution: Animated Walkthrough + Brute Force → Optimal</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Group Anagrams by Sorted Key&quot;, &quot;mode&quot;: &quot;hash&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n·L log L)&quot;, &quot;space&quot;: &quot;O(n·L)&quot;, &quot;approach&quot;: &quot;Hash Grouping&quot;}, &quot;summary&quot;: &quot;Map every word to its canonical sorted key so anagrams collide into one bucket.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Words: [\&quot;eat\&quot;, \&quot;tea\&quot;, \&quot;tan\&quot;, \&quot;ate\&quot;]. Empty groups dict.&quot;, &quot;items&quot;: [&quot;eat&quot;, &quot;tea&quot;, &quot;tan&quot;, &quot;ate&quot;], &quot;active&quot;: [0], &quot;map&quot;: {}, &quot;extra&quot;: &quot;sort(\&quot;eat\&quot;) = \&quot;aet\&quot;&quot;}, {&quot;caption&quot;: &quot;\&quot;eat\&quot; → key \&quot;aet\&quot;. Bucket \&quot;aet\&quot;: [\&quot;eat\&quot;].&quot;, &quot;items&quot;: [&quot;eat&quot;, &quot;tea&quot;, &quot;tan&quot;, &quot;ate&quot;], &quot;good&quot;: [0], &quot;map&quot;: {&quot;aet&quot;: &quot;eat&quot;}, &quot;extra&quot;: &quot;new bucket \&quot;aet\&quot;&quot;}, {&quot;caption&quot;: &quot;\&quot;tea\&quot; → key \&quot;aet\&quot;. Joins bucket! \&quot;tan\&quot; → new bucket \&quot;ant\&quot;.&quot;, &quot;items&quot;: [&quot;eat&quot;, &quot;tea&quot;, &quot;tan&quot;, &quot;ate&quot;], &quot;good&quot;: [0, 1, 2], &quot;map&quot;: {&quot;aet&quot;: &quot;eat,tea&quot;, &quot;ant&quot;: &quot;tan&quot;}, &quot;extra&quot;: &quot;2 buckets so far&quot;}, {&quot;caption&quot;: &quot;\&quot;ate\&quot; → key \&quot;aet\&quot;. All 3 anagrams grouped cleanly!&quot;, &quot;items&quot;: [&quot;eat&quot;, &quot;tea&quot;, &quot;tan&quot;, &quot;ate&quot;], &quot;good&quot;: [0, 1, 2, 3], &quot;map&quot;: {&quot;aet&quot;: &quot;eat,tea,ate&quot;, &quot;ant&quot;: &quot;tan&quot;}, &quot;extra&quot;: &quot;ANSWER: 2 groups&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Anagrams share the exact same sorted letters (or 26-letter frequency tuple). Use that canonical signature as your dictionary key and append each word to its bucket!</div>
+  <div class="tuf-app brute">
+    <div class="tuf-meta"><span class="pill pill-space">Approach 1: Brute Force (Simple First Way)</span><span class="pill pill-time">Time: O(n²·L log L)</span><span class="pill pill-space">Space: O(n·L)</span></div>
+    <p>Compare each word against existing group representatives.</p>
+    <pre><code>def group_anagrams(strs):
+    groups = []
+    for w in strs:
+        placed = False
+        for g in groups:
+            if sorted(g[0]) == sorted(w):
+                g.append(w); placed = True; break
+        if not placed: groups.append([w])
+    return groups</code></pre>
+  </div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Approach 2: Clean Optimal Solution</span><span class="pill pill-time">Time: O(n·L log L)</span><span class="pill pill-space">Space: O(n·L)</span></div>
+    <p>Canonical sorted key maps every anagram into the exact same dict bucket.</p>
+    <pre><code>def group_anagrams(strs):
+    groups = {}                         # canonical key -&gt; list of words
+    for w in strs:
+        key = &quot;&quot;.join(sorted(w))
+        groups.setdefault(key, []).append(w)
     return list(groups.values())</code></pre>
-<ol>
-<li><b><code>"".join(sorted(s))</code></b> works on any Unicode/ASCII string cleanly.</li>
-<li><b><code>defaultdict(list)</code></b> avoids manual key-existence checks.</li>
-<li><b>Cost:</b> O(N · K log K) time (where K is max word length), O(N · K) space.</li>
-</ol>
-<svg data-steps viewBox="0 0 370 210" role="img" aria-label="Animated trace: group_anagrams">
-<defs><marker id="ad78t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
-<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#ad78t)"><path d="M185 56V74"/><path d="M185 124V142"/></g>
-<rect class="s1 svg-pulse" x="20" y="8" width="330" height="48" rx="9"/><text x="185" y="28" text-anchor="middle" font-size="12.5" font-weight="700">"eat", "tea", "ate" → key "aet"</text><text x="185" y="46" text-anchor="middle" font-size="11.5">groups["aet"] = ["eat", "tea", "ate"]</text>
-<rect class="s2 svg-pulse" x="20" y="76" width="330" height="48" rx="9"/><text x="185" y="96" text-anchor="middle" font-size="12.5" font-weight="700">"tan", "nat" → key "ant"; "bat" → "abt"</text><text x="185" y="114" text-anchor="middle" font-size="11.5">3 distinct buckets</text>
-<rect class="s3 svg-pulse" x="20" y="144" width="330" height="52" rx="9"/><text x="185" y="166" text-anchor="middle" font-size="12.5" font-weight="700">Returns [["eat","tea","ate"], ["tan","nat"], ["bat"]]</text><text x="185" y="184" text-anchor="middle" font-size="11.5">O(N · K log K)</text>
-</svg>
-</div>
-<div class="box warn dsa-card">
-  <b>Common Beginner Traps:</b><br>
-  1. Checking <code>x in list</code> inside a loop (O(n) per check) instead of converting to a <code>set</code>.<br>2. Mutating a <code>dict</code> while iterating over its keys.
-</div>
+  </div>
+  <div class="box warn"><b>⚠️ Common Beginner Trap:</b> Using sorted(w) directly as a dict key raises TypeError: unhashable type &quot;list&quot; — convert to tuple or string first!</div>
 </details>
-
+<!-- GM-DSA-END -->
 <hr class="sec-sep">
 <h2>⚡ Quick quiz</h2>
-<div class="quiz" data-q='[{"q":"Why is pass^k much stricter than pass@k for production agents?","o":["pass^k requires ALL k consecutive trials to succeed, catching flaky inconsistency","pass^k only runs 1 trial","pass@k requires 100 trials","They are identical"],"a":0,"e":"Customer-facing agents must succeed reliably every time, not just once in 5 tries."},{"q":"Why grade tool-use agents on final environment/DB state instead of exact tool-call text?","o":["Valid agents may reach the same correct DB state via slightly different tool sequences","Databases cannot be read","Exact string matching is faster","To skip resets"],"a":0,"e":"State-based grading avoids false failures on valid alternative paths."},{"q":"Why reset the sandbox DB before every eval task?","o":["To prevent state mutations from Task 1 from polluting Task 2","To slow down CI","To delete logs","To disable determinism"],"a":0,"e":"Fresh snapshots guarantee reproducible, isolated trials."},{"q":"In Group Anagrams, what canonical key groups 'eat', 'tea', and 'ate'?","o":["''.join(sorted(s)) -> 'aet'","len(s) -> 3","s[0] -> 'e'","hash(s)"],"a":0,"e":"Anagrams have identical sorted character sequences."}]'></div>
+<div class="quiz" data-q='[{"q":"Why is pass^k much stricter than pass@k for production agents?","o":["pass^k requires ALL k consecutive trials to succeed, catching flaky inconsistency","pass^k only runs 1 trial","pass@k requires 100 trials","They are identical"],"a":0,"e":"Customer-facing agents must succeed reliably every time, not just once in 5 tries."},{"q":"Why grade tool-use agents on final environment/DB state instead of exact tool-call text?","o":["Valid agents may reach the same correct DB state via slightly different tool sequences","Databases cannot be read","Exact string matching is faster","To skip resets"],"a":0,"e":"State-based grading avoids false failures on valid alternative paths."},{"q":"Why reset the sandbox DB before every eval task?","o":["To prevent state mutations from Task 1 from polluting Task 2","To slow down CI","To delete logs","To disable determinism"],"a":0,"e":"Fresh snapshots guarantee reproducible, isolated trials."},{"q":"In Group Anagrams, what canonical key groups &#39;eat&#39;, &#39;tea&#39;, and &#39;ate&#39;?","o":["&#39;&#39;.join(sorted(s)) -> &#39;aet&#39;","len(s) -> 3","s[0] -> &#39;e&#39;","hash(s)"],"a":0,"e":"Anagrams have identical sorted character sequences."}]'></div>
 
 <hr class="sec-sep">
 <h2>10 · Outcome check (say it aloud)</h2>
