@@ -79,14 +79,14 @@ const mindmap=o=>{const MW=640,MH=400,cols=['s1','s5','s3','s4'],strokes=['var(-
  return `<figure class="vz mm"><figcaption>${o.cap}</figcaption><div class="mm-vp"><svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="${o.cap}"><g class="mm-g">${curves}${cards}${hub}</g></svg></div>${o.foot?`<div class="ft">${o.foot}</div>`:''}</figure>`;
 };
 
-const summary=o=>{const SW=560,cw=256,ch=116,gap=16,x0=16,y0=42,cols=['s1','s5','s3','s4'];
- let b=T(SW/2,18,o.sub||'Key takeaways from today',{s:12,a:'middle',m:1});
- o.cards.slice(0,4).forEach((c,i)=>{const col=i%2,row=Math.floor(i/2),x=x0+col*(cw+gap),y=y0+row*(ch+14);
+const summary=o=>{const SW=680,cw=314,ch=142,gap=20,x0=16,y0=48,cols=['s1','s5','s3','s4'];
+ let b=T(SW/2,22,o.sub||'Key takeaways from today',{s:14,a:'middle',m:1});
+ o.cards.slice(0,4).forEach((c,i)=>{const col=i%2,row=Math.floor(i/2),x=x0+col*(cw+gap),y=y0+row*(ch+16);
   const lines=wrap(c[1],38).slice(0,4);
-  b+=R(x,y,cw,ch,cols[i],12)+T(x+14,y+24,c[0],{s:13,b:1})+lines.map((l,k)=>T(x+14,y+46+k*16,l,{s:11.5,m:1})).join('');
+  b+=R(x,y,cw,ch,cols[i],14)+T(x+16,y+30,c[0],{s:15.5,b:1})+lines.map((l,k)=>T(x+16,y+56+k*20,l,{s:13.5,m:1})).join('');
  });
- const H=y0+Math.ceil(o.cards.length/2)*(ch+14)+4;
- return `<figure class="vz"><figcaption>${o.cap}</figcaption><svg viewBox="0 0 ${SW} ${H}" style="width:100%;max-width:560px" role="img" aria-label="${o.cap}">${b}</svg></figure>`;
+ const H=y0+Math.ceil(o.cards.length/2)*(ch+16)+6;
+ return `<figure class="vz"><figcaption>${o.cap}</figcaption><svg viewBox="0 0 ${SW} ${H}" style="width:100%;max-width:720px" role="img" aria-label="${o.cap}">${b}</svg></figure>`;
 };
 
 const V={flow,stack,chips,cmp,seg,bars,tbars,lanes,patches,mindmap,summary};
