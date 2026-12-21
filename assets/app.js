@@ -170,7 +170,7 @@ if($('.days')&&window.DAYS){
  startClock();
 }
 
-if(/^d\d+$/.test(P)){const vs=document.createElement('script');vs.src=ROOT+'assets/visuals.js?v=20261221';document.head.append(vs)}
+if(/^d\d+$/.test(P)){const vs=document.createElement('script');vs.src=ROOT+'assets/visuals.js?v=20261221b';document.head.append(vs)}
 {const gs=document.createElement('script');gs.src=ROOT+'assets/gamify.js?v=20261221';document.head.append(gs)}
 {const as=document.createElement('script');as.src=ROOT+'assets/anim-sol.js?v=20261221';document.head.append(as)}
 
