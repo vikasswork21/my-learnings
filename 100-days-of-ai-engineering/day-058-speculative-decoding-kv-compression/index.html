@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 58 · Speculative Decoding, KV Compression and Inference Frontier</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d58" data-date="2027-02-16"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 58 of 100 · Tue 16 Feb 2027</p>
+<h1>Speculative Decoding, KV Compression and Inference Frontier</h1>
+<p class="mut">Unit 9.2 · breaking the memory-bandwidth wall of autoregressive decoding using Speculative Decoding (draft + parallel verify), Grouped-Query Attention (GQA), and IO-aware FlashAttention. Today’s DSA: Longest Increasing Subsequence (LIS).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Prefill</mark> is compute-bound (processes all prompt tokens in parallel), while <mark>Decode</mark> is memory-bandwidth-bound (reads all model weights just to emit 1 token).</li><li><mark>Speculative decoding</mark> uses a tiny fast draft model (or n-gram lookahead) to propose <code>K</code> tokens and verifies all <code>K</code> in <b>one</b> parallel forward pass of the target model—giving 2–3× speedup with <b>zero quality loss</b>.</li><li><mark>GQA (Grouped-Query Attention)</mark> and <mark>FlashAttention</mark> shrink KV-cache VRAM and HBM memory reads so long-context serving stays fast.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 57’s <b>SSOB</b> acronym and explain why overfitting 1 batch is the fastest sanity check for a paper implementation. Then peek.</div>
+
+<hr class="sec-sep">
+<h2>1 · The gist</h2>
+<div class="box key">Generating 1 token with a 70B model requires reading ~140 GB of weights from GPU VRAM—yet verifying 5 candidate tokens at once takes almost the exact same time as generating 1! <mark>Speculative decoding</mark> exploits this free parallel compute, while <mark>GQA + KV compression + FlashAttention</mark> shrink the memory bottleneck for long contexts.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Key Points</th></tr>
+<tr><td>Prefill = compute-bound; Decode = memory-bandwidth-bound.</td></tr>
+<tr><td>Speculative decoding preserves the exact target model distribution.</td></tr>
+<tr><td>GQA shares K/V heads across Q head groups (cuts KV VRAM 4–8×).</td></tr>
+</table></div>
+
+<div class="svg-lab" id="lab-p57-spec">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Speculative Decoding (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="p57-pred">
+    <span class="mut" style="align-self:center">70B target takes 40 ms for 1 token. If 0.5B draft proposes K=5 tokens and 70B verifies all 5 in one pass, how long does verification take?</span>
+    <button data-p="a">5 × 40 ms = 200 ms</button>
+    <button data-p="b">~42 ms (almost the same as 1 token!)</button>
+    <button data-p="c">0 ms (target isn’t called)</button>
+  </div>
+  <svg viewBox="0 0 540 225" role="img" aria-label="Animated speculative decoding draft and parallel verify diagram">
+    <defs><marker id="m57a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="150" height="68" rx="10" class="s1"/>
+    <text x="87" y="38" text-anchor="middle" font-size="12" font-weight="700" id="p57-in-t">0.5B Draft Model</text>
+    <text x="87" y="58" text-anchor="middle" font-size="10.5" id="p57-in-s">Proposes K=4 tokens</text>
+    <path d="M164 48H220" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m57a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M164,48 L220,48"/></circle>
+    <rect x="224" y="14" width="142" height="68" rx="10" class="s2 svg-pulse"/>
+    <text x="295" y="38" text-anchor="middle" font-size="12" font-weight="700">70B Target (140 GB)</text>
+    <text x="295" y="58" text-anchor="middle" font-size="10.5" id="p57-mid-s">1 parallel verify pass</text>
+    <path d="M368 48H404" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m57a)"/>
+    <rect x="408" y="14" width="120" height="68" rx="10" class="s3" id="p57-out-b"/>
+    <text x="468" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="p57-out-t">+4 tokens / pass</text>
+    <text x="468" y="58" text-anchor="middle" font-size="10.5" id="p57-out-s">Lossless ✓</text>
+    <text x="16" y="114" font-size="11.5" font-weight="700">Effective Decode Throughput (tokens / sec):</text>
+    <rect x="16" y="126" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="126" width="350" height="24" rx="6" class="s3 svg-bar" id="p57-bar"/>
+    <text x="26" y="142" font-size="11" font-weight="700" id="p57-bar-lbl">Speculative (K=4, 75% accept): ~68 tok/s (2.7× faster)</text>
+    <text x="16" y="176" font-size="11" fill="var(--mut)" id="p57-sub">Because decode is memory-bandwidth-bound, verifying K tokens reuses the same 140 GB weight read.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button data-mode="std">Standard (1 tok/pass)</button>
+    <button class="on" data-mode="spec">Speculative (Draft + Verify ✓)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Draft K <input type="range" id="p57-k" min="2" max="6" value="4" style="width:90px"> <b id="p57-kn">4</b></label>
+  </div>
+  <div class="svg-lab-note" id="p57-note">Make a prediction above, or toggle <b>Standard</b> vs. <b>Speculative</b> and adjust draft length <b>K</b>.</div>
+</div>
+
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Why are LLMs slow when writing long answers? Because they generate 1 token at a time! Speculative Decoding speeds it up 2–3× with ZERO quality loss: a tiny fast &#x27;draft&#x27; model guesses 5 words ahead, and the big smart model checks all 5 at once in one parallel glance!</p>
+  <ul><li>Verification in parallel is cheap; generating 1-by-1 is expensive—Speculative Decoding exploits that gap!</li><li>If the big model agrees with 4 of the 5 guessed words, you got 4 tokens in the time of 1!</li><li>KV Cache Compression (GQA, FP8 KV) shrinks memory so long contexts stay fast and affordable.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Speculative Decoding&quot;, &quot;plain&quot;: &quot;A tiny fast model drafts several words; the big model verifies them all in parallel—exact same quality, 2–3× faster!&quot;, &quot;ana&quot;: &quot;An assistant typing a draft email and the boss quickly approving 90% of it at once.&quot;, &quot;ex&quot;: &quot;Zero accuracy loss because wrong drafts get rejected.&quot;}, {&quot;t&quot;: &quot;GQA (Grouped-Query Attention)&quot;, &quot;plain&quot;: &quot;Sharing Key/Value heads across several Query heads to drastically shrink KV-cache memory.&quot;, &quot;ana&quot;: &quot;4 teammates sharing 1 reference notebook instead of printing 4 copies.&quot;, &quot;ex&quot;: &quot;Used in Llama 3, Mistral, Qwen.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order one cycle of Speculative Decoding:&quot;, &quot;steps&quot;: [&quot;Tiny fast draft model predicts k tokens quickly&quot;, &quot;Big target model scores ALL k tokens in 1 parallel pass&quot;, &quot;Accept matching prefix of tokens in exact order&quot;, &quot;Resample only the first rejected token &amp; repeat&quot;]}"></div>
+<!-- GM-AI-END -->
+
+<hr class="sec-sep">
+<h2>2 · The picture to remember</h2>
+<div class="svg-lab" id="lab-p57-flow">
+  <div class="svg-lab-head"><b>🧠 Speculative Loop &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0"><button id="p57-blank">🙈 Test Memory</button></div>
+  </div>
+<svg data-steps id="p57-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Speculative decoding draft and parallel verify loop">
+<defs><marker id="a57" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a57)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Draft model proposes K tokens</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">tiny 0.5B/1B model runs fast (K=5)</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Target verifies K+1 in 1 pass</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">parallel prefill-like check on 70B</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Accept matching prefix tokens</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">lossless rejection sampling rule</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ First mismatch? Resample 1 token</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">from target’s exact distribution</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ 2–3× higher tokens/sec</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">exact same output distribution as target</text></g>
+</svg>
+  <div class="svg-lab-note" id="p57-flow-note">Tap any stage ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+
+<hr class="sec-sep">
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Speculative decoding = a junior intern drafting a paragraph for a busy editor.</b> The editor (70B target model) can read and proofread 5 words at a glance in the same time it takes to write 1 word. When 4 words are right, the editor signs off on all 4 at once and fixes only the 5th!</div>
+<div class="box ana"><b>FlashAttention = doing math on your desk instead of walking to the warehouse every step.</b> Standard attention writes huge <code>N×N</code> matrices back and forth to slow GPU HBM; FlashAttention tiles them into fast on-chip SRAM, cutting memory traffic dramatically.</div>
+</div>
+
+<hr class="sec-sep">
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Speculative Decoding</b><br>Drafting <code>K</code> candidate tokens cheaply (via a small draft model, Medusa heads, or prompt n-gram matching) and verifying all <code>K</code> in one parallel target forward pass.</div>
+<div class="box def"><b>Grouped-Query Attention (GQA)</b><br>Sharing each Key/Value head across a group of Query heads (e.g., 32 Q heads sharing 8 KV heads), shrinking KV-cache size 4× with near-zero quality drop.</div>
+<div class="box def"><b>FlashAttention</b><br>IO-aware exact attention algorithm that tiles Q/K/V blocks in fast GPU SRAM, avoiding materializing the quadratic <code>N×N</code> attention matrix in HBM.</div>
+<div class="box def"><b>Prefill vs. Decode</b><br><b>Prefill:</b> parallel processing of prompt tokens (compute-bound, determines TTFT). <b>Decode:</b> sequential 1-token generation (memory-bandwidth-bound, determines tokens/sec).</div>
+</div>
+<pre><code># Official Hugging Face Transformers pattern: assisted (speculative) decoding
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-7B-Instruct")
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-7B-Instruct", device_map="auto")
+draft = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct", device_map="auto")
+
+inputs = tok("Explain KV cache in one sentence:", return_tensors="pt").to(model.device)
+out = model.generate(**inputs, assistant_model=draft, max_new_tokens=64)</code></pre>
+
+<div class="svg-lab" id="lab-p57-kv">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Standard MHA vs. GQA vs. FlashAttention</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="vram">128k Context KV VRAM</button>
+    <button data-q="hbm">N×N Attention HBM Traffic</button>
+    <button data-q="decode">Batch-1 Decode Wall</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Side by side comparison of Standard MHA, GQA, and FlashAttention">
+    <rect x="10" y="12" width="120" height="36" rx="8" class="s1"/><text x="70" y="34" text-anchor="middle" font-size="12" font-weight="700">Standard MHA</text>
+    <path d="M134 30H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="12" width="312" height="36" rx="8" id="kv-mha-b" class="s5"/><text x="354" y="34" text-anchor="middle" font-size="11.5" id="kv-mha-t">✗ 1 KV head per Q head — OOMs fast at 128k</text>
+
+    <rect x="10" y="60" width="120" height="36" rx="8" class="s2"/><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700">GQA (Shared KV)</text>
+    <path d="M134 78H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="60" width="312" height="36" rx="8" id="kv-gqa-b" class="s3"/><text x="354" y="82" text-anchor="middle" font-size="11.5" id="kv-gqa-t">✓ Cuts KV-cache VRAM 4–8× with ~0 quality loss</text>
+
+    <rect x="10" y="108" width="120" height="36" rx="8" class="s4"/><text x="70" y="130" text-anchor="middle" font-size="12" font-weight="700">FlashAttention</text>
+    <path d="M134 126H194" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="198" y="108" width="312" height="36" rx="8" id="kv-fa-b" class="s4"/><text x="354" y="130" text-anchor="middle" font-size="11.5" id="kv-fa-t">~ Tiles QKV in SRAM (cuts scratchpad, not KV cache)</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does verifying 5 draft tokens take nearly the same time as generating 1 token?</b><br>During decode, GPU compute cores sit mostly idle waiting for weights to stream from HBM VRAM. Computing 5 token vectors in parallel reuses the exact same weight read!</div>
+<div class="box why"><b>Why is speculative decoding guaranteed to be mathematically lossless?</b><br>Its rejection-sampling rule accepts or resamples tokens such that the final output probability distribution is <i>identical</i> to running the target model alone.</div>
+<div class="box why"><b>When does speculative decoding shine vs. struggle?</b><br>It shines on predictable/structured text (code, JSON, RAG grounded summaries) where draft acceptance rate is 70–85%, and helps less on creative high-temperature prose.</div>
+<div class="box why"><b>Why did Llama 3, Qwen 2.5, and Mistral all adopt GQA instead of standard Multi-Head Attention?</b><br>At 32k–128k contexts, KV cache dominates VRAM. GQA cuts KV-cache size 4–8× so you can serve way higher concurrency per GPU.</div>
+<div class="box why"><b>Why is FlashAttention called “IO-aware” and exact (not approximate)?</b><br>It computes the exact softmax attention output—just reordered into SRAM tiles so intermediate <code>N×N</code> matrices never touch slow HBM memory.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Using a draft model with a mismatched tokenizer/vocabulary · Enabling speculative decoding at very high batch sizes (where decode becomes compute-bound, eliminating the free verify budget!) · Confusing KV quantization with weight quantization.</div>
+
+<hr class="sec-sep">
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — DGFP:</b> <i>Push inference to the frontier with DGFP.</i><br><b>D</b>raft + parallel verify (Speculative) · <b>G</b>QA shared KV heads · <b>F</b>lashAttention SRAM tiling · <b>P</b>refill (compute) vs. Decode (memory).</div>
+<div class="box ana" data-palace data-e="📝,👀,🧠,⚡,🚀"><b>Memory palace: five stops at a fast-track newsroom</b>
+<ol><li><b>Junior writer:</b> Types 5 candidate words fast — <i>Draft model</i>.</li>
+<li><b>Senior editor:</b> Proofreads all 5 in one glance — <i>Parallel verify</i>.</li>
+<li><b>Shared notebook:</b> 4 reporters share 1 reference pad — <i>GQA KV sharing</i>.</li>
+<li><b>Desk scratchpad:</b> Computes in fast SRAM instead of walking to HBM — <i>FlashAttention</i>.</li>
+<li><b>Printing press:</b> 3× faster paper with zero typos — <i>Lossless speedup</i>.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>8 · Try it (15 min)</h2>
+<p>Match each inference bottleneck to the frontier technique that fixes it:</p>
+<div class="scroll"><table>
+<tr><th>Bottleneck</th><th>Technique</th><th>Why it works</th></tr>
+<tr><td>Decode stuck waiting on weight reads per token</td><td>________</td><td>Verify K draft tokens in 1 weight read</td></tr>
+<tr><td>128k-context KV cache overflows GPU VRAM</td><td>________</td><td>Share K/V heads across Q groups</td></tr>
+<tr><td>Quadratic <code>N×N</code> attention matrix thrashing HBM</td><td>________</td><td>Tile attention inside on-chip SRAM</td></tr>
+</table></div>
+
+<hr class="sec-sep">
+<h2>Coding Question · LC #300 · Longest Increasing Subsequence</h2>
+<!-- GM-DSA-START -->
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #300 · Medium</span>
+  <span class="pill pill-pat">Dynamic Programming (DP)</span>
+  <span class="pill pill-time">Time: O(n²)</span>
+  <span class="pill pill-space">Space: O(n)</span>
+</div>
+<div class="box key dsa-card">
+  <b>Question.</b> Given an integer list nums, return the length of the longest strictly increasing subsequence.<br>
+  <b>Example 1:</b> <code>length_of_lis([10, 9, 2, 5, 3, 7, 101, 18]) -&gt; 4</code> <span class="mut">([2, 3, 7, 101] has length 4.)</span><br>
+  <b>Example 2:</b> <code>length_of_lis([3, 1, 2, 5, 4]) -&gt; 3</code>
+</div>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/longest-increasing-subsequence/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#dp">⚔️ More Dynamic Programming (DP) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Longest Increasing Subsequence (DP)&quot;, &quot;mode&quot;: &quot;dp&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(n²)&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;1D DP&quot;}, &quot;summary&quot;: &quot;nums = [3, 1, 2, 5, 4]. Each dp[i] builds on any smaller value to its left.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Every element alone is a subsequence of length 1.&quot;, &quot;items&quot;: [1, 1, 1, 1, 1], &quot;active&quot;: [0], &quot;extra&quot;: &quot;nums = [3, 1, 2, 5, 4]&quot;}, {&quot;caption&quot;: &quot;i=2 (val 2): extends 1 (dp=1) → dp[2] = 2!&quot;, &quot;items&quot;: [1, 1, 2, 1, 1], &quot;good&quot;: [1, 2], &quot;pointers&quot;: {&quot;i&quot;: 2}, &quot;extra&quot;: &quot;chain: 1 → 2&quot;}, {&quot;caption&quot;: &quot;i=3 (val 5): extends 2 (dp=2) → dp[3] = 3!&quot;, &quot;items&quot;: [1, 1, 2, 3, 1], &quot;good&quot;: [1, 2, 3], &quot;pointers&quot;: {&quot;i&quot;: 3}, &quot;extra&quot;: &quot;chain: 1 → 2 → 5&quot;}, {&quot;caption&quot;: &quot;i=4 (val 4): extends 2 (dp=2) → dp[4] = 3! Max dp = 3.&quot;, &quot;items&quot;: [1, 1, 2, 3, 3], &quot;good&quot;: [3, 4], &quot;extra&quot;: &quot;ANSWER = 3&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> dp[i] = length of longest increasing subsequence ending at i. Scan earlier j &lt; i where nums[j] &lt; nums[i] and take 1 + max(dp[j]).</div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(n log n)</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Patience sorting keeps the smallest tail for each subsequence length.</p>
+    <pre><code>import bisect
+def length_of_lis(nums):
+    tails = []                          # tails[k] = min end of len k+1 IS
+    for x in nums:
+        i = bisect.bisect_left(tails, x) # strict increasing -&gt; bisect_left
+        if i == len(tails):
+            tails.append(x)
+        else:
+            tails[i] = x                # lower tail helps future extensions
+    return len(tails)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using bisect_right instead of bisect_left allows equal elements like [7, 7, 7] to count as strictly increasing!</div>
+</details>
+<!-- GM-DSA-END -->
+<hr class="sec-sep">
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why is autoregressive LLM decoding memory-bandwidth-bound?","o":["Each generated token requires reading all model weights from VRAM","Tokenizers run on disk","Attention is O(1)","GPUs lack floating-point units"],"a":0,"e":"At low batch sizes, GPU compute cores wait on VRAM weight reads for each single token."},{"q":"How does speculative decoding speed up generation without losing quality?","o":["It skips the target model completely","A tiny draft model proposes K tokens verified in 1 parallel pass with lossless rejection sampling","It quantizes weights to 1-bit","It drops punctuation"],"a":1,"e":"Parallel verification preserves the exact target model probability distribution."},{"q":"How does Grouped-Query Attention (GQA) reduce VRAM usage?","o":["By sharing Key/Value heads across groups of Query heads","By removing positional embeddings","By disabling KV caching","By using 32-bit floats"],"a":0,"e":"Fewer K/V heads shrink the KV cache 4–8× for long contexts and larger batches."},{"q":"What is the time complexity of LIS using `tails` + `bisect_left`?","o":["O(n²)","O(n log n)","O(n)","O(log n)"],"a":1,"e":"n elements × O(log n) binary search per element = O(n log n)."}]'></div>
+
+<hr class="sec-sep">
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>Explain how Speculative Decoding, GQA, and FlashAttention each attack a different inference bottleneck. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Decode is memory-bandwidth-bound, so Speculative Decoding uses a tiny draft model to propose <code>K</code> tokens and verifies them in one parallel target forward pass—delivering 2–3× speedups with zero quality loss. GQA shrinks KV-cache VRAM 4–8× by sharing K/V heads across Q groups, and FlashAttention tiles attention inside fast on-chip SRAM to eliminate slow HBM round-trips.</details>
+<div data-teach data-prompt="Explain to a peer why verifying 5 draft tokens costs almost the same time as generating 1 token on a GPU."></div>
+
+<hr class="sec-sep">
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Speculative decoding turns spare parallel compute into 2–3× lossless speedups.</li><li>GQA shrinks KV-cache memory 4–8× for long contexts and higher concurrency.</li><li>FlashAttention tiles exact attention in fast SRAM to cut HBM traffic.</li></ol></div>
+<p class="mut">Tomorrow (Day 59, Wed 17 Feb): Context Engineering, Long-Horizon Memory &amp; Compaction. DSA: Merge Intervals.</p>
+<div class="nav"><a href="../day-057-reading-implementing-papers/">← Day 57</a><span class="mut">Next day coming soon</span></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const p57=ML.$('#lab-p57-spec'),kEl=ML.$('#p57-k');
+  let mode='spec';
+  const updSpec=()=>{
+    const k=+kEl.value; ML.$('#p57-kn').textContent=k;
+    if(mode==='std'){
+      ML.$('#p57-in-t').textContent='No Draft Model'; ML.$('#p57-in-s').textContent='1 token per step';
+      ML.$('#p57-mid-s').textContent='reads 140 GB for 1 tok';
+      ML.$('#p57-out-b').setAttribute('class','s5'); ML.$('#p57-out-t').textContent='1 tok / pass'; ML.$('#p57-out-s').textContent='40 ms / tok';
+      const b=ML.$('#p57-bar'); b.setAttribute('width',130); b.setAttribute('class','svg-bar s5');
+      ML.$('#p57-bar-lbl').textContent='Standard Autoregressive: 25 tok/s (Baseline 1.0×)';
+      ML.$('#p57-sub').textContent='Every single token forces a full 140 GB VRAM weight read while compute cores sit idle.';
+    }else{
+      const eff=(1+k*0.75).toFixed(1), tps=Math.round(25*eff*0.92), w=Math.min(508,130+k*65);
+      ML.$('#p57-in-t').textContent='0.5B Draft Model'; ML.$('#p57-in-s').textContent='Proposes K='+k+' tokens';
+      ML.$('#p57-mid-s').textContent='1 parallel verify pass';
+      ML.$('#p57-out-b').setAttribute('class','s3'); ML.$('#p57-out-t').textContent='~'+eff+' tok / pass'; ML.$('#p57-out-s').textContent='Lossless ✓';
+      const b=ML.$('#p57-bar'); b.setAttribute('width',w); b.setAttribute('class','svg-bar s3');
+      ML.$('#p57-bar-lbl').textContent='Speculative (K='+k+', 75% accept): ~'+tps+' tok/s ('+(tps/25).toFixed(1)+'× faster)';
+      ML.$('#p57-sub').textContent='Verifying K='+k+' tokens in one parallel pass reuses the exact same 140 GB weight read.';
+    }
+  };
+  p57.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#p57-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#p57-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Decode is memory-bandwidth-bound, so verifying 5 tokens reuses the same weight read (~42 ms total)!':'❌ <b>Not quite!</b> Weights only stream from VRAM once — verifying 5 tokens in parallel takes ~42 ms, almost identical to 1 token.';
+      ML.award('d58-pred',2,'Predicted speculative verify latency');
+    }
+    if(m){mode=m;ML.$$('#lab-p57-spec [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));updSpec();}
+  });
+  kEl.oninput=updSpec; updSpec();
+
+  const fNote=ML.$('#p57-flow-note');
+  const sInfo={
+    1:'<b>① Draft K tokens:</b> A tiny 0.5B–1B model (or n-gram lookahead) proposes K candidate tokens cheaply.',
+    2:'<b>② Parallel Verify:</b> The 70B target scores all K+1 positions in one prefill-like forward pass.',
+    3:'<b>③ Accept Prefix:</b> Matching tokens are accepted at zero quality loss via rejection sampling.',
+    4:'<b>④ Resample Mismatch:</b> At the first rejected token, sample 1 exact replacement from the target.',
+    5:'<b>⑤ 2–3× Speedup:</b> Exact same output distribution as running the target model alone.'
+  };
+  ML.$('#lab-p57-flow').addEventListener('click',e=>{
+    if(e.target.id==='p57-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#p57-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      fNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal its stage!':'Labels visible. Tap any stage ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#p57-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); fNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const kvData={
+    vram:[['s5','✗ 1 KV head per Q head — OOMs fast at 128k'],['s3','✓ Cuts KV-cache VRAM 4–8× with ~0 quality loss'],['s4','~ Tiles QKV in SRAM (cuts scratchpad, not KV cache)']],
+    hbm:[['s5','✗ Materializes quadratic N×N matrix in slow HBM'],['s5','✗ Still quadratic N×N HBM reads without tiling'],['s3','✓ IO-aware SRAM tiling — exact softmax, minimal HBM']],
+    decode:[['s5','✗ Memory-bandwidth-bound at 1 token per weight read'],['s4','~ Shrinks KV read per step, still 1 token/pass'],['s4','~ Speeds attention kernel, weights still dominate']]
+  };
+  ML.$('#lab-p57-kv').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-p57-kv button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [m,g,f]=kvData[q];
+    ML.$('#kv-mha-b').setAttribute('class',m[0]); ML.$('#kv-mha-t').textContent=m[1];
+    ML.$('#kv-gqa-b').setAttribute('class',g[0]); ML.$('#kv-gqa-t').textContent=g[1];
+    ML.$('#kv-fa-b').setAttribute('class',f[0]); ML.$('#kv-fa-t').textContent=f[1];
+  };
+});
+</script>
+</main></body></html>

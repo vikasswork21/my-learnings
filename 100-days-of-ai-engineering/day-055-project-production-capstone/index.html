@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 55 · Week 8 Recap + Project 7: Production-Hardened Capstone Architecture</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d55" data-date="2027-02-13"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 55 of 100 · Sat 13 Feb 2027 · Project day</p>
+<h1>Week 8 Recap + Project 7: Production-Hardened Capstone Architecture</h1>
+<p class="mut">Part A: recap Days 50–54 (about 40 min). Part B: start your eighth portfolio project—harden an end-to-end AI service with DLP/PII scrubbing, bounded 429 backpressure, multi-region fallback, feedback flywheel logging, and red-team tests (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 8 integrates <mark>Scaling &amp; DR</mark> (stateless + backpressure + failover), <mark>Security</mark> (DLP/ACLs + red team), <mark>Data Flywheels</mark>, and <mark>Unit Economics</mark>.</li><li>Keep your <mark>DLP scrubber, cost ledger, and backpressure guard</mark> in clean, unit-tested middleware before wiring live model keys.</li><li>Expose a <mark><code>/feedback</code> flywheel endpoint</mark> and an automated <mark>red-team pytest suite</mark> so security and quality regressions fail CI automatically.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>Part A · Week 8 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 50–54. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-02-08" data-to="2027-02-12" data-n="8"></div>
+
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 7 hardens your capstone into something a real company could actually deploy: security guardrails, PII redaction, rate limits, fallback routing, tracing, CI eval gates, and clear runbooks!</p>
+  <ul><li>Every step in your capstone pipeline has clear prerequisites (DAG — no circular loops!).</li><li>Run automated red-team + accuracy checks before tagging a release.</li><li>Make sure ONE broken component degrades gracefully instead of bringing the whole app down.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;DAG&quot;, &quot;plain&quot;: &quot;Directed Acyclic Graph — a flowchart of steps with arrows and ZERO loops.&quot;, &quot;ana&quot;: &quot;A cooking recipe moving strictly forward from prep -&gt; cook -&gt; serve.&quot;, &quot;ex&quot;: &quot;Ingest -&gt; Embed -&gt; Index -&gt; Serve.&quot;}, {&quot;t&quot;: &quot;Runbook&quot;, &quot;plain&quot;: &quot;A short checklist telling engineers exactly what to do when an alert fires at 2 AM.&quot;, &quot;ana&quot;: &quot;Like a pilot&#x27;s emergency checklist laminated in the cockpit.&quot;, &quot;ex&quot;: &quot;&#x27;If 429 spike: flip feature flag fallback_model=true.&#x27;&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order Project 7&#x27;s production-hardening checklist:&quot;, &quot;steps&quot;: [&quot;Add auth, rate limiting &amp; PII redaction gateway&quot;, &quot;Wire tracing, cost dashboards &amp; p95 alerts&quot;, &quot;Add backup model fallback &amp; circuit breaker&quot;, &quot;Run CI eval gate + red-team regression suite&quot;]}"></div>
+<!-- GM-AI-END -->
+
+<hr class="sec-sep">
+<h2>Part B · Project 7: Production-Hardened Capstone Architecture</h2>
+<div class="box key"><b>Goal.</b> Assemble an enterprise-grade AI gateway service featuring: (1) pre-egress PII/DLP scrubbing, (2) bounded concurrency backpressure (<code>429 Retry-After</code>), (3) primary → backup region model failover, (4) per-request unit-cost logging + <code>/feedback</code> flywheel capture, and (5) a red-team attack suite.</div>
+
+<h3>The picture to remember</h3>
+<div class="svg-lab" id="lab-dbcfr">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall: Project 7 DBCFR Stack</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Layer Capstone</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="dbcfr-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="dbcfr-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Ingress Guard to Multi-Region Core to Flywheel and CI">
+      <defs><marker id="m54m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="122" height="62" rx="10" class="s1"/><text x="73" y="49" text-anchor="middle" font-size="12.5" font-weight="700">1. Guard</text><text x="73" y="68" text-anchor="middle" font-size="10.5">DLP + 429 + ACL</text>
+      <path d="M136 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m54m)"/>
+      <rect x="176" y="16" width="114" height="74" rx="12" class="s3 svg-pulse"/><text x="233" y="48" text-anchor="middle" font-size="12.5" font-weight="700">2. Route</text><text x="233" y="67" text-anchor="middle" font-size="10.5">Cache + Failover</text>
+      <path d="M292 53H328" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m54m)"/>
+      <rect x="332" y="22" width="116" height="62" rx="10" class="s5"/><text x="390" y="49" text-anchor="middle" font-size="12.5" font-weight="700">3. Verify</text><text x="390" y="68" text-anchor="middle" font-size="10.5">Cost + CI Gates</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Layer Capstone</b> to zoom into all five hardening layers.</p>
+  </div>
+<svg data-steps id="dbcfr-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 7 Production-Hardened AI Capstone">
+<defs><marker id="a54" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a54)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① DLP + Backpressure Guard</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">scrub PII · reject excess with 429</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Cache + Scoped Retrieval</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">LRU/prefix cache · per-tenant ACLs</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Multi-Region Breaker Route</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">us-east primary → eu/us-west backup</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Cost Ledger + /feedback</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">log $/task + implicit/explicit signals</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Red-Team + Chaos CI Gate</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">measure ASR &amp; failover recovery</text></g>
+</svg>
+  <div class="svg-lab-note" id="dbcfr-note">Click any layer ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+
+<div class="svg-lab" id="lab-cap-pred">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Bounded Backpressure &amp; DLP (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="cp-pred">
+    <span class="mut" style="align-self:center">Gateway has <code>Semaphore(32)</code>. A burst sends 60 concurrent requests with <code>alice@acme.com</code>. Predict requests #33–60:</span>
+    <button data-p="a">Queue forever &amp; OOM</button>
+    <button data-p="b">Fail fast 429 Retry-After</button>
+    <button data-p="c">Bypass DLP scrub</button>
+  </div>
+  <svg viewBox="0 0 540 215" role="img" aria-label="Animated backpressure semaphore and DLP scrubbing flow">
+    <defs><marker id="m54c" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="14" width="140" height="68" rx="10" class="s1"/><text x="82" y="38" text-anchor="middle" font-size="12" font-weight="700" id="cp-in-t">60 Concurrent Reqs</text><text x="82" y="58" text-anchor="middle" font-size="10.5" fill="var(--mut)">alice@acme.com in body</text>
+    <path d="M155 48H206" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m54c)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M155,48 L206,48"/></circle>
+    <rect x="210" y="14" width="148" height="68" rx="10" class="s3 svg-pulse" id="cp-g-b"/><text x="284" y="38" text-anchor="middle" font-size="12" font-weight="700" id="cp-g-t">Semaphore(32) + DLP</text><text x="284" y="58" text-anchor="middle" font-size="10.5" id="cp-g-s">&lt;EMAIL&gt; scrubbed</text>
+    <path d="M361 48H402" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m54c)"/>
+    <rect x="406" y="14" width="122" height="68" rx="10" class="s4" id="cp-o-b"/><text x="467" y="38" text-anchor="middle" font-size="11.5" font-weight="700" id="cp-o-t">32 OK · 28× 429</text><text x="467" y="58" text-anchor="middle" font-size="10.5" id="cp-o-s">Workers stay healthy</text>
+    <text x="16" y="118" font-size="11.5" font-weight="700">Worker Pool Saturation (Max Safe = 32 concurrent slots):</text>
+    <rect x="16" y="130" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="130" width="254" height="24" rx="6" class="s3 svg-bar" id="cp-bar"/>
+    <text x="26" y="146" font-size="11" font-weight="700" id="cp-bar-lbl">Guarded: 32 active (100% safe) · 28 shed with 429 Retry-After: 3</text>
+    <text x="16" y="182" font-size="11" fill="var(--mut)" id="cp-sub">Bounded concurrency protects tail latency &amp; RAM while DLP keeps PII out of LLM egress.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-m="guarded">DLP + Semaphore(32) ✓</button>
+    <button data-m="unguarded">No Guard (Unbounded)</button>
+    <label style="font-size:.82rem;display:flex;align-items:center;gap:6px">Burst <input type="range" id="cp-reqs" min="16" max="80" value="60" style="width:90px"> <b id="cp-reqs-n">60</b></label>
+  </div>
+  <div class="svg-lab-note" id="cp-note">Predict above, then toggle <b>DLP + Semaphore(32)</b> vs <b>No Guard</b> and drag the Burst slider.</div>
+</div>
+
+<div class="box ana"><b>Analogy: outfitting an armored ambulance.</b> The engine is fast (caching + routing), seatbelts and airlocks keep patient records private (DLP + ACLs), spare tires swap in automatically if a tire blows (multi-region failover), and a black-box recorder logs every trip for review (cost ledger + flywheel).</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>ai-prod-capstone</code> with <code>dlp.py</code>, <code>gateway.py</code>, <code>flywheel.py</code>, <code>cost.py</code>, <code>tests/</code> (20 min)</li>
+<li>Implement pre-egress PII/secret redaction in <code>dlp.py</code> + bounded <code>asyncio.Semaphore</code> 429 guard (25 min)</li>
+<li>Add primary → secondary region model failover + per-request token/USD cost ledger (30 min)</li>
+<li>Build <code>POST /feedback</code> endpoint storing scrubbed traces + implicit/explicit signals for golden export (25 min)</li>
+<li>Write pytest unit + red-team tests (injection, secret leak, 429 backpressure, failover) (25 min)</li>
+</ul>
+
+<pre><code># Official FastAPI middleware/dependency pattern: enforce bounded backpressure + PII scrub
+from fastapi import FastAPI, HTTPException
+import asyncio, re
+
+app = FastAPI()
+INFLIGHT = asyncio.Semaphore(32)
+
+def scrub_pii(text: str) -&gt; str:
+    return re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "&lt;EMAIL&gt;", text)
+
+@app.post("/v1/chat")
+async def chat(prompt: str):
+    if INFLIGHT.locked():
+        raise HTTPException(429, "Overloaded", headers={"Retry-After": "3"})
+    async with INFLIGHT:
+        clean = scrub_pii(prompt)
+        return {"scrubbed_chars": len(clean)}</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why run DLP scrubbing BEFORE logging traces or calling external LLMs?</b><br>Telemetry stores and third-party model logs are common leak vectors; scrubbing at ingress keeps raw PII out of both external APIs and internal spans.</div>
+<div class="box why"><b>Why log exact token/USD cost per tenant on every request?</b><br>When one tenant or prompt template suddenly spikes 10× in token spend, per-tenant cost attribution lets you catch runaway loops the same hour.</div>
+<div class="box why"><b>Why test simulated region failure in pytest instead of waiting for a real AWS/GCP outage?</b><br>Injecting a 503/timeout on Primary in unit tests verifies your circuit breaker, fallback region, and latency budget deterministically in 50 ms.</div>
+<div class="box why"><b>Why pair functional evals with a red-team attack suite in one CI pipeline?</b><br>Security fixes can break helpfulness, and prompt upgrades can reopen jailbreaks—running both together guarantees neither regresses.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Logging unmasked request bodies on 500 error handlers · Hardcoding fallback URLs without testing them in CI · Ignoring retry cost multipliers in your cost ledger.</div>
+
+<div class="svg-lab" id="lab-cap-fail">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Normal vs. 429 Overload vs. Primary 503 Outage</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-c="ok">Normal Request</button>
+    <button data-c="burst">Burst (&gt;32 Inflight)</button>
+    <button data-c="outage">Primary Region 503</button>
+  </div>
+  <svg viewBox="0 0 520 155" role="img" aria-label="Contrastive behavior of Project 7 layers under normal, burst, and outage conditions">
+    <rect x="10" y="12" width="135" height="36" rx="8" class="s1"/><text x="77" y="34" text-anchor="middle" font-size="12" font-weight="700">DLP + Semaphore</text>
+    <path d="M148 30H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="12" width="302" height="36" rx="8" id="cf-1-b" class="s3"/><text x="359" y="34" text-anchor="middle" font-size="11.5" id="cf-1-t">✓ PII scrubbed · slot acquired (12/32)</text>
+
+    <rect x="10" y="60" width="135" height="36" rx="8" class="s2"/><text x="77" y="82" text-anchor="middle" font-size="12" font-weight="700">Region Breaker</text>
+    <path d="M148 78H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="60" width="302" height="36" rx="8" id="cf-2-b" class="s3"/><text x="359" y="82" text-anchor="middle" font-size="11.5" id="cf-2-t">✓ Served by us-east primary in 210 ms</text>
+
+    <rect x="10" y="108" width="135" height="36" rx="8" class="s4"/><text x="77" y="130" text-anchor="middle" font-size="12" font-weight="700">Ledger + Flywheel</text>
+    <path d="M148 126H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="108" width="302" height="36" rx="8" id="cf-3-b" class="s1"/><text x="359" y="130" text-anchor="middle" font-size="11.5" id="cf-3-t">Logs $0.0042 + trace_id for /feedback</text>
+  </svg>
+</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — DBCFR:</b> <i>Harden your capstone with DBCFR.</i><br><b>D</b>LP scrub · <b>B</b>ackpressure (429) · <b>C</b>ost ledger · <b>F</b>lywheel (<code>/feedback</code>) · <b>R</b>ed-team CI.</div>
+<div class="box ana" data-palace data-e="🧼,🚧,🧾,🔁,🥊"><b>Memory palace: five stops in a fortified control room</b>
+<ol><li><b>Airlock wash:</b> Scrubs emails &amp; keys at entry — <i>DLP scrub</i>.</li>
+<li><b>Turnstile lock:</b> Returns 429 when 32 slots fill — <i>Backpressure</i>.</li>
+<li><b>Metered ledger:</b> Stamps exact USD on every call — <i>Cost ledger</i>.</li>
+<li><b>Feedback chute:</b> Sends failures to golden evals — <i>Flywheel</i>.</li>
+<li><b>Red-team gauntlet:</b> Attacks every PR automatically — <i>Red-team CI</i>.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>Coding Question · LC #802 · Find Eventual Safe States</h2>
+<!-- GM-DSA-START -->
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #802 · Medium</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(V+E)</span>
+  <span class="pill pill-space">Space: O(V+E)</span>
+</div>
+<div class="box key dsa-card">
+  <b>Question.</b> Given a directed graph as adjacency list `graph` (where graph[i] lists outgoing edges from node i), return a sorted list of all safe nodes — nodes from which every path ends at a terminal node (no cycles).<br>
+  <b>Example 1:</b> <code>eventual_safe_nodes([[1,2],[2,3],[5],[0],[5],[],[]]) -&gt; [2, 4, 5, 6]</code> <span class="mut">(Nodes 0, 1, 3 can enter cycle 0→1→3→0; all others always reach terminal 5 or 6.)</span><br>
+  <b>Example 2:</b> <code>eventual_safe_nodes([[],[0]]) -&gt; [0, 1]</code>
+</div>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/find-eventual-safe-states/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Safe DAG Nodes (Reverse Topo)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(V+E)&quot;, &quot;space&quot;: &quot;O(V+E)&quot;, &quot;approach&quot;: &quot;Topo Sort&quot;}, &quot;summary&quot;: &quot;Terminal nodes are safe; peel inward toward any node that only points to safe nodes.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Node D has out-degree 0 (safe!). Nodes B↔C form a loop.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;B&quot;]], &quot;stack&quot;: [&quot;D&quot;], &quot;extra&quot;: &quot;safe = {D}&quot;}, {&quot;caption&quot;: &quot;Peel D: A still has edge to B (not safe yet).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;out:1&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;, &quot;good&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;], [&quot;C&quot;, &quot;B&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;queue empty!&quot;}, {&quot;caption&quot;: &quot;B and C wait on each other forever — neither reaches out-degree 0.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;risk&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;loop&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;bad&quot;, &quot;sub&quot;: &quot;loop&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;safe&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;, &quot;bad&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;B&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;cycle traps A,B,C&quot;}, {&quot;caption&quot;: &quot;Only node D is guaranteed safe → return [D]!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;A&quot;, &quot;x&quot;: 70, &quot;y&quot;: 90, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;B&quot;, &quot;x&quot;: 175, &quot;y&quot;: 48, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;C&quot;, &quot;x&quot;: 175, &quot;y&quot;: 132, &quot;st&quot;: &quot;bad&quot;}, {&quot;id&quot;: &quot;D&quot;, &quot;x&quot;: 295, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;}], &quot;edges&quot;: [[&quot;A&quot;, &quot;D&quot;], [&quot;A&quot;, &quot;B&quot;], [&quot;B&quot;, &quot;C&quot;, &quot;bad&quot;], [&quot;C&quot;, &quot;B&quot;, &quot;bad&quot;]], &quot;extra&quot;: &quot;ANSWER = [D]&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Reverse all edges! Terminal nodes now have in-degree 0. Run Kahn’s BFS to peel off every node whose paths all safely terminate.</div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(V+E)</span><span class="pill pill-space">Space: O(V+E)</span></div>
+    <p>Reverse-edge Kahn’s BFS peels off every guaranteed-terminating node cleanly.</p>
+    <pre><code>from collections import deque
+def eventual_safe_nodes(graph):
+    n = len(graph)
+    rev = [[] for _ in range(n)]
+    outdeg = [0] * n
+    for u, nbrs in enumerate(graph):
+        outdeg[u] = len(nbrs)
+        for v in nbrs:
+            rev[v].append(u)            # reverse edge direction
+    q = deque(i for i in range(n) if outdeg[i] == 0)
+    safe = []
+    while q:
+        v = q.popleft()
+        safe.append(v)
+        for u in rev[v]:
+            outdeg[u] -= 1
+            if outdeg[u] == 0: q.append(u)
+    return sorted(safe)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Forgetting to sort `safe` at the end fails order checks because BFS peels nodes by distance from terminals, not by node index!</div>
+</details>
+<!-- GM-DSA-END -->
+<hr class="sec-sep">
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why run DLP/PII redaction before both external LLM calls AND trace logging?","o":["So sensitive user data never leaks into third-party APIs or internal telemetry logs","To double token counts","To disable caching","To skip authentication"],"a":0,"e":"Scrubbing at ingress protects both external egress and internal observability stores."},{"q":"What HTTP status and header should bounded backpressure return when overloaded?","o":["200 OK","429 Too Many Requests with Retry-After","301 Redirect","404 Not Found"],"a":1,"e":"429 + Retry-After tells clients to back off cleanly instead of crashing workers."},{"q":"Why test region failover and red-team attacks in pytest/CI?","o":["To verify resilience and Attack Success Rate deterministically before deploying","Because production never fails","To avoid writing unit tests","To disable circuit breakers"],"a":0,"e":"Simulated outages and attack suites catch regressions on every PR."},{"q":"In Kahn’s topological sort, how do you detect a dependency cycle?","o":["indegree starts at 1","len(order) < num_tasks when the queue/heap empties","The graph has > 2 edges","The heap overflows"],"a":1,"e":"Nodes inside a cycle never reach indegree 0, leaving fewer than num_tasks in order."}]'></div>
+
+<hr class="sec-sep">
+<h2>Outcome check</h2>
+<p><b>Describe the five production hardening layers you are building into Project 7. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First, ingress DLP/PII scrubbing and a bounded concurrency guard returning <code>429 Retry-After</code>. Second, caching and tenant-ACL-filtered retrieval. Third, a multi-region model router with circuit-breaker failover. Fourth, a per-request token/USD cost ledger paired with a <code>/feedback</code> flywheel endpoint. Fifth, an automated red-team and chaos-failover suite in CI.</details>
+<div data-teach data-prompt="Explain to a teammate how Project 7’s DLP guard, 429 backpressure, failover router, and /feedback flywheel fit together."></div>
+
+<hr class="sec-sep">
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Scrub PII at ingress before LLM calls and trace logs.</li><li>Protect workers with bounded 429 backpressure and tested multi-region failover.</li><li>Track unit costs and run red-team + chaos suites in CI.</li></ol></div>
+<p class="mut">Tomorrow (Day 56, Sun 14 Feb): Project 7 Day 2 — Ship Hardened Capstone + Week 8 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-054-ai-system-design-interview/">← Day 54</a><a href="../day-056-ship-production-capstone/">Next: Day 56 →</a></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const cp=ML.$('#lab-cap-pred');if(!cp)return;
+  let cpMode='guarded',rEl=ML.$('#cp-reqs');
+  const updCp=()=>{
+    const n=+rEl.value;ML.$('#cp-reqs-n').textContent=n;
+    ML.$('#cp-in-t').textContent=n+' Concurrent Reqs';
+    if(cpMode==='guarded'){
+      const active=Math.min(32,n),shed=Math.max(0,n-32);
+      ML.$('#cp-g-b').setAttribute('class','s3 svg-pulse');ML.$('#cp-g-t').textContent='Semaphore(32) + DLP';ML.$('#cp-g-s').textContent='<EMAIL> scrubbed';
+      ML.$('#cp-o-b').setAttribute('class',shed?'s4':'s3');ML.$('#cp-o-t').textContent=active+' OK · '+shed+'× 429';ML.$('#cp-o-s').textContent='Workers stay healthy';
+      ML.$('#cp-bar').setAttribute('width',Math.round((active/32)*254));ML.$('#cp-bar').setAttribute('class','svg-bar s3');
+      ML.$('#cp-bar-lbl').textContent='Guarded: '+active+' active · '+shed+' shed with 429 Retry-After: 3';
+    }else{
+      ML.$('#cp-g-b').setAttribute('class','s5 svg-pulse');ML.$('#cp-g-t').textContent='Unbounded Workers';ML.$('#cp-g-s').textContent='No 429 limit!';
+      ML.$('#cp-o-b').setAttribute('class','s5');ML.$('#cp-o-t').textContent=n>32?'OOM / Timeout!':'All '+n+' queued';ML.$('#cp-o-s').textContent=n>32?'p95 spikes 10×':'Risky at burst';
+      ML.$('#cp-bar').setAttribute('width',Math.min(508,Math.round((n/80)*508)));ML.$('#cp-bar').setAttribute('class','svg-bar '+(n>32?'s5':'s4'));
+      ML.$('#cp-bar-lbl').textContent='Unguarded: '+n+' concurrent requests — '+(n>32?'worker OOM crash risk!':'within limit for now');
+    }
+  };
+  cp.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.m;
+    if(p){
+      ML.$$('#cp-pred button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');
+      ML.$('#cp-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Bounded <code>Semaphore(32)</code> sheds excess #33–60 with <code>429 Retry-After</code> so workers never OOM, while #1–32 scrub PII before egress.':'❌ <b>Not quite!</b> <code>Semaphore(32)</code> rejects excess requests fast with <code>429 Retry-After</code> instead of queuing into an OOM crash.';
+      ML.award('d55-pred',2,'Predicted 429 backpressure');
+    }
+    if(m){cpMode=m;ML.$$('#lab-cap-pred [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updCp();}
+  });
+  rEl.oninput=updCp;
+
+  const dNote=ML.$('#dbcfr-note'),dSvg=ML.$('#dbcfr-svg'),dMac=ML.$('#dbcfr-macro');
+  const dInfo={
+    1:'<b>① DLP + Backpressure:</b> Scrub PII/keys at ingress and cap inflight slots with <code>429 Retry-After</code>.',
+    2:'<b>② Cache + Scoped Retrieval:</b> Serve repeat prompts from LRU/prefix cache and filter RAG chunks by tenant ACLs.',
+    3:'<b>③ Multi-Region Breaker:</b> Route to primary region; trip circuit breaker to backup region on 503/timeout.',
+    4:'<b>④ Cost Ledger + /feedback:</b> Record token/USD spend per tenant and capture user edits/ratings for golden evals.',
+    5:'<b>⑤ Red-Team + Chaos CI:</b> Run injection/PII probes (ASR) and simulated 503 failover tests on every PR.'
+  };
+  ML.$('#lab-dbcfr').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-dbcfr [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));dSvg.style.display=z==='zoom'?'block':'none';dMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='dbcfr-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#dbcfr-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      dNote.textContent=on?'Memory test ON: tap each “???” box ①–⑤ to recall and reveal!':'Labels visible. Tap any layer ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank');ML.$$('#dbcfr-svg .svg-node').forEach(n=>n.classList.remove('active'));nd.classList.add('active');dNote.innerHTML=dInfo[nd.dataset.step];}
+  });
+
+  const cfData={
+    ok:[['s3','✓ PII scrubbed · slot acquired (12/32)'],['s3','✓ Served by us-east primary in 210 ms'],['s1','Logs $0.0042 + trace_id for /feedback']],
+    burst:[['s4','⚠ 32/32 full · excess shed with 429 Retry-After'],['s3','✓ Active 32 requests stay fast (<300 ms)'],['s4','Logs 429 shed count for autoscale alert']],
+    outage:[['s3','✓ PII scrubbed · slot acquired'],['s4','↻ us-east 503 → Breaker fails over to eu-west!'],['s2','Logs failover event + backup region $/req']]
+  };
+  ML.$('#lab-cap-fail').onclick=e=>{
+    const c=e.target.dataset.c;if(!c)return;
+    ML.$$('#lab-cap-fail button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+    const [a,b,d]=cfData[c];
+    ML.$('#cf-1-b').setAttribute('class',a[0]);ML.$('#cf-1-t').textContent=a[1];
+    ML.$('#cf-2-b').setAttribute('class',b[0]);ML.$('#cf-2-t').textContent=b[1];
+    ML.$('#cf-3-b').setAttribute('class',d[0]);ML.$('#cf-3-t').textContent=d[1];
+  };
+});
+</script>
+</main></body></html>

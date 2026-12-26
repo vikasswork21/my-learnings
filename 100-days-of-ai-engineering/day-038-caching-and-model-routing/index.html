@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 38 · Prompt Caching, Semantic Caching and Model Routing</title>
+<link rel="stylesheet" href="../../assets/style.css"><script defer src="../../assets/app.js"></script></head><body data-day="d38" data-date="2027-01-27"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 38 of 100 · Wed 27 Jan 2027</p>
+<h1>Prompt Caching, Semantic Caching and Model Routing</h1>
+<p class="mut">Unit 6.3 · three high-leverage ways to cut LLM bills and latency by 50–80%: prefix prompt caching, semantic similarity caching, and cheap-first model routing. Today’s DSA: prefix sums + binary search (weighted selection).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li><mark>Prompt caching</mark> reuses the KV cache of identical <b>prompt prefixes</b>—always put static system rules, tools, and few-shot examples <b>first</b>, and dynamic user input <b>last</b>!</li><li><mark>Semantic caching</mark> checks if a new query’s embedding is ≥ 0.95 cosine-similar to a past query—serving instant replies for paraphrased FAQs.</li><li><mark>Model routing</mark> sends easy 80% queries to a fast small model and escalates only hard 20% queries to a frontier model.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>0 · Warm-up (5 min)</h2>
+<div class="box why">Close everything. Recite Day 37’s <b>TSPL</b> acronym and explain why p95 latency is more revealing than mean latency. Then peek.</div>
+
+<hr class="sec-sep">
+<h2>1 · The gist</h2>
+<div class="box key">Paying frontier-model prices to recompute the same 3,000-token system prompt—or to answer “How do I reset my password?” 10,000 times—burns money. Putting <mark>static prefixes first</mark> unlocks provider prompt caching, <mark>semantic caches</mark> short-circuit repeated meanings, and <mark>routers</mark> match task difficulty to model size.</div>
+<div class="scroll"><table>
+<tr><th>✍️ Key Points</th></tr>
+<tr><td>Prompt caching requires an exact matching prefix (static first, dynamic last).</td></tr>
+<tr><td>Semantic cache hits on high cosine similarity (e.g., ≥ 0.95) within same tenant.</td></tr>
+<tr><td>Model router sends simple queries to mini/flash, hard ones to frontier.</td></tr>
+</table></div>
+
+<div class="svg-lab" id="lab-prefix-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Prefix Cache Hit vs. Bust (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="pfx-pred">
+    <span class="mut" style="align-self:center">You put <code>time = 15:30:12</code> on Line 1 of a 4,000-token system prompt. Predict KV cache reuse:</span>
+    <button data-p="a">3,995 tokens still hit cache</button>
+    <button data-p="b">0% cache hit — entire prefix invalidated</button>
+    <button data-p="c">Only Line 1 is recomputed</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated comparison of dynamic-first cache bust vs static-first KV cache hit">
+    <text x="16" y="24" font-size="11.5" font-weight="700">Prompt Token Order (Left → Right):</text>
+    <rect x="16" y="34" width="118" height="44" rx="8" class="s5" id="pfx-b1"/><text x="75" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t1">1. time=15:30:12</text><text x="75" y="70" text-anchor="middle" font-size="10" id="pfx-s1">CHANGES!</text>
+    <rect x="142" y="34" width="130" height="44" rx="8" class="s5" id="pfx-b2"/><text x="207" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t2">2. System Rules</text><text x="207" y="70" text-anchor="middle" font-size="10" id="pfx-s2">recomputed ✗</text>
+    <rect x="280" y="34" width="124" height="44" rx="8" class="s5" id="pfx-b3"/><text x="342" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t3">3. Tools + Docs</text><text x="342" y="70" text-anchor="middle" font-size="10" id="pfx-s3">recomputed ✗</text>
+    <rect x="412" y="34" width="112" height="44" rx="8" class="s4" id="pfx-b4"/><text x="468" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t4">4. User Query</text><text x="468" y="70" text-anchor="middle" font-size="10" id="pfx-s4">dynamic</text>
+    <text x="16" y="108" font-size="11.5" font-weight="700">Input Token Cost &amp; TTFT:</text>
+    <rect x="16" y="118" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="460" height="24" rx="6" class="s5 svg-bar" id="pfx-bar"/>
+    <text x="26" y="134" font-size="11" font-weight="700" id="pfx-bar-lbl">0% KV Cache Hit · Full price (100% recomputed)</text>
+    <text x="16" y="166" font-size="11" fill="var(--mut)">KV prefix matching scans from token 0 onward — one changing byte at index 0 busts everything after it.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="bust">Dynamic First (Cache Bust ✗)</button>
+    <button data-mode="hit">Static First (KV Cache Hit ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="pfx-note">Make a prediction above, or toggle between <b>Dynamic First</b> and <b>Static First</b>.</div>
+</div>
+
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Why pay Ferrari prices for a 1-mile grocery trip? Today you learn the 2 fastest ways to slash AI bills by 50–80%: Caching (don&#x27;t re-pay for repeated work!) and Model Routing (send easy tasks to cheap tiny models, hard tasks to big smart ones!).</p>
+  <ul><li>Prompt Caching reuses the exact same long system prompt/prefix across calls (often 50–90% cheaper!).</li><li>Semantic Caching reuses answers for very similar questions (cosine similarity &gt; 0.95).</li><li>Model Routing classifies difficulty first: &#x27;hi!&#x27; -&gt; small fast model; complex coding -&gt; big reasoning model.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Prompt Caching&quot;, &quot;plain&quot;: &quot;Provider remembers the start of your prompt (system rules/docs) so you don&#x27;t pay full price to re-read it every call.&quot;, &quot;ana&quot;: &quot;Like keeping a textbook open to Chapter 1 instead of flipping back from the cover every time.&quot;, &quot;ex&quot;: &quot;Put static rules at the TOP, dynamic user query at the BOTTOM!&quot;}, {&quot;t&quot;: &quot;Semantic Cache&quot;, &quot;plain&quot;: &quot;Matches incoming questions by meaning (embeddings) to return a previously computed answer.&quot;, &quot;ana&quot;: &quot;Recognizing &#x27;How do I cancel?&#x27; and &#x27;Cancel my plan&#x27; mean the exact same thing.&quot;, &quot;ex&quot;: &quot;Needs a high threshold (0.95+) to avoid wrong cache hits.&quot;}, {&quot;t&quot;: &quot;Model Router&quot;, &quot;plain&quot;: &quot;A lightweight decision step sending simple prompts to cheap models and hard ones to frontier models.&quot;, &quot;ana&quot;: &quot;A hospital triage nurse sending colds to quick-care and emergencies to specialists.&quot;, &quot;ex&quot;: &quot;70% traffic -&gt; mini model, 30% -&gt; flagship model.&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order how a cost-smart AI request flows:&quot;, &quot;steps&quot;: [&quot;Check exact / semantic cache for instant hit&quot;, &quot;Classify prompt difficulty with cheap router&quot;, &quot;Route easy -&gt; small model, hard -&gt; big model&quot;, &quot;Put static system prompt FIRST for prefix cache hit&quot;]}"></div>
+<!-- GM-AI-END -->
+
+<hr class="sec-sep">
+<h2>2 · The picture to remember</h2>
+<div class="svg-lab" id="lab-cache-zoom">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Pipeline</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="cache-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="cache-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Semantic Cache to Model Router to Prefix Cache">
+      <defs><marker id="mm37" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="126" height="62" rx="10" class="s1"/><text x="75" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Semantic Cache</text><text x="75" y="68" text-anchor="middle" font-size="10.5">cos ≥ 0.95 → 0 ms</text>
+      <path d="M140 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm37)"/>
+      <rect x="176" y="16" width="112" height="74" rx="12" class="s2 svg-pulse"/><text x="232" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Router ]</text><text x="232" y="67" text-anchor="middle" font-size="10.5">80% mini / 20% big</text>
+      <path d="M290 53H322" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#mm37)"/>
+      <rect x="326" y="22" width="122" height="62" rx="10" class="s3"/><text x="387" y="49" text-anchor="middle" font-size="12.5" font-weight="700">Prefix Cache</text><text x="387" y="68" text-anchor="middle" font-size="10.5">static first KV hit</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Pipeline</b> above to inspect each stage.</p>
+  </div>
+<svg data-steps id="cache-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Semantic cache, model router, and prefix prompt cache">
+<defs><marker id="a37" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a37)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<circle r="4.5" fill="var(--anab)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M165,42 L165,402"/></circle>
+<g class="svg-node" data-step="1"><rect class="s1" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Semantic cache check</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">cosine ≥ 0.95 &amp; same tenant? return!</text></g>
+<g class="svg-node" data-step="2"><rect class="s2" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Route by difficulty</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">easy (80%) → mini · hard (20%) → frontier</text></g>
+<g class="svg-node" data-step="3"><rect class="s3" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Static prefix first</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">system + tools + docs (KV cache hit!)</text></g>
+<g class="svg-node" data-step="4"><rect class="s4" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Dynamic suffix last</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">timestamp + user question at the end</text></g>
+<g class="svg-node" data-step="5"><rect class="s5" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Store &amp; return</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">cache non-personalized FAQ answers</text></g>
+</svg>
+  <div class="svg-lab-note" id="cache-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+
+<hr class="sec-sep">
+<h2>3 · Analogies</h2>
+<div class="grid">
+<div class="box ana"><b>Prompt caching = pre-heating the tandoor + biryani base.</b> You don’t cook the spiced rice base from raw grains for every single plate. You keep the identical base ready (static prefix) and only add the custom order at the end (dynamic user message). Put a timestamp on top and you spoil the whole batch!</div>
+<div class="box ana"><b>Model routing = junior triage vs. senior specialist.</b> 80% of clinic visits are routine fevers handled in 5 minutes by a general doctor (mini model); only complex cases escalate to the senior specialist (frontier model).</div>
+</div>
+
+<hr class="sec-sep">
+<h2>4 · Definitions</h2>
+<div class="grid">
+<div class="box def"><b>Prompt caching</b><br>Provider-side reuse of pre-computed KV states for matching prompt prefixes, cutting input cost by ~50–90% and lowering TTFT.</div>
+<div class="box def"><b>Semantic cache</b><br>A vector lookup storing past <code>(query_embedding, answer)</code> pairs; hits when a paraphrased query exceeds a strict threshold (e.g., ≥ 0.95).</div>
+<div class="box def"><b>Model router</b><br>A fast classifier or heuristic that picks between a cheap/fast model and a strong/expensive model per request.</div>
+<div class="box def"><b>Cascaded fallback</b><br>Trying the cheap model first, and escalating to the frontier model only if confidence/validation fails.</div>
+</div>
+<pre><code># Put STATIC rules, tools &amp; examples FIRST so prefix caching hits every call:
+STATIC_SYSTEM = "You are a concise billing assistant...\n" + LONG_POLICY_DOCS  # cached!
+
+def ask_routed(query: str, is_complex: bool):
+    model_id = "openai:gpt-4o" if is_complex else "openai:gpt-4o-mini"
+    return init_chat_model(model_id, temperature=0).invoke([
+        {"role": "system", "content": STATIC_SYSTEM},
+        {"role": "user",   "content": query},  # dynamic part LAST!
+    ])</code></pre>
+
+<div class="svg-lab" id="lab-sem-not">
+  <div class="svg-lab-head"><b>⚔️ Contrastive Test: Semantic Cache vs. Model Router</b><span class="pill pill-time">Discrimination</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-q="faq">“How do I reset my password?”</button>
+    <button data-q="cancel">“Cancel my order” vs “Check my order”</button>
+    <button data-q="balance">“What is my live account balance?”</button>
+  </div>
+  <svg viewBox="0 0 520 120" role="img" aria-label="Contrastive comparison of Semantic Cache and Model Router decisions">
+    <rect x="10" y="14" width="140" height="36" rx="8" class="s1"/><text x="80" y="36" text-anchor="middle" font-size="12" font-weight="700">Semantic Cache</text>
+    <path d="M154 32H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="14" width="302" height="36" rx="8" id="sem-c-b" class="s3"/><text x="359" y="36" text-anchor="middle" font-size="11.5" id="sem-c-t">✓ HIT (cos 0.97 ≥ 0.95) — 0 LLM tokens!</text>
+
+    <rect x="10" y="66" width="140" height="36" rx="8" class="s2"/><text x="80" y="88" text-anchor="middle" font-size="12" font-weight="700">Model Router</text>
+    <path d="M154 84H204" stroke="currentColor" stroke-width="2" class="svg-flow"/>
+    <rect x="208" y="66" width="302" height="36" rx="8" id="sem-r-b" class="s1"/><text x="359" y="88" text-anchor="middle" font-size="11.5" id="sem-r-t">Skipped — cached FAQ reply returned in 15 ms</text>
+  </svg>
+</div>
+
+<hr class="sec-sep">
+<h2>5 · The “why?” ladder</h2>
+<div data-flash>
+<div class="box why"><b>Why does putting <code>Current date: 2027-01-26 15:30:12</code> at the very top of a system prompt break prompt caching?</b><br>Prefix caching matches tokens strictly from index 0 onward. One changing timestamp at token #5 invalidates the entire 4,000-token KV cache below it—always put dynamic values at the <b>end</b>!</div>
+<div class="box why"><b>Why must semantic cache thresholds be very high (e.g., 0.95+) and tenant-scoped?</b><br>“Cancel my order” and “Check my order” have high cosine similarity (~0.88) but opposite meanings! A loose threshold returns dangerously wrong cached replies.</div>
+<div class="box why"><b>Why never semantically cache personalized or real-time queries (“What is my balance?”)?</b><br>Two users asking the exact same question need completely different live database values. Cache only static, public FAQ/knowledge replies.</div>
+<div class="box why"><b>Why can a cheap-model-first cascade beat a pre-classifier router?</b><br>If 80% of inputs pass validation on the cheap model, you save money immediately; only the 20% that fail confidence or schema checks pay for a second frontier call.</div>
+<div class="box why"><b>Why check minimum prefix length (e.g., 1,024 tokens) in provider prompt-caching docs?</b><br>Providers only activate KV prefix caching once a static prefix crosses their minimum token threshold (typically 1,024+ tokens).</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Putting timestamps or user IDs at the start of the system prompt · Setting semantic cache threshold too low (e.g., 0.80) · Caching live personalized data · Routing blindly without measuring quality on the 80% cheap slice.</div>
+
+<hr class="sec-sep">
+<h2>7 · Memory hooks</h2>
+<div class="box key"><b>Acronym — PSR:</b> <i>Cut LLM bills 70% with PSR.</i><br><b>P</b>refix static-first (prompt cache) · <b>S</b>emantic cache (≥0.95, public only) · <b>R</b>oute easy 80% to mini.</div>
+<div class="box ana" data-palace data-e="🍲,⏱️,🎯,🔀,💸"><b>Memory palace: five stops at a biryani kitchen</b>
+<ol><li><b>Base pot:</b> Static spiced rice stays pre-cooked on top — <i>Static prefix first</i>.</li>
+<li><b>Garnish bowl:</b> Fresh onion &amp; date added last — <i>Dynamic user input at end</i>.</li>
+<li><b>Identical order bell:</b> Exact 95%+ match served from warming tray — <i>Semantic cache</i>.</li>
+<li><b>Two stoves:</b> Quick stove for plain chai, big stove for dum — <i>Model routing</i>.</li>
+<li><b>Cash box:</b> 70% cheaper gas bill — <i>Cost &amp; TTFT savings</i>.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>8 · Try it (15 min)</h2>
+<p>Inspect one prompt in your project: move all dynamic fields (user name, date, retrieved chunks) <b>after</b> your static instructions/examples, and estimate how many tokens sit in the static prefix:</p>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Static or dynamic?</th><th>Order in prompt</th></tr>
+<tr><td>System rules + few-shot examples</td><td>Static</td><td>1st (cached!)</td></tr>
+<tr><td>Date + user question</td><td>Dynamic</td><td>Last</td></tr>
+</table></div>
+
+<div class="svg-lab" id="lab-prefix-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Prefix Cache Hit vs. Bust (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="pfx-pred">
+    <span class="mut" style="align-self:center">You put <code>time = 15:30:12</code> on Line 1 of a 4,000-token system prompt. Predict KV cache reuse:</span>
+    <button data-p="a">3,995 tokens still hit cache</button>
+    <button data-p="b">0% cache hit — entire prefix invalidated</button>
+    <button data-p="c">Only Line 1 is recomputed</button>
+  </div>
+  <svg viewBox="0 0 540 185" role="img" aria-label="Animated comparison of dynamic-first cache bust vs static-first KV cache hit">
+    <text x="16" y="24" font-size="11.5" font-weight="700">Prompt Token Order (Left → Right):</text>
+    <rect x="16" y="34" width="118" height="44" rx="8" class="s5" id="pfx-b1"/><text x="75" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t1">1. time=15:30:12</text><text x="75" y="70" text-anchor="middle" font-size="10" id="pfx-s1">CHANGES!</text>
+    <rect x="142" y="34" width="130" height="44" rx="8" class="s5" id="pfx-b2"/><text x="207" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t2">2. System Rules</text><text x="207" y="70" text-anchor="middle" font-size="10" id="pfx-s2">recomputed ✗</text>
+    <rect x="280" y="34" width="124" height="44" rx="8" class="s5" id="pfx-b3"/><text x="342" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t3">3. Tools + Docs</text><text x="342" y="70" text-anchor="middle" font-size="10" id="pfx-s3">recomputed ✗</text>
+    <rect x="412" y="34" width="112" height="44" rx="8" class="s4" id="pfx-b4"/><text x="468" y="54" text-anchor="middle" font-size="11" font-weight="700" id="pfx-t4">4. User Query</text><text x="468" y="70" text-anchor="middle" font-size="10" id="pfx-s4">dynamic</text>
+    <text x="16" y="108" font-size="11.5" font-weight="700">Input Token Cost &amp; TTFT:</text>
+    <rect x="16" y="118" width="508" height="24" rx="6" fill="var(--bg)"/>
+    <rect x="16" y="118" width="460" height="24" rx="6" class="s5 svg-bar" id="pfx-bar"/>
+    <text x="26" y="134" font-size="11" font-weight="700" id="pfx-bar-lbl">0% KV Cache Hit · Full price (100% recomputed)</text>
+    <text x="16" y="166" font-size="11" fill="var(--mut)">KV prefix matching scans from token 0 onward — one changing byte at index 0 busts everything after it.</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-mode="bust">Dynamic First (Cache Bust ✗)</button>
+    <button data-mode="hit">Static First (KV Cache Hit ✓)</button>
+  </div>
+  <div class="svg-lab-note" id="pfx-note">Make a prediction above, or toggle between <b>Dynamic First</b> and <b>Static First</b>.</div>
+</div>
+
+<hr class="sec-sep">
+<h2>Coding Question · LC #528 · Random Pick with Weight</h2>
+<!-- GM-DSA-START -->
+<div class="tuf-meta">
+  <span class="pill pill-med">LC #528 · Medium</span>
+  <span class="pill pill-pat">Binary Search &amp; Bounds</span>
+  <span class="pill pill-time">Time: O(log n)/pick</span>
+  <span class="pill pill-space">Space: O(n)</span>
+</div>
+<div class="box key dsa-card">
+  <b>Question.</b> Given positive weights w, build a WeightedPicker where pick_bucket(target) maps any integer target in [1, sum(w)] to the index whose prefix-sum bucket contains target in O(log n) time.<br>
+  <b>Example 1:</b> <code>wp = WeightedPicker([1, 3, 2]); wp.pick_bucket(1) -&gt; 0; wp.pick_bucket(4) -&gt; 1; wp.pick_bucket(5) -&gt; 2</code> <span class="mut">(Prefix buckets are [1, 4, 6]: 1→0, 2..4→1, 5..6→2.)</span><br>
+  <b>Example 2:</b> <code>WeightedPicker([10]).pick_bucket(7) -&gt; 0</code>
+</div>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/random-pick-with-weight/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#binary-search">⚔️ More Binary Search &amp; Bounds Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Prefix Buckets + Binary Search&quot;, &quot;mode&quot;: &quot;array&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(log n)/pick&quot;, &quot;space&quot;: &quot;O(n)&quot;, &quot;approach&quot;: &quot;Prefix + BS&quot;}, &quot;summary&quot;: &quot;Convert weights [1, 3, 2] to prefix sums [1, 4, 6], then binary-search target.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Weights [1,3,2] become prefix buckets [1, 4, 6]. Random target = 5.&quot;, &quot;items&quot;: [1, 4, 6], &quot;window&quot;: [0, 2], &quot;active&quot;: [1], &quot;pointers&quot;: {&quot;lo&quot;: 0, &quot;mid&quot;: 1, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;target = 5&quot;}, {&quot;caption&quot;: &quot;prefix[1] = 4 &lt; 5 → bucket 1 too small, search right!&quot;, &quot;items&quot;: [1, 4, 6], &quot;bad&quot;: [0, 1], &quot;active&quot;: [2], &quot;pointers&quot;: {&quot;lo&quot;: 2, &quot;hi&quot;: 2}, &quot;extra&quot;: &quot;4 &lt; 5 · go right&quot;}, {&quot;caption&quot;: &quot;prefix[2] = 6 ≥ 5 → target lands in bucket 2!&quot;, &quot;items&quot;: [1, 4, 6], &quot;good&quot;: [2], &quot;pointers&quot;: {&quot;ans&quot;: 2}, &quot;extra&quot;: &quot;6 ≥ 5 · HIT!&quot;}, {&quot;caption&quot;: &quot;Route request to model index 2 in O(log n) time!&quot;, &quot;items&quot;: [1, 4, 6], &quot;good&quot;: [2], &quot;extra&quot;: &quot;ANSWER = index 2&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Prefix sums map each weight to a contiguous interval on a number line. Pick a random target in [1, total] and binary-search the first prefix &gt;= target.</div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(log n)/pick</span><span class="pill pill-space">Space: O(n)</span></div>
+    <p>Prefix sums + lower-bound binary search route requests in O(log n).</p>
+    <pre><code>import bisect
+class WeightedPicker:
+    def __init__(self, w):
+        self.pre = []
+        total = 0
+        for x in w:
+            total += x
+            self.pre.append(total)      # cumulative bucket boundaries
+    def pick_bucket(self, target):
+        return bisect.bisect_left(self.pre, target)</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Using bisect_right instead of bisect_left misroutes exact boundary values (target=1 lands in bucket 1 instead of bucket 0!).</div>
+</details>
+<!-- GM-DSA-END -->
+<hr class="sec-sep">
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Where should dynamic values like user_id or current_timestamp go to preserve prompt caching?","o":["At line 1 of the system prompt","At the end of the prompt, after the static prefix","Between every few-shot example","In the model name"],"a":1,"e":"Prefix caching matches tokens from the start; any early change invalidates the rest."},{"q":"Why is a loose semantic cache threshold (e.g., 0.80) dangerous?","o":["It uses too much disk","Opposite intents like “cancel order” vs. “track order” can hit the wrong cached reply","It disables embeddings","It breaks Python syntax"],"a":1,"e":"Use strict thresholds (0.95+) and never cache personalized/real-time queries."},{"q":"How does a cheap-first cascaded router save money?","o":["It never calls a frontier model","80% of easy queries finish on the mini model; only failures escalate to frontier","It disables retries","It removes system prompts"],"a":1,"e":"Routing easy traffic to fast small models cuts cost and latency dramatically."},{"q":"What is the query-time complexity of picking a weighted bucket using precomputed prefix sums + binary search?","o":["O(n²)","O(n)","O(log n)","O(1)"],"a":2,"e":"Binary search finds the first prefix sum > x in O(log n)."}]'></div>
+
+<hr class="sec-sep">
+<h2>10 · Outcome check (say it aloud)</h2>
+<p><b>How do prompt caching, semantic caching, and model routing work together to cut LLM cost? Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>First check a tenant-scoped semantic cache (threshold 0.95+) for repeated public FAQs. On a miss, route easy queries to a small mini model and only complex queries to a frontier model. Finally, place static system rules, tools, and few-shot examples at the very front of the prompt so provider prefix caching reuses their KV state on every call.</details>
+<div data-teach data-prompt="Explain to someone why putting a timestamp at line 1 breaks prompt caching and why semantic caches need high thresholds."></div>
+
+<hr class="sec-sep">
+<h2>11 · Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Static prefix first, dynamic input last for prompt caching.</li><li>Semantic cache: ≥ 0.95 threshold, tenant-scoped, public FAQs only.</li><li>Route easy 80% to mini models; escalate only hard 20%.</li></ol></div>
+<p class="mut">Tomorrow (Day 39, Thu 28 Jan): LLM gateways, fallbacks, circuit breakers &amp; load testing. DSA: sliding-window rate limiter (<code>deque</code>).</p>
+<div class="nav"><a href="../day-037-observability-tracing-latency/">← Day 37</a><span class="mut">Next day coming soon</span></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const pfx=ML.$('#lab-prefix-predict');
+  const setPfx=m=>{
+    if(m==='bust'){
+      ML.$('#pfx-b1').setAttribute('class','s5'); ML.$('#pfx-t1').textContent='1. time=15:30:12'; ML.$('#pfx-s1').textContent='CHANGES!';
+      ML.$('#pfx-b2').setAttribute('class','s5'); ML.$('#pfx-t2').textContent='2. System Rules'; ML.$('#pfx-s2').textContent='recomputed ✗';
+      ML.$('#pfx-b3').setAttribute('class','s5'); ML.$('#pfx-t3').textContent='3. Tools + Docs'; ML.$('#pfx-s3').textContent='recomputed ✗';
+      ML.$('#pfx-b4').setAttribute('class','s4'); ML.$('#pfx-t4').textContent='4. User Query'; ML.$('#pfx-s4').textContent='dynamic';
+      ML.$('#pfx-bar').setAttribute('width',460); ML.$('#pfx-bar').setAttribute('class','svg-bar s5');
+      ML.$('#pfx-bar-lbl').textContent='0% KV Cache Hit · Full price (100% recomputed)';
+    }else{
+      ML.$('#pfx-b1').setAttribute('class','s3'); ML.$('#pfx-t1').textContent='1. System Rules'; ML.$('#pfx-s1').textContent='KV cached ✓';
+      ML.$('#pfx-b2').setAttribute('class','s3'); ML.$('#pfx-t2').textContent='2. Tools + Docs'; ML.$('#pfx-s2').textContent='KV cached ✓';
+      ML.$('#pfx-b3').setAttribute('class','s4'); ML.$('#pfx-t3').textContent='3. time=15:30:12'; ML.$('#pfx-s3').textContent='dynamic suffix';
+      ML.$('#pfx-b4').setAttribute('class','s4'); ML.$('#pfx-t4').textContent='4. User Query'; ML.$('#pfx-s4').textContent='dynamic suffix';
+      ML.$('#pfx-bar').setAttribute('width',120); ML.$('#pfx-bar').setAttribute('class','svg-bar s3');
+      ML.$('#pfx-bar-lbl').textContent='85% KV Cache Hit · ~75% cheaper input!';
+    }
+  };
+  pfx.addEventListener('click',e=>{
+    const p=e.target.dataset.p,m=e.target.dataset.mode;
+    if(p){
+      ML.$$('#pfx-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#pfx-note').innerHTML=p==='b'?'✅ <b>Exact!</b> Prefix caching requires an exact match from token 0. Putting dynamic time first gives 0% reuse!':'❌ <b>Not quite!</b> KV prefix matching stops at the very first mismatch—so Line 1 invalidates all 3,995 tokens after it.';
+      ML.award('d38-pred',2,'Predicted prefix cache bust');
+    }
+    if(m){ML.$$('#lab-prefix-predict [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m)); setPfx(m);}
+  });
+
+  const cNote=ML.$('#cache-note'),cSvg=ML.$('#cache-svg'),cMacro=ML.$('#cache-macro');
+  const sInfo={
+    1:'<b>① Semantic Cache:</b> Checks vector similarity (≥ 0.95) within the same tenant for public FAQs.',
+    2:'<b>② Model Router:</b> Sends easy 80% queries to mini/flash, escalating only hard 20% to frontier.',
+    3:'<b>③ Static Prefix First:</b> Places unchanging system rules, tools, and docs at token 0 for KV cache hits.',
+    4:'<b>④ Dynamic Suffix Last:</b> Appends timestamps, retrieved chunks, and user query at the end.',
+    5:'<b>⑤ Store &amp; Return:</b> Caches non-personalized answers for future paraphrased hits.'
+  };
+  ML.$('#lab-cache-zoom').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){
+      ML.$$('#lab-cache-zoom [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+      cSvg.style.display=z==='zoom'?'block':'none'; cMacro.style.display=z==='macro'?'block':'none';
+    }
+    if(e.target.id==='cache-blank'){
+      const on=e.target.classList.toggle('on');
+      ML.$$('#cache-svg .svg-node').forEach(n=>n.classList.toggle('blank',on));
+      cNote.textContent=on?'Memory test ON: tap each “???” box to recall and reveal!':'Labels visible. Tap any box ①–⑤ to inspect.';
+    }
+    const nd=e.target.closest('.svg-node');
+    if(nd){
+      nd.classList.remove('blank');
+      ML.$$('#cache-svg .svg-node').forEach(n=>n.classList.remove('active'));
+      nd.classList.add('active'); cNote.innerHTML=sInfo[nd.dataset.step];
+    }
+  });
+
+  const semData={
+    faq:[['s3','✓ HIT (cos 0.97 ≥ 0.95) — 0 LLM tokens!'],['s1','Skipped — cached FAQ reply returned in 15 ms']],
+    cancel:[['s5','✗ MISS (cos 0.88 < 0.95) — opposite intent!'],['s3','Routes to mini model + order tool safely']],
+    balance:[['s5','✗ BYPASSED — personalized live data never cached'],['s2','Routes to mini + DB tool for user’s live row']]
+  };
+  ML.$('#lab-sem-not').onclick=e=>{
+    const q=e.target.dataset.q; if(!q)return;
+    ML.$$('#lab-sem-not button').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+    const [c,r]=semData[q];
+    ML.$('#sem-c-b').setAttribute('class',c[0]); ML.$('#sem-c-t').textContent=c[1];
+    ML.$('#sem-r-b').setAttribute('class',r[0]); ML.$('#sem-r-t').textContent=r[1];
+  };
+});
+</script>
+</main></body></html>

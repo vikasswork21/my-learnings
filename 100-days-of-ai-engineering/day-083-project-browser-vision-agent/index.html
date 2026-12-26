@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 83 · Week 12 Recap + Project 11: Self-Correcting Browser and Vision Agent</title>
+<link rel="stylesheet" href="../../assets/style.css"><script src="../../assets/days.js"></script><script defer src="../../assets/app.js"></script></head><body data-day="d83" data-date="2027-03-13"><main>
+<div class="nav"><a href="../">← 100 Days of AI Engineering</a><a href="../../">🏠 My Learnings</a></div>
+
+<p class="tag">AI Engineer Prep · Day 83 of 100 · Sat 13 Mar 2027 · Project day</p>
+<h1>Week 12 Recap + Project 11: Self-Correcting Browser and Vision Agent</h1>
+<p class="mut">Part A: recap Days 78–82 (about 40 min). Part B: start your twelfth portfolio project—build a sandboxed Playwright + VLM/Accessibility-tree browser agent with a self-correction retry loop and domain allowlist (about 2 hours).</p>
+<p class="mut">Roadmap: <a href="https://ai-engineer-roadmap-2026.vercel.app/100-days/">100 Days of AI Engineering</a></p>
+<div class="legend"><span style="background:var(--def)">🟣 Definition</span><span style="background:var(--key)">🟡 Key idea</span><span style="background:var(--ana)">🟢 Analogy</span><span style="background:var(--why)">🔵 Why?</span><span style="background:var(--warn)">🔴 Pitfall</span></div>
+
+<div class="box key recap"><b>⭐ Top 3 to remember</b><ol><li>Module 12 unites <mark>Distributed GPUs</mark> (DDP/FSDP/TP), <mark>Agentic Evals</mark> (<code>pass^k</code>), <mark>Enterprise Governance</mark>, and <mark>Coding Sprints</mark>.</li><li>Build your browser agent around a <mark>deterministic state-machine loop</mark> (Observe Accessibility Tree + Screenshot → Typed Pydantic Action → Verify State → Self-Correct on error).</li><li>Enforce <mark>domain allowlists, <code>max_steps</code>, and HITL gates</mark> in pure Python guardrails before touching live pages.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>Part A · Week 12 recap</h2>
+<p class="mut">Mixed quiz and flip cards from Days 78–82. Missed questions link back to their day.</p>
+<div data-recap data-from="2027-03-08" data-to="2027-03-12" data-n="8"></div>
+
+<!-- GM-AI-START -->
+<div class="gm-eli5">
+  <h3>🟢 Explain Like I'm Brand New (Plain English)</h3>
+  <p>Project 11 builds a self-correcting Browser &amp; Vision Agent! When a button moves or a click fails, instead of crashing immediately, the agent takes a fresh screenshot, compares what happened to what it expected, and tries a smarter fallback.</p>
+  <ul><li>Every step follows: Observe -&gt; Verify Precondition -&gt; Act -&gt; Check Postcondition!</li><li>Word Ladder is just hidden BFS: each word is a node, and two words connect if they differ by 1 letter.</li><li>Always add a retry limit so a stuck agent stops cleanly and asks the human for help.</li></ul>
+</div>
+<div data-jargon="[{&quot;t&quot;: &quot;Postcondition Check&quot;, &quot;plain&quot;: &quot;Verifying the screen actually changed the way you expected right after clicking.&quot;, &quot;ana&quot;: &quot;Checking the light turned on after flipping the switch!&quot;, &quot;ex&quot;: &quot;Clicked &#x27;Next&#x27; -&gt; confirm URL changed to /step-2.&quot;}, {&quot;t&quot;: &quot;Implicit Graph&quot;, &quot;plain&quot;: &quot;A graph where neighbors are generated on the fly instead of stored ahead of time.&quot;, &quot;ana&quot;: &quot;Word Ladder: generate 1-letter edits dynamically while running BFS.&quot;, &quot;ex&quot;: &quot;&#x27;cat&#x27; -&gt; &#x27;bat&#x27;, &#x27;cot&#x27;, &#x27;car&#x27;...&quot;}]"></div>
+<div data-order="{&quot;prompt&quot;: &quot;Order a Self-Correcting Browser Agent loop:&quot;, &quot;steps&quot;: [&quot;Observe screen/DOM &amp; confirm target exists&quot;, &quot;Execute one safe sandboxed action&quot;, &quot;Check postcondition (did the page update?)&quot;, &quot;On failure: diagnose &amp; retry (or pause for HITL)&quot;]}"></div>
+<!-- GM-AI-END -->
+
+<hr class="sec-sep">
+<h2>Part B · Project 11: Self-Correcting Browser + Vision Agent</h2>
+<div class="box key"><b>Goal.</b> Build an autonomous Playwright web agent that extracts numbered interactive elements (Set-of-Mark / Accessibility Tree), emits typed <code>BrowserAction</code> steps, catches selector/timeout failures to self-correct, and enforces domain allowlists + HITL confirmation on risky submits.</div>
+
+<div class="svg-lab" id="lab-bva-predict">
+  <div class="svg-lab-head"><b>🔬 Interactive Motion: Host Allowlist Security (Predict First!)</b><span class="pill pill-pat">Testing Effect</span></div>
+  <div class="svg-lab-ctl" id="bva-pred">
+    <span class="mut" style="align-self:center">Guardrail uses <code>'example.com' in url</code>. An attacker injects <code>https://evil.com/?q=example.com</code>. Predict:</span>
+    <button data-p="a">Blocked (403)</button>
+    <button data-p="b">Bypassed — visits evil.com!</button>
+    <button data-p="c">Playwright crashes</button>
+  </div>
+  <svg viewBox="0 0 540 165" role="img" aria-label="Animated URL allowlist check comparing naive substring vs urlparse hostname">
+    <defs><marker id="m82a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+    <rect x="12" y="18" width="188" height="68" rx="10" class="s1"/>
+    <text x="106" y="40" text-anchor="middle" font-size="11.5" font-weight="700">INCOMING URL</text>
+    <text x="106" y="59" text-anchor="middle" font-size="10.5" id="bva-url-t">https://evil.com/?q=example.com</text>
+    <text x="106" y="75" text-anchor="middle" font-size="10" fill="var(--mut)" id="bva-host-t">hostname = "evil.com"</text>
+    <path d="M202 52H248" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82a)"/>
+    <circle r="4.5" fill="var(--defb)"><animateMotion dur="1.5s" repeatCount="indefinite" path="M202,52 L248,52"/></circle>
+    <rect x="252" y="18" width="128" height="68" rx="10" class="s2 svg-pulse" id="bva-gate"/>
+    <text x="316" y="44" text-anchor="middle" font-size="11.5" font-weight="700" id="bva-gate-t">Naive 'in' Check</text>
+    <text x="316" y="64" text-anchor="middle" font-size="10.5" id="bva-gate-s">'example.com' in url</text>
+    <path d="M382 52H416" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82a)"/>
+    <rect x="420" y="18" width="108" height="68" rx="10" class="s5" id="bva-res"/>
+    <text x="474" y="46" text-anchor="middle" font-size="12" font-weight="700" id="bva-res-t">ALLOWED ✗</text>
+    <text x="474" y="64" text-anchor="middle" font-size="10" id="bva-res-s">Bypassed!</text>
+    <text x="16" y="118" font-size="11" fill="var(--mut)" id="bva-sub">Substring matching sees "example.com" in the query string; urlparse(url).hostname isolates "evil.com".</text>
+  </svg>
+  <div class="svg-lab-ctl">
+    <button class="on" data-chk="naive">Naive 'in' Check (Vulnerable)</button>
+    <button data-chk="parse">urlparse().hostname ✓</button>
+    <button class="on" data-u="query">evil.com/?q=example.com</button>
+    <button data-u="sub">example.com.attacker.io</button>
+    <button data-u="ok">example.com/login</button>
+  </div>
+  <div class="svg-lab-note" id="bva-note">Make a prediction above, then toggle <b>urlparse().hostname</b> and test all 3 URLs.</div>
+</div>
+
+<h3>The picture to remember</h3>
+<div class="svg-lab" id="lab-d82-schema">
+  <div class="svg-lab-head"><b>🧠 Zoom-In Schema &amp; Active Recall</b>
+    <div class="svg-lab-ctl" style="margin:0">
+      <button class="on" data-z="zoom">5-Step Loop</button>
+      <button data-z="macro">3-Block Macro</button>
+      <button id="d82-blank">🙈 Test Memory</button>
+    </div>
+  </div>
+  <div id="d82-macro" style="display:none">
+    <svg viewBox="0 0 460 110" role="img" aria-label="Macro view: Guard to Observe and Act to Verify and Self-Correct">
+      <defs><marker id="m82m" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+      <rect x="12" y="22" width="120" height="62" rx="10" class="s1"/><text x="72" y="49" text-anchor="middle" font-size="13" font-weight="700">Guard</text><text x="72" y="68" text-anchor="middle" font-size="11">Allowlist + HITL</text>
+      <path d="M134 53H172" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82m)"/>
+      <rect x="176" y="16" width="110" height="74" rx="12" class="s2 svg-pulse"/><text x="231" y="48" text-anchor="middle" font-size="13" font-weight="700">[ Act ]</text><text x="231" y="67" text-anchor="middle" font-size="10.5">A11y + SoM + Click</text>
+      <path d="M288 53H326" stroke="currentColor" stroke-width="2" fill="none" class="svg-flow" marker-end="url(#m82m)"/>
+      <rect x="330" y="22" width="118" height="62" rx="10" class="s5"/><text x="389" y="49" text-anchor="middle" font-size="13" font-weight="700">Verify</text><text x="389" y="68" text-anchor="middle" font-size="11">DOM diff / Retry</text>
+    </svg>
+    <p class="mut" style="text-align:center;margin:.3em 0">Click <b>5-Step Loop</b> above to inspect each stage of Project 11.</p>
+  </div>
+<svg data-steps id="d82-svg" viewBox="0 0 370 470" role="img" aria-label="Flowchart: Project 11 Self-Correcting Browser Agent">
+<defs><marker id="a82" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" class="svg-flow" stroke-width="2" fill="none" marker-end="url(#a82)"><path d="M165 74V98"/><path d="M165 164V188"/><path d="M165 254V278"/><path d="M165 344V368"/></g>
+<g class="svg-node" data-step="1"><rect class="s1 svg-pulse" x="30" y="10" width="270" height="64" rx="10"/><text class="lbl" x="165" y="36" text-anchor="middle" font-size="14" font-weight="700">① Domain Allowlist Check</text><text class="qmk" x="165" y="36" text-anchor="middle" font-size="14">① ??? (tap to reveal)</text><text x="165" y="58" text-anchor="middle" font-size="12">block unapproved navigation URLs</text></g>
+<g class="svg-node" data-step="2"><rect class="s2 svg-pulse" x="30" y="100" width="270" height="64" rx="10"/><text class="lbl" x="165" y="126" text-anchor="middle" font-size="14" font-weight="700">② Extract A11y Tree + SoM</text><text class="qmk" x="165" y="126" text-anchor="middle" font-size="14">② ??? (tap to reveal)</text><text x="165" y="148" text-anchor="middle" font-size="12">numbered elements + viewport PNG</text></g>
+<g class="svg-node" data-step="3"><rect class="s3 svg-pulse" x="30" y="190" width="270" height="64" rx="10"/><text class="lbl" x="165" y="216" text-anchor="middle" font-size="14" font-weight="700">③ Plan Typed Action + HITL</text><text class="qmk" x="165" y="216" text-anchor="middle" font-size="14">③ ??? (tap to reveal)</text><text x="165" y="238" text-anchor="middle" font-size="12">Pydantic BrowserAction · confirm submit</text></g>
+<g class="svg-node" data-step="4"><rect class="s4 svg-pulse" x="30" y="280" width="270" height="64" rx="10"/><text class="lbl" x="165" y="306" text-anchor="middle" font-size="14" font-weight="700">④ Execute + Verify DOM Diff</text><text class="qmk" x="165" y="306" text-anchor="middle" font-size="14">④ ??? (tap to reveal)</text><text x="165" y="328" text-anchor="middle" font-size="12">did URL/DOM change? else log error</text></g>
+<g class="svg-node" data-step="5"><rect class="s5 svg-pulse" x="30" y="370" width="270" height="64" rx="10"/><text class="lbl" x="165" y="396" text-anchor="middle" font-size="14" font-weight="700">⑤ Self-Correct (≤ max_steps)</text><text class="qmk" x="165" y="396" text-anchor="middle" font-size="14">⑤ ??? (tap to reveal)</text><text x="165" y="418" text-anchor="middle" font-size="12">re-observe error &amp; pick alternate path</text></g>
+</svg>
+  <div class="svg-lab-note" id="d82-note">Click any box ①–⑤ to inspect it, or toggle <b>🙈 Test Memory</b> to blank out labels and test yourself.</div>
+</div>
+
+<div class="box ana"><b>Analogy: a delivery drone with obstacle avoidance.</b> If a door is locked (selector timeout), the drone doesn’t keep ramming the door—it takes a fresh photo, spots the side entrance, and updates its flight plan within a strict battery budget (<code>max_steps</code>).</div>
+
+<div class="svg-lab" id="lab-d82-fade">
+  <div class="svg-lab-head"><b>🎚️ Concreteness Fading: Raw Page → SoM Tags → Typed Action → Loop Recovery</b><span class="pill pill-easy">Dual Coding</span></div>
+  <div class="svg-lab-ctl">
+    <button class="on" data-f="0">1. Raw DOM</button>
+    <button data-f="1">2. SoM + A11y</button>
+    <button data-f="2">3. BrowserAction</button>
+    <button data-f="3">4. Loop Detect</button>
+  </div>
+  <svg viewBox="0 0 500 130" role="img" aria-label="Concreteness fading from raw webpage to Set-of-Mark to typed action to loop recovery">
+    <g id="d82-fade-stage"></g>
+  </svg>
+  <div class="svg-lab-note" id="d82-fade-note">Step 1: Raw HTML has thousands of nested <code>&lt;div&gt;</code> tags — too noisy for an LLM context window.</div>
+</div>
+
+<h3>Build steps (tick as you go)</h3>
+<ul class="todo" data-todo style="list-style:none;padding-left:0">
+<li>Create repo <code>browser-vision-agent</code> with <code>guardrails.py</code>, <code>dom_observer.py</code>, <code>agent.py</code>, <code>tests/</code> (20 min)</li>
+<li>Implement URL domain allowlist + risky-action HITL detector in pure Python <code>guardrails.py</code> (25 min)</li>
+<li>Build Playwright Accessibility-tree / interactive-element extractor + screenshot capture (30 min)</li>
+<li>Wire LangGraph/loop planner with error feedback + repeated-state loop detection (30 min)</li>
+<li>Write offline pytest tests against local fixture HTML pages (including broken-button recovery) (20 min)</li>
+</ul>
+
+<pre><code># Official Playwright + Python guardrail pattern: allowlist + bounded click recovery
+from urllib.parse import urlparse
+
+ALLOWED_HOSTS = {"example.com", "books.toscrape.com", "localhost"}
+
+def check_url_allowed(url: str) -&gt; None:
+    host = urlparse(url).hostname or ""
+    if host not in ALLOWED_HOSTS:
+        raise PermissionError(f"Blocked navigation to untrusted host: {host}")</code></pre>
+
+<h3>The “why?” ladder</h3>
+<div data-flash>
+<div class="box why"><b>Why test your browser agent against local HTML fixture pages in pytest?</b><br>Live external websites change daily and rate-limit CI runners; local HTML fixtures let you test selector recovery and HITL pauses deterministically in 1 second!</div>
+<div class="box why"><b>Why track a hash of recent <code>(url, action)</code> pairs in the agent loop?</b><br>If the agent clicks the exact same element twice with zero DOM change, loop detection immediately nudges it to scroll, dismiss a modal, or abort.</div>
+<div class="box why"><b>Why inspect <code>urlparse(url).hostname</code> instead of <code>"example.com" in url</code>?</b><br>Substring checks are bypassed by URLs like <code>https://evil.com/?q=example.com</code>! Always parse the exact hostname.</div>
+<div class="box why"><b>Why keep <code>guardrails.py</code> independent of Playwright?</b><br>Pure-Python URL allowlist and HITL keyword checks run in 1 ms without launching a headless browser.</div>
+</div>
+
+<div class="box warn"><b>Pitfalls to watch for:</b> Checking domain allowlists with naive string <code>in</code> instead of <code>urlparse().hostname</code> · Testing only on live external sites in CI · Allowing infinite retry loops on disabled buttons.</div>
+
+<h3>Memory hooks</h3>
+<div class="box key"><b>Acronym — ADVR:</b> <i>Build Project 11 safely with ADVR.</i><br><b>A</b>llowlist (<code>urlparse</code>) · <b>D</b>OM + SoM observe · <b>V</b>erify state change · <b>R</b>ecover / loop-detect.</div>
+<div class="box ana" data-palace data-e="🚧,🏷️,🛑,🔍,🔄"><b>Memory palace: five stops at a web-testing track</b>
+<ol><li><b>Host gate:</b> Checks <code>urlparse().hostname</code> — <i>Allowlist</i>.</li>
+<li><b>Element tags:</b> Labels A11y tree + screenshot — <i>Observe</i>.</li>
+<li><b>Pause switch:</b> Stops before “Submit/Pay” — <i>HITL gate</i>.</li>
+<li><b>Diff camera:</b> Checks if DOM actually changed — <i>Verify</i>.</li>
+<li><b>Detour sign:</b> Breaks loops and retries — <i>Self-correct</i>.</li></ol></div>
+
+<hr class="sec-sep">
+<h2>Coding Question · LC #127 · Word Ladder</h2>
+<!-- GM-DSA-START -->
+<div class="tuf-meta">
+  <span class="pill pill-warn">LC #127 · Hard</span>
+  <span class="pill pill-pat">Graphs (BFS, DFS, Topo &amp; DSU)</span>
+  <span class="pill pill-time">Time: O(N·L²)</span>
+  <span class="pill pill-space">Space: O(N·L)</span>
+</div>
+<div class="box key dsa-card">
+  <b>Question.</b> Given `begin_word`, `end_word`, and `word_list`, return the number of words in the shortest transformation sequence changing ONE letter at a time (every intermediate word must be in word_list), or 0 if impossible.<br>
+  <b>Example 1:</b> <code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;]) -&gt; 5</code> <span class="mut">(hit → hot → dot → dog → cog has 5 words.)</span><br>
+  <b>Example 2:</b> <code>ladder_length(&quot;hit&quot;, &quot;cog&quot;, [&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;]) -&gt; 0</code>
+</div>
+<div class="gm-ext-btns" style="margin:.75em 0 1em">
+  <a class="ext-btn ext-lc" href="https://leetcode.com/problems/word-ladder/" target="_blank" rel="noopener noreferrer">↗ Solve on LeetCode</a>
+  <a class="ext-btn ext-arena" href="../../dsa/#graphs">⚔️ More Graphs (BFS, DFS, Topo &amp; DSU) Questions</a>
+</div>
+<details><summary>✅ Solution (Animated Walkthrough + Plain-English Explanation)</summary>
+  <div data-anim-sol="{&quot;title&quot;: &quot;Animated Solution: Word Ladder BFS (hit → cog)&quot;, &quot;mode&quot;: &quot;graph&quot;, &quot;complexity&quot;: {&quot;time&quot;: &quot;O(N·L²)&quot;, &quot;space&quot;: &quot;O(N·L)&quot;, &quot;approach&quot;: &quot;Pattern BFS&quot;}, &quot;summary&quot;: &quot;Bucket words by wildcard patterns (h*t) to generate 1-letter neighbors fast.&quot;, &quot;steps&quot;: [{&quot;caption&quot;: &quot;Step 1: enqueue \&quot;hit\&quot; (len=1). Wildcards: *it, h*t, hi*.&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;], [&quot;hot&quot;, &quot;dot&quot;], [&quot;hot&quot;, &quot;lot&quot;], [&quot;dot&quot;, &quot;dog&quot;], [&quot;dog&quot;, &quot;cog&quot;]], &quot;stack&quot;: [&quot;hit&quot;], &quot;extra&quot;: &quot;depth = 1&quot;}, {&quot;caption&quot;: &quot;Step 2: h*t connects \&quot;hit\&quot; → \&quot;hot\&quot; (len=2).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;, &quot;act&quot;], [&quot;hot&quot;, &quot;dot&quot;], [&quot;hot&quot;, &quot;lot&quot;], [&quot;dot&quot;, &quot;dog&quot;], [&quot;dog&quot;, &quot;cog&quot;]], &quot;stack&quot;: [&quot;hot&quot;], &quot;extra&quot;: &quot;depth = 2&quot;}, {&quot;caption&quot;: &quot;Step 3: \&quot;hot\&quot; discovers \&quot;dot\&quot; and \&quot;lot\&quot; (len=3).&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90, &quot;st&quot;: &quot;seen&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128, &quot;st&quot;: &quot;act&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;, &quot;good&quot;], [&quot;hot&quot;, &quot;dot&quot;, &quot;act&quot;], [&quot;hot&quot;, &quot;lot&quot;, &quot;act&quot;], [&quot;dot&quot;, &quot;dog&quot;], [&quot;dog&quot;, &quot;cog&quot;]], &quot;stack&quot;: [&quot;dot&quot;, &quot;lot&quot;], &quot;extra&quot;: &quot;depth = 3&quot;}, {&quot;caption&quot;: &quot;Step 4-5: \&quot;dot\&quot; → \&quot;dog\&quot; (4) → \&quot;cog\&quot; (5)! Shortest ladder = 5!&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;hit&quot;, &quot;x&quot;: 65, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;1&quot;}, {&quot;id&quot;: &quot;hot&quot;, &quot;x&quot;: 145, &quot;y&quot;: 90, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;2&quot;}, {&quot;id&quot;: &quot;dot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 52, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;3&quot;}, {&quot;id&quot;: &quot;lot&quot;, &quot;x&quot;: 225, &quot;y&quot;: 128, &quot;st&quot;: &quot;seen&quot;}, {&quot;id&quot;: &quot;dog&quot;, &quot;x&quot;: 305, &quot;y&quot;: 52, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;4&quot;}, {&quot;id&quot;: &quot;cog&quot;, &quot;x&quot;: 325, &quot;y&quot;: 128, &quot;st&quot;: &quot;good&quot;, &quot;sub&quot;: &quot;5&quot;}], &quot;edges&quot;: [[&quot;hit&quot;, &quot;hot&quot;, &quot;good&quot;], [&quot;hot&quot;, &quot;dot&quot;, &quot;good&quot;], [&quot;hot&quot;, &quot;lot&quot;], [&quot;dot&quot;, &quot;dog&quot;, &quot;good&quot;], [&quot;dog&quot;, &quot;cog&quot;, &quot;good&quot;]], &quot;stack&quot;: [], &quot;extra&quot;: &quot;ANSWER = 5&quot;}]}"></div>
+  <div class="box ana"><b>💡 Why This Works (Plain-English Intuition):</b> Each word is a node; edges connect words differing by 1 letter (bucketed by wildcard pattern like `h*t`). Run standard BFS from `beginWord` — first reach guarantees shortest ladder!</div>
+  <div class="tuf-app opt">
+    <div class="tuf-meta"><span class="pill pill-easy">Clean Python Solution</span><span class="pill pill-time">Time: O(N·L²)</span><span class="pill pill-space">Space: O(N·L)</span></div>
+    <p>Wildcard pattern buckets generate 1-letter neighbors without comparing all word pairs.</p>
+    <pre><code>from collections import deque, defaultdict
+def ladder_length(begin_word, end_word, word_list):
+    if end_word not in word_list: return 0
+    buckets = defaultdict(list)
+    for w in word_list:
+        for i in range(len(w)):
+            buckets[w[:i] + &quot;*&quot; + w[i + 1:]].append(w)
+    q = deque([(begin_word, 1)])
+    seen = {begin_word}
+    while q:
+        w, d = q.popleft()
+        if w == end_word: return d
+        for i in range(len(w)):
+            pat = w[:i] + &quot;*&quot; + w[i + 1:]
+            for nb in buckets[pat]:
+                if nb not in seen:
+                    seen.add(nb); q.append((nb, d + 1))
+            buckets[pat] = []           # prevent redundant rescans
+    return 0</code></pre>
+  </div>
+  <div class="box warn"><b>⚠️ Common Mistake:</b> Clearing buckets[pat] = [] after expanding a pattern keeps total edge traversals linear instead of quadratic!</div>
+</details>
+<!-- GM-DSA-END -->
+<hr class="sec-sep">
+<h2>⚡ Quick quiz</h2>
+<div class="quiz" data-q='[{"q":"Why use urlparse(url).hostname instead of checking &#39;example.com&#39; in url?","o":["Substring checks are trivially bypassed by evil.com/?q=example.com","urlparse is faster than &#39;in&#39;","Playwright requires urlparse","Strings cannot contain dots"],"a":0,"e":"Always parse and compare the exact hostname."},{"q":"Why test browser agents against local HTML fixture pages in pytest?","o":["Live websites change and rate-limit CI; local fixtures test error recovery deterministically","Playwright cannot open HTTPS","HTML fixtures skip Python","To avoid assertions"],"a":0,"e":"Deterministic local fixtures catch regressions fast without flaky network calls."},{"q":"How do you stop a browser agent from clicking a disabled button 50 times?","o":["Track recent (url, action) pairs + DOM state hashes to detect loops and trigger re-planning","Increase timeout to 60s","Disable screenshots","Remove max_steps"],"a":0,"e":"Loop detection + max_steps halt stuck retries."},{"q":"In Word Ladder BFS, why remove words from word_set as soon as they are enqueued?","o":["Removing acts as an O(1) visited set so no word is enqueued multiple times","To sort words","To allow cycles","To reduce word length"],"a":0,"e":"Single-visit BFS guarantees shortest path in optimal time."}]'></div>
+
+<hr class="sec-sep">
+<h2>Outcome check</h2>
+<p><b>Walk through Project 11’s safety guards and self-correction loop. Answer in 30 seconds.</b></p>
+<details><summary>Model answer</summary>Before navigating, <code>guardrails.py</code> checks <code>urlparse(url).hostname</code> against an allowlist and flags irreversible submits for HITL. At each step, the agent extracts a compact Accessibility Tree + screenshot, emits a typed <code>BrowserAction</code>, verifies whether the DOM/URL changed, and feeds any timeout or repeated-state loop back to the planner within a strict <code>max_steps</code> cap.</details>
+<div data-teach data-prompt="Explain to a peer why urlparse allowlists, local HTML fixture tests, and loop detection are essential for browser agents."></div>
+
+<hr class="sec-sep">
+<h2>Spaced revision</h2>
+<div data-rev></div>
+<div class="box key recap"><b>⭐ Recap: top 3 again</b><ol><li>Validate exact <code>urlparse().hostname</code> allowlists and gate risky submits with HITL.</li><li>Detect repeated-state loops and feed DOM errors back for self-correction.</li><li>Test recovery deterministically against local HTML fixtures in pytest.</li></ol></div>
+<p class="mut">Tomorrow (Day 84, Sun 14 Mar): Project 11 Day 2 — Ship Browser Agent + Week 12 Interview Prep (5 Technical + 1 HR).</p>
+<div class="nav"><a href="../day-082-coding-sprint-2-trees-graphs-dp/">← Day 82</a><span class="mut">Next day coming soon</span></div>
+</main>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  // 1. Allowlist Predict-First
+  const bLab=ML.$('#lab-bva-predict');
+  let chk='naive',uKey='query';
+  const urls={
+    query:['https://evil.com/?q=example.com','evil.com',true,false],
+    sub:['https://example.com.attacker.io','example.com.attacker.io',true,false],
+    ok:['https://example.com/login','example.com',true,true]
+  };
+  const updBva=()=>{
+    const [url,host,naivePass,parsePass]=urls[uKey];
+    ML.$('#bva-url-t').textContent=url;
+    ML.$('#bva-host-t').textContent='hostname = "'+host+'"';
+    const pass=chk==='naive'?naivePass:parsePass;
+    ML.$('#bva-gate-t').textContent=chk==='naive'?"Naive 'in' Check":'urlparse().hostname';
+    ML.$('#bva-gate-s').textContent=chk==='naive'?"'example.com' in url":'host in ALLOWED_HOSTS';
+    const res=ML.$('#bva-res');
+    if(uKey==='ok'){
+      res.setAttribute('class','s3'); ML.$('#bva-res-t').textContent='ALLOWED ✓'; ML.$('#bva-res-s').textContent='Trusted host';
+    }else if(pass){
+      res.setAttribute('class','s5'); ML.$('#bva-res-t').textContent='BYPASSED ✗'; ML.$('#bva-res-s').textContent='Visits '+host;
+    }else{
+      res.setAttribute('class','s3'); ML.$('#bva-res-t').textContent='BLOCKED ✓'; ML.$('#bva-res-s').textContent='PermissionError';
+    }
+  };
+  bLab.addEventListener('click',e=>{
+    const p=e.target.dataset.p,c=e.target.dataset.chk,u=e.target.dataset.u;
+    if(p){
+      ML.$$('#bva-pred button').forEach(b=>b.classList.remove('on')); e.target.classList.add('on');
+      ML.$('#bva-note').innerHTML=p==='b'?'✅ <b>Spot on!</b> Substring <code>"example.com" in url</code> matches the query parameter and lets the agent visit <code>evil.com</code>!':'❌ <b>Bypassed!</b> Because <code>"example.com"</code> appears in <code>?q=example.com</code>, naive substring matching returns <code>True</code>. Switch to <b>urlparse().hostname ✓</b> to block it.';
+      ML.award('d83-pred',2,'Predicted allowlist bypass');
+    }
+    if(c){chk=c; ML.$$('#lab-bva-predict [data-chk]').forEach(b=>b.classList.toggle('on',b.dataset.chk===c)); updBva();}
+    if(u){uKey=u; ML.$$('#lab-bva-predict [data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===u)); updBva();}
+  });
+  updBva();
+
+  // 2. Zoom-In Schema & Active Recall
+  const dNote=ML.$('#d82-note'),dSvg=ML.$('#d82-svg'),dMac=ML.$('#d82-macro');
+  const dInfo={
+    1:'<b>① Domain Allowlist:</b> Parse <code>urlparse(url).hostname</code> in pure Python before any Playwright navigation.',
+    2:'<b>② Extract A11y + SoM:</b> Number interactive elements <code>[1]..[N]</code> and capture viewport PNG.',
+    3:'<b>③ Typed Action + HITL:</b> Emit Pydantic <code>BrowserAction(click/type/scroll)</code>; pause for human approval on Submit/Pay.',
+    4:'<b>④ Execute + Verify DOM Diff:</b> Hash <code>(url, dom_snapshot)</code> to confirm the click actually changed page state.',
+    5:'<b>⑤ Self-Correct:</b> On timeout or repeated-state loop, feed the error back to re-plan within <code>max_steps</code>.'
+  };
+  ML.$('#lab-d82-schema').addEventListener('click',e=>{
+    const z=e.target.dataset.z;
+    if(z){ML.$$('#lab-d82-schema [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===z)); dSvg.style.display=z==='zoom'?'block':'none'; dMac.style.display=z==='macro'?'block':'none';}
+    if(e.target.id==='d82-blank'){const on=e.target.classList.toggle('on'); ML.$$('#d82-svg .svg-node').forEach(n=>n.classList.toggle('blank',on)); dNote.textContent=on?'Memory test ON: tap each “???” box to recall its role!':'Labels visible. Click any box ①–⑤ to inspect.';}
+    const nd=e.target.closest('.svg-node');
+    if(nd){nd.classList.remove('blank'); ML.$$('#d82-svg .svg-node').forEach(n=>n.classList.remove('active')); nd.classList.add('active'); dNote.innerHTML=dInfo[nd.dataset.step];}
+  });
+
+  // 3. Concreteness Fading Stepper
+  const fStage=ML.$('#d82-fade-stage'),fNote=ML.$('#d82-fade-note');
+  const fViews=[
+    `<rect x="30" y="24" width="440" height="80" rx="10" class="s5"/><text x="250" y="56" text-anchor="middle" font-size="13" font-weight="700">Raw HTML: 4,200 &lt;div&gt; nodes + CSS</text><text x="250" y="78" text-anchor="middle" font-size="11">~45k tokens · brittle selectors</text>`,
+    `<g><rect x="20" y="28" width="135" height="72" rx="8" class="s2"/><text x="87" y="58" text-anchor="middle" font-size="12" font-weight="700">[1] Search input</text><text x="87" y="78" text-anchor="middle" font-size="10.5">role=textbox</text><rect x="180" y="28" width="135" height="72" rx="8" class="s2"/><text x="247" y="58" text-anchor="middle" font-size="12" font-weight="700">[2] Cookie Close</text><text x="247" y="78" text-anchor="middle" font-size="10.5">role=button</text><rect x="340" y="28" width="140" height="72" rx="8" class="s4 svg-pulse"/><text x="410" y="58" text-anchor="middle" font-size="12" font-weight="700">[3] Submit</text><text x="410" y="78" text-anchor="middle" font-size="10.5">HITL flagged!</text></g>`,
+    `<g><rect x="30" y="26" width="190" height="76" rx="8" class="s3"/><text x="125" y="55" text-anchor="middle" font-size="12" font-weight="700">BrowserAction</text><text x="125" y="76" text-anchor="middle" font-size="11">click(id=2) # close modal</text><path d="M225 64H275" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="280" y="26" width="190" height="76" rx="8" class="s1"/><text x="375" y="55" text-anchor="middle" font-size="12" font-weight="700">Playwright Exec</text><text x="375" y="76" text-anchor="middle" font-size="11">DOM hash changed ✓</text></g>`,
+    `<g><rect x="25" y="26" width="205" height="76" rx="8" class="s5"/><text x="127" y="55" text-anchor="middle" font-size="12" font-weight="700">Same (url, action) ×2</text><text x="127" y="76" text-anchor="middle" font-size="11">Zero DOM diff detected!</text><path d="M235 64H275" stroke="currentColor" stroke-width="2" class="svg-flow"/><rect x="280" y="26" width="195" height="76" rx="8" class="s3 svg-pulse"/><text x="377" y="55" text-anchor="middle" font-size="12" font-weight="700">Self-Correct</text><text x="377" y="76" text-anchor="middle" font-size="11">Scroll / dismiss / abort</text></g>`
+  ];
+  const fNotes=[
+    'Step 1: Raw HTML has thousands of nested <code>&lt;div&gt;</code> tags — too noisy for an LLM context window.',
+    'Step 2: Distill to Set-of-Mark IDs <code>[1]..[N]</code> + Accessibility roles, flagging risky submits for HITL.',
+    'Step 3: Model emits a typed Pydantic <code>BrowserAction</code>, then Playwright executes and verifies DOM change.',
+    'Step 4: If the same <code>(url, action)</code> repeats with zero DOM diff, loop detection forces a new strategy.'
+  ];
+  const setFade=i=>{fStage.innerHTML=fViews[i];fNote.innerHTML=fNotes[i];ML.$$('#lab-d82-fade button').forEach(b=>b.classList.toggle('on',+b.dataset.f===i))};
+  ML.$('#lab-d82-fade').onclick=e=>{if(e.target.dataset.f!==undefined)setFade(+e.target.dataset.f)}; setFade(0);
+});
+</script>
+</body></html>
